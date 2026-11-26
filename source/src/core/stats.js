@@ -14,7 +14,9 @@
   HS.stats = {
     on: () => online && !off(),
     setOff(v) { try { v ? localStorage.setItem(OFF, '1') : localStorage.removeItem(OFF); } catch (e) {} },
-    isOff: off
+    isOff: off,
+    online,
+    last: null
   };
   if (!online) return;
 
@@ -33,8 +35,10 @@
     const q = { p: o.path, t: o.title || '', e: o.event ? 'true' : '', s: [screen.width, screen.height, devicePixelRatio || 1].join(','),
       r: o.event ? '' : (document.referrer || ''), rnd: Math.random().toString(36).slice(2, 7) };
     const url = END + '?' + Object.keys(q).filter(k => q[k] !== '').map(k => k + '=' + encodeURIComponent(q[k])).join('&');
-    try { if (navigator.sendBeacon && navigator.sendBeacon(url)) return; } catch (e) {}
-    new Image().src = url;
+    // fetch (not sendBeacon) so a blocker shows up as an error: the result is kept for the switch in صفحة الأب
+    const note = st => { HS.stats.last = { st, t: Date.now() }; };
+    if (window.fetch) fetch(url, { mode: 'no-cors', keepalive: true, credentials: 'omit' }).then(() => note('ok'), () => note('blocked'));
+    else { new Image().src = url; note('ok'); }
   }
   let last = '';
   function page() {
