@@ -25,8 +25,18 @@
     if (/^join/.test(h)) return '/join';
     return '/' + h.replace(/[^a-z0-9-]/gi, '').slice(0, 80);
   };
-  let last = '', queue = [];
-  const send = (o) => { if (!HS.stats.on()) return; if (window.goatcounter && window.goatcounter.count) window.goatcounter.count(o); else queue.push(o); };
+  /* sent straight to the GoatCounter endpoint (its documented pixel API), without loading its count.js from gc.zgo.at:
+     one less outside script, and nothing for tracker blockers that list gc.zgo.at to stop */
+  const END = 'https://' + SITE + '.goatcounter.com/count';
+  function send(o) {
+    if (!HS.stats.on()) return;
+    const q = { p: o.path, t: o.title || '', e: o.event ? 'true' : '', s: [screen.width, screen.height, devicePixelRatio || 1].join(','),
+      r: o.event ? '' : (document.referrer || ''), rnd: Math.random().toString(36).slice(2, 7) };
+    const url = END + '?' + Object.keys(q).filter(k => q[k] !== '').map(k => k + '=' + encodeURIComponent(q[k])).join('&');
+    try { if (navigator.sendBeacon && navigator.sendBeacon(url)) return; } catch (e) {}
+    new Image().src = url;
+  }
+  let last = '';
   function page() {
     const p = clean(location.hash); if (p === last) return; last = p;
     send({ path: p, title: p.split('-').slice(0, 2).join(' ') });
@@ -38,11 +48,7 @@
     const n = (HS.profiles() || []).length;
     send({ path: 'kids-' + Math.min(n, 5) + (n > 5 ? '+' : ''), title: 'أطفال على الجهاز', event: true });
   }
-  window.goatcounter = Object.assign(window.goatcounter || {}, { no_onload: true });
-  const s = document.createElement('script');
-  s.async = true; s.src = 'https://gc.zgo.at/count.js';
-  s.dataset.goatcounter = 'https://' + SITE + '.goatcounter.com/count';
-  s.onload = () => { queue.splice(0).forEach(o => window.goatcounter.count(o)); };
-  window.addEventListener('load', () => { document.head.appendChild(s); page(); daily(); });
+  const start = () => setTimeout(() => { page(); daily(); }, 300);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.addEventListener('hashchange', () => setTimeout(page, 0));
 })();
