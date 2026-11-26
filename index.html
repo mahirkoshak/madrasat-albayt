@@ -135,6 +135,14 @@ img.hs-pic.inl{width:1.5em;height:1.5em;vertical-align:-.4em;margin-inline:.1em}
 .frc b { font-weight: 800; border-bottom: 2px solid currentColor; padding: 0 .2em; }
 .frc i { font-style: normal; font-weight: 800; padding: 0 .2em; }
 
+/* on-screen keyboard up (html.kb-open, set in core.js): in a game the header steps aside and big pictures shrink,
+   so the question and the answer box both stay above the keyboard */
+html.kb-open .appbar.focus{display:none}
+html.kb-open #app-dict .sp-clue{padding:6px 10px}
+html.kb-open #app-dict .sp-clue .em{font-size:40px}
+html.kb-open #app-dict .sp-clue .em img.hs-pic{width:64px;height:64px}
+html.kb-open #app-dict .sp-head{margin:2px 0 4px}
+
 html{color-scheme:light only}
 html,body{margin:0}
 body{font-family:var(--t-font);background:var(--t-page)}
@@ -348,6 +356,16 @@ body{font-family:var(--t-font);background:var(--t-page)}
 /* focused activity: compact header, no breadcrumb, no brand name or star counter */
 .appbar.focus .gb-brand span,.appbar.focus .gb-stars{display:none}
 .appbar.focus{position:relative}   /* a game gets the whole screen: the compact header scrolls away with the page */
+/* in a game the two header rows become one (Back + title on the reading side, the tools on the other), so the game gets
+   the screen height: on an iPad the whole round fits without scrolling */
+@media (min-width:560px){
+  .appbar.focus{display:flex;align-items:center;flex-direction:row-reverse;justify-content:flex-end;padding:0 max(0px,calc((100% - 1080px) / 2))}
+  .appbar.focus .gb-row,.appbar.focus .gb-ctx{margin:0;max-width:none;padding:6px var(--t-s3);min-height:0}
+  .appbar.focus .gb-ctx{flex:1 1 auto;min-width:0}
+  .appbar.focus .gb-row{flex:none}
+  .appbar.focus .gb-brand{margin-inline-end:6px}
+  .appbar.focus .gb-av{width:40px;height:40px}
+}
 @media (max-width:760px){
   .gb-crumbs:not(.open) li.mid{display:none}
   .gb-crumbs:not(.open) li.ell{display:flex}
@@ -835,7 +853,7 @@ details.pp-row[open]>summary::after{transform:rotate(-135deg)}
 #app-atlas .a-stars.big{font-size:44px}
 #app-atlas .a-map{height:min(52vh,460px);border-radius:22px;overflow:hidden;box-shadow:var(--t-raise);margin:12px 0;background:#f6f1e7}
 #app-atlas .a-map.wide{height:auto;aspect-ratio:2/1;max-height:min(60vh,560px)}
-#app-atlas .a-map.big{height:calc(100vh - 230px);min-height:360px}
+#app-atlas .a-map.big{height:calc(100dvh - var(--hdr,64px) - 170px);min-height:360px}
 #app-atlas .a-map.game{height:min(56vh,520px)}
 #app-atlas .am{position:relative;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #app-atlas .am.drag{cursor:grabbing}
@@ -1162,12 +1180,14 @@ details.pp-row[open]>summary::after{transform:rotate(-135deg)}
 #app-dict .d-opt img.hs-pic{width:72px;height:72px;display:block;margin:0 auto 4px}
 @media (max-width:420px){#app-dict .d-row{grid-template-columns:84px 1fr 1fr 24px}
 #app-dict .d-row .em img.hs-pic{width:78px;height:78px}}
+@media (orientation:landscape) and (max-height:900px) and (min-width:820px){#app-dict .sp-clue .em img.hs-pic{width:150px;height:150px}
+#app-dict .sp-clue{padding:8px 14px}}
 
 /* ===== app: kg (kg) ===== */
 #app-kg{--ink:var(--t-ink);--bg:var(--t-page);--pink:var(--t-pink);--sky:var(--t-blue);--sun:var(--t-gold);--mint:var(--t-green-btn);--grape:var(--t-purple);--orange:var(--t-orange);--shadow:var(--t-raise)}
 #app-kg *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 #app-kg{margin:0}
-#app-kg{font-family:var(--t-font);background:var(--bg);color:var(--ink);font-size:20px;min-height:100vh;user-select:none;-webkit-user-select:none}
+#app-kg{font-family:var(--t-font);background:var(--bg);color:var(--ink);font-size:20px;min-height:calc(100vh - var(--hdr,64px));min-height:calc(100dvh - var(--hdr,64px));user-select:none;-webkit-user-select:none}
 #app-kg button{font:inherit;cursor:pointer;color:var(--ink);-webkit-appearance:none;appearance:none;border:none}
 #app-kg button:disabled{color:var(--ink);-webkit-text-fill-color:currentColor}
 #app-kg .wrap{max-width:900px;margin:0 auto;padding:14px}
@@ -1530,6 +1550,12 @@ details.pp-row[open]>summary::after{transform:rotate(-135deg)}
 #app-kg .mi .em img.hs-pic{width:1.55em;height:1.55em}
 #app-kg .opt img.hs-pic:not(.inl){width:1.6em;height:1.6em}
 #app-kg .kh-today .t-pic img.hs-pic{width:1.5em;height:1.5em}
+@media (orientation:landscape) and (max-height:900px) and (min-width:820px){#app-kg .prompt{padding:8px 16px;margin:6px 0 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:18px}
+#app-kg .prompt .lv{flex-basis:100%;margin-bottom:2px}
+#app-kg .prompt .show{flex-basis:100%}
+#app-kg .prompt .show:empty{display:none}
+#app-kg .speak{margin:0;height:50px}
+#app-kg .dots{margin-top:8px}}
 
 /* ===== app: unit (unit) ===== */
 #app-unit{
@@ -2119,6 +2145,45 @@ details.pp-row[open]>summary::after{transform:rotate(-135deg)}
 #app-unit .wk-in input.wk-word{width:190px;font-size:24px}
 #app-unit .l-nav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:22px 0 8px;padding-top:16px;border-top:2px dashed var(--t-line,#ecdfc6)}
 #app-unit .l-nav .btn{flex:1 1 240px;min-height:56px}
+@media (orientation:landscape) and (max-height:900px) and (min-width:820px){#app-unit .card{margin:6px 2px 8px;padding:12px 20px}
+#app-unit .lab h2,#app-unit .mg-top h2{margin:0 0 4px}
+#app-unit .q{margin:2px 0 8px;font-size:22px}
+#app-unit .opts:not(.tf):not(.pics):not(.chips-opts){grid-template-columns:repeat(2,minmax(0,1fr))}
+#app-unit .opt{padding:10px 14px}
+#app-unit .a-opts:not(.tf):not(.odd){grid-template-columns:repeat(2,minmax(0,1fr))}
+#app-unit .fb{margin-top:10px;padding:10px 16px}
+#app-unit .fb .row{margin-top:6px}
+#app-unit .fb .u-say{display:inline-flex;margin:6px 0 0}
+#app-unit .fb:has(.u-say) .row{display:inline-flex;margin-inline-start:12px;vertical-align:bottom}
+#app-unit .who-pic{margin:2px 0;font-size:48px}
+#app-unit .who-pic img{width:84px;height:84px}
+#app-unit .who-clue{padding:10px 14px;font-size:20px}
+#app-unit .who-build{margin:8px 0}
+#app-unit .coach{margin:10px 0;padding:10px 14px}
+#app-unit .coach-av,#app-unit .coach-av img{width:64px;height:64px}
+#app-unit .lead{margin:2px 0 6px}
+#app-unit .lab-web{max-width:330px;margin:2px auto}
+#app-unit .lab-pred,#app-unit .lab-seg{margin:6px 0}
+#app-unit .lab-steps{margin-bottom:6px}
+#app-unit .mg-play:has(> .mg-model){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start}
+#app-unit .mg-play:has(> .mg-model) > *{grid-column:1}
+#app-unit .mg-play:has(> .mg-model) > .mg-model{grid-column:2;grid-row:1 / span 40;align-self:center}
+#app-unit .mg-play:has(> .rg-all){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start}
+#app-unit .mg-play:has(> .rg-all) > *{grid-column:2}
+#app-unit .mg-play:has(> .rg-all) > .rg-all{grid-column:1;grid-row:1 / span 40}
+#app-unit .mg-play:has(> .rg-all) .rg-groups{flex-wrap:wrap}
+#app-unit .mg .lead{margin:0 0 4px}
+#app-unit .m-k{height:46px}
+#app-unit .m-pad{gap:6px;margin:4px auto}
+#app-unit .mg-fact{margin:2px 0}
+#app-unit :has(> .m-pad:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:center}
+#app-unit :has(> .m-pad:not([hidden])) > *{grid-column:1}
+#app-unit :has(> .m-pad:not([hidden])) > .m-pad{grid-column:2;grid-row:1 / span 8;margin:0}}
+#app-unit .mg-ask:has(~ .mg-ask) .m-pad,#app-unit .mg-ask:has(~ .mg-ask) .coach,#app-unit .mg-ask:has(~ .mg-fb) .m-pad{display:none}
+#app-unit .mg-ask:has(~ .mg-ask),#app-unit .mg-ask:has(~ .mg-fb){display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;padding-block:2px}
+#app-unit .mg-ask:has(~ .mg-ask) .m-ans,#app-unit .mg-ask:has(~ .mg-fb) .m-ans{margin:0}
+#app-unit .mg-ask:has(~ .mg-ask) .m-box-ans,#app-unit .mg-ask:has(~ .mg-fb) .m-box-ans{font-size:1.3rem;padding:2px 12px;min-width:64px;border-width:2px}
+#app-unit .mg-ask:has(~ .mg-ask) > *,#app-unit .mg-ask:has(~ .mg-fb) > *{margin-block:0}
 </style>
 </head>
 <body>
@@ -2713,6 +2778,35 @@ window.HS_PHRASES = {
   function emit(t, d) { (L[t] || []).forEach(f => { try { f(d); } catch (e) {} }); }
   HS.on = (t, f) => { (L[t] = L[t] || []).push(f); };
   HS.on('profile', () => HS.applyTheme());
+
+  /* ---------- keep a game in view ----------
+     In a game or quiz (the header is in focus mode), after the child taps and the page changes (feedback, the next
+     question), the round is kept in view: if it fits the window it is shown whole, so nobody scrolls down for «التالي»
+     and back up for the next question; if it is taller, a new round starts again from its top. Not while typing
+     (the keyboard decides then), and only in the seconds after a tap, so reading and scrolling by hand are left alone. */
+  /* html.kb-open while the on-screen keyboard is up (iPad/phone): screens slim down so the question stays visible above it */
+  if (window.visualViewport) {
+    const kb = () => { const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(range|checkbox|radio|button)$/.test(a.type);
+      document.documentElement.classList.toggle('kb-open', !!typing && visualViewport.height < innerHeight * 0.8); };
+    visualViewport.addEventListener('resize', kb); document.addEventListener('focusout', () => setTimeout(kb, 300));
+  }
+  (function keepInView() {
+    let pend = 0, tapT = 0, tapEl = null;
+    document.addEventListener('pointerdown', e => { tapT = Date.now(); tapEl = e.target; }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { tapT = Date.now(); tapEl = e.target; } }, true);
+    function fit() {
+      pend = 0;
+      if (Date.now() - tapT > 6000 || !document.querySelector('.appbar.focus')) return;
+      const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+      const scr = document.querySelector('.screen.on'); if (!scr) return;
+      const de = document.documentElement, top = scr.getBoundingClientRect().top + scrollY, H = de.scrollHeight - top, vh = innerHeight;
+      let want = null;
+      if (H <= vh + 2) want = Math.max(0, de.scrollHeight - vh);            // fits: show all of it (and as much header as there is room for)
+      else if (tapEl && !tapEl.isConnected && scrollY > top + 4) want = top;  // taller, and the tapped button was replaced: a new round, start at its top
+      if (want != null && Math.abs(scrollY - want) > 4) scrollTo({ top: want, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    new MutationObserver(() => { if (!pend) pend = requestAnimationFrame(() => setTimeout(fit, 30)); }).observe(document.documentElement, { childList: true, subtree: true });
+  })();
 
   /* ---------- spaced repetition (Leitner boxes) ----------
      box 0 = new/wrong ... box 5 = solid. Correct → next box, wrong → box 0.
@@ -10116,6 +10210,7 @@ function startGame(k) {
   const d = K(); d.lv = d.lv || {};
   G = { k, round: 0, lv: d.lv[k] || 1, hist: [], combo: HS.makeCombo(), max: 3, roundN: ROUNDS };
   HS.markPractice(); show('game');
+  GEN++;   // a thinking puzzle's pending timer from the game before must not fire into this one
   if (THINK_ROUNDS[k]) return thinkStart(k);
   if (k === 'memory') return memoryGame(); if (k === 'basket') return basketGame();
   nextQ();
@@ -10368,8 +10463,9 @@ const fresh = html => { $('gArea').innerHTML = `<div class="tk">${html}</div>`; 
 const POOLS = {};   // filtered lists kept stable so HS.bag can remember what was shown
 let GEN = 0;   // bumps on every new puzzle, so timers from an old puzzle never touch the new one
 /** setTimeout that is cancelled when the puzzle changes or the child leaves the game */
-const later = (fn, ms) => { const g = GEN; setTimeout(() => { if (g === GEN && $('k-game').classList.contains('on')) fn(); }, ms); };
+const later = (fn, ms) => { const g = GEN, k = G && G.k; setTimeout(() => { if (g === GEN && G && G.k === k && $('k-game').classList.contains('on')) fn(); }, ms); };
 function thinkStart(k) {
+  if (!THINK_GAMES[k]) return;
   GEN++; G.max = THINK_MAX[k]; G.roundN = THINK_ROUNDS[k];
   levelBar(); dots(); $('gShow').innerHTML = '';
   THINK_GAMES[k]();
@@ -13750,6 +13846,9 @@ window.CATALOG = [
      global row: brand (home) · sound · stars (shop) · menu with the secondary utilities
      context row: one Back (to the logical parent from HS.nav) + clickable breadcrumb, or the activity title in a game */
   let menuOpen = false;
+  /* --hdr: the header's height, for screens that fill the rest of the window (calc(100dvh - var(--hdr))) */
+  const hdr = () => document.documentElement.style.setProperty('--hdr', (BAR.offsetHeight || 0) + 'px');
+  if (window.ResizeObserver) new ResizeObserver(hdr).observe(BAR);
   function bar(route) {
     const c = HS.nav.chain(route), cur = c[c.length - 1], par = c.length > 1 ? c[c.length - 2] : null, focus = !!cur.focus;
     const me = HS.current(), named = !!(me && me.id !== 'guest');

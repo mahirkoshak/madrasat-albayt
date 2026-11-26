@@ -34,6 +34,9 @@
      global row: brand (home) · sound · stars (shop) · menu with the secondary utilities
      context row: one Back (to the logical parent from HS.nav) + clickable breadcrumb, or the activity title in a game */
   let menuOpen = false;
+  /* --hdr: the header's height, for screens that fill the rest of the window (calc(100dvh - var(--hdr))) */
+  const hdr = () => document.documentElement.style.setProperty('--hdr', (BAR.offsetHeight || 0) + 'px');
+  if (window.ResizeObserver) new ResizeObserver(hdr).observe(BAR);
   function bar(route) {
     const c = HS.nav.chain(route), cur = c[c.length - 1], par = c.length > 1 ? c[c.length - 2] : null, focus = !!cur.focus;
     const me = HS.current(), named = !!(me && me.id !== 'guest');

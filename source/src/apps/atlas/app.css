@@ -44,7 +44,7 @@ button:disabled{opacity:.55;cursor:default}
 /* maps */
 .a-map{height:min(52vh,460px);border-radius:22px;overflow:hidden;box-shadow:var(--t-raise);margin:12px 0;background:#f6f1e7}
 .a-map.wide{height:auto;aspect-ratio:2/1;max-height:min(60vh,560px)}
-.a-map.big{height:calc(100vh - 230px);min-height:360px}
+.a-map.big{height:calc(100dvh - var(--hdr,64px) - 170px);min-height:360px}
 .a-map.game{height:min(56vh,520px)}
 .am{position:relative;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .am.drag{cursor:grabbing}

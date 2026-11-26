@@ -144,3 +144,7 @@ button:disabled{color:var(--t-ink);-webkit-text-fill-color:currentColor}
 .sp-tile .em img.hs-pic{width:80px;height:80px}
 .d-opt img.hs-pic{width:72px;height:72px;display:block;margin:0 auto 4px}
 @media (max-width:420px){.d-row{grid-template-columns:84px 1fr 1fr 24px}.d-row .em img.hs-pic{width:78px;height:78px}}
+@media (orientation:landscape) and (max-height:900px) and (min-width:820px){
+  .sp-clue .em img.hs-pic{width:150px;height:150px}
+  .sp-clue{padding:8px 14px}
+}

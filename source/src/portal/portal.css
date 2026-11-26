@@ -211,6 +211,16 @@ body{font-family:var(--t-font);background:var(--t-page)}
 /* focused activity: compact header, no breadcrumb, no brand name or star counter */
 .appbar.focus .gb-brand span,.appbar.focus .gb-stars{display:none}
 .appbar.focus{position:relative}   /* a game gets the whole screen: the compact header scrolls away with the page */
+/* in a game the two header rows become one (Back + title on the reading side, the tools on the other), so the game gets
+   the screen height: on an iPad the whole round fits without scrolling */
+@media (min-width:560px){
+  .appbar.focus{display:flex;align-items:center;flex-direction:row-reverse;justify-content:flex-end;padding:0 max(0px,calc((100% - 1080px) / 2))}
+  .appbar.focus .gb-row,.appbar.focus .gb-ctx{margin:0;max-width:none;padding:6px var(--t-s3);min-height:0}
+  .appbar.focus .gb-ctx{flex:1 1 auto;min-width:0}
+  .appbar.focus .gb-row{flex:none}
+  .appbar.focus .gb-brand{margin-inline-end:6px}
+  .appbar.focus .gb-av{width:40px;height:40px}
+}
 @media (max-width:760px){
   .gb-crumbs:not(.open) li.mid{display:none}
   .gb-crumbs:not(.open) li.ell{display:flex}

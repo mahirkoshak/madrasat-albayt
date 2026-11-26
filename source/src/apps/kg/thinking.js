@@ -18,8 +18,9 @@ const fresh = html => { $('gArea').innerHTML = `<div class="tk">${html}</div>`; 
 const POOLS = {};   // filtered lists kept stable so HS.bag can remember what was shown
 let GEN = 0;   // bumps on every new puzzle, so timers from an old puzzle never touch the new one
 /** setTimeout that is cancelled when the puzzle changes or the child leaves the game */
-const later = (fn, ms) => { const g = GEN; setTimeout(() => { if (g === GEN && $('k-game').classList.contains('on')) fn(); }, ms); };
+const later = (fn, ms) => { const g = GEN, k = G && G.k; setTimeout(() => { if (g === GEN && G && G.k === k && $('k-game').classList.contains('on')) fn(); }, ms); };
 function thinkStart(k) {
+  if (!THINK_GAMES[k]) return;
   GEN++; G.max = THINK_MAX[k]; G.roundN = THINK_ROUNDS[k];
   levelBar(); dots(); $('gShow').innerHTML = '';
   THINK_GAMES[k]();

@@ -1,7 +1,7 @@
 :root{--ink:var(--t-ink);--bg:var(--t-page);--pink:var(--t-pink);--sky:var(--t-blue);--sun:var(--t-gold);--mint:var(--t-green-btn);--grape:var(--t-purple);--orange:var(--t-orange);--shadow:var(--t-raise)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{font-family:var(--t-font);background:var(--bg);color:var(--ink);font-size:20px;min-height:100vh;user-select:none;-webkit-user-select:none}
+body{font-family:var(--t-font);background:var(--bg);color:var(--ink);font-size:20px;min-height:calc(100vh - var(--hdr,64px));min-height:calc(100dvh - var(--hdr,64px));user-select:none;-webkit-user-select:none}
 button{font:inherit;cursor:pointer;color:var(--ink);-webkit-appearance:none;appearance:none;border:none}
 button:disabled{color:var(--ink);-webkit-text-fill-color:currentColor}
 .wrap{max-width:900px;margin:0 auto;padding:14px}
@@ -379,3 +379,13 @@ details.parent ul{margin:8px 0 0;padding-inline-start:20px}
 .mi .em img.hs-pic{width:1.55em;height:1.55em}
 .opt img.hs-pic:not(.inl){width:1.6em;height:1.6em}
 .kh-today .t-pic img.hs-pic{width:1.5em;height:1.5em}
+
+/* iPad landscape (wide but short): the question box gets slimmer so the whole round fits the screen */
+@media (orientation:landscape) and (max-height:900px) and (min-width:820px){
+  .prompt{padding:8px 16px;margin:6px 0 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:18px}
+  .prompt .lv{flex-basis:100%;margin-bottom:2px}
+  .prompt .show{flex-basis:100%}
+  .prompt .show:empty{display:none}
+  .speak{margin:0;height:50px}
+  .dots{margin-top:8px}
+}

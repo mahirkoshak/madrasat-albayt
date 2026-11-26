@@ -290,3 +290,9 @@ See `docs/IMPROVEMENTS.md` for the November 2026 review: information architectur
 `src/core/stats.js` counts page views with GoatCounter (free, no cookies, no personal data) on the published site only.
 Dashboard: https://madrasat-albayt.goatcounter.com. Sent: the page route (family code in `#join-…` is dropped) and, once a day per device,
 how many children are on it (a number). A parent can turn counting off for a device in صفحة الأب → الإعدادات → عدّاد الزيارات.
+
+## Fitting the iPad screen
+- In a game or quiz the header is one row (`.appbar.focus`), and `--hdr` holds its height for screens that fill the window.
+- `@media (orientation:landscape) and (max-height:900px) and (min-width:820px)` blocks in the unit, KG and dictionary CSS slim a round so it fits an iPad in landscape (answers in two columns, maths labs side by side, the number pad beside its question).
+- `keepInView` in core.js: after a tap in a game, a round that fits the window is shown whole; a taller one starts again at its top when the next question replaces it.
+- `html.kb-open` while the on-screen keyboard is up: the game header steps aside and big pictures shrink.

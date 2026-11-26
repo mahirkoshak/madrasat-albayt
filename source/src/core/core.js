@@ -427,6 +427,35 @@
   HS.on = (t, f) => { (L[t] = L[t] || []).push(f); };
   HS.on('profile', () => HS.applyTheme());
 
+  /* ---------- keep a game in view ----------
+     In a game or quiz (the header is in focus mode), after the child taps and the page changes (feedback, the next
+     question), the round is kept in view: if it fits the window it is shown whole, so nobody scrolls down for «التالي»
+     and back up for the next question; if it is taller, a new round starts again from its top. Not while typing
+     (the keyboard decides then), and only in the seconds after a tap, so reading and scrolling by hand are left alone. */
+  /* html.kb-open while the on-screen keyboard is up (iPad/phone): screens slim down so the question stays visible above it */
+  if (window.visualViewport) {
+    const kb = () => { const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !/^(range|checkbox|radio|button)$/.test(a.type);
+      document.documentElement.classList.toggle('kb-open', !!typing && visualViewport.height < innerHeight * 0.8); };
+    visualViewport.addEventListener('resize', kb); document.addEventListener('focusout', () => setTimeout(kb, 300));
+  }
+  (function keepInView() {
+    let pend = 0, tapT = 0, tapEl = null;
+    document.addEventListener('pointerdown', e => { tapT = Date.now(); tapEl = e.target; }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { tapT = Date.now(); tapEl = e.target; } }, true);
+    function fit() {
+      pend = 0;
+      if (Date.now() - tapT > 6000 || !document.querySelector('.appbar.focus')) return;
+      const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+      const scr = document.querySelector('.screen.on'); if (!scr) return;
+      const de = document.documentElement, top = scr.getBoundingClientRect().top + scrollY, H = de.scrollHeight - top, vh = innerHeight;
+      let want = null;
+      if (H <= vh + 2) want = Math.max(0, de.scrollHeight - vh);            // fits: show all of it (and as much header as there is room for)
+      else if (tapEl && !tapEl.isConnected && scrollY > top + 4) want = top;  // taller, and the tapped button was replaced: a new round, start at its top
+      if (want != null && Math.abs(scrollY - want) > 4) scrollTo({ top: want, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    new MutationObserver(() => { if (!pend) pend = requestAnimationFrame(() => setTimeout(fit, 30)); }).observe(document.documentElement, { childList: true, subtree: true });
+  })();
+
   /* ---------- spaced repetition (Leitner boxes) ----------
      box 0 = new/wrong ... box 5 = solid. Correct → next box, wrong → box 0.
      Next review after INTERVALS[box] days. Mastery = average box / 4 (capped). */

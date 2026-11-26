@@ -56,3 +56,11 @@ img.hs-pic.inl{width:1.5em;height:1.5em;vertical-align:-.4em;margin-inline:.1em}
 .frc { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; font-size: .82em; margin: 0 .12em; font-style: normal; }
 .frc b { font-weight: 800; border-bottom: 2px solid currentColor; padding: 0 .2em; }
 .frc i { font-style: normal; font-weight: 800; padding: 0 .2em; }
+
+/* on-screen keyboard up (html.kb-open, set in core.js): in a game the header steps aside and big pictures shrink,
+   so the question and the answer box both stay above the keyboard */
+html.kb-open .appbar.focus{display:none}
+html.kb-open #app-dict .sp-clue{padding:6px 10px}
+html.kb-open #app-dict .sp-clue .em{font-size:40px}
+html.kb-open #app-dict .sp-clue .em img.hs-pic{width:64px;height:64px}
+html.kb-open #app-dict .sp-head{margin:2px 0 4px}

@@ -89,6 +89,7 @@ function startGame(k) {
   const d = K(); d.lv = d.lv || {};
   G = { k, round: 0, lv: d.lv[k] || 1, hist: [], combo: HS.makeCombo(), max: 3, roundN: ROUNDS };
   HS.markPractice(); show('game');
+  GEN++;   // a thinking puzzle's pending timer from the game before must not fire into this one
   if (THINK_ROUNDS[k]) return thinkStart(k);
   if (k === 'memory') return memoryGame(); if (k === 'basket') return basketGame();
   nextQ();

@@ -600,3 +600,50 @@ details.parent ul{margin:8px 0 0;padding-inline-start:20px}
 /* previous / next lesson at the end of a lesson */
 .l-nav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:22px 0 8px;padding-top:16px;border-top:2px dashed var(--t-line,#ecdfc6)}
 .l-nav .btn{flex:1 1 240px;min-height:56px}
+
+/* ================= iPad landscape (wide but short): a round fits the screen without scrolling =================
+   less space around things, answers in two columns, the feedback's buttons on one line, smaller pictures */
+@media (orientation:landscape) and (max-height:900px) and (min-width:820px){
+  .card{margin:6px 2px 8px;padding:12px 20px}
+  .lab h2,.mg-top h2{margin:0 0 4px}
+  .q{margin:2px 0 8px;font-size:22px}
+  .opts:not(.tf):not(.pics):not(.chips-opts){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .opt{padding:10px 14px}
+  .a-opts:not(.tf):not(.odd){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fb{margin-top:10px;padding:10px 16px}
+  .fb .row{margin-top:6px}
+  .fb .u-say{display:inline-flex;margin:6px 0 0}
+  .fb:has(.u-say) .row{display:inline-flex;margin-inline-start:12px;vertical-align:bottom}
+  .who-pic{margin:2px 0;font-size:48px}.who-pic img{width:84px;height:84px}
+  .who-clue{padding:10px 14px;font-size:20px}
+  .who-build{margin:8px 0}
+  .coach{margin:10px 0;padding:10px 14px}
+  .coach-av,.coach-av img{width:64px;height:64px}
+  .lead{margin:2px 0 6px}
+  .lab-web{max-width:330px;margin:2px auto}
+  .lab-pred,.lab-seg{margin:6px 0}
+  .lab-steps{margin-bottom:6px}
+  /* maths labs with a picture (array, model): the picture on one side, the question and number pad on the other */
+  .mg-play:has(> .mg-model){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start}
+  .mg-play:has(> .mg-model) > *{grid-column:1}
+  .mg-play:has(> .mg-model) > .mg-model{grid-column:2;grid-row:1 / span 40;align-self:center}
+  .mg-play:has(> .rg-all){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start}
+  .mg-play:has(> .rg-all) > *{grid-column:2}
+  .mg-play:has(> .rg-all) > .rg-all{grid-column:1;grid-row:1 / span 40}
+  .mg-play:has(> .rg-all) .rg-groups{flex-wrap:wrap}
+  .mg .lead{margin:0 0 4px}
+  .m-k{height:46px}
+  .m-pad{gap:6px;margin:4px auto}
+  .mg-fact{margin:2px 0}
+  /* a typed number: the question and its answer box on one side, the number pad beside them */
+  :has(> .m-pad:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:center}
+  :has(> .m-pad:not([hidden])) > *{grid-column:1}
+  :has(> .m-pad:not([hidden])) > .m-pad{grid-column:2;grid-row:1 / span 8;margin:0}
+}
+
+/* a maths step that is already answered keeps its question and answer but not its number pad or hints */
+.mg-ask:has(~ .mg-ask) .m-pad,.mg-ask:has(~ .mg-ask) .coach,.mg-ask:has(~ .mg-fb) .m-pad{display:none}
+.mg-ask:has(~ .mg-ask),.mg-ask:has(~ .mg-fb){display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;padding-block:2px}
+.mg-ask:has(~ .mg-ask) .m-ans,.mg-ask:has(~ .mg-fb) .m-ans{margin:0}
+.mg-ask:has(~ .mg-ask) .m-box-ans,.mg-ask:has(~ .mg-fb) .m-box-ans{font-size:1.3rem;padding:2px 12px;min-width:64px;border-width:2px}
+.mg-ask:has(~ .mg-ask) > *,.mg-ask:has(~ .mg-fb) > *{margin-block:0}
