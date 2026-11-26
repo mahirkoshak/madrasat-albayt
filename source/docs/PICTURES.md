@@ -1735,5 +1735,5 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `icon-wave` |  |  |  | A single wavy line like a sound or water wave, blue | sheet: icons-2 | core/core |
 | `icon-wheel` |  |  |  | A colourful spinning prize wheel with six segments (pink, gold, blue, orange, purple, sand) and a pointer | sheet: icons-1 | core/core |
 | `logo-mark` |  |  |  | App icon symbol for a home learning site: a small cosy house whose roof is an open book, with a gold star above the chimney, inside a rounded square of cream | 2d | portal/portal |
-| `star` | ⭐ |  |  | A single plump golden star with a soft glow and a tiny shine, the currency of a kids game | 3d | atlas/app, atlas/app.css, atlas/data, atlas/map, core/core, core/sync … |
+| `star` | ⭐ |  |  | A single plump golden star with a soft glow and a tiny shine, the currency of a kids game | 3d | atlas/app, atlas/app.css, atlas/data, atlas/map, core/core, core/stats … |
 | `star-burst` | 🌟 |  |  | A burst of several plump golden stars flying outward with sparkles | 3d | core/core |

@@ -285,3 +285,8 @@ by default it records only the sentences that have no clip yet. Add the download
 `python3 tools/import_voices.py madrasat-voices.zip`, then publish again.
 
 See `docs/IMPROVEMENTS.md` for the November 2026 review: information architecture, decisions, educator-review list and backlog.
+
+## Visit counter
+`src/core/stats.js` counts page views with GoatCounter (free, no cookies, no personal data) on the published site only.
+Dashboard: https://madrasat-albayt.goatcounter.com. Sent: the page route (family code in `#join-…` is dropped) and, once a day per device,
+how many children are on it (a number). A parent can turn counting off for a device in صفحة الأب → الإعدادات → عدّاد الزيارات.

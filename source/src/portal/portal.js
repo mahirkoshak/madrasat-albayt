@@ -710,6 +710,8 @@
     const voices = HS.arVoices(), cur = s.arVoice;
     return `<section class="pp-pane">
       <h3 class="pp-h">☁️ الحساب والأجهزة</h3><div class="pp-card pp-sync-card">${syncBox() || '<p class="pp-cap">الحفظ بين الأجهزة غير متاح في هذه النسخة.</p>'}</div>
+      ${HS.stats ? `<h3 class="pp-h">📊 عدّاد الزيارات</h3>
+      <div class="pp-card pp-list">${sw('ppCount', !HS.stats.isOff(), 'احسب زيارات هذا الجهاز', 'عدّاد بسيط يعرف كم جهازًا يستخدم الموقع وأي الصفحات تُفتح، بدون أسماء الأطفال أو إجاباتهم أو أي معلومة شخصية. أطفئه في أجهزتكم حتى تُحسب زيارات الآخرين فقط.')}</div>` : ''}
       <h3 class="pp-h">🔒 القفل</h3>
       <div class="pp-card pp-list"><div class="pp-row"><span class="pp-rl"><b>الرقم السري لصفحة الأب</b><small>حتى لا يغيّر الأطفال المواد أو الأسعار أو يوافقوا على هداياهم بأنفسهم.</small></span>
         <span class="pp-pin"><input id="ppPin" inputmode="numeric" maxlength="8" placeholder="2580" value="${esc(s.pin || '')}" aria-label="الرقم السري" dir="ltr"><button type="button" class="p-btn sec" id="ppPinSave">حفظ</button></span></div></div>
@@ -787,6 +789,7 @@
     bindSync();
     on('ppMin', 'onchange', e => HS.setSetting('kgMinutes', +e.target.value));
     on('ppSound', 'onchange', e => HS.setSetting('sound', e.target.checked));
+    on('ppCount', 'onchange', e => { HS.stats.setOff(!e.target.checked); HS.toast(e.target.checked ? '📊 زيارات هذا الجهاز تُحسب' : '📊 هذا الجهاز لا يُحسب'); });
     on('ppVoice', 'onchange', e => { HS.setSetting('arVoice', e.target.value); HS.speak([['ألف. أرنب', 'ar']]); });
     on('ppTestAr', 'onclick', () => HS.speak([['ألف. أرنب. باء. بطة', 'ar']]));
     on('ppTestEn', 'onclick', () => HS.speak([['A is for Apple', 'en']]));
