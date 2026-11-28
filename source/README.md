@@ -302,3 +302,11 @@ how many children are on it (a number). A parent can turn counting off for a dev
 secondary, tertiary, complementary, warm/cool) and mixing light (drag red, green and blue lights together). In the explore corner, not the curriculum.
 Paint mixing uses the RYB colour cube (Gossett & Chen 2004) for hues, then white and black in OKLab, so blue + yellow is green
 (plain RGB averaging gives grey). Discovered colours are kept per child in `HS.data('colorlab')`. Test: `tests/test_colorlab.py`.
+
+## Voices are recorded automatically
+`.github/workflows/voices.yml` runs `tools/auto_voices.py` on GitHub after every push that changes content: every sentence
+without a clip is recorded with ElevenLabs (the voices, model and speed in `src/audio/voices.json`), saved to
+`src/audio/clips` + `manifest.json` (embedded by the next build) and to `assets/audio/` + `assets/audio/extra.json`, which the
+live site reads at start-up, so new voices work within minutes without a rebuild. Needs the repository secret
+`ELEVENLABS_API_KEY`; optional variables `ELEVEN_VOICE_AR`, `ELEVEN_VOICE_EN` (voice ids) and `VOICE_MAX_CHARS` (per run, default 80000).
+The voice maker page is still there to change the voice or re-record everything. Before publishing, `git pull --rebase` picks up the bot's clips.

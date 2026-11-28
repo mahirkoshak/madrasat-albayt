@@ -3010,6 +3010,9 @@ window.HS_PHRASES = {
 
   /* ---------- speech: recorded clip first, device voice as fallback ---------- */
   HS.AUDIO = window.HS_AUDIO || {};     // filled by the build: {"ar|نص": "data:audio/mpeg;base64,..."}
+  /* voices recorded after the last build (tools/auto_voices.py on GitHub): assets/audio/extra.json, read when the site is online */
+  if (/^https?:$/.test(location.protocol) && window.fetch)
+    fetch('assets/audio/extra.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(x => { for (const k in x) if (!HS.AUDIO[k]) HS.AUDIO[k] = x[k]; }).catch(() => {});
   const synth = window.speechSynthesis; let voices = [];
   function loadVoices() { try { voices = synth.getVoices() || []; } catch (e) { voices = []; } }
   if (synth) { loadVoices(); if ('onvoiceschanged' in synth) synth.onvoiceschanged = loadVoices; setTimeout(loadVoices, 800); setTimeout(loadVoices, 2500); }

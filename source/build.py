@@ -143,6 +143,9 @@ def main():
                         with open(dst, 'wb') as wf: wf.write(data)
                     audio[key] = 'assets/audio/' + fn
     audio_js = '<script>window.HS_AUDIO = ' + json.dumps(audio, ensure_ascii=False) + ';</script>'
+    # voices recorded on GitHub after this build go in assets/audio/extra.json (tools/auto_voices.py); this build has them all
+    os.makedirs(os.path.join(DIST, 'assets', 'audio'), exist_ok=True)
+    with open(os.path.join(DIST, 'assets', 'audio', 'extra.json'), 'w', encoding='utf-8') as wf: wf.write('{}')
 
     # ---- finished artwork (tools/art_process.py): only pictures whose files exist are offered to the site
     art, missing = {}, []
