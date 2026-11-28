@@ -112,5 +112,7 @@ window.CATALOG = [
   { id: 'dict', name: 'قاموسي', sub: 'إنجليزي وعربي · أكثر من ١١٠٠ كلمة', em: '📖', art: 'dict-cover',
     color: 'var(--t-purple)', app: 'dict' },
   { id: 'atlas', name: 'أطلس العالم', sub: 'القارات والدول والعواصم والأعلام والتضاريس', em: '🗺️', art: 'atlas-cover',
-    color: 'var(--t-blue)', app: 'atlas' }
+    color: 'var(--t-blue)', app: 'atlas' },
+  { id: 'colorlab', name: 'مختبر الألوان', sub: 'نخلط ألوان الرسم وألوان الضوء ونكتشف', em: '🎨', art: 'colorlab-cover',
+    color: 'var(--t-orange)', app: 'colorlab' }
 ];

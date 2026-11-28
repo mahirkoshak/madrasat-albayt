@@ -1165,7 +1165,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `kg-tree` | 🌳 | الشجرة | Tree |  | sheet: kg-3 | dict/data, kg/data, kg/thinking, units/_TEMPLATE, units/g3sciearth, units/g3scieco … |
 | `kg-u1f305` | 🌅 | الصباح / نصحو |  |  | sheet: kg-6 | dict/data, kg/data |
 | `kg-u1f307` | 🌇 | المساء |  |  | sheet: kg-6 | dict/data, kg/data |
-| `kg-u1f308` | 🌈 | يظهر قوس قزح |  |  | sheet: kg-4 | dict/app, dict/data, kg/data |
+| `kg-u1f308` | 🌈 | يظهر قوس قزح |  |  | sheet: kg-4 | colorlab/app, dict/app, dict/data, kg/data |
 | `kg-u1f30a` | 🌊 | تأتي موجة |  |  | sheet: kg-6 | atlas/app, atlas/data, dict/data, kg/data, units/g3sciearth, units/g3scieco … |
 | `kg-u1f327` | 🌧 | ينزل المطر |  |  | sheet: kg-4 | dict/data, kg/data, unit/labs, units/g5sciearth, units/g5scieco |
 | `kg-u1f330` | 🌰 | بذرة |  |  | sheet: kg-5 | dict/data, kg/data, units/g3scilife, units/g5scilife |
@@ -1423,9 +1423,9 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u26bd` | ⚽ | ممارسة الرياضة |  |  | sheet: sci-19 | dict/data, kg/data, unit/math, units/g4scicells, units/g4scihealth, units/g5math4 |
 | `sci-u26f0` | ⛰ | انزلاق أرضي |  |  | sheet: sci-05 | atlas/app, atlas/data, core/core, dict/data, unit/labs, units/g3sciearth … |
 | `sci-u26f0-2b07` | ⛰⬇ | الانزلاق الأرضي |  |  | sheet: sci-01 | core/core |
-| `sci-u2705` | ✅ | تبقى وتتكيّف |  |  | sheet: sci-09 | core/core, dict/app, dict/data, dict/spell, kg/thinking2, portal/i18n … |
+| `sci-u2705` | ✅ | تبقى وتتكيّف |  |  | sheet: sci-09 | colorlab/app, core/core, dict/app, dict/data, dict/spell, kg/thinking2 … |
 | `sci-u2705-274c` | ✅❌ | عادة صحية أم لا؟ |  |  | sheet: sci-20 | core/core, units/g4scihealth |
-| `sci-u2728` | ✨ | حبيباتها ناعمة جدًا |  |  | sheet: sci-06 | core/core, dict/data, kg/app.html, units/g3math5, units/g3sciearth, units/g3scieco |
+| `sci-u2728` | ✨ | حبيباتها ناعمة جدًا |  |  | sheet: sci-06 | colorlab/app, core/core, dict/data, kg/app.html, units/g3math5, units/g3sciearth … |
 | `sci-u2744` | ❄ | تبرد وتتصلّب |  |  | sheet: sci-06 | atlas/app, atlas/data, dict/data, units/g3sciearth, units/g4scieco, units/g5sciearth |
 | `sci-u2744-1f43b-200d-2744` | ❄🐻‍❄ | التندرا (المنطقة القطبية) |  |  | sheet: sci-07 |  |
 | `sci-u2764` | ❤ | أمراض القلب |  |  | sheet: sci-20 | dict/data, kg/data, unit/arcade, units/g4scianimals, units/g4scicells, units/g4scihealth … |
@@ -1702,7 +1702,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `bg-who` |  |  |  | bg who |  | portal/portal |
 | `coupon` | 🎟 |  |  | A cheerful paper ticket coupon in gold and orange with a star punched in it (no text) | 3d | core/core, core/sync, portal/i18n, portal/portal, portal/portal.css |
 | `gift-box` | 🎁 |  |  | A wrapped gift box in pink and gold with a big bow, slightly bouncing | 3d | core/core, portal/portal |
-| `goal-flag` | 🎯 |  |  | A small flag on a pole on top of a little hill, goal reached | 3d | atlas/app, core/core |
+| `goal-flag` | 🎯 |  |  | A small flag on a pole on top of a little hill, goal reached | 3d | atlas/app, colorlab/app, core/core |
 | `home-hero-koko` |  |  |  | home hero koko |  | portal/portal |
 | `home-hero-koko-en` |  |  |  | home hero koko en |  | portal/portal |
 | `icon-arrow-down` |  |  |  | A chunky rounded arrow pointing DOWN, on a soft blue rounded-square tile | sheet: icons-1 | core/core |
@@ -1735,5 +1735,5 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `icon-wave` |  |  |  | A single wavy line like a sound or water wave, blue | sheet: icons-2 | core/core |
 | `icon-wheel` |  |  |  | A colourful spinning prize wheel with six segments (pink, gold, blue, orange, purple, sand) and a pointer | sheet: icons-1 | core/core |
 | `logo-mark` |  |  |  | App icon symbol for a home learning site: a small cosy house whose roof is an open book, with a gold star above the chimney, inside a rounded square of cream | 2d | portal/portal |
-| `star` | ⭐ |  |  | A single plump golden star with a soft glow and a tiny shine, the currency of a kids game | 3d | atlas/app, atlas/app.css, atlas/data, atlas/map, core/core, core/stats … |
+| `star` | ⭐ |  |  | A single plump golden star with a soft glow and a tiny shine, the currency of a kids game | 3d | atlas/app, atlas/app.css, atlas/data, atlas/map, colorlab/app, colorlab/app.css … |
 | `star-burst` | 🌟 |  |  | A burst of several plump golden stars flying outward with sparkles | 3d | core/core |

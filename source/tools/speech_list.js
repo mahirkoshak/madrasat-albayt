@@ -21,7 +21,7 @@ for (const v of Object.values(PH)) for (const [lang, t] of Object.entries(v)) []
 add('ألف. أرنب. باء. بطة', 'ar'); add('ألف. أرنب', 'ar'); add('A is for Apple', 'en');   // parent-page voice tests
 
 // apps with a speakables() list
-const APP_NAMES = { kg: 'ألعاب الروضة', dict: 'قاموسي', atlas: 'أطلس العالم' };
+const APP_NAMES = { kg: 'ألعاب الروضة', dict: 'قاموسي', atlas: 'أطلس العالم', colorlab: 'مختبر الألوان' };
 for (const dir of fs.readdirSync(path.join(SRC, 'apps'))) {
   const f = path.join(SRC, 'apps', dir, 'data.js');
   if (!fs.existsSync(f)) continue;

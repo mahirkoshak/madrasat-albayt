@@ -67,3 +67,7 @@ To generate a single phase, filter the manifest by `phase`.
 - **Phase 14: 29 interface icons on two 4×4 sprite sheets** in `art-source/manifest-sheets.json` (`sheet-icons-1` with 16,
   `sheet-icons-2` with 13; the last 3 cells stay empty): arrows, play, check, plus, minus, ×, ÷, question mark and other
   small symbols. Same sheet rules as phases 7–11 (transparent, listed order, nothing touching). Commit `art: phase 14`.
+
+## Phase 15 (new)
+- **1 new cover** in `art-source/manifest-core.json` (filter `phase` = 15): `colorlab-cover` for «مختبر الألوان». Same style and
+  transparent background as the phase 12 covers. Until it exists the card shows 🎨.

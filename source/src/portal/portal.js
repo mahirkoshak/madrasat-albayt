@@ -373,7 +373,7 @@
       P.innerHTML = hero() + kidsRow() + today() + myGrade(me) + `
         <section class="p-sec" aria-label="صفوف أخرى"><div class="p-grid">
           <button type="button" class="p-card p-explore p-allgames" data-nav="games"><span class="p-tile" aria-hidden="true">🎮</span><span class="tx"><b>كل الألعاب</b><small>ألعاب كل الوحدات والصفوف في مكان واحد</small></span><span class="go">${I.fwd}</span></button>
-          <button type="button" class="p-card p-explore" data-nav="explore"><span class="p-tile" aria-hidden="true">🧭</span><span class="tx"><b>صفوف ومواد أخرى</b><small>كل الصفوف والمواد، وألعاب الروضة</small></span><span class="go">${I.fwd}</span></button></div></section>` + extras(dictCard(me) + atlasCard()) + foot;
+          <button type="button" class="p-card p-explore" data-nav="explore"><span class="p-tile" aria-hidden="true">🧭</span><span class="tx"><b>صفوف ومواد أخرى</b><small>كل الصفوف والمواد، وألعاب الروضة</small></span><span class="go">${I.fwd}</span></button></div></section>` + extras(dictCard(me) + atlasCard() + labCard()) + foot;
       return bindPicker(), giftPopup();
     }
     P.innerHTML = hero() + kidsRow() + (named ? `<button type="button" class="p-panel p-pickgrade" id="pPickGrade"><span aria-hidden="true">🎒</span><span><b>في أي صف أنت؟</b><small>اختر صفّك لتظهر لك مواده هنا</small></span><span class="go">${I.fwd}</span></button>` : '') + today() + `
@@ -522,6 +522,7 @@
     const lv = { kg: 'سهل', g1: 'سهل', g2: 'سهل', g3: 'سهل', g4: 'متوسط', g5: 'متوسط', g6: 'صعب' }[me.grade];
     return card(d, 'app-dict').replace('</small></span>', `</small>${lv ? `<small class="p-lv">مستواك المقترح: ${lv}</small>` : ''}</span>`);
   }
+  function labCard() { const d = CATALOG.find(x => x.app === 'colorlab'); return d && APPS.colorlab ? card(d, 'app-colorlab') : ''; }
   function atlasCard() { const d = CATALOG.find(x => x.app === 'atlas'); return d && APPS.atlas ? card(d, 'app-atlas') : ''; }
   /* ---------- #games: every game of every unit, grade and app on one page ----------
      filter by grade (the child's own grade first) or the explore corner; «لعبة مفاجئة» opens a random one from the filter.
@@ -552,6 +553,7 @@
     if (APPS.dict) { const d = CATALOG.find(x => x.app === 'dict'); ex.push({ name: d ? d.name : 'قاموسي', em: '📖', art: d && d.art, nav: 'app-dict', games: [
       { route: 'app-dict-practice', title: 'تدرّب على الكلمات', em: '🃏', sub: 'كلمات بالصورة والصوت', type: 'extra' },
       { route: 'app-dict-spell', title: 'تحدّي الإملاء', em: '✏️', sub: 'اسمع الكلمة واكتبها', type: 'extra' }] }); }
+    if (APPS.colorlab && APPS.colorlab.games) { const d = CATALOG.find(x => x.app === 'colorlab'); ex.push({ name: d ? d.name : 'مختبر الألوان', em: '🎨', art: d && d.art, nav: 'app-colorlab', games: APPS.colorlab.games() }); }
     if (ex.length) sets.push({ key: 'extra', name: 'ركن الاستكشاف', em: '🧭', groups: ex, extra: true });
     return sets;
   }

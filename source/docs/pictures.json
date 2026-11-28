@@ -13087,7 +13087,7 @@
 "draw": "A small flag on a pole on top of a little hill, goal reached",
 "style": "3d",
 "extra": "",
-"used": "atlas/app, core/core"
+"used": "atlas/app, colorlab/app, core/core"
 },
 {
 "id": "grade-g3",
@@ -13780,7 +13780,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: kg-4",
-"used": "dict/app, dict/data, kg/data"
+"used": "colorlab/app, dict/app, dict/data, kg/data"
 },
 {
 "id": "kg-u1f30a",
@@ -17586,7 +17586,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-09",
-"used": "core/core, dict/app, dict/data, dict/spell, kg/thinking2, portal/i18n …"
+"used": "colorlab/app, core/core, dict/app, dict/data, dict/spell, kg/thinking2 …"
 },
 {
 "id": "sci-u2705-274c",
@@ -17608,7 +17608,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-06",
-"used": "core/core, dict/data, kg/app.html, units/g3math5, units/g3sciearth, units/g3scieco"
+"used": "colorlab/app, core/core, dict/data, kg/app.html, units/g3math5, units/g3sciearth …"
 },
 {
 "id": "sci-u2744",
@@ -17652,7 +17652,7 @@
 "draw": "A single plump golden star with a soft glow and a tiny shine, the currency of a kids game",
 "style": "3d",
 "extra": "",
-"used": "atlas/app, atlas/app.css, atlas/data, atlas/map, core/core, core/stats …"
+"used": "atlas/app, atlas/app.css, atlas/data, atlas/map, colorlab/app, colorlab/app.css …"
 },
 {
 "id": "star-burst",

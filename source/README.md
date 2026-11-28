@@ -296,3 +296,9 @@ how many children are on it (a number). A parent can turn counting off for a dev
 - `@media (orientation:landscape) and (max-height:900px) and (min-width:820px)` blocks in the unit, KG and dictionary CSS slim a round so it fits an iPad in landscape (answers in two columns, maths labs side by side, the number pad beside its question).
 - `keepInView` in core.js: after a tap in a game, a round that fits the window is shown whole; a taller one starts again at its top when the next question replaces it.
 - `html.kb-open` while the on-screen keyboard is up: the game header steps aside and big pictures shrink.
+
+## Colour lab (مختبر الألوان)
+`src/apps/colorlab`: free mixing, predict-then-mix (4 stages), match the colour (21 targets), the colour wheel (primary,
+secondary, tertiary, complementary, warm/cool) and mixing light (drag red, green and blue lights together). In the explore corner, not the curriculum.
+Paint mixing uses the RYB colour cube (Gossett & Chen 2004) for hues, then white and black in OKLab, so blue + yellow is green
+(plain RGB averaging gives grey). Discovered colours are kept per child in `HS.data('colorlab')`. Test: `tests/test_colorlab.py`.
