@@ -1330,7 +1330,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u1f534` | 🔴 | الحصبة |  |  | sheet: sci-20 | core/core, dict/app, dict/data, kg/app.html, kg/data, unit/math … |
 | `sci-u1f535` | 🔵 | حبيباتها كبيرة |  |  | sheet: sci-06 | core/core, dict/data, kg/app.html, kg/data, unit/math, units/g3sciearth … |
 | `sci-u1f53a` | 🔺 | رتّب: الهرم ونبض القلب |  |  | sheet: sci-10 | dict/data, kg/app.html, kg/data, portal/portal, units/g4scieco, units/g4scihealth … |
-| `sci-u1f590` | 🖐 | الطفح الجلدي |  |  | sheet: sci-20 | dict/data, units/g4scihealth |
+| `sci-u1f590` | 🖐 | الطفح الجلدي |  |  | sheet: sci-20 | dict/data, units/g2math1, units/g4scihealth |
 | `sci-u1f5d1` | 🗑 | رمي النفايات في البحر |  |  | sheet: sci-14 | core/core, dict/data, kg/thinking, kg/thinking2, portal/portal, units/g3scieco … |
 | `sci-u1f5e3` | 🗣 | التهاب الحلق |  |  | sheet: sci-20 | dict/data, g1ar/app, units/g4scihealth |
 | `sci-u1f623` | 😣 | أعراض أخرى |  |  | sheet: sci-16 | dict/data, units/g4scihealth |

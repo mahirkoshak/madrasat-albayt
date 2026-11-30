@@ -44,6 +44,20 @@ window.CATALOG = [
     ]
   },
   {
+    id: 'g2', name: 'الصف الثاني', sub: 'ابتدائي · المنهج السعودي', em: '📒', art: 'grade-g2',
+    color: 'var(--t-blue)',
+    subjects: [
+      { id: 'math', name: 'الرياضيات', em: '➗', art: 'subject-math', desc: 'دروس بالنماذج، وألعاب نحسب فيها بأنفسنا',
+        color: 'var(--t-orange)',
+        units: [
+          { name: 'الفصل ١: القيمة المنزلية حتى ١٠٠ والأنماط', em: '🔟', color: 'var(--t-orange)', unit: 'g2math1' },
+          { name: 'الفصل ٢: طرائق الجمع', em: '➕', soon: true },
+          { name: 'الفصل ٣: طرائق الطرح', em: '➖', soon: true }
+        ] },
+      { name: 'لغتي', em: '📝', art: 'subject-arabic', soon: true }
+    ]
+  },
+  {
     id: 'g3', name: 'الصف الثالث', sub: 'ابتدائي · المنهج السعودي', em: '🧒', art: 'grade-g3',
     color: 'var(--t-orange)',
     subjects: [
