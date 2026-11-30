@@ -1353,6 +1353,93 @@ details.pp-row[open]>summary::after{transform:rotate(-135deg)}
 @media (orientation:landscape) and (max-height:900px) and (min-width:820px){#app-dict .sp-clue .em img.hs-pic{width:150px;height:150px}
 #app-dict .sp-clue{padding:8px 14px}}
 
+/* ===== app: g1ar (g1ar) ===== */
+#app-g1ar .g-wrap{ --g-ink: #3b2a6b; --g-pu: #7048c8; --g-pu2: #efe8ff; --g-or: #e8590c; --g-or2: #fff0e4; --g-no: #c92a2a;
+  max-width: 900px; margin: 0 auto; padding: 10px 14px 40px; color: var(--g-ink); font-family: "Noto Naskh Arabic", "Amiri", var(--font, serif); }
+#app-g1ar .g-wrap *{ touch-action: manipulation; }
+#app-g1ar :where(.g-wrap) button{ font: inherit; color: inherit; cursor: pointer; }
+#app-g1ar .g-head{ display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+#app-g1ar .g-head h1{ flex: 1; margin: 0; font-size: clamp(20px, 4vw, 28px); display: flex; align-items: center; gap: 10px; }
+#app-g1ar .g-ch{ display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--g-pu); color: #fff; font-size: 32px; }
+#app-g1ar .g-back,#app-g1ar .g-ear{ width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--g-pu2); font-size: 24px; }
+#app-g1ar .g-h2{ font-size: 20px; margin: 18px 0 8px; }
+#app-g1ar .g-intro,#app-g1ar .g-ask{ font-size: 20px; line-height: 1.9; margin: 4px 0 10px; }
+#app-g1ar .g-note{ font-size: 16px; opacity: .8; line-height: 1.8; }
+#app-g1ar .g-link{ border: 0; background: none; padding: 0; text-decoration: underline; color: var(--g-pu); }
+#app-g1ar .g-row{ display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px 0; }
+#app-g1ar .g-btn{ min-height: 56px; padding: 8px 20px; border-radius: 16px; border: 2px solid var(--g-pu); background: #fff; font-size: 19px; font-weight: 700; }
+#app-g1ar .g-btn.main{ background: var(--g-pu); color: #fff; }
+#app-g1ar .g-off{ opacity: .25; }
+#app-g1ar .g-family{ display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+#app-g1ar .g-mem{ border: 0; background: var(--g-or2); border-radius: 16px; padding: 8px 10px; min-width: 84px; display: grid; justify-items: center; }
+#app-g1ar .g-mem span{ font-size: 34px; }
+#app-g1ar .g-mem small{ font-size: 14px; }
+#app-g1ar .g-lets{ display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+#app-g1ar .g-let{ position: relative; overflow: hidden; border: 0; border-radius: 22px; background: var(--g-pu2); padding: 12px 8px 18px; display: grid; justify-items: center; }
+#app-g1ar .g-big{ font-size: 72px; line-height: 1.2; color: var(--g-pu); font-weight: 700; }
+#app-g1ar .g-let i{ position: absolute; inset: auto 0 0 0; height: 8px; background: linear-gradient(to left, var(--g-or) calc(var(--p) * 100%), transparent 0); }
+#app-g1ar .g-steps{ display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+#app-g1ar .g-step{ border: 0; border-radius: 20px; background: #fff; box-shadow: 0 2px 0 var(--g-pu2), 0 0 0 2px var(--g-pu2) inset; padding: 14px; display: grid; justify-items: center; gap: 4px; font-size: 19px; position: relative; }
+#app-g1ar .g-step .g-n{ position: absolute; top: 8px; right: 10px; font-size: 15px; opacity: .6; }
+#app-g1ar .g-step .g-e{ font-size: 40px; }
+#app-g1ar .g-hero{ display: flex; justify-content: center; margin: 6px 0; }
+#app-g1ar .g-giant{ width: 190px; height: 190px; border-radius: 40px; border: 0; background: var(--g-pu); color: #fff; font-size: 130px; line-height: 1; font-weight: 700; }
+#app-g1ar .g-forms{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#app-g1ar .g-form{ border: 0; border-radius: 18px; background: var(--g-pu2); padding: 8px 4px; display: grid; justify-items: center; gap: 2px; }
+#app-g1ar .g-f{ font-size: 52px; line-height: 1.3; color: var(--g-pu); font-weight: 700; }
+#app-g1ar .g-w{ font-size: 20px; }
+#app-g1ar .g-hl{ color: var(--g-or); }
+#app-g1ar .g-pic{ display: inline-grid; place-items: center; width: 64px; height: 64px; font-size: 44px; }
+#app-g1ar .g-pic img,#app-g1ar .g-pic svg{ width: 100%; height: 100%; object-fit: contain; }
+#app-g1ar .g-pic.big{ width: 170px; height: 170px; font-size: 120px; }
+#app-g1ar .g-sounds{ display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+#app-g1ar .g-snd{ border: 0; border-radius: 18px; background: var(--g-or2); font-size: 44px; font-weight: 700; min-height: 84px; display: grid; place-items: center; line-height: 1.3; }
+#app-g1ar .g-snd.long{ background: #ffe1c7; }
+#app-g1ar .g-snd small{ font-size: 13px; font-weight: 400; }
+#app-g1ar .g-prog{ display: flex; gap: 6px; justify-content: center; margin: 4px 0 10px; }
+#app-g1ar .g-prog i{ width: 22px; height: 10px; border-radius: 6px; background: var(--g-pu2); }
+#app-g1ar .g-prog i.on{ background: var(--g-pu); }
+#app-g1ar .g-prog i.now{ background: var(--g-or); }
+#app-g1ar .g-play{ width: 130px; height: 130px; border-radius: 50%; border: 0; background: var(--g-or); color: #fff; font-size: 60px; }
+#app-g1ar .g-opts{ display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 14px 0; }
+#app-g1ar .g-opt{ min-width: 110px; }
+#app-g1ar .g-opt.ok,#app-g1ar .g-tile.ok{ outline: 5px solid var(--g-pu); background: var(--g-pu2); }
+#app-g1ar .g-opt.no,#app-g1ar .g-tile.no{ outline: 4px solid var(--g-no); opacity: .45; }
+#app-g1ar .g-card{ display: grid; justify-items: center; gap: 6px; margin: 0 auto; border: 0; background: #fff; border-radius: 26px; padding: 10px 24px; box-shadow: 0 0 0 3px var(--g-pu2) inset; }
+#app-g1ar .g-word{ font-size: 44px; font-weight: 700; }
+#app-g1ar .g-sent{ font-size: 30px; line-height: 1.8; }
+#app-g1ar .g-hole{ display: inline-block; min-width: 70px; border-bottom: 4px dashed var(--g-or); color: var(--g-or); text-align: center; }
+#app-g1ar .g-hole.ok{ border-color: var(--g-pu); color: var(--g-pu); }
+#app-g1ar .g-pos{ border: 0; border-radius: 18px; background: var(--g-or2); font-size: 22px; font-weight: 700; min-height: 96px; padding: 8px 14px; display: grid; justify-items: center; gap: 6px; }
+#app-g1ar .g-bar{ display: flex; gap: 4px; direction: rtl; }
+#app-g1ar .g-bar i{ width: 26px; height: 16px; border-radius: 5px; background: #fff; border: 2px solid var(--g-or); }
+#app-g1ar .g-bar.p1 i:nth-child(1),#app-g1ar .g-bar.p2 i:nth-child(2),#app-g1ar .g-bar.p3 i:nth-child(3){ background: var(--g-or); }
+#app-g1ar .g-wd{ border: 0; border-radius: 18px; background: var(--g-pu2); font-size: 34px; font-weight: 700; min-height: 84px; padding: 4px 26px; }
+#app-g1ar .g-text{ background: #fff; border-radius: 22px; padding: 14px 18px; box-shadow: 0 0 0 3px var(--g-pu2) inset; font-size: clamp(24px, 4.2vw, 32px); line-height: 2.1; }
+#app-g1ar .g-text p{ margin: 0; }
+#app-g1ar .g-by{ font-size: .75em; opacity: .7; }
+#app-g1ar .g-tw{ border: 0; background: none; padding: 0 2px; border-radius: 8px; }
+#app-g1ar .g-tw:active,#app-g1ar .g-tw:focus-visible{ background: var(--g-or2); }
+#app-g1ar .g-pad{ position: relative; width: min(100%, 600px); aspect-ratio: 600 / 420; margin: 0 auto; background: #fffaf4; border-radius: 24px; box-shadow: 0 0 0 3px var(--g-or2) inset; }
+#app-g1ar .g-pad canvas{ position: absolute; inset: 0; width: 100%; height: 100%; }
+#app-g1ar #gInk{ touch-action: none; }
+#app-g1ar .g-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#app-g1ar .g-tile{ border: 0; border-radius: 18px; background: #fff; box-shadow: 0 0 0 2px var(--g-pu2) inset; padding: 8px; display: grid; justify-items: center; font-size: 18px; }
+#app-g1ar .g-tile .g-pic{ width: 80px; height: 80px; font-size: 56px; }
+#app-g1ar .g-slots{ display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
+#app-g1ar .g-slot{ width: 70px; height: 80px; border-radius: 14px; border: 3px dashed var(--g-pu); display: grid; place-items: center; font-size: 44px; font-weight: 700; }
+#app-g1ar .g-slot.on{ border-style: solid; background: var(--g-pu2); }
+#app-g1ar .g-made{ text-align: center; min-height: 60px; color: var(--g-pu); }
+#app-g1ar .g-end{ text-align: center; padding: 20px 0; }
+#app-g1ar .g-end h2{ font-size: 34px; margin: 6px 0; }
+#app-g1ar .g-stars{ font-size: 52px; }
+@media (max-width: 560px){#app-g1ar .g-sounds{ grid-template-columns: repeat(3, 1fr); }
+#app-g1ar .g-forms{ grid-template-columns: repeat(2, 1fr); }
+#app-g1ar .g-pic.big{ width: 130px; height: 130px; font-size: 90px; }}
+@media (orientation: landscape) and (max-height: 820px){#app-g1ar .g-pic.big{ width: 120px; height: 120px; font-size: 84px; }
+#app-g1ar .g-giant{ width: 150px; height: 150px; font-size: 100px; }
+#app-g1ar .g-word{ font-size: 36px; }}
+
 /* ===== app: kg (kg) ===== */
 #app-kg{--ink:var(--t-ink);--bg:var(--t-page);--pink:var(--t-pink);--sky:var(--t-blue);--sun:var(--t-gold);--mint:var(--t-green-btn);--grape:var(--t-purple);--orange:var(--t-orange);--shadow:var(--t-raise)}
 #app-kg *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -2379,6 +2466,12 @@ details.pp-row[open]>summary::after{transform:rotate(-135deg)}
 <div class="screen" id="scr-dict" dir="rtl" lang="ar"><div id="app-dict">
 <span id="dStars" hidden></span>
 <main class="d-wrap" id="dMain" dir="rtl"></main>
+
+</div></div>
+
+<!-- ===== app: g1ar ===== -->
+<div class="screen" id="scr-g1ar" dir="rtl" lang="ar"><div id="app-g1ar">
+<main class="g-wrap" id="gMain" dir="rtl"></main>
 
 </div></div>
 
@@ -10503,6 +10596,393 @@ HS.picify(ROOT, ["dict", "kg", "sci"]);
 
 })();
 </script>
+<script>/* ===== data: g1ar ===== */
+/* لغتي – الصف الأول – الجزء الأول. Unit 1 «أسرتي» (letters م ب ل د ن ر), from the 1448 textbook (pages 101–156).
+   Each letter: its forms, the six sounds (short and long vowels), picture words with the letter's place in the word,
+   the lesson's text about Fawwaz and Noura's family, and the lesson's language pattern (أحاكي).
+   Words: the book's own («أقرأ الكلمات» and «إنجازاتي») plus a few common picture words for the same letter.
+   pos: 1 = first, 2 = middle, 3 = last. pic: a drawing id when the site has one, em: the fallback. */
+APPDATA.g1ar = (() => {
+  const W = (w, pos, em, pic) => ({ w, pos, em, pic });
+  const U1 = {
+    id: 'u1', name: 'أُسْرَتي', em: '👨‍👩‍👧‍👦', pages: '١٠١–١٥٦',
+    intro: 'نَتَعَرَّفُ أُسْرَةَ فَوّازٍ وَنَوْرَةَ، وَنَتَعَلَّمُ سِتَّةَ حُروفٍ: م، ب، ل، د، ن، ر.',
+    family: [['👴', 'الْجَدُّ مِشْعَلٌ'], ['👵', 'الْجَدَّةُ فاطِمَةُ'], ['👨', 'الْأَبُ سَعْدٌ'], ['👩', 'الْأُمُّ مَرْيَمُ'], ['👦', 'فَوّازٌ'], ['👧', 'نَوْرَةُ'], ['🧒', 'ياسِرٌ']],
+    letters: [
+      { id: 'm', ch: 'م', join: true, name: 'مِيم', words: [W('مَسْجِد', 1, '🕌', 'dict-mosque'), W('مَوْز', 1, '🍌', 'dict-banana'), W('مِظَلَّة', 1, '☂️', 'dict-umbrella'), W('فاطِمَة', 2, '👵'), W('عَلَم', 3, '🚩', 'goal-flag'), W('أَقْلام', 3, '✏️', 'dict-pen')],
+        text: { by: 'فَوّازٌ', t: 'أَنا أُحِبُّ أُسْرَتي: جَدّي مِشْعَلٌ وَجَدَّتي فاطِمَةُ، أَبي سَعْدٌ وَأُمّي مَرْيَمُ، أُخْتي نَوْرَةُ وَأَخي ياسِرٌ.' },
+        pattern: { name: 'هٰذا وَهٰذِهِ', how: 'نَقولُ «هٰذا» لِلْوَلَدِ، وَ«هٰذِهِ» لِلْبِنْتِ.', o: ['هٰذا', 'هٰذِهِ'],
+          items: [['👦', '___ أَخي ياسِرٌ.', 0], ['👧', '___ أُخْتي نَوْرَةُ.', 1], ['👴', '___ جَدّي مِشْعَلٌ.', 0], ['👵', '___ جَدَّتي فاطِمَةُ.', 1], ['👨', '___ أَبي سَعْدٌ.', 0], ['👩', '___ أُمّي مَرْيَمُ.', 1]] } },
+      { id: 'b', ch: 'ب', join: true, name: 'باء', words: [W('بَحْر', 1, '🌊', 'dict-sea'), W('بَيْت', 1, '🏠', 'dict-house'), W('بَيْض', 1, '🥚', 'dict-egg'), W('مَكْتَبَة', 2, '📚', 'dict-library'), W('جَبَل', 2, '⛰️', 'dict-mountain'), W('كِتاب', 3, '📖', 'dict-book')],
+        text: { by: 'فَوّازٌ', t: 'في بَيْتِنا مَكْتَبَةٌ فيها كُتُبٌ وَحاسوبٌ. أُخْتي نَوْرَةُ تُرَتِّبُ الْكُتُبَ، وَأَنا أُلَوِّنُ عَلَمَ بِلادي.' },
+        pattern: { name: 'أَنا', how: 'نَقولُ «أَنا» عِنْدَما نَتَكَلَّمُ عَنْ أَنْفُسِنا.', o: ['أَنا', 'هُوَ'],
+          items: [['🧒', 'يَقولُ ياسِرٌ: ___ ياسِرٌ.', 0], ['👦', 'نَتَكَلَّمُ عَنْ فَوّازٍ: ___ يُلَوِّنُ الْعَلَمَ.', 1], ['👦', 'يَقولُ فَوّازٌ: ___ أُلَوِّنُ الْعَلَمَ.', 0], ['🧒', 'نَتَكَلَّمُ عَنْ ياسِرٍ: ___ يَقْرَأُ كِتابًا.', 1]] } },
+      { id: 'l', ch: 'ل', join: true, name: 'لام', words: [W('لَيْمون', 1, '🍋', 'dict-lemon'), W('لُعْبَة', 1, '🧸', 'dict-toy'), W('نَحْلَة', 2, '🐝', 'dict-bee'), W('جَمَل', 3, '🐪', 'dict-camel'), W('فيل', 3, '🐘', 'dict-elephant'), W('بُرْتُقال', 3, '🍊', 'dict-orange')],
+        text: { by: '', t: 'جَلَسَتِ الْأُسْرَةُ حَوْلَ الْمائِدَةِ، فَسَأَلَ الْأَبُ: لِماذا تَأَخَّرَ ياسِرٌ؟ قالَتْ نَوْرَةُ: هُوَ يَغْسِلُ يَدَيْهِ. قالَ الْأَبُ: غَسْلُ الْيَدَيْنِ ضَرورِيٌّ قَبْلَ الْأَكْلِ وَبَعْدَهُ.' },
+        pattern: { name: 'هُوَ وَهِيَ', how: 'نَقولُ «هُوَ» لِلْوَلَدِ، وَ«هِيَ» لِلْبِنْتِ.', o: ['هُوَ', 'هِيَ'],
+          items: [['🧒', '___ يَغْسِلُ يَدَيْهِ.', 0], ['👧', '___ تَغْسِلُ يَدَيْها.', 1], ['👨', '___ يَقْرَأُ الْجَريدَةَ.', 0], ['👩', '___ تَسْقي الْوَرْدَ.', 1], ['👦', '___ يَلْعَبُ بِالْكُرَةِ.', 0], ['👵', '___ تُحِبُّ أَحْفادَها.', 1]] } },
+      { id: 'd', ch: 'د', join: false, name: 'دال', words: [W('دُبّ', 1, '🐻', 'dict-bear'), W('دُمْيَة', 1, '🪆', 'dict-doll'), W('دَرّاجَة', 1, '🚲', 'dict-bike'), W('حَديقَة', 2, '🌳', 'dict-garden'), W('مَدينَة', 2, '🏙️', 'dict-city'), W('أَسَد', 3, '🦁', 'dict-lion'), W('وَرْد', 3, '🌹', 'dict-flower')],
+        text: { by: 'فَوّازٌ', t: 'أُمّي تَسْقي وَرْدَ الْحَديقَةِ، وَأَبي يَقْرَأُ الْجَريدَةَ، وَأَخي يَرْكَبُ الدَّرّاجَةَ، وَأُخْتي تَحْمِلُ دُمْيَتَها، وَأَنا أَلْعَبُ مَعَ صَديقي خالِدٍ.' },
+        pattern: { name: 'أَنْتَ وَأَنْتِ', how: 'نَقولُ لِلْوَلَدِ «أَنْتَ»، وَلِلْبِنْتِ «أَنْتِ».', o: ['أَنْتَ', 'أَنْتِ'],
+          items: [['👦', '___ وَلَدٌ نَظيفٌ.', 0], ['👧', '___ بِنْتٌ نَظيفَةٌ.', 1], ['🧒', '___ وَلَدٌ مُجْتَهِدٌ.', 0], ['👧', '___ بِنْتٌ مُهَذَّبَةٌ.', 1], ['👦', '___ صَديقٌ مُخْلِصٌ.', 0]] } },
+      { id: 'n', ch: 'ن', join: true, name: 'نون', words: [W('نَمِر', 1, '🐯', 'dict-tiger'), W('نُقود', 1, '💰', 'dict-money'), W('نَحْلَة', 1, '🐝', 'dict-bee'), W('عِنَب', 2, '🍇', 'dict-grapes'), W('مِنْشار', 2, '🪚'), W('ميزان', 3, '⚖️'), W('فِنْجان', 3, '☕', 'dict-cup')],
+        text: { by: 'نَوْرَةُ', t: 'نَحْنُ نُساعِدُ أُمّي في نَظافَةِ الْمَنْزِلِ، وَكُلُّنا نُحِبُّ التَّعاوُنَ وَالنِّظامَ: أَنا أُنَظِّفُ نافِذَةَ الْغُرْفَةِ، وَأُمّي تَكْنُسُ، وَفَوّازٌ يُنَسِّقُ الزُّهورَ.' },
+        pattern: { name: 'أَنا وَنَحْنُ', how: 'نَقولُ «أَنا» لِواحِدٍ، وَ«نَحْنُ» لِأَكْثَرَ مِنْ واحِدٍ.', o: ['أَنا', 'نَحْنُ'],
+          items: [['🙋‍♀️', '___ أُساعِدُ أُمّي.', 0], ['👨‍👩‍👧‍👦', '___ نُحِبُّ التَّعاوُنَ.', 1], ['🙋‍♀️', '___ أُنَظِّفُ النّافِذَةَ.', 0], ['👨‍👩‍👧‍👦', '___ نُرَتِّبُ الْبَيْتَ.', 1], ['🙋‍♂️', '___ أَسْقي الزُّهورَ.', 0]] } },
+      { id: 'r', ch: 'ر', join: false, name: 'راء', words: [W('رُمّان', 1, '🍎', 'dict-pomegranate'), W('رِحْلَة', 1, '🧳', 'dict-trip'), W('قِرْد', 2, '🐒', 'dict-monkey'), W('بُرْج', 2, '🗼', 'dict-tower'), W('قِطار', 3, '🚂', 'dict-train'), W('حَجَر', 3, '🪨', 'dict-stone'), W('نَمِر', 3, '🐯', 'dict-tiger')],
+        text: { by: 'نَوْرَةُ', t: 'زارَنا جَدّي، فَخَرَجْنا لِاسْتِقْبالِهِ: فَوّازٌ رَحَّبَ بِهِ وَقَبَّلَ رَأْسَهُ، وَياسِرٌ قَدَّمَ لَهُ التَّمْرَ، وَأُمّي حَضَّرَتْ لَهُ الْقَهْوَةَ. أَنا فَرِحَةٌ بِقُدومِ جَدّي.' },
+        pattern: { name: 'أُكْمِلُ الْحَرْفَ النّاقِصَ', how: 'نَسْمَعُ الْكَلِمَةَ، ثُمَّ نَخْتارُ الْحَرْفَ النّاقِصَ.', fill: true,
+          items: [['🍎', 'رُمّان', 0, 'dict-pomegranate'], ['❄️', 'بَرْد', 1, 'dict-cold'], ['🐯', 'نَمِر', 2, 'dict-tiger'], ['🧔', 'نادِر', 3, 'dict-man']] } }
+    ],
+    /* التقويم: what the unit checks at the end (book pages 154–156) */
+    review: {
+      first: [['مَسْجِد', '🕌', 'dict-mosque', 'm'], ['لَيْمون', '🍋', 'dict-lemon', 'l'], ['نور', '💡', 'dict-light', 'n'], ['ريم', '🦌', 'dict-deer', 'r'], ['بَدْر', '🌕', 'dict-moon', 'b'], ['دُبّ', '🐻', 'dict-bear', 'd'], ['مَوْز', '🍌', 'dict-banana', 'm'], ['بَيْت', '🏠', 'dict-house', 'b'], ['نَمِر', '🐯', 'dict-tiger', 'n'], ['رُمّان', '🍎', 'dict-pomegranate', 'r'], ['لُعْبَة', '🧸', 'dict-toy', 'l'], ['دُمْيَة', '🪆', 'dict-doll', 'd']],
+      build: [['نمر', '🐯', 'dict-tiger'], ['دب', '🐻', 'dict-bear'], ['برد', '❄️', 'dict-cold'], ['رمل', '🏖️', 'dict-sand'], ['لبن', '🥛', 'dict-milk'], ['بدر', '🌕', 'dict-moon']]
+    }
+  };
+  const V = [['َ', 'فَتْحَة'], ['ُ', 'ضَمَّة'], ['ِ', 'كَسْرَة'], ['ا', 'مَدّ بِالْأَلِف'], ['و', 'مَدّ بِالْواو'], ['ي', 'مَدّ بِالْياء']];
+  /** the six sounds of a letter: مَ مُ مِ ما مو مي */
+  const sounds = ch => V.map(([v, n], i) => ({ s: ch + v, long: i > 2, name: n }));
+  const SAY = {
+    hello: 'هَيّا نَتَعَلَّمُ الْحُروفَ مَعَ أُسْرَةِ فَوّازٍ وَنَوْرَةَ.',
+    know: 'هٰذا الْحَرْفُ لَهُ أَشْكالٌ: في أَوَّلِ الْكَلِمَةِ، وَفي وَسَطِها، وَفي آخِرِها.',
+    hear: 'اِسْمَعِ الصَّوْتَ، ثُمَّ اخْتَرْهُ.', where: 'أَيْنَ الْحَرْفُ في الْكَلِمَةِ؟ في أَوَّلِها، أَمْ في وَسَطِها، أَمْ في آخِرِها؟',
+    read: 'اِسْتَمِعْ إِلى النَّصِّ، وَالْمِسْ أَيَّ كَلِمَةٍ لِتَسْمَعَها.', write: 'اُكْتُبِ الْحَرْفَ بِإِصْبَعِكَ فَوْقَ الْخَطِّ الْمُنَقَّطِ.',
+    first: 'بِأَيِّ حَرْفٍ تَبْدَأُ الْكَلِمَةُ؟', build: 'رَكِّبِ الْكَلِمَةَ مِنَ الْحُروفِ.',
+    good: 'أَحْسَنْتَ!', again: 'حاوِلْ مَرَّةً أُخْرى.', short: 'صَوْتٌ قَصيرٌ', long: 'صَوْتٌ طَويلٌ',
+    p1: 'في أَوَّلِ الْكَلِمَةِ', p2: 'في وَسَطِ الْكَلِمَةِ', p3: 'في آخِرِ الْكَلِمَةِ'
+  };
+  return {
+    units: [U1], sounds, SAY,
+    speakables() {
+      const out = [];
+      Object.values(SAY).forEach(t => out.push([t, 'ar']));
+      for (const u of [U1]) {
+        out.push([u.intro, 'ar']); u.family.forEach(([, n]) => out.push([n, 'ar']));
+        for (const L of u.letters) {
+          sounds(L.ch).forEach(s => out.push([s.s, 'ar']));
+          L.words.forEach(w => out.push([w.w, 'ar']));
+          out.push([L.text.t, 'ar']); L.text.t.split(/\s+/).forEach(w => out.push([w.replace(/[.،:؟!]/g, ''), 'ar']));
+          out.push([L.pattern.how, 'ar']);
+          L.pattern.items.forEach(it => out.push([L.pattern.fill ? it[1] : it[1].replace('___', L.pattern.o[it[2]]), 'ar']));
+        }
+        u.review.first.forEach(r => out.push([r[0], 'ar']));
+      }
+      return out;
+    }
+  };
+})();
+
+</script>
+<script>/* ===== app: g1ar ===== */
+(function () {
+const ROOT = document.getElementById("app-g1ar");
+/* ============================================================
+   لغتي – الصف الأول (Grade 1 Arabic), audio first: a child who cannot read yet can do every page by listening and tapping.
+   Follows the textbook's lesson steps for each letter, in the book's order (م ب ل د ن ر):
+     know  – the letter and its shapes (أول / وسط / آخر / منفصل), tap to hear its sounds
+     hear  – short and long sounds (مَ مُ مِ / ما مو مي): hear one, pick it
+     where – picture words: is the letter at the start, middle or end?
+     read  – the lesson's family text, every word tappable, the letter coloured
+     write – trace the letter with a finger over a dotted outline
+     pattern – the lesson's language pattern (هذا/هذه، أنا، هو/هي، أنتَ/أنتِ، أنا/نحن، الحرف الناقص)
+     find  – إنجازاتي: which pictures have the letter in their name?
+   Unit review (التقويم): the first letter of a picture word, and build a word from its letters.
+   Routes: app-g1ar · app-g1ar-<letter> · app-g1ar-<letter>-<step> · app-g1ar-review-first · app-g1ar-review-build
+   ============================================================ */
+const D0 = APPDATA.g1ar;
+const U = D0.units[0];
+const SAY = D0.SAY;
+const $ = id => document.getElementById(id);
+const esc = HS.esc;
+const ar = n => HS.toAr(n);
+const M = () => $('gMain');
+const NS = 'g1ar';
+const R = sub => 'app-g1ar' + (sub ? '-' + sub : '');
+const D = () => { const d = HS.data(NS); d.done = d.done || {}; return d; };
+const LET = Object.fromEntries(U.letters.map(L => [L.id, L]));
+const STEPS = [
+  ['know', 'أَتَعَرَّفُ الْحَرْفَ', '👀'], ['hear', 'أَسْمَعُ وَأَخْتارُ', '👂'], ['where', 'أَيْنَ الْحَرْفُ؟', '🔎'],
+  ['read', 'أَقْرَأُ مَعَ الْأُسْرَةِ', '📖'], ['write', 'أَكْتُبُ الْحَرْفَ', '✍️'], ['pattern', 'أُحاكي', '🗣️'], ['find', 'إِنْجازاتي', '🏅']];
+const STEP = Object.fromEntries(STEPS.map(s => [s[0], s]));
+const say = (...t) => HS.speak(t.filter(Boolean).map(x => [x, 'ar']));
+const bare = s => s.replace(/[ً-ْٰ]/g, '').replace(/[أإآ]/g, 'ا');
+/** a letter's four shapes; د and ر do not join the letter after them */
+const forms = L => L.join ? [['أَوَّل', L.ch + 'ـ'], ['وَسَط', 'ـ' + L.ch + 'ـ'], ['آخِر', 'ـ' + L.ch], ['مُنْفَصِل', L.ch]]
+  : [['أَوَّل', L.ch], ['وَسَط', 'ـ' + L.ch], ['آخِر', 'ـ' + L.ch], ['مُنْفَصِل', L.ch]];
+/** colour every copy of the letter (with its marks) inside a word */
+const mark = (w, ch) => esc(w).replace(new RegExp(ch + '[ً-ْٰ]*', 'g'), m => `<b class="g-hl">${m}</b>`);
+const pic = (o, big) => `<span class="g-pic${big ? ' big' : ''}" aria-hidden="true">${HS.art(o.pic, { fb: o.em, small: !big })}</span>`;
+const stars = n => '⭐'.repeat(n) + '<span class="g-off">' + '⭐'.repeat(3 - n) + '</span>';
+const back = to => `<button class="g-back" data-go="${to}" aria-label="رجوع">→</button>`;
+const head = (title, to, L) => `<header class="g-head">${back(to)}<h1>${L ? `<span class="g-ch">${L.ch}</span>` : ''}${title}</h1><button class="g-ear" data-again aria-label="اسمع التعليمات">🔊</button></header>`;
+let G = null;           // the activity being played
+let again = null;       // what the 🔊 button repeats
+
+function finish(key, score, of) {
+  const n = score >= of ? 3 : score >= Math.ceil(of * 0.6) ? 2 : 1;
+  const d = D(); if ((d.done[key] || 0) < n) d.done[key] = n;
+  HS.addStars(n); HS.markPractice(); HS.save(); HS.fx('win'); if (n === 3) HS.party();
+  const [l] = key.split('-'), L = LET[l], i = STEPS.findIndex(s => s[0] === key.split('-')[1]), nx = STEPS[i + 1];
+  M().innerHTML = `<section class="g-end">${HS.kidCheer()}<div class="g-stars">${stars(n)}</div><h2>${SAY.good}</h2>
+    <p>${ar(score)} مِنْ ${ar(of)}</p><div class="g-row">
+    <button class="g-btn" data-go="${key}">🔁 مَرَّةً أُخْرى</button>
+    ${L && nx ? `<button class="g-btn main" data-go="${l}-${nx[0]}">${nx[2]} ${nx[1]}</button>` : ''}
+    <button class="g-btn" data-go="${L ? l : ''}">${L ? 'دُروسُ الْحَرْفِ ' + L.ch : 'الْوَحْدَةُ'}</button></div></section>`;
+  say(SAY.good);
+}
+
+/* ---------- pages ---------- */
+function home() {
+  const d = D();
+  const card = L => { const n = STEPS.filter(s => d.done[L.id + '-' + s[0]]).length;
+    return `<button class="g-let" data-go="${L.id}"><span class="g-big">${L.ch}</span><small>${ar(n)} / ${ar(STEPS.length)}</small><i style="--p:${n / STEPS.length}"></i></button>`; };
+  M().innerHTML = `<header class="g-head"><button class="g-back" data-nav="s-g1-ar" aria-label="رجوع">→</button><h1>${U.em} الْوَحْدَةُ ١: ${U.name}</h1><button class="g-ear" data-again aria-label="اسمع">🔊</button></header>
+    <p class="g-intro">${U.intro}</p>
+    <div class="g-family">${U.family.map(([e, n]) => `<button class="g-mem" data-say="${esc(n)}"><span>${e}</span><small>${n}</small></button>`).join('')}</div>
+    <h2 class="g-h2">حُروفُ الْوَحْدَةِ</h2><div class="g-lets">${U.letters.map(card).join('')}</div>
+    <h2 class="g-h2">التَّقْويمُ</h2><div class="g-row">
+      <button class="g-btn main" data-go="review-first">🔤 بِأَيِّ حَرْفٍ تَبْدَأُ؟ ${d.done['review-first'] ? stars(d.done['review-first']) : ''}</button>
+      <button class="g-btn main" data-go="review-build">🧩 أُرَكِّبُ الْكَلِمَةَ ${d.done['review-build'] ? stars(d.done['review-build']) : ''}</button></div>
+    <p class="g-note">📘 مِنْ كِتابِ لُغَتي لِلصَّفِّ الْأَوَّلِ، الْفَصْلُ الدِّراسِيُّ الْأَوَّلُ (الصَّفَحاتُ ${U.pages}). قَبْلَ الْحُروفِ: أَلْعابُ الِاسْتِعْدادِ في <button class="g-link" data-nav="app-kg">أَلْعابِ الرَّوْضَةِ</button>.</p>`;
+  again = () => say(SAY.hello, U.intro); again();
+}
+function letterPage(L) {
+  const d = D();
+  M().innerHTML = head('حَرْفُ ' + L.name, '', L) + `<div class="g-steps">${STEPS.map(([k, t, e], i) => `<button class="g-step" data-go="${L.id}-${k}">
+      <span class="g-n">${ar(i + 1)}</span><span class="g-e">${e}</span><b>${t}</b>${d.done[L.id + '-' + k] ? `<span class="g-st">${stars(d.done[L.id + '-' + k])}</span>` : ''}</button>`).join('')}</div>`;
+  again = () => say('حَرْفُ ' + L.name); again();
+}
+
+function know(L) {
+  const s = D0.sounds(L.ch);
+  M().innerHTML = head(STEP.know[1], L.id, L) + `<div class="g-hero"><button class="g-giant" data-say="${esc(s.map(x => x.s).join('، '))}">${L.ch}</button></div>
+    <h2 class="g-h2">أَشْكالُ الْحَرْفِ</h2><div class="g-forms">${forms(L).map(([n, f], i) => { const w = L.words.find(x => x.pos === Math.min(i + 1, 3)) || L.words[0];
+      return `<button class="g-form" data-say="${esc(w.w)}"><span class="g-f">${f}</span><small>${n}</small>${pic(w)}<span class="g-w">${mark(w.w, L.ch)}</span></button>`; }).join('')}</div>
+    <h2 class="g-h2">أَصْواتُ الْحَرْفِ</h2><div class="g-sounds">${s.map(x => `<button class="g-snd ${x.long ? 'long' : ''}" data-say="${esc(x.s)}">${x.s}<small>${x.long ? 'طَويل' : 'قَصير'}</small></button>`).join('')}</div>
+    <div class="g-row"><button class="g-btn main" data-done="know">✅ عَرَفْتُ الْحَرْفَ</button></div>`;
+  again = () => say(SAY.know); again();
+}
+
+/* hear: 6 rounds, a sound is played, three cards to pick from */
+function hear(L) {
+  const all = D0.sounds(L.ch);
+  G = { k: 'hear', L, i: 0, ok: 0, qs: HS.shuffle(all), all };
+  hearQ();
+}
+function hearQ() {
+  const q = G.qs[G.i], opts = HS.shuffle([q, ...HS.shuffle(G.all.filter(x => x !== q)).slice(0, 2)]);
+  G.ans = q.s; G.tries = 0;
+  M().innerHTML = head(STEP.hear[1], G.L.id, G.L) + prog() + `<div class="g-hero"><button class="g-play" data-play aria-label="اسمع الصوت">🔊</button></div>
+    <div class="g-opts">${opts.map(o => `<button class="g-opt g-snd" data-pick="${esc(o.s)}">${o.s}</button>`).join('')}</div>`;
+  again = () => say(G.ans); say(G.i ? null : SAY.hear, G.ans);
+}
+const prog = () => `<div class="g-prog" aria-label="السؤال ${ar(G.i + 1)} من ${ar(G.qs.length)}">${G.qs.map((_, i) => `<i class="${i < G.i ? 'on' : i === G.i ? 'now' : ''}"></i>`).join('')}</div>`;
+
+/* where: is the letter first, middle or last? */
+function where(L) { G = { k: 'where', L, i: 0, ok: 0, qs: HS.shuffle(L.words) }; whereQ(); }
+function whereQ() {
+  const w = G.qs[G.i]; G.ans = String(w.pos); G.tries = 0;
+  M().innerHTML = head(STEP.where[1], G.L.id, G.L) + prog() + `<button class="g-card" data-say="${esc(w.w)}">${pic(w, true)}<span class="g-word">${esc(w.w)}</span></button>
+    <div class="g-opts three">${[['1', SAY.p1, 'أَوَّل'], ['2', SAY.p2, 'وَسَط'], ['3', SAY.p3, 'آخِر']].map(([v, t, n]) => `<button class="g-opt g-pos" data-pick="${v}" data-say2="${esc(t)}"><span class="g-bar p${v}"><i></i><i></i><i></i></span>${n}</button>`).join('')}</div>`;
+  again = () => say(SAY.where, w.w); G.i ? say(w.w) : again();
+}
+
+/* read: the lesson's text */
+function read(L) {
+  const words = L.text.t.split(/\s+/);
+  M().innerHTML = head(STEP.read[1], L.id, L) + `<div class="g-text" dir="rtl">${L.text.by ? `<p class="g-by">يَقولُ ${L.text.by}:</p>` : ''}
+    <p>${words.map(w => `<button class="g-tw" data-say="${esc(w.replace(/[.،:؟!]/g, ''))}">${mark(w, L.ch)}</button>`).join(' ')}</p></div>
+    <div class="g-row"><button class="g-btn" data-say="${esc(L.text.t)}">🔊 اسْمَعِ النَّصَّ كُلَّهُ</button><button class="g-btn main" data-done="read">✅ قَرَأْتُ</button></div>
+    <p class="g-note">الْحَرْفُ ${L.ch} مُلَوَّنٌ في الْكَلِماتِ. الْمِسْ كَلِمَةً لِتَسْمَعَها.</p>`;
+  again = () => say(SAY.read); say(SAY.read, L.text.t);
+}
+
+/* write: trace over a dotted letter; checked by how much of the letter the finger covered */
+function write(L) {
+  G = { k: 'write', L, rounds: [L.ch, ...forms(L).slice(0, 3).map(f => f[1])].filter((x, i, a) => a.indexOf(x) === i), i: 0, ok: 0 };
+  G.qs = G.rounds; writeQ();
+}
+function writeQ() {
+  const f = G.rounds[G.i];
+  M().innerHTML = head(STEP.write[1], G.L.id, G.L) + prog() + `<div class="g-pad"><canvas id="gGuide" width="600" height="420"></canvas><canvas id="gInk" width="600" height="420" aria-label="لوحة الكتابة"></canvas></div>
+    <div class="g-row"><button class="g-btn" data-clear>🧽 أَمْسَحُ</button><button class="g-btn main" data-check>✅ انْتَهَيْتُ</button></div>`;
+  const g = $('gGuide').getContext('2d'), mask = document.createElement('canvas'); mask.width = 600; mask.height = 420;
+  const m = mask.getContext('2d'), font = '700 300px "Noto Naskh Arabic","Amiri",serif';
+  for (const c of [g, m]) { c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl'; }
+  g.setLineDash([10, 12]); g.lineWidth = 5; g.strokeStyle = '#8a6fd1'; g.strokeText(f, 300, 200);
+  m.fillText(f, 300, 200); m.lineWidth = 10; m.strokeText(f, 300, 200);
+  G.mask = m.getImageData(0, 0, 600, 420).data; G.drawn = false;
+  inkSetup($('gInk'));
+  again = () => say(SAY.write); G.i ? null : again();
+}
+function inkSetup(cv) {
+  const c = cv.getContext('2d'); c.lineCap = c.lineJoin = 'round'; c.lineWidth = 30; c.strokeStyle = '#e8590c';
+  let on = false;
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+  cv.addEventListener('pointerdown', e => { on = true; cv.setPointerCapture(e.pointerId); const [x, y] = pt(e); c.beginPath(); c.moveTo(x, y); c.lineTo(x + .1, y); c.stroke(); G.drawn = true; });
+  cv.addEventListener('pointermove', e => { if (!on) return; const [x, y] = pt(e); c.lineTo(x, y); c.stroke(); });
+  const up = () => { on = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+/** share of the letter covered, and share of ink that is near the letter */
+function inkScore() {
+  const ink = $('gInk').getContext('2d').getImageData(0, 0, 600, 420).data, mk = G.mask;
+  let L = 0, cov = 0, inkN = 0, near = 0;
+  for (let i = 3; i < mk.length; i += 4 * 3) {
+    const isL = mk[i] > 60, isI = ink[i] > 60;
+    if (isL) { L++; if (isI) cov++; }
+    if (isI) { inkN++; if (isL || nearMask(i)) near++; }
+  }
+  return { cover: L ? cov / L : 0, inside: inkN ? near / inkN : 0 };
+}
+function nearMask(i) { const p = (i - 3) / 4, x = p % 600, y = (p / 600) | 0, mk = G.mask;
+  for (const [dx, dy] of [[24, 0], [-24, 0], [0, 24], [0, -24]]) { const X = x + dx, Y = y + dy; if (X >= 0 && X < 600 && Y >= 0 && Y < 420 && mk[(Y * 600 + X) * 4 + 3] > 60) return true; }
+  return false; }
+
+/* pattern: the lesson's أحاكي */
+function pattern(L) { G = { k: 'pattern', L, i: 0, ok: 0, qs: HS.shuffle(L.pattern.items) }; patternQ(); }
+function patternQ() {
+  const P = G.L.pattern, it = G.qs[G.i]; G.tries = 0;
+  if (P.fill) {
+    const word = it[1], hole = word.replace(/ر[ً-ْ]*/, m => '<b class="g-hole">؟</b>');
+    G.ans = 'ر'; G.full = word;
+    M().innerHTML = head(P.name, G.L.id, G.L) + prog() + `<button class="g-card" data-say="${esc(word)}">${pic({ pic: it[3], em: it[0] }, true)}<span class="g-word">${hole}</span></button>
+      <div class="g-opts three">${HS.shuffle(['ر', 'د', 'ن']).map(o => `<button class="g-opt g-snd" data-pick="${o}">${o}</button>`).join('')}</div>`;
+    again = () => say(P.how, word); G.i ? say(word) : again(); return;
+  }
+  G.ans = P.o[it[2]]; G.full = it[1].replace('___', G.ans);
+  M().innerHTML = head(P.name, G.L.id, G.L) + prog() + `<div class="g-card"><span class="g-pic big">${it[0]}</span><span class="g-sent">${esc(it[1]).replace('___', '<b class="g-hole">…</b>')}</span></div>
+    <div class="g-opts">${P.o.map(o => `<button class="g-opt g-wd" data-pick="${esc(o)}">${o}</button>`).join('')}</div>`;
+  again = () => say(P.how); if (!G.i) again();
+}
+
+/* find (إنجازاتي): tap every picture whose name has the letter */
+function find(L) {
+  const others = U.letters.filter(x => x !== L).flatMap(x => x.words).filter(w => !bare(w.w).includes(L.ch));
+  const yes = HS.shuffle(L.words).slice(0, 5), no = HS.shuffle(others.filter((w, i, a) => a.findIndex(z => z.w === w.w) === i)).slice(0, 4);
+  G = { k: 'find', L, items: HS.shuffle([...yes.map(w => ({ ...w, ok: true })), ...no.map(w => ({ ...w, ok: false }))]), got: 0, need: yes.length, miss: 0 };
+  M().innerHTML = head(STEP.find[1], L.id, L) + `<p class="g-ask">الْمِسِ الصُّوَرَ الَّتي في اسْمِها حَرْفُ ${L.ch}</p>
+    <div class="g-grid">${G.items.map((w, i) => `<button class="g-tile" data-find="${i}">${pic(w)}<small>${esc(w.w)}</small></button>`).join('')}</div>`;
+  again = () => say('الْمِسِ الصُّوَرَ الَّتي في اسْمِها حَرْفُ ' + L.name); again();
+}
+
+/* review: first letter, and build a word */
+function reviewFirst() {
+  G = { k: 'first', i: 0, ok: 0, qs: HS.shuffle(U.review.first).slice(0, 8) }; firstQ();
+}
+function firstQ() {
+  const [w, em, p, l] = G.qs[G.i]; G.ans = l; G.tries = 0;
+  const opts = HS.shuffle([l, ...HS.shuffle(U.letters.map(x => x.id).filter(x => x !== l)).slice(0, 2)]);
+  M().innerHTML = head('بِأَيِّ حَرْفٍ تَبْدَأُ؟', '', null) + prog() + `<button class="g-card" data-say="${esc(w)}">${pic({ pic: p, em }, true)}</button>
+    <div class="g-opts three">${opts.map(o => `<button class="g-opt g-snd" data-pick="${o}">${LET[o].ch}</button>`).join('')}</div>`;
+  again = () => say(SAY.first, w); G.i ? say(w) : again();
+}
+function reviewBuild() { G = { k: 'build', i: 0, ok: 0, qs: HS.shuffle(U.review.build) }; buildQ(); }
+function buildQ() {
+  const [w, em, p] = G.qs[G.i], ls = [...w]; G.ans = w; G.have = []; G.tries = 0;
+  M().innerHTML = head('أُرَكِّبُ الْكَلِمَةَ', '', null) + prog() + `<button class="g-card" data-say="${esc(w)}">${pic({ pic: p, em }, true)}</button>
+    <div class="g-slots" dir="rtl">${ls.map(() => '<span class="g-slot"></span>').join('')}</div>
+    <div class="g-opts">${HS.shuffle(ls.map((c, i) => [c, i])).map(([c, i]) => `<button class="g-opt g-snd" data-tile="${i}" data-ch="${c}">${c}</button>`).join('')}</div>
+    <p class="g-word g-made" id="gMade"></p>`;
+  again = () => say(SAY.build, w); G.i ? say(w) : again();
+}
+
+/* ---------- answers ---------- */
+const KEY = () => G.k === 'first' ? 'review-first' : G.k === 'build' ? 'review-build' : G.L.id + '-' + G.k;
+function next() {
+  G.i++;
+  if (G.i >= G.qs.length) return finish(KEY(), G.ok, G.qs.length);
+  ({ hear: hearQ, where: whereQ, pattern: patternQ, first: firstQ, build: buildQ, write: writeQ })[G.k]();
+}
+function pick(v, btn) {
+  if (!G || G.lock) return;
+  if (v === G.ans) {
+    if (!G.tries) G.ok++;
+    btn.classList.add('ok'); HS.fx('ok'); G.lock = true;
+    const extra = G.k === 'pattern' ? G.full : G.k === 'where' ? SAY['p' + v] : G.k === 'first' ? null : null;
+    if (G.k === 'pattern' && G.L.pattern.fill) { const h = M().querySelector('.g-hole'); if (h) { h.textContent = 'ر'; h.classList.add('ok'); } }
+    else if (G.k === 'pattern') { const h = M().querySelector('.g-hole'); if (h) { h.textContent = G.ans; h.classList.add('ok'); } }
+    if (G.k === 'where') { const wEl = M().querySelector('.g-word'); if (wEl) wEl.innerHTML = mark(G.qs[G.i].w, G.L.ch); }
+    say(SAY.good, extra);
+    setTimeout(() => { G.lock = false; next(); }, extra ? 1900 : 1100);
+  } else {
+    G.tries++; btn.classList.add('no'); btn.disabled = true; HS.fx('no');
+    say(SAY.again, G.k === 'where' ? null : null); setTimeout(again, 900);
+  }
+}
+
+function show(sub) {
+  HS.stopSpeak(); G = null;
+  const m = /^(\w)(?:-(\w+))?$/.exec(sub || '');
+  if (!sub) return home();
+  if (sub === 'review-first') return reviewFirst();
+  if (sub === 'review-build') return reviewBuild();
+  const L = m && LET[m[1]];
+  if (!L) return home();
+  if (!m[2]) return letterPage(L);
+  ({ know, hear, where, read, write, pattern, find }[m[2]] || letterPage)(L);
+}
+function chainFor(sub) {
+  if (!sub) return [];
+  if (/^review/.test(sub)) return [{ route: R(sub), title: sub === 'review-first' ? 'بأي حرف تبدأ؟' : 'أركّب الكلمة', focus: true }];
+  const m = /^(\w)(?:-(\w+))?$/.exec(sub), L = m && LET[m[1]];
+  if (!L) return [];
+  const c = [{ route: R(L.id), title: 'حرف ' + L.ch }];
+  if (m[2] && STEP[m[2]]) c.push({ route: R(sub), title: STEP[m[2]][1], focus: true });
+  return c;
+}
+
+ROOT.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || t.disabled) return;
+  const ds = t.dataset;
+  if (ds.go !== undefined) { HS.fx('tap'); HS.nav.go(R(ds.go)); return; }
+  if ('again' in ds) { again && again(); return; }
+  if ('play' in ds) { G && say(G.ans); return; }
+  if (ds.pick !== undefined) { pick(ds.pick, t); return; }
+  if (ds.done) { const L = LET[(location.hash.match(/app-g1ar-(\w)/) || [])[1]]; if (L) finish(L.id + '-' + ds.done, 1, 1); return; }
+  if ('clear' in ds) { const c = $('gInk'); c.getContext('2d').clearRect(0, 0, c.width, c.height); G.drawn = false; return; }
+  if ('check' in ds && G && G.k === 'write') {
+    const s = inkScore();
+    if (s.cover >= 0.55 && s.inside >= 0.7) { if (!G.tries) G.ok++; HS.fx('ok'); say(SAY.good); setTimeout(next, 900); }
+    else { G.tries = (G.tries || 0) + 1; HS.fx('no'); say(s.cover < 0.55 ? 'اُكْتُبْ فَوْقَ النِّقاطِ كُلِّها.' : 'اُكْتُبْ فَوْقَ الْخَطِّ.'); }
+    return;
+  }
+  if (ds.find !== undefined && G && G.k === 'find') {
+    const w = G.items[+ds.find]; say(w.w);
+    if (w.ok) { t.classList.add('ok'); t.disabled = true; G.got++; HS.fx('ok'); t.querySelector('small').innerHTML = mark(w.w, G.L.ch);
+      if (G.got >= G.need) setTimeout(() => finish(G.L.id + '-find', Math.max(0, G.need - G.miss), G.need), 1000); }
+    else { t.classList.add('no'); t.disabled = true; G.miss++; HS.fx('no'); }
+    return;
+  }
+  if (ds.tile !== undefined && G && G.k === 'build') {
+    const want = G.ans[G.have.length];
+    if (ds.ch === want) {
+      G.have.push(ds.ch); t.disabled = true; t.classList.add('ok'); HS.fx('tap');
+      const slots = M().querySelectorAll('.g-slot'); slots[G.have.length - 1].textContent = ds.ch; slots[G.have.length - 1].classList.add('on');
+      if (G.have.length === G.ans.length) { $('gMade').textContent = G.ans; if (!G.tries) G.ok++; HS.fx('ok'); say(SAY.good, G.ans); setTimeout(next, 1700); }
+    } else { G.tries++; t.classList.add('no'); HS.fx('no'); setTimeout(() => t.classList.remove('no'), 500); }
+    return;
+  }
+  if (ds.say) { HS.speak([[ds.say, 'ar']]); return; }
+});
+
+APPS.g1ar = {
+  open(sub) { show(sub || ''); window.scrollTo(0, 0); },
+  nav: chainFor,
+  close() { HS.stopSpeak(); G = null; },
+  /** for the site-wide games page (#games) */
+  games: () => [
+    ...U.letters.flatMap(L => [['hear', '👂'], ['where', '🔎'], ['write', '✍️'], ['find', '🏅']].map(([k, em]) => ({
+      route: R(L.id + '-' + k), title: STEP[k][1].replace(/[ً-ْ]/g, '') + ': ' + L.ch, em, sub: 'لغتي · الصف الأول · أسرتي', type: 'game', stars: D().done[L.id + '-' + k] || 0 }))),
+    { route: R('review-first'), title: 'بأي حرف تبدأ؟', em: '🔤', sub: 'لغتي · الصف الأول', type: 'game', stars: D().done['review-first'] || 0 },
+    { route: R('review-build'), title: 'أركّب الكلمة', em: '🧩', sub: 'لغتي · الصف الأول', type: 'game', stars: D().done['review-build'] || 0 }],
+  _ans: () => G && G.ans,
+  _score: () => G && G.k === 'write' ? inkScore() : null
+};
+
+
+})();
+</script>
 <script>/* ===== data: kg ===== */
 /* Content for the Kindergarten "Arabic & English" app.
    Edit words, pictures and questions here; no code changes needed.
@@ -14218,6 +14698,19 @@ window.CATALOG = [
     ]
   },
   {
+    id: 'g1', name: 'الصف الأول', sub: 'ابتدائي · المنهج السعودي', em: '✏️', art: 'grade-g1',
+    color: 'var(--t-purple)',
+    subjects: [
+      { id: 'ar', name: 'لغتي', em: '📝', art: 'subject-arabic', desc: 'الحروف بالصوت والصورة، من كتاب لغتي للصف الأول',
+        color: 'var(--t-purple)',
+        units: [
+          { name: 'الوحدة ١: أسرتي', em: '👨‍👩‍👧‍👦', color: 'var(--t-pink)', app: 'g1ar' },
+          { name: 'الوحدة ٢: مدرستي', em: '🏫', soon: true },
+          { name: 'الوحدة ٣: مدينتي', em: '🏙️', soon: true }
+        ] }
+    ]
+  },
+  {
     id: 'g3', name: 'الصف الثالث', sub: 'ابتدائي · المنهج السعودي', em: '🧒', art: 'grade-g3',
     color: 'var(--t-orange)',
     subjects: [
@@ -15089,6 +15582,7 @@ window.CATALOG = [
           }).filter(Boolean) }));
         }
         for (const u of sb.units || []) {
+          if (u.app && APPS[u.app] && APPS[u.app].games) { groups.push({ name: u.name, em: u.em, art: u.art, nav: navOf(u), where: sb.name, games: APPS[u.app].games() }); continue; }
           if (!u.unit || !(window.UNITS && UNITS[u.unit]) || !APPS.unit) continue;
           groups.push({ name: u.name, em: u.em, art: u.art, nav: navOf(u), where: sb.name, games: APPS.unit.games(u.unit) });
         }

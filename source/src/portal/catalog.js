@@ -31,6 +31,19 @@ window.CATALOG = [
     ]
   },
   {
+    id: 'g1', name: 'الصف الأول', sub: 'ابتدائي · المنهج السعودي', em: '✏️', art: 'grade-g1',
+    color: 'var(--t-purple)',
+    subjects: [
+      { id: 'ar', name: 'لغتي', em: '📝', art: 'subject-arabic', desc: 'الحروف بالصوت والصورة، من كتاب لغتي للصف الأول',
+        color: 'var(--t-purple)',
+        units: [
+          { name: 'الوحدة ١: أسرتي', em: '👨‍👩‍👧‍👦', color: 'var(--t-pink)', app: 'g1ar' },
+          { name: 'الوحدة ٢: مدرستي', em: '🏫', soon: true },
+          { name: 'الوحدة ٣: مدينتي', em: '🏙️', soon: true }
+        ] }
+    ]
+  },
+  {
     id: 'g3', name: 'الصف الثالث', sub: 'ابتدائي · المنهج السعودي', em: '🧒', art: 'grade-g3',
     color: 'var(--t-orange)',
     subjects: [

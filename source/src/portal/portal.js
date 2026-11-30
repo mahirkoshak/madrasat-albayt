@@ -550,6 +550,7 @@
           }).filter(Boolean) }));
         }
         for (const u of sb.units || []) {
+          if (u.app && APPS[u.app] && APPS[u.app].games) { groups.push({ name: u.name, em: u.em, art: u.art, nav: navOf(u), where: sb.name, games: APPS[u.app].games() }); continue; }
           if (!u.unit || !(window.UNITS && UNITS[u.unit]) || !APPS.unit) continue;
           groups.push({ name: u.name, em: u.em, art: u.art, nav: navOf(u), where: sb.name, games: APPS.unit.games(u.unit) });
         }
