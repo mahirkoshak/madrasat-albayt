@@ -325,11 +325,36 @@ function onAnswer(q, ok, info = {}) {
   const fb = $('uFb'); fb.className = 'fb ' + (ok ? 'ok' : info.fixed ? 'ok fixed' : 'no');
   const right = answerText(q);
   const head = ok ? HS.one(HS_PHRASES.praise.ar) : info.fixed ? 'صحّحتها بنفسك! 👏' : 'لنتعلّمها معًا';
-  fb.innerHTML = `<b>${head}</b>${info.revealed && right ? `<div class="right">الإجابة الصحيحة: <b>${right}</b></div>` : ''}<div>${q.ex || ''}${q.ex ? sayBtn(SAY.ex(q), 'استمع للشرح', 'sm') : ''}</div>
+  if (q.why && (ok || info.fixed)) return askWhy(q, fb, head);
+  explain(q, fb, `<b>${head}</b>${info.revealed && right ? `<div class="right">الإجابة الصحيحة: <b>${right}</b></div>` : ''}`);
+}
+function explain(q, fb, top) {
+  fb.innerHTML = `${top}<div>${q.ex || ''}${q.ex ? sayBtn(SAY.ex(q), 'استمع للشرح', 'sm') : ''}</div>
     <div class="row"><button type="button" class="btn" id="uNext">${nextLabel()}</button></div>`;
   $('uNext').onclick = () => { Q.i++; renderQ(); };
   $('uNext').focus({ preventScroll: true });
   fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+/* «لماذا؟»: after a right answer, a second short question about the reason (two-tier diagnostic items, Treagust 1988),
+   so a lucky guess or a right answer for a wrong reason shows up. Counted on its own (q.id + 'w'), never against the first answer. */
+function askWhy(q, fb, head) {
+  const w = Object.assign({ id: q.id + 'w', l: q.l, t: 'mcq' }, q.why);
+  fb.innerHTML = `<b>${head}</b><div class="why-step"><p class="why-tag">🤔 والآن: لماذا؟</p><div id="uWhy"></div></div>`;
+  renderQuestion(w, $('uWhy'), (wok, winfo) => {
+    if (Q.phase === 'main') { HS.srs.record(S.ns, w.id, wok); const r = learnRec(); r.why = r.why || { n: 0, first: 0 }; r.why.n++; if (wok) r.why.first++; HS.save(); }
+    if (wok || winfo.fixed) star();
+    HS.fx(wok || winfo.fixed ? 'ok' : 'no');
+    const box = fb.querySelector('.why-step'); box.querySelectorAll('.opt').forEach(b => b.disabled = true);
+    fb.insertAdjacentHTML('beforeend', `<div class="why-ex">${w.ex || ''}</div>`);
+    const holder = document.createElement('div'); fb.appendChild(holder);
+    explain(q, holder, '');
+  }, { coach: true });   // a wrong pick here is counted by onCoach → tagMis
+  fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+/** counts the documented misconception behind a wrong pick (q.mc[i] → S.u.misconceptions) */
+function tagMis(q, i) {
+  const t = q.mc && q.mc[i]; if (!t || !(S.u.misconceptions || {})[t]) return;
+  const r = learnRec(); r.tags = r.tags || {}; r.tags[t] = (r.tags[t] || 0) + 1; HS.save();
 }
 /* ---------------- learning record (per child, per unit) ----------------
    D().learn = { n, first, fixed, revealed, hints, L: {lessonId: {n, first}}, mis: {qid: {choice: count}}, last } */
@@ -338,6 +363,7 @@ function onCoach(q, i, tries) {
   const r = learnRec(); r.hints++;
   const k = q.t === 'num' ? HS.toAr(i) : q.t === 'tf' ? (i === 0 ? 'صح' : 'خطأ') : q.t === 'pic' && q.labels ? q.labels[i] : q.o[i];
   const m = r.mis[q.id] = r.mis[q.id] || {}; m[k] = (m[k] || 0) + 1;
+  if (tries === 1) tagMis(q, i);   // the first wrong pick says most about what the child believes
 }
 function trackLearning(q, ok, info) {
   if (Q && Q.phase !== 'main') return;          // second attempts at the end of a quiz are practice, not measurement

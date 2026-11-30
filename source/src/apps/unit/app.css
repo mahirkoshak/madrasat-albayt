@@ -647,3 +647,9 @@ details.parent ul{margin:8px 0 0;padding-inline-start:20px}
 .mg-ask:has(~ .mg-ask) .m-ans,.mg-ask:has(~ .mg-fb) .m-ans{margin:0}
 .mg-ask:has(~ .mg-ask) .m-box-ans,.mg-ask:has(~ .mg-fb) .m-box-ans{font-size:1.3rem;padding:2px 12px;min-width:64px;border-width:2px}
 .mg-ask:has(~ .mg-ask) > *,.mg-ask:has(~ .mg-fb) > *{margin-block:0}
+
+/* «لماذا؟» second step after a right answer */
+.why-step{margin-top:10px;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:var(--t-raise)}
+.why-tag{margin:0 0 6px;font-weight:800;color:var(--t-ink-strong)}
+.why-step .q{font-size:20px}
+.why-ex{margin-top:8px}
