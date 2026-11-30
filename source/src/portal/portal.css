@@ -650,3 +650,6 @@ details.pp-row[open]>summary::after{transform:rotate(-135deg)}
 @media (max-width:560px){.p-games{grid-template-columns:repeat(2,1fr)}.p-game-em{height:78px}.p-game-em .hs-art,.p-game-em img.hs-pic{width:78px;height:78px}.p-game-em img.hs-pic.inl{width:54px;height:54px}.p-gbar{position:static}}
 @media (prefers-reduced-motion:reduce){.p-game{transition:none}.p-game:hover{transform:none}}
 .p-game{min-width:0;overflow:hidden}.p-game-em{width:100%}.p-game-em img{flex:0 1 auto;min-width:0;max-width:100%}
+
+.p-term + .p-term{margin-top:calc(var(--t-s6) * 1.3)}
+.p-term-soon{color:var(--t-muted);background:var(--t-surface);border:2px dashed var(--t-line);border-radius:18px;padding:16px 20px;margin:0}

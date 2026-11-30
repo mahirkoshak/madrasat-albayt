@@ -74,7 +74,8 @@ const recOf = drops => drops.reduce((a, p) => (a[p] = (a[p] || 0) + 1, a), {});
 const say = t => HS.speak([[t, 'ar']]);
 const spk = t => `<button type="button" class="c-spk" data-say="${esc(t)}" aria-label="استمع">🔊</button>`;
 const sw = (rgb, cls = '') => `<span class="c-sw ${cls}" style="--c:${rgb ? hex(rgb) : 'transparent'}"></span>`;
-const dots = rec => Object.entries(rec).map(([p, n]) => Array.from({ length: n }, () => `<i class="c-dot" style="--c:${hex(PC[p])}" title="${PN[p].ar}"></i>`).join('')).join('<span class="c-plus">+</span>');
+/** a recipe: one drop per paint with its count (×٣), not the drop repeated */
+const dots = rec => Object.entries(rec).map(([p, n]) => `<span class="c-drop" title="${PN[p].ar}"><i class="c-dot" style="--c:${hex(PC[p])}"></i>${n > 1 ? `<b>×${ar(n)}</b>` : ''}</span>`).join('<span class="c-plus">+</span>');
 const recText = rec => Object.entries(rec).map(([p, n]) => (n === 1 ? 'قطرة ' : n === 2 ? 'قطرتان ' : ar(n) + ' قطرات ') + PN[p].ar).join(' + ');
 const art = (id, em, cls = '') => HS.hasArt(id) ? HS.art(id, { small: true, fb: em, cls: 'hs-pic ' + cls }) : `<span class="c-em ${cls}">${em}</span>`;
 const pots = (only) => `<div class="c-pots" role="group" aria-label="ألوان الرسم">${D0.PAINTS.filter(p => !only || only.includes(p.id)).map(p =>

@@ -154,6 +154,7 @@ function renderHome() {
   </div>
   <div class="row center um-more"><button type="button" class="btn sec" data-p="cards">🃏 بطاقات المصطلحات</button><button type="button" class="btn sec" data-p="play">🎮 كل الألعاب</button><button type="button" class="btn sec" data-p="test">🏆 الاختبارات</button></div>
   <div class="card"><h3>🏅 أوسمتك</h3><p class="lead small">الأوسمة تأتي من الإتقان الحقيقي: ٨٠٪ أو أكثر في الدرس.</p><div class="badges">${badges().map(([e, n, g]) => `<div class="badge ${g ? 'got' : ''}"><span class="em" aria-hidden="true">${e}</span><small>${n}</small>${g ? '' : '<span class="sr">لم تحصل عليه بعد</span>'}</div>`).join('')}</div></div>
+  <nav class="row center u-next" aria-label="الوحدة التالية">${nextUnitBtn()}</nav>
   ${(S.u.parentTips || []).length ? `<details class="parent"><summary>👨‍👦 نصائح للأب</summary><ul>${S.u.parentTips.map(t => `<li>${t}</li>`).join('')}</ul></details>` : ''}`;
 }
 
@@ -384,6 +385,12 @@ function retryIntro() {
     <div class="row center"><button type="button" class="btn" id="uGoRetry">هيا!</button></div></div>`;
   $('uGoRetry').onclick = () => { Q.phase = 'retry'; Q.i = 0; Q.retry = HS.shuffle(Q.retry); renderQ(); };
 }
+/** «الوحدة التالية»: the next unit of the same subject in book order (or back to the subject after the last one) */
+function nextUnitBtn(cls = 'btn') {
+  const n = HS.nextUnit && HS.nextUnit(S.id); if (!n) return '';
+  return n.last ? `<button type="button" class="${cls} sec" data-nav="${n.route}">📚 أنهيت آخر وحدة: كل وحدات ${n.name}</button>`
+    : `<button type="button" class="${cls}" data-nav="${n.route}">الوحدة التالية: ${n.name} ←</button>`;
+}
 function quizResult() {
   const t = Q.list.length, s = Q.score, p = s / t, d = D(); d.best = d.best || {};
   const key = Q.mode === 'final' ? 'final' : Q.mode === 'lesson' ? 'l:' + Q.l : null;
@@ -396,7 +403,7 @@ function quizResult() {
   const ls = [...new Set(Q.list.map(q => q.l))];
   M().innerHTML = `<div class="card result"><div class="big">${HS.kidCheer()}${HS.mascot(pose, { fb: face })}</div><h2>${ar(s)} من ${ar(t)}</h2><p class="lead">${msg}</p>
     <div class="ml">${ls.map(l => { const L = S.u.lessons.find(x => x.id === l), i = S.u.lessons.indexOf(L), m = mastery(l); return `<div class="m-row"><span>${L.em} الدرس ${ar(i + 1)}</span><b>${ar(pct(m))}٪</b></div>${meter(m)}`; }).join('')}</div>
-    <div class="row center"><button type="button" class="btn" id="uAgain">🔁 اختبار جديد</button>${Q.l ? `<button type="button" class="btn sec" data-p="${Q.l}">📖 الدرس</button>` : ''}<button type="button" class="btn sec" data-p="home">🗺️ الرحلة</button></div></div>
+    <div class="row center"><button type="button" class="btn" id="uAgain">🔁 اختبار جديد</button>${Q.l ? `<button type="button" class="btn sec" data-p="${Q.l}">📖 الدرس</button>` : ''}<button type="button" class="btn sec" data-p="home">🗺️ الرحلة</button></div>${Q.mode === 'final' ? `<div class="row center u-next">${nextUnitBtn()}</div>` : ''}</div>
   ${Q.wrong.length ? `<div class="card"><h3>📝 للمراجعة</h3>${Q.wrong.map(q => `<div class="review-item"><b>${q.q}</b>${answerText(q) ? `<br>✅ ${answerText(q)}` : ''}<br>${q.ex || ''}</div>`).join('')}</div>` : ''}`;
   $('uAgain').onclick = () => startQuiz(Q.mode, Q.l);
   tabs();

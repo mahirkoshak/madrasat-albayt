@@ -157,3 +157,8 @@ button:focus-visible,[data-seg]:focus-visible{outline:3px solid var(--t-focus,#1
 }
 @media (prefers-reduced-motion:reduce){.c-bowl.stir .c-paint,.c-bowl.stir .c-paint::after,.c-new{animation:none}.c-paint{transition:none}}
 .c-qm{font-size:54px;color:var(--t-muted)}
+.c-drop{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.c-drop b{font-size:.85em;font-weight:900;color:var(--t-ink-strong)}
+/* fast taps on the paints must add drops, not zoom the page (iPad double-tap zoom) */
+.c-wrap,.c-wrap *{touch-action:manipulation}
+.c-lstage,.c-beam{touch-action:none}

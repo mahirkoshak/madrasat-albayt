@@ -11,6 +11,8 @@
              { name, em, desc, color, app:'kg' }          -> or opens a custom app
    color: any CSS color; theme colors from theme.css work, e.g. 'var(--t-blue)'.
    Any item: { name, em, soon:true }                     -> grey "coming soon" card
+   Unit:     term: 2                                     -> second-term book (default: first term). Units are listed
+             under «الفصل الدراسي الأول / الثاني» in the order written here, which is the book's order.
    Any item: art:'<id>'  its picture (an id from art-source/manifest-core.json). Until that picture is made
              and processed, the card shows `em`, so ids can be added before the artwork exists.
 
@@ -58,14 +60,14 @@ window.CATALOG = [
       { id: 'sci', name: 'العلوم', em: '🔬', art: 'subject-science', desc: 'مراجعة الوحدات بالملخصات والألعاب والاختبارات',
         color: 'var(--t-blue)',
         units: [
-          { name: 'الأنظمة البيئية', em: '🌍', art: 'unit-g4scieco-cover',
-            color: 'var(--t-purple)', unit: 'g4scieco' },
-          { name: 'صحة الإنسان', em: '🩺', art: 'unit-g4scihealth-cover',
-            color: 'var(--t-pink)', unit: 'g4scihealth' },
-          { name: 'الخلايا وتصنيف المخلوقات', em: '🦠', art: 'unit-g4sci-cells-cover',
+          { name: 'الفصل ١: ممالك المخلوقات الحية', em: '🦠', art: 'unit-g4sci-cells-cover',
             color: 'var(--t-blue)', unit: 'g4scicells' },
-          { name: 'الحيوانات وأجهزة أجسامها', em: '🐾', art: 'unit-g4sci-animals-cover',
-            color: 'var(--t-orange)', unit: 'g4scianimals' }
+          { name: 'الفصل ٢: المملكة الحيوانية', em: '🐾', art: 'unit-g4sci-animals-cover',
+            color: 'var(--t-orange)', unit: 'g4scianimals' },
+          { name: 'الفصل ٣: الأنظمة البيئية', em: '🌍', art: 'unit-g4scieco-cover',
+            color: 'var(--t-purple)', unit: 'g4scieco' },
+          { name: 'الفصلان ٤ و٥: صحة الإنسان', em: '🩺', art: 'unit-g4scihealth-cover',
+            color: 'var(--t-pink)', unit: 'g4scihealth' }
         ] },
       { id: 'math', name: 'الرياضيات', em: '➗', art: 'subject-math', desc: 'دروس بالنماذج، وألعاب نحسب فيها بأنفسنا',
         color: 'var(--t-orange)',
@@ -75,9 +77,9 @@ window.CATALOG = [
       { id: 'ar', name: 'لغتي', em: '📝', art: 'subject-arabic', desc: 'القراءة والإملاء والنحو، من كتاب لغتي الجميلة',
         color: 'var(--t-purple)',
         units: [
-          { name: 'التصحّر وأثره في البيئة', em: '🏜️', art: 'unit-g4ar1-cover', color: 'var(--t-orange)', unit: 'g4ar1' },
-          { name: 'الإملاء: الهمزات والتاء والألف', em: '✍️', art: 'unit-g4ar2-cover', color: 'var(--t-blue)', unit: 'g4ar2' },
-          { name: 'النحو: الكلمة والجملة', em: '🧩', art: 'unit-g4ar3-cover', color: 'var(--t-purple)', unit: 'g4ar3' }
+          { name: 'الوحدة ١ · القراءة: التصحّر وأثره في البيئة', em: '🏜️', art: 'unit-g4ar1-cover', color: 'var(--t-orange)', unit: 'g4ar1' },
+          { name: 'الوحدة ١ · الإملاء: الهمزات والتاء والألف', em: '✍️', art: 'unit-g4ar2-cover', color: 'var(--t-blue)', unit: 'g4ar2' },
+          { name: 'الوحدة ١ · النحو: الكلمة والجملة', em: '🧩', art: 'unit-g4ar3-cover', color: 'var(--t-purple)', unit: 'g4ar3' }
         ] },
       { id: 'en', name: 'English', em: '🔠', art: 'subject-english', soon: true }
     ]

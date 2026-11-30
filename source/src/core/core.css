@@ -64,3 +64,7 @@ html.kb-open #app-dict .sp-clue{padding:6px 10px}
 html.kb-open #app-dict .sp-clue .em{font-size:40px}
 html.kb-open #app-dict .sp-clue .em img.hs-pic{width:64px;height:64px}
 html.kb-open #app-dict .sp-head{margin:2px 0 4px}
+
+/* no double-tap zoom anywhere: quick taps in games and pickers must count as taps (iPad Safari) */
+html{touch-action:manipulation}
+button,a,[role="button"],input,label,select{touch-action:manipulation}

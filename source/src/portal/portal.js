@@ -522,6 +522,14 @@
     const lv = { kg: 'سهل', g1: 'سهل', g2: 'سهل', g3: 'سهل', g4: 'متوسط', g5: 'متوسط', g6: 'صعب' }[me.grade];
     return card(d, 'app-dict').replace('</small></span>', `</small>${lv ? `<small class="p-lv">مستواك المقترح: ${lv}</small>` : ''}</span>`);
   }
+  /** the unit after this one in the same subject (book order, then the second term), for «الوحدة التالية» */
+  HS.nextUnit = id => {
+    for (const y of CATALOG) for (const sb of y.subjects || []) {
+      const us = (sb.units || []).filter(u => u.unit && !u.soon).sort((a, b) => (a.term || 1) - (b.term || 1)), i = us.findIndex(u => u.unit === id);
+      if (i >= 0) return us[i + 1] ? { name: us[i + 1].name, route: 'unit-' + us[i + 1].unit, term: us[i + 1].term || 1 } : { name: sb.name, route: `s-${y.id}-${sb.id}`, last: true };
+    }
+    return null;
+  };
   function labCard() { const d = CATALOG.find(x => x.app === 'colorlab'); return d && APPS.colorlab ? card(d, 'app-colorlab') : ''; }
   function atlasCard() { const d = CATALOG.find(x => x.app === 'atlas'); return d && APPS.atlas ? card(d, 'app-atlas') : ''; }
   /* ---------- #games: every game of every unit, grade and app on one page ----------
@@ -849,8 +857,10 @@
       const y = CATALOG.find(x => x.id === m[1]); const s = y && y.subjects.find(x => x.id === m[2]);
       if (!s || !s.units) { draw('home'); return home(); }
       draw(h);
-      P.innerHTML =         `<div class="p-head">${tile(s)}<div><h1 class="p-title">${s.name}</h1><p class="p-sub">اختر الوحدة</p></div></div><div class="p-grid">${
-          s.units.map(u => card(u, navOf(u))).join('')}</div>`;
+      const termOf = u => u.term || 1, terms = [1, 2];
+      P.innerHTML = `<div class="p-head">${tile(s)}<div><h1 class="p-title">${s.name}</h1><p class="p-sub">الوحدات بترتيب الكتاب</p></div></div>` +
+        terms.map(t => { const us = s.units.filter(u => termOf(u) === t); return `<section class="p-sec p-term" aria-labelledby="pT${t}"><h2 class="p-h2" id="pT${t}">${t === 1 ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني'}</h2>${
+          us.length ? `<div class="p-grid">${us.map(u => card(u, navOf(u))).join('')}</div>` : `<p class="p-term-soon">لم تُضف وحداته بعد.</p>`}</section>`; }).join('');
       pageBg('bg-subj-' + s.id);
     } else { draw('home'); home(); }
   }
