@@ -51,8 +51,8 @@ window.CATALOG = [
         color: 'var(--t-orange)',
         units: [
           { name: 'الفصل ١: القيمة المنزلية حتى ١٠٠ والأنماط', em: '🔟', color: 'var(--t-orange)', unit: 'g2math1' },
-          { name: 'الفصل ٢: طرائق الجمع', em: '➕', soon: true },
-          { name: 'الفصل ٣: طرائق الطرح', em: '➖', soon: true }
+          { name: 'الفصل ٢: طرائق الجمع', em: '➕', color: 'var(--t-purple)', unit: 'g2math2' },
+          { name: 'الفصل ٣: طرائق الطرح', em: '➖', color: 'var(--t-pink)', unit: 'g2math3' }
         ] },
       { name: 'لغتي', em: '📝', art: 'subject-arabic', soon: true }
     ]

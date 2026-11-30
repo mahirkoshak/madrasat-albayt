@@ -1209,7 +1209,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `kg-u1f62e` | 😮 | ذهبت القلعة |  |  | sheet: kg-6 | dict/data, kg/data |
 | `kg-u1f634` | 😴 | تنام / نائمة |  |  | sheet: kg-5 | core/core, dict/data, kg/data, units/g4scihealth, units/g5sciearth |
 | `kg-u1f6dd` | 🛝 | نلعب |  |  | sheet: kg-6 | dict/data, kg/data |
-| `kg-u1f95a` | 🥚 | بيضة / بيض وطحين / الدجاجة تبيض |  |  | sheet: kg-5 | dict/data, g1ar/data, kg/app.html, kg/data, unit/math, units/g3scilife … |
+| `kg-u1f95a` | 🥚 | بيضة / بيض وطحين / الدجاجة تبيض |  |  | sheet: kg-5 | dict/data, g1ar/data, kg/app.html, kg/data, unit/math, units/g2math2 … |
 | `kg-u1f963` | 🥣 | نخلطها |  |  | sheet: kg-5 | dict/data, kg/data |
 | `kg-u1f985` | 🦅 | صقر |  |  | sheet: kg-1 | atlas/app, atlas/data, dict/data, kg/data, unit/labs, units/g3scieco … |
 | `kg-u1f986` | 🦆 | بطة |  |  | sheet: kg-1 | dict/data, kg/data, units/g4scianimals, units/g5scieco |
@@ -1330,7 +1330,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u1f534` | 🔴 | الحصبة |  |  | sheet: sci-20 | core/core, dict/app, dict/data, kg/app.html, kg/data, unit/math … |
 | `sci-u1f535` | 🔵 | حبيباتها كبيرة |  |  | sheet: sci-06 | core/core, dict/data, kg/app.html, kg/data, unit/math, units/g3sciearth … |
 | `sci-u1f53a` | 🔺 | رتّب: الهرم ونبض القلب |  |  | sheet: sci-10 | dict/data, kg/app.html, kg/data, portal/portal, units/g4scieco, units/g4scihealth … |
-| `sci-u1f590` | 🖐 | الطفح الجلدي |  |  | sheet: sci-20 | dict/data, units/g2math1, units/g4scihealth |
+| `sci-u1f590` | 🖐 | الطفح الجلدي |  |  | sheet: sci-20 | dict/data, units/g2math1, units/g2math2, units/g4scihealth |
 | `sci-u1f5d1` | 🗑 | رمي النفايات في البحر |  |  | sheet: sci-14 | core/core, dict/data, kg/thinking, kg/thinking2, portal/portal, units/g3scieco … |
 | `sci-u1f5e3` | 🗣 | التهاب الحلق |  |  | sheet: sci-20 | dict/data, g1ar/app, units/g4scihealth |
 | `sci-u1f623` | 😣 | أعراض أخرى |  |  | sheet: sci-16 | dict/data, units/g4scihealth |
@@ -1349,7 +1349,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u1f7eb` | 🟫 | يُدفن / طين يستقر في قاع البحيرة / لونها داكن |  |  | sheet: sci-03 | core/core, dict/data, unit/math, units/g3sciearth, units/g3scieco, units/g3scilife … |
 | `sci-u1f90f` | 🤏 | لزجة عندما تبتل |  |  | sheet: sci-06 | units/g3sciearth |
 | `sci-u1f912` | 🤒 | الأمراض |  |  | sheet: sci-15 | dict/data, unit/labs, units/g4scihealth |
-| `sci-u1f91d` | 🤝 | العدوى وانتقالها / الاتصال المباشر |  |  | sheet: sci-17 | dict/data, unit/math, units/g3math5, units/g4scihealth, units/g5math2, units/g5math4 … |
+| `sci-u1f91d` | 🤝 | العدوى وانتقالها / الاتصال المباشر |  |  | sheet: sci-17 | dict/data, unit/math, units/g2math2, units/g3math5, units/g4scihealth, units/g5math2 … |
 | `sci-u1f927` | 🤧 | الإنفلونزا / الزكام |  |  | sheet: sci-16 | dict/data, units/g4scihealth, units/g5scilife |
 | `sci-u1f927-1f408` | 🤧🐈 | الحساسية |  |  | sheet: sci-16 | units/g4scihealth |
 | `sci-u1f927-1f4a8` | 🤧💨 | الهواء |  |  | sheet: sci-17 | units/g4scihealth |
@@ -1359,7 +1359,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u1f954` | 🥔 | البطاطس |  |  | sheet: sci-21 | dict/data, units/g4scihealth, units/g5scilife |
 | `sci-u1f957` | 🥗 | الغذاء والتغذية |  |  | sheet: sci-18 | dict/data, units/g4ar1, units/g4scihealth |
 | `sci-u1f957-1f4a7` | 🥗💧 | الغذاء والماء |  |  | sheet: sci-18 | units/g4scihealth |
-| `sci-u1f95a` | 🥚 | البيض |  |  | sheet: sci-19 | dict/data, g1ar/data, kg/app.html, kg/data, unit/math, units/g3scilife … |
+| `sci-u1f95a` | 🥚 | البيض |  |  | sheet: sci-19 | dict/data, g1ar/data, kg/app.html, kg/data, unit/math, units/g2math2 … |
 | `sci-u1f95a-1f41f-1f357` | 🥚🐟🍗 | البروتينات |  |  | sheet: sci-19 | units/g4scihealth |
 | `sci-u1f95b` | 🥛 | الحليب ومشتقاته |  |  | sheet: sci-22 | dict/data, g1ar/data, kg/data, units/g4scihealth |
 | `sci-u1f964` | 🥤 | الإكثار من المشروبات الغازية |  |  | sheet: sci-21 | dict/data, unit/math, units/g4scihealth |
