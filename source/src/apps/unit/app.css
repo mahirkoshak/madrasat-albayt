@@ -653,3 +653,6 @@ details.parent ul{margin:8px 0 0;padding-inline-start:20px}
 .why-tag{margin:0 0 6px;font-weight:800;color:var(--t-ink-strong)}
 .why-step .q{font-size:20px}
 .why-ex{margin-top:8px}
+
+/* English inside the Arabic page (English units): left to right, tap to hear */
+.u-en { direction: ltr; unicode-bidi: isolate; display: inline-block; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-weight: 700; color: var(--t-blue, #1c6fd6); border-bottom: 2px dotted currentColor; cursor: pointer; padding: 0 2px; }

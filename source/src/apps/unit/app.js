@@ -48,6 +48,8 @@ function tabs() {
   $('uTabs').innerHTML = SECTIONS().map(([id, label, ok]) => `<li><a class="tab ${id === S.page ? 'on' : ''}" href="#unit-${S.id}-${id}" data-p="${id}"${id === S.page ? ' aria-current="page"' : ''}>${label}${ok ? ' <span class="ck" aria-label="متقن">✓</span>' : ''}</a></li>`).join('');
 }
 ROOT.addEventListener('click', e => {
+  const en = e.target.closest('.u-en');                 // English words and sentences (English units): tap to hear them
+  if (en) HS.speak([[en.textContent.trim(), 'en']]);
   const sb = e.target.closest('[data-say]');
   if (sb) {
     e.stopPropagation(); const on = sb.classList.contains('on');

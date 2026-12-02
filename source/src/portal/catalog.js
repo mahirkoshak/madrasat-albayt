@@ -99,6 +99,12 @@ window.CATALOG = [
         color: 'var(--t-orange)',
         units: [
           { name: 'صحتي وسلامتي وشخصيتي', em: '🧭', color: 'var(--t-orange)', unit: 'g3life1' }
+        ] },
+      { id: 'en', name: 'English', em: '🔠', art: 'subject-english', desc: 'We Can! 3 — الجزء الأول',
+        color: 'var(--t-blue)',
+        units: [
+          { name: 'Units 1–3: Meet You · Sea Animals · Sports', em: '🐬', color: 'var(--t-blue)', unit: 'g3en1' },
+          { name: 'Units 4–6: Chores · Time · Jobs', em: '🧹', color: 'var(--t-purple)', unit: 'g3en2' }
         ] }
     ]
   },

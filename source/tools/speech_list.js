@@ -45,5 +45,6 @@ UL.forEach(u => { G = unitG(u); (u.questions || []).forEach(q => q.ex && add(US.
 UL.forEach(u => { G = unitG(u); (u.questions || []).forEach(q => add(US.q(q), 'ar')); });             // 3. the questions
 UL.forEach(u => { G = unitG(u); (u.questions || []).forEach(q => { if (q.why) { add(US.q(Object.assign({ t: 'mcq' }, q.why)), 'ar'); if (q.why.ex) add(US.ex(q.why), 'ar'); } }); });   // 3b. the «لماذا؟» steps
 UL.forEach(u => { G = unitG(u); (u.glossary || []).forEach(g => add(US.term(g), 'ar')); });           // 4. flashcards
+UL.forEach(u => { G = unitG(u); for (const m of JSON.stringify(u).matchAll(/class=\\"u-en\\" dir=\\"ltr\\">([^<]+)</g)) add(m[1].trim(), 'en'); });   // 5. English words in English units (tap to hear)
 US.all(UL[0] || { lessons: [] }).forEach(([t]) => { if (!out.has('ar|' + t)) throw new Error('unitsay.all and speech_list disagree: ' + t); });
 process.stdout.write(JSON.stringify([...out.values()], null, 1));

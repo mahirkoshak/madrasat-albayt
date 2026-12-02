@@ -2445,6 +2445,7 @@ details.pp-row[open]>summary::after{transform:rotate(-135deg)}
 #app-unit .why-tag{margin:0 0 6px;font-weight:800;color:var(--t-ink-strong)}
 #app-unit .why-step .q{font-size:20px}
 #app-unit .why-ex{margin-top:8px}
+#app-unit .u-en{ direction: ltr; unicode-bidi: isolate; display: inline-block; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-weight: 700; color: var(--t-blue, #1c6fd6); border-bottom: 2px dotted currentColor; cursor: pointer; padding: 0 2px; }
 </style>
 </head>
 <body>
@@ -4717,6 +4718,310 @@ UNITS.g3ar4 = {
     'إذا شاهدتم الأخبار الجوية اسأله: «من أين جاءت صورة الغيوم؟» — من القمر الصناعي.'
   ]
 };
+
+</script>
+<script>/* ===== unit: g3en1.js ===== */
+/* ============================================================
+   UNIT CONTENT: Grade 3 English, We Can! 3, Part 1 — units 1–3 (Student's Book pages 2–25)
+   Unit 1 It's Nice to Meet You! (introductions, my/his/her, Whose…? mine/yours…), Unit 2 Sea Animals
+   (adjectives, comparatives and superlatives), Unit 3 Sports and Activities (Do/Does…? more/most).
+   English is written with E(): shown left to right, and tapping it reads it in English.
+   ============================================================ */
+UNITS.g3en1 = (() => {
+  const E = t => `<b class="u-en" dir="ltr">${t}</b>`;
+  return {
+    id: 'g3en1',
+    title: 'We Can! 3 — Units 1–3',
+    subtitle: 'الإنجليزي – الصف الثالث – الجزء الأول: التعارف، حيوانات البحر، الرياضات',
+    em: '🔤',
+
+    lessons: [
+      {
+        id: 'l1', em: '👋', title: 'الوحدة ١: التعارف', short: 'نعرّف بأنفسنا',
+        idea: `نعرّف بأنفسنا: ${E('Hi. I’m Jack.')} ${E('What’s your name?')} ${E('My name’s Hashim.')} — اضغط أي جملة إنجليزية لتسمعها.`,
+        blocks: [
+          { t: 'tiles', h: 'أسئلة التعارف', items: [
+            { em: '🙂', b: E('What’s your name?'), p: E('My name’s Hashim.'), tone: 'sky' },
+            { em: '🎂', b: E('How old are you?'), p: E('I’m eleven years old.'), tone: 'sun' },
+            { em: '🏠', b: E('Where do you live?'), p: E('I live in Jeddah.'), tone: 'violet' },
+            { em: '🤝', b: E('Nice to meet you.'), p: E('Nice to meet you, too.'), tone: 'berry' } ] }
+        ],
+        remember: ['I’m = I am', 'What’s = What is']
+      },
+      {
+        id: 'l2', em: '👜', title: 'لمن هذا؟ ولي ولك وله', short: 'Whose? mine, yours',
+        idea: `نسأل عن صاحب الشيء: ${E('Whose shoes are these?')} ونجيب: ${E('They’re Steve’s.')} أو ${E('They’re his.')}`,
+        blocks: [
+          { t: 'tiles', h: 'my → mine', items: [
+            { em: '🙋', b: E('my → mine'), p: 'لي', tone: 'sky' },
+            { em: '👉', b: E('your → yours'), p: 'لك', tone: 'sun' },
+            { em: '👦', b: E('his → his'), p: 'له', tone: 'violet' },
+            { em: '👧', b: E('her → hers'), p: 'لها', tone: 'berry' },
+            { em: '👨‍👩‍👧', b: E('our → ours'), p: 'لنا', tone: 'sky' },
+            { em: '👥', b: E('their → theirs'), p: 'لهم', tone: 'sun' } ] },
+          { t: 'text', h: 'have / has', html: `${E('I have a b.')} ${E('He has a c.')} مع ${E('he / she')} نقول ${E('has')}.` }
+        ],
+        remember: ['he / she / it → has', 'I / you / we / they → have']
+      },
+      {
+        id: 'l3', em: '🐬', title: 'الوحدة ٢: حيوانات البحر', short: 'حيوانات البحر وصفاتها',
+        idea: `نتعلّم حيوانات البحر ونصفها: ${E('I think a seahorse is cute.')}`,
+        blocks: [
+          { t: 'tiles', items: [
+            { em: '🐋', b: E('a whale'), p: E('big'), tone: 'sky' },
+            { em: '🐬', b: E('dolphins'), p: E('fast'), tone: 'sun' },
+            { em: '🦈', b: E('sharks'), p: E('scary'), tone: 'berry' },
+            { em: '🦭', b: E('seals'), p: E('cute'), tone: 'violet' },
+            { em: '🐙', b: E('an octopus'), p: '', tone: 'sky' },
+            { em: '🦀', b: E('a crab'), p: '', tone: 'sun' } ] }
+        ],
+        remember: [`${E('I think')} = أظن`, `${E('I don’t think')} = لا أظن`]
+      },
+      {
+        id: 'l4', em: '📏', title: 'المقارنة والتفضيل', short: 'bigger · the biggest',
+        idea: `نقارن: ${E('A shark is bigger than a dolphin.')} والأكبر من الكل: ${E('A whale is the biggest.')}`,
+        blocks: [
+          { t: 'tiles', items: [
+            { em: '🐱', b: E('cute'), p: E('cuter · the cutest'), tone: 'sky' },
+            { em: '🦈', b: E('scary'), p: E('scarier · the scariest'), tone: 'sun' },
+            { em: '🐬', b: E('fast'), p: E('faster · the fastest'), tone: 'violet' },
+            { em: '🐋', b: E('big'), p: E('bigger · the biggest'), tone: 'berry' } ] },
+          { t: 'text', h: 'as … as', html: `${E('as fast as a dolphin')} = بسرعة الدلفين. ${E('as big as a whale')} = بحجم الحوت.` }
+        ],
+        remember: ['-er + than للمقارنة بين اثنين', 'the -est للأكثر من الكل']
+      },
+      {
+        id: 'l5', em: '⚽', title: 'الوحدة ٣: الرياضات والأنشطة', short: 'الرياضات',
+        idea: `نسأل: ${E('What sport do you like?')} ونجيب: ${E('I like tennis.')} ونقول ما نريد تجربته: ${E('I want to try horse riding.')}`,
+        blocks: [
+          { t: 'tiles', items: [
+            { em: '🎾', b: E('tennis'), p: '', tone: 'sky' },
+            { em: '⚽', b: E('football'), p: '', tone: 'sun' },
+            { em: '🏀', b: E('basketball'), p: '', tone: 'violet' },
+            { em: '🏐', b: E('volleyball'), p: '', tone: 'berry' },
+            { em: '🏇', b: E('horse riding'), p: '', tone: 'sky' },
+            { em: '🤿', b: E('scuba diving'), p: '', tone: 'sun' } ] },
+          { t: 'text', h: 'الصقارة', html: `${E('Falconry')} رياضة تقليدية مشهورة في المملكة العربية السعودية.` }
+        ],
+        remember: ['like + اسم الرياضة', 'want to try + الرياضة']
+      },
+      {
+        id: 'l6', em: '❓', title: 'نسأل بـ Do وDoes', short: 'Do / Does · more / most',
+        idea: `مع ${E('I / you / we / they')} نسأل بـ ${E('Do')}، ومع ${E('he / she')} نسأل بـ ${E('Does')}: ${E('Does he play tennis?')} ${E('Yes, he does.')}`,
+        blocks: [
+          { t: 'tiles', items: [
+            { em: '✅', b: E('Yes, I do.'), p: E('No, I don’t.'), tone: 'sky' },
+            { em: '✅', b: E('Yes, she does.'), p: E('No, she doesn’t.'), tone: 'sun' } ] },
+          { t: 'text', h: 'الكلمات الطويلة', html: `${E('exciting → more exciting → the most exciting')}. وكذلك ${E('dangerous')} و${E('difficult')} و${E('boring')}.` }
+        ],
+        remember: ['Do + I/you/we/they', 'Does + he/she/it']
+      }
+    ],
+
+    glossary: [
+      { l: 'l1', em: '👋', term: 'Nice to meet you', def: `${E('Nice to meet you')}: تشرّفت بمعرفتك.`, short: 'تشرّفت بمعرفتك' },
+      { l: 'l2', em: '👜', term: 'Whose', def: `${E('Whose')}: لمن؟`, short: 'لمن؟' },
+      { l: 'l3', em: '🐋', term: 'whale', def: `${E('whale')}: الحوت.`, short: 'الحوت' },
+      { l: 'l3', em: '🐬', term: 'dolphin', def: `${E('dolphin')}: الدلفين.`, short: 'الدلفين' },
+      { l: 'l3', em: '🦈', term: 'shark', def: `${E('shark')}: القرش.`, short: 'القرش' },
+      { l: 'l4', em: '📏', term: 'bigger', def: `${E('bigger')}: أكبر (بين اثنين).`, short: 'أكبر' },
+      { l: 'l5', em: '🦅', term: 'falconry', def: `${E('falconry')}: الصقارة، رياضة الصيد بالصقور.`, short: 'الصقارة' },
+      { l: 'l6', em: '🎢', term: 'exciting', def: `${E('exciting')}: مثير.`, short: 'مثير' }
+    ],
+
+    questions: [
+      { id: 'e1', l: 'l1', t: 'mcq', q: `ما الجواب المناسب؟ ${E('What’s your name?')}`, o: ['My name’s Hashim', 'I’m eleven years old', 'I live in Jeddah', 'Nice to meet you, too'], a: 0, ex: 'السؤال عن الاسم.',
+        mis: { 1: 'هذا جواب عن العمر.', 2: 'هذا جواب عن السكن.', 3: 'هذا ردّ على التحية.' } },
+      { id: 'e2', l: 'l1', t: 'mcq', q: `ما الجواب المناسب؟ ${E('How old are you?')}`, o: ['I’m eleven years old', 'I live in Abha', 'My name’s Noura', 'They’re his'], a: 0, ex: 'How old = كم عمرك.',
+        mis: { 1: 'هذا عن السكن.', 2: 'هذا عن الاسم.', 3: 'هذا عن الملكية.' } },
+      { id: 'e3', l: 'l1', t: 'mcq', q: `ما السؤال المناسب للجواب: ${E('I live in Dammam.')}`, o: ['Where do you live?', 'How old are you?', 'What’s your name?', 'Whose bag is this?'], a: 0, ex: 'Where = أين.',
+        mis: { 1: 'الجواب ليس عمرًا.', 2: 'الجواب ليس اسمًا.', 3: 'الجواب ليس ملكية.' } },
+      { id: 'e4', l: 'l2', t: 'mcq', q: `أكمل: ${E('This is Omar. ___ family lives in Jeddah.')}`, o: ['His', 'Her', 'My', 'Their'], a: 0, ex: 'عمر ولد، فنقول His.',
+        mis: { 1: 'Her للبنت.', 2: 'My لي أنا.', 3: 'Their لأكثر من واحد.' } },
+      { id: 'e5', l: 'l2', t: 'mcq', q: `${E('Whose shoes are these?')} — هي حذاء ستيف.`, o: ['They’re his', 'They’re hers', 'They’re mine', 'They’re ours'], a: 0, ex: 'Steve ولد: his.',
+        mis: { 1: 'hers للبنت.', 2: 'mine لي أنا.', 3: 'ours لنا.' } },
+      { id: 'e6', l: 'l2', t: 'mcq', q: `أكمل: ${E('She ___ a y.')}`, o: ['has', 'have', 'is', 'are'], a: 0, ex: 'she → has.',
+        mis: { 1: 'have مع I/you/we/they.', 2: 'ليست للتملّك.', 3: 'ليست للتملّك.' } },
+      { id: 'e7', l: 'l3', t: 'match', q: 'صِل الحيوان باسمه بالإنجليزي:', pairs: [['🐋 الحوت', 'whale'], ['🦈 القرش', 'shark'], ['🐬 الدلفين', 'dolphin'], ['🦀 السلطعون', 'crab']] },
+      { id: 'e8', l: 'l3', t: 'mcq', q: 'ما معنى scary؟', o: ['مخيف', 'لطيف', 'سريع', 'بطيء'], a: 0, ex: 'scary = مخيف.',
+        mis: { 1: 'لطيف = cute.', 2: 'سريع = fast.', 3: 'بطيء = slow.' } },
+      { id: 'e9', l: 'l4', t: 'mcq', q: `أكمل: ${E('A whale is ___ than a seal.')}`, o: ['bigger', 'big', 'the biggest', 'biggest'], a: 0, ex: 'نقارن بين اثنين: bigger than.',
+        mis: { 1: 'نحتاج صيغة المقارنة.', 2: 'the biggest للأكثر من الكل.', 3: 'ينقصها the وتُستعمل للأكثر.' } },
+      { id: 'e10', l: 'l4', t: 'mcq', q: 'ما صيغة التفضيل من fast؟', o: ['the fastest', 'faster', 'more fast', 'fastly'], a: 0, ex: 'fast → faster → the fastest.',
+        mis: { 1: 'هذه للمقارنة بين اثنين.', 2: 'الكلمة قصيرة: نضيف -est.', 3: 'ليست كلمة صحيحة هنا.' } },
+      { id: 'e11', l: 'l4', t: 'mcq', q: 'cute → cuter → ?', o: ['the cutest', 'the cuter', 'more cute', 'cutes'], a: 0, ex: 'the + cute + st.',
+        mis: { 1: 'ليست صحيحة.', 2: 'الكلمة قصيرة.', 3: 'ليست صحيحة.' } },
+      { id: 'e12', l: 'l5', t: 'match', q: 'صِل الرياضة باسمها:', pairs: [['🎾', 'tennis'], ['🏇', 'horse riding'], ['🤿', 'scuba diving'], ['🏀', 'basketball']] },
+      { id: 'e13', l: 'l5', t: 'mcq', q: `ما الرياضة التقليدية في المملكة المذكورة في الكتاب؟`, o: ['falconry', 'tennis', 'golf', 'sky diving'], a: 0, ex: 'الصقارة رياضة تقليدية مشهورة.',
+        mis: { 1: 'رياضة عالمية.', 2: 'رياضة عالمية.', 3: 'رياضة خطرة.' } },
+      { id: 'e14', l: 'l6', t: 'mcq', q: `أكمل: ${E('___ he play football?')}`, o: ['Does', 'Do', 'Is', 'Are'], a: 0, ex: 'he → Does.',
+        mis: { 1: 'Do مع I/you/we/they.', 2: 'السؤال عن فعل play.', 3: 'السؤال عن فعل play.' } },
+      { id: 'e15', l: 'l6', t: 'mcq', q: `الجواب بالنفي: ${E('Do you play golf?')}`, o: ['No, I don’t', 'No, he doesn’t', 'Yes, I do', 'No, I am'], a: 0, ex: 'Do you → No, I don’t.',
+        mis: { 1: 'السؤال عنك أنت.', 2: 'هذا إثبات.', 3: 'ليست صحيحة.' } },
+      { id: 'e16', l: 'l6', t: 'mcq', q: 'exciting → more exciting → ?', o: ['the most exciting', 'excitingest', 'the more exciting', 'most excitinger'], a: 0, ex: 'الكلمات الطويلة: the most.',
+        mis: { 1: 'الكلمة طويلة فلا نضيف -est.', 2: 'نحتاج most.', 3: 'ليست صحيحة.' } }
+    ],
+
+    games: {
+      sort: [
+        { id: 'g1', l: 'l6', em: '❓', title: 'Do or Does?', ask: 'Do مع I/you/we/they، وDoes مع he/she.',
+          bins: [['Do', 'var(--t-blue)'], ['Does', 'var(--t-orange)']],
+          items: [['🙋', 'you', 0], ['👥', 'they', 0], ['👨‍👩‍👧', 'we', 0], ['👦', 'he', 1], ['👧', 'she', 1], ['🧔', 'my father', 1]],
+          why: ['ضمائر الجمع وأنت وأنا.', 'شخص واحد غيرك.'] },
+        { id: 'g2', l: 'l4', em: '📏', title: '-er or the -est?', ask: 'مقارنة بين اثنين أم الأكثر من الكل؟',
+          bins: [['مقارنة (-er)', 'var(--t-purple)'], ['تفضيل (the -est)', 'var(--t-orange)']],
+          items: [['🔤', 'bigger', 0], ['🔤', 'faster', 0], ['🔤', 'cuter', 0], ['🔤', 'the biggest', 1], ['🔤', 'the fastest', 1], ['🔤', 'the scariest', 1]],
+          why: ['بين شيئين.', 'الأكثر من الكل.'] }
+      ]
+    },
+
+    parentTips: [
+      'اضغطوا الكلمات الإنجليزية الملوّنة لتسمعوها، ثم اطلبوا منه أن يكررها.',
+      'تدرّبوا على أسئلة التعارف الثلاثة على العشاء: الاسم، والعمر، والسكن.'
+    ]
+  };
+})();
+
+</script>
+<script>/* ===== unit: g3en2.js ===== */
+/* ============================================================
+   UNIT CONTENT: Grade 3 English, We Can! 3, Part 1 — units 4–6 (Student's Book pages 26–49)
+   Unit 4 Chores (verb + s/es), Unit 5 Yesterday and Today (telling the time, past tense),
+   Unit 6 Jobs (what does he do? where does he work?). English is tappable and read in English.
+   ============================================================ */
+UNITS.g3en2 = (() => {
+  const E = t => `<b class="u-en" dir="ltr">${t}</b>`;
+  return {
+    id: 'g3en2',
+    title: 'We Can! 3 — Units 4–6',
+    subtitle: 'الإنجليزي – الصف الثالث – الجزء الأول: أعمال المنزل، الوقت، المهن',
+    em: '🧹',
+
+    lessons: [
+      {
+        id: 'l1', em: '🧹', title: 'الوحدة ٤: أعمال المنزل', short: 'أعمال المنزل',
+        idea: `نسأل: ${E('What chores do you do?')} ونجيب: ${E('I feed the fish.')} — اضغط الجملة لتسمعها.`,
+        blocks: [
+          { t: 'tiles', items: [
+            { em: '🐠', b: E('feed the fish'), p: 'أطعم السمك', tone: 'sky' },
+            { em: '🍽️', b: E('set the table'), p: 'أجهّز المائدة', tone: 'sun' },
+            { em: '🧽', b: E('wash the dishes'), p: 'أغسل الصحون', tone: 'violet' },
+            { em: '🧹', b: E('vacuum the floor'), p: 'أكنس الأرض بالمكنسة', tone: 'berry' },
+            { em: '🗑️', b: E('take out the trash'), p: 'أُخرج القمامة', tone: 'sky' },
+            { em: '👕', b: E('fold the laundry'), p: 'أطوي الغسيل', tone: 'sun' } ] },
+          { t: 'text', h: 'كم مرة؟', html: `${E('always')} دائمًا · ${E('sometimes')} أحيانًا · ${E('never')} أبدًا` }
+        ],
+        remember: ['أساعد أهلي في البيت']
+      },
+      {
+        id: 'l2', em: '➕', title: 'نضيف s أو es للفعل', short: 'He feeds · She washes',
+        idea: `مع ${E('he / she')} نضيف ${E('s')} للفعل: ${E('He feeds the fish.')} وإذا انتهى الفعل بـ sh أو ch نضيف ${E('es')}: ${E('She washes the dishes.')}`,
+        blocks: [
+          { t: 'tiles', items: [
+            { em: '🔤', b: E('feed → feeds'), p: '', tone: 'sky' },
+            { em: '🔤', b: E('set → sets'), p: '', tone: 'sun' },
+            { em: '🔤', b: E('wash → washes'), p: '', tone: 'violet' },
+            { em: '🔤', b: E('go → goes'), p: '', tone: 'berry' } ] }
+        ],
+        remember: ['he/she + فعل + s', 'sh, ch, o → es']
+      },
+      {
+        id: 'l3', em: '🕘', title: 'الوحدة ٥: الساعة', short: 'نقرأ الساعة',
+        idea: `نسأل عن الوقت: ${E('What time is it?')} ${E('It’s nine thirty.')} ونقول: ${E('half past')} للنصف، و${E('a quarter past')} للربع بعد، و${E('a quarter to')} للربع قبل.`,
+        blocks: [
+          { t: 'tiles', items: [
+            { em: '🕖', b: E('seven o’clock'), p: '٧:٠٠', tone: 'sky' },
+            { em: '🕤', b: E('nine thirty'), p: '٩:٣٠', tone: 'sun' },
+            { em: '🕒', b: E('a quarter past three'), p: '٣:١٥', tone: 'violet' },
+            { em: '🕣', b: E('a quarter to nine'), p: '٨:٤٥', tone: 'berry' } ] }
+        ],
+        remember: ['o’clock للساعة الكاملة']
+      },
+      {
+        id: 'l4', em: '⏪', title: 'أمس: الفعل الماضي', short: 'ماذا فعلت أمس؟',
+        idea: `للحديث عن الأمس نستعمل الماضي: ${E('I usually go to bed at nine.')} ${E('Yesterday, I went to bed at ten.')}`,
+        blocks: [
+          { t: 'tiles', items: [
+            { em: '🌅', b: E('get up → got up'), p: '', tone: 'sky' },
+            { em: '🍱', b: E('eat lunch → ate lunch'), p: '', tone: 'sun' },
+            { em: '🏠', b: E('come home → came home'), p: '', tone: 'violet' },
+            { em: '🛏️', b: E('go to bed → went to bed'), p: '', tone: 'berry' },
+            { em: '🛁', b: E('take a bath → took a bath'), p: '', tone: 'sky' },
+            { em: '📚', b: E('do my homework → did my homework'), p: '', tone: 'sun' } ] }
+        ],
+        remember: [`${E('usually')} = عادةً (الحاضر)`, `${E('yesterday')} = أمس (الماضي)`]
+      },
+      {
+        id: 'l5', em: '👩‍🚀', title: 'الوحدة ٦: المهن', short: 'المهن',
+        idea: `نسأل: ${E('What does he do?')} ${E('He’s a pilot.')} ${E('Where does he work?')}`,
+        blocks: [
+          { t: 'tiles', items: [
+            { em: '👨‍✈️', b: E('pilot'), p: 'طيّار', tone: 'sky' },
+            { em: '👩‍⚕️', b: E('nurse'), p: 'ممرّضة', tone: 'sun' },
+            { em: '👨‍🚒', b: E('firefighter'), p: 'رجل إطفاء', tone: 'berry' },
+            { em: '🧑‍🚀', b: E('astronaut'), p: 'رائد فضاء', tone: 'violet' },
+            { em: '👷', b: E('engineer'), p: 'مهندس', tone: 'sky' },
+            { em: '🧑‍🍳', b: E('cook'), p: 'طبّاخ', tone: 'sun' } ] },
+          { t: 'text', h: 'ماذا يعملون؟', html: `${E('A doctor helps sick people.')} ${E('A pilot flies planes.')} ${E('Firefighters put out fires.')}` }
+        ],
+        remember: [`${E('When I grow up, I want to be…')} = عندما أكبر أريد أن أكون…`]
+      }
+    ],
+
+    glossary: [
+      { l: 'l1', em: '🧹', term: 'chores', def: `${E('chores')}: أعمال المنزل.`, short: 'أعمال المنزل' },
+      { l: 'l1', em: '🔁', term: 'sometimes', def: `${E('sometimes')}: أحيانًا.`, short: 'أحيانًا' },
+      { l: 'l3', em: '🕧', term: 'half past', def: `${E('half past')}: والنصف.`, short: 'والنصف' },
+      { l: 'l4', em: '⏪', term: 'yesterday', def: `${E('yesterday')}: أمس.`, short: 'أمس' },
+      { l: 'l5', em: '👨‍✈️', term: 'pilot', def: `${E('pilot')}: طيّار.`, short: 'طيّار' },
+      { l: 'l5', em: '👨‍🚒', term: 'firefighter', def: `${E('firefighter')}: رجل إطفاء.`, short: 'رجل إطفاء' }
+    ],
+
+    questions: [
+      { id: 'f1', l: 'l1', t: 'match', q: 'صِل العمل بمعناه:', pairs: [['feed the fish', 'أطعم السمك'], ['set the table', 'أجهّز المائدة'], ['wash the dishes', 'أغسل الصحون'], ['take out the trash', 'أُخرج القمامة']] },
+      { id: 'f2', l: 'l1', t: 'mcq', q: 'ما معنى never؟', o: ['أبدًا', 'دائمًا', 'أحيانًا', 'غدًا'], a: 0, ex: 'never = أبدًا.',
+        mis: { 1: 'دائمًا = always.', 2: 'أحيانًا = sometimes.', 3: 'غدًا = tomorrow.' } },
+      { id: 'f3', l: 'l2', t: 'mcq', q: `أكمل: ${E('She ___ the dishes.')}`, o: ['washes', 'wash', 'washs', 'washing'], a: 0, ex: 'she + wash + es.',
+        mis: { 1: 'مع she نضيف es.', 2: 'wash تنتهي بـ sh فنضيف es.', 3: 'ليست هنا.' } },
+      { id: 'f4', l: 'l2', t: 'mcq', q: `أكمل: ${E('He ___ the fish.')}`, o: ['feeds', 'feed', 'feedes', 'feeding'], a: 0, ex: 'he + feed + s.',
+        mis: { 1: 'مع he نضيف s.', 2: 'نضيف s فقط.', 3: 'ليست هنا.' } },
+      { id: 'f5', l: 'l2', t: 'mcq', q: `أكمل: ${E('I ___ the table.')}`, o: ['set', 'sets', 'setes', 'setting'], a: 0, ex: 'مع I لا نضيف s.',
+        mis: { 1: 'لا نضيف s مع I.', 2: 'ليست صحيحة.', 3: 'ليست هنا.' } },
+      { id: 'f6', l: 'l3', t: 'mcq', q: 'كيف نقول ٩:٣٠ بالإنجليزي؟', o: ['nine thirty', 'nine o’clock', 'three nine', 'a quarter to nine'], a: 0, ex: 'nine thirty أو half past nine.',
+        mis: { 1: 'هذه ٩:٠٠.', 2: 'ليست صحيحة.', 3: 'هذه ٨:٤٥.' } },
+      { id: 'f7', l: 'l3', t: 'mcq', q: 'a quarter past seven = ?', o: ['٧:١٥', '٦:٤٥', '٧:٣٠', '٧:٠٠'], a: 0, ex: 'quarter past = ربع بعد.',
+        mis: { 1: 'هذه a quarter to seven.', 2: 'هذه half past seven.', 3: 'هذه seven o’clock.' } },
+      { id: 'f8', l: 'l4', t: 'mcq', q: 'ما ماضي go؟', o: ['went', 'goed', 'goes', 'gone to'], a: 0, ex: 'go → went.',
+        mis: { 1: 'فعل شاذ: لا نضيف ed.', 2: 'هذا مضارع مع he/she.', 3: 'ليست الماضي البسيط.' } },
+      { id: 'f9', l: 'l4', t: 'match', q: 'صِل الفعل بماضيه:', pairs: [['get up', 'got up'], ['eat', 'ate'], ['come', 'came'], ['take', 'took']] },
+      { id: 'f10', l: 'l4', t: 'mcq', q: `أكمل: ${E('Yesterday, I ___ my homework.')}`, o: ['did', 'do', 'does', 'doing'], a: 0, ex: 'yesterday → الماضي: did.',
+        mis: { 1: 'نحتاج الماضي.', 2: 'نحتاج الماضي.', 3: 'نحتاج الماضي.' } },
+      { id: 'f11', l: 'l5', t: 'mcq', q: `${E('What does a pilot do?')}`, o: ['He flies planes', 'He puts out fires', 'He helps sick people', 'He cooks food'], a: 0, ex: 'الطيّار يقود الطائرات.',
+        mis: { 1: 'هذا رجل الإطفاء.', 2: 'هذا الطبيب أو الممرض.', 3: 'هذا الطبّاخ.' } },
+      { id: 'f12', l: 'l5', t: 'match', q: 'صِل المهنة بمعناها:', pairs: [['nurse', 'ممرّضة'], ['engineer', 'مهندس'], ['astronaut', 'رائد فضاء'], ['firefighter', 'رجل إطفاء']] },
+      { id: 'f13', l: 'l5', t: 'mcq', q: `أكمل: ${E('When I grow up, I want to ___ a doctor.')}`, o: ['be', 'is', 'am', 'are'], a: 0, ex: 'want to be.',
+        mis: { 1: 'بعد to نستعمل be.', 2: 'بعد to نستعمل be.', 3: 'بعد to نستعمل be.' } }
+    ],
+
+    games: {
+      sort: [
+        { id: 'g1', l: 'l4', em: '⏪', title: 'Today or yesterday?', ask: 'هل الفعل في الحاضر أم الماضي؟',
+          bins: [['الحاضر', 'var(--t-blue)'], ['الماضي', 'var(--t-orange)']],
+          items: [['🔤', 'get up', 0], ['🔤', 'eat lunch', 0], ['🔤', 'go to bed', 0], ['🔤', 'got up', 1], ['🔤', 'ate lunch', 1], ['🔤', 'went to bed', 1]],
+          why: ['ما نفعله عادةً.', 'ما فعلناه أمس.'] },
+        { id: 'g2', l: 'l2', em: '➕', title: 's or es?', ask: 'مع he/she: ماذا نضيف؟',
+          bins: [['s', 'var(--t-purple)'], ['es', 'var(--t-orange)']],
+          items: [['🔤', 'feed', 0], ['🔤', 'set', 0], ['🔤', 'clean', 0], ['🔤', 'wash', 1], ['🔤', 'go', 1], ['🔤', 'watch', 1]],
+          why: ['نضيف s.', 'ينتهي بـ sh أو ch أو o.'] }
+      ]
+    },
+
+    parentTips: [
+      'وزّعوا أعمال البيت وسمّوها بالإنجليزي: «Today you set the table».',
+      'اسأله على العشاء: «What time did you get up?».'
+    ]
+  };
+})();
 
 </script>
 <script>/* ===== unit: g3isl1.js ===== */
@@ -16275,6 +16580,8 @@ function tabs() {
   $('uTabs').innerHTML = SECTIONS().map(([id, label, ok]) => `<li><a class="tab ${id === S.page ? 'on' : ''}" href="#unit-${S.id}-${id}" data-p="${id}"${id === S.page ? ' aria-current="page"' : ''}>${label}${ok ? ' <span class="ck" aria-label="متقن">✓</span>' : ''}</a></li>`).join('');
 }
 ROOT.addEventListener('click', e => {
+  const en = e.target.closest('.u-en');                 // English words and sentences (English units): tap to hear them
+  if (en) HS.speak([[en.textContent.trim(), 'en']]);
   const sb = e.target.closest('[data-say]');
   if (sb) {
     e.stopPropagation(); const on = sb.classList.contains('on');
@@ -18588,6 +18895,12 @@ window.CATALOG = [
         color: 'var(--t-orange)',
         units: [
           { name: 'صحتي وسلامتي وشخصيتي', em: '🧭', color: 'var(--t-orange)', unit: 'g3life1' }
+        ] },
+      { id: 'en', name: 'English', em: '🔠', art: 'subject-english', desc: 'We Can! 3 — الجزء الأول',
+        color: 'var(--t-blue)',
+        units: [
+          { name: 'Units 1–3: Meet You · Sea Animals · Sports', em: '🐬', color: 'var(--t-blue)', unit: 'g3en1' },
+          { name: 'Units 4–6: Chores · Time · Jobs', em: '🧹', color: 'var(--t-purple)', unit: 'g3en2' }
         ] }
     ]
   },
