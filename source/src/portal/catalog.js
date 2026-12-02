@@ -88,6 +88,17 @@ window.CATALOG = [
           { name: 'الوحدة ٢: ربوع من بلادي', em: '🇸🇦', color: 'var(--t-orange)', unit: 'g3ar2' },
           { name: 'الوحدة ٣: أخلاق المسلم', em: '🌷', color: 'var(--t-pink)', unit: 'g3ar3' },
           { name: 'الوحدة ٤: وسائل الاتصالات', em: '📡', color: 'var(--t-purple)', unit: 'g3ar4' }
+        ] },
+      { id: 'isl', name: 'الدراسات الإسلامية', em: '🕌', desc: 'التوحيد والفقه، من كتاب الدراسات الإسلامية',
+        color: 'var(--t-blue)',
+        units: [
+          { name: 'التوحيد: مراتب الدين وأركان الإسلام', em: '🕋', color: 'var(--t-blue)', unit: 'g3isl1' },
+          { name: 'الفقه والسلوك: الطهارة والصلاة', em: '💧', color: 'var(--t-purple)', unit: 'g3isl2' }
+        ] },
+      { id: 'life', name: 'المهارات الحياتية والأسرية', em: '🧭', desc: 'صحتي وسلامتي وشخصيتي',
+        color: 'var(--t-orange)',
+        units: [
+          { name: 'صحتي وسلامتي وشخصيتي', em: '🧭', color: 'var(--t-orange)', unit: 'g3life1' }
         ] }
     ]
   },
@@ -123,6 +134,30 @@ window.CATALOG = [
           { name: 'الوحدة ١ · القراءة: التصحّر وأثره في البيئة', em: '🏜️', art: 'unit-g4ar1-cover', color: 'var(--t-orange)', unit: 'g4ar1' },
           { name: 'الوحدة ١ · الإملاء: الهمزات والتاء والألف', em: '✍️', art: 'unit-g4ar2-cover', color: 'var(--t-blue)', unit: 'g4ar2' },
           { name: 'الوحدة ١ · النحو: الكلمة والجملة', em: '🧩', art: 'unit-g4ar3-cover', color: 'var(--t-purple)', unit: 'g4ar3' }
+        ] },
+      { id: 'isl', name: 'الدراسات الإسلامية', em: '🕌', desc: 'التوحيد والحديث والسيرة والفقه والتجويد',
+        color: 'var(--t-blue)',
+        units: [
+          { name: 'التوحيد والعبادة', em: '☝️', color: 'var(--t-blue)', unit: 'g4isl1' },
+          { name: 'الحديث والسيرة: نبيّنا محمد', em: '🌙', color: 'var(--t-purple)', unit: 'g4isl2' },
+          { name: 'الفقه: المياه والوضوء', em: '💧', color: 'var(--t-pink)', unit: 'g4isl3' },
+          { name: 'التجويد: القرآن الكريم وتلاوته', em: '📖', color: 'var(--t-orange)', unit: 'g4taj1' }
+        ] },
+      { id: 'soc', name: 'الدراسات الاجتماعية', em: '🗺️', desc: 'المواطنة والتاريخ والجغرافيا والاقتصاد',
+        color: 'var(--t-orange)',
+        units: [
+          { name: 'الوحدتان ١ و٢: المواطنة والتاريخ', em: '🇸🇦', color: 'var(--t-blue)', unit: 'g4soc1' },
+          { name: 'الوحدتان ٣ و٤: الجغرافيا والاقتصاد', em: '🗺️', color: 'var(--t-orange)', unit: 'g4soc2' }
+        ] },
+      { id: 'dig', name: 'المهارات الرقمية', em: '💻', desc: 'أساسيات الحاسب والعمل على النص',
+        color: 'var(--t-purple)',
+        units: [
+          { name: 'الوحدتان ١ و٢: أساسيات الحاسب والعمل على النص', em: '💻', color: 'var(--t-purple)', unit: 'g4dig1' }
+        ] },
+      { id: 'life', name: 'المهارات الحياتية والأسرية', em: '🧼', desc: 'صحتي ووقتي وملابسي وغذائي',
+        color: 'var(--t-pink)',
+        units: [
+          { name: 'صحتي ووقتي وملابسي وغذائي', em: '🧼', color: 'var(--t-pink)', unit: 'g4life1' }
         ] },
       { id: 'en', name: 'English', em: '🔠', art: 'subject-english', soon: true }
     ]
