@@ -13,7 +13,7 @@ const AR = n => HS.toAr(n).replace(/\./g, '٫');   // decimals use the Arabic de
 const MATH_EMOJI = { apple: '🍎', orange: '🍊', date: '🟤', cookie: '🍪', pencil: '✏️', crayon: '🖍️', egg: '🥚', flower: '🌸', star: '⭐',
   ball: '⚽', toycar: '🚗', bird: '🐦', fish: '🐟', book: '📘', marble: '🔵', balloon: '🎈', plate: '🍽️', bag: '🛍️', box: '📦', cup: '🥤',
   basket: '🧺', tray: '🟫', jar: '🫙', pencilcase: '👝', nest: '🪺', counter: '🔴', 'counter-yellow': '🟡', cube: '🟦', chick: '🐥', seed: '🌱',
-  frog: '🐸', bug: '🐞', ring: '💍', seat: '💺', jarbox: '🫙', table: '🪑', face: '🙂' };
+  frog: '🐸', bug: '🐞', ring: '💍', seat: '💺', jarbox: '🫙', table: '🪑', face: '🙂', melon: '🍉' };
 const mObj = (k, cls = 'm-o') => {
   const id = 'math-' + k, fb = MATH_EMOJI[k] || '🔵';
   return HS.ART && HS.ART[id] ? HS.art(id, { small: true, eager: true, fb, cls }) : `<span class="${cls} m-em" aria-hidden="true">${fb}</span>`;
@@ -54,8 +54,8 @@ function mathModel(s) {
     const pad = (x, n) => Array(n - x.length).fill('').concat(x.split(''));
     const row = (cells, cls = '') => `<div class="m-v-row ${cls}">${cells.map(c => `<span>${c === '' ? '' : AR(c)}</span>`).join('')}</div>`;
     const carry = s.carry ? pad(String(s.carry).replace(/0/g, ' ').padStart(A.length, ' '), w).map(c => c === ' ' ? '' : c) : null;
-    return `<div class="m-model m-vertical" dir="ltr" role="img" aria-label="${AR(s.a)} × ${AR(s.b)}${s.res != null ? ' = ' + AR(s.res) : ''}" style="--w:${w}">
-      ${carry ? row(carry, 'carry') : ''}${row(pad(A, w))}<div class="m-v-row op">${pad(String(s.b), w).map((c, i) => `<span>${i === 0 ? '×' : c === '' ? '' : AR(c)}</span>`).join('')}</div>
+    return `<div class="m-model m-vertical" dir="ltr" role="img" aria-label="${AR(s.a)} ${s.op || '×'} ${AR(s.b)}${s.res != null ? ' = ' + AR(s.res) : ''}" style="--w:${w}">
+      ${carry ? row(carry, 'carry') : ''}${row(pad(A, w))}<div class="m-v-row op">${pad(String(s.b), w).map((c, i) => `<span>${i === 0 ? (s.op || '×') : c === '' ? '' : AR(c)}</span>`).join('')}</div>
       <div class="m-v-line"></div>${s.res != null ? row(pad(String(s.res), w), 'res') : ''}</div>`;
   }
   return '';

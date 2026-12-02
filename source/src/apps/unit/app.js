@@ -651,6 +651,7 @@ APPS.unit = {
     const m = /^([a-z0-9]+)(?:-(.+))?$/.exec(sub || '') || [];
     const u = window.UNITS && UNITS[m[1]];
     if (!u) { $('uMain').innerHTML = '<p style="padding:40px;text-align:center">لم يتم العثور على هذه الوحدة.</p>'; return; }
+    u.games = Object.assign({ sort: [], order: [] }, u.games);   // a unit may leave out either kind of game
     if (S.id !== u.id) { FC = { list: [], i: 0, l: '' }; }
     S.u = u; S.id = u.id; S.ns = 'u:' + u.id; S.fcns = 'fc:' + u.id;
     const { page, act } = splitSub(u, m[2]);

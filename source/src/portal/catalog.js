@@ -70,14 +70,25 @@ window.CATALOG = [
             color: 'var(--t-purple)', unit: 'g3scieco' },
           { name: 'الوحدة ٣: الأرض ومواردها', em: '🌎', art: 'unit-g3sciearth-cover',
             color: 'var(--t-orange)', unit: 'g3sciearth' },
-          { name: 'الوحدة ٤: الطقس والمناخ', em: '⛅', art: 'unit-g3sci-weather-cover', soon: true }
+          { name: 'الوحدة ٤: الطقس والمناخ', em: '⛅', art: 'unit-g3sci-weather-cover', soon: true, term: 2 }
         ] },
       { id: 'math', name: 'الرياضيات', em: '➗', art: 'subject-math', desc: 'دروس بالنماذج، وألعاب نحسب فيها بأنفسنا',
         color: 'var(--t-orange)',
         units: [
+          { name: 'الفصل ١: القيمة المنزلية', em: '🏠', color: 'var(--t-blue)', unit: 'g3math1' },
+          { name: 'الفصل ٢: الجمع', em: '➕', color: 'var(--t-purple)', unit: 'g3math2' },
+          { name: 'الفصل ٣: الطرح', em: '➖', color: 'var(--t-pink)', unit: 'g3math3' },
+          { name: 'الفصل ٤: الضرب (١)', em: '✖️', color: 'var(--t-orange)', unit: 'g3math4' },
           { name: 'الفصل ٥: الضرب (٢)', em: '✖️', art: 'unit-g3math5-cover', color: 'var(--t-orange)', unit: 'g3math5' }
         ] },
-      { name: 'لغتي', em: '📝', art: 'subject-arabic', soon: true }
+      { id: 'ar', name: 'لغتي', em: '📝', art: 'subject-arabic', desc: 'النصوص والإملاء والأساليب، من كتاب لغتي للصف الثالث',
+        color: 'var(--t-purple)',
+        units: [
+          { name: 'الوحدة ١: التعامل مع الآخر', em: '🤝', color: 'var(--t-blue)', unit: 'g3ar1' },
+          { name: 'الوحدة ٢: ربوع من بلادي', em: '🇸🇦', color: 'var(--t-orange)', unit: 'g3ar2' },
+          { name: 'الوحدة ٣: أخلاق المسلم', em: '🌷', color: 'var(--t-pink)', unit: 'g3ar3' },
+          { name: 'الوحدة ٤: وسائل الاتصالات', em: '📡', color: 'var(--t-purple)', unit: 'g3ar4' }
+        ] }
     ]
   },
   {
@@ -99,7 +110,12 @@ window.CATALOG = [
       { id: 'math', name: 'الرياضيات', em: '➗', art: 'subject-math', desc: 'دروس بالنماذج، وألعاب نحسب فيها بأنفسنا',
         color: 'var(--t-orange)',
         units: [
-          { name: 'الفصل ٥: الضرب في عدد من رقم واحد', em: '✖️', art: 'unit-g4math5-cover', color: 'var(--t-blue)', unit: 'g4math5' }
+          { name: 'الفصل ١: القيمة المنزلية', em: '🔢', color: 'var(--t-blue)', unit: 'g4math1' },
+          { name: 'الفصل ٢: الجمع والطرح', em: '➕', color: 'var(--t-orange)', unit: 'g4math2' },
+          { name: 'الفصل ٣: تنظيم البيانات وعرضها وتفسيرها', em: '📊', color: 'var(--t-purple)', unit: 'g4math3' },
+          { name: 'الفصل ٤: الأنماط والجبر', em: '🧮', color: 'var(--t-pink)', unit: 'g4math4' },
+          { name: 'الفصل ٥: الضرب في عدد من رقم واحد', em: '✖️', art: 'unit-g4math5-cover', color: 'var(--t-blue)', unit: 'g4math5' },
+          { name: 'الفصل ٦: الضرب في عدد من رقمين', em: '✖️', color: 'var(--t-orange)', unit: 'g4math6' }
         ] },
       { id: 'ar', name: 'لغتي', em: '📝', art: 'subject-arabic', desc: 'القراءة والإملاء والنحو، من كتاب لغتي الجميلة',
         color: 'var(--t-purple)',
