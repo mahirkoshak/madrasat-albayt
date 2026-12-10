@@ -1,0 +1,66 @@
+/* سباق الأسئلة: the menu in the page, the race full screen */
+.rn-menu { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; }
+.rn-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  background: linear-gradient(135deg, #2f6fe4, #8a4fe0); color: #fff; border-radius: 26px; padding: 20px 22px; box-shadow: 0 8px 0 rgba(30, 40, 120, .25); }
+.rn-title { display: flex; gap: 14px; align-items: center; }
+.rn-logo { font-size: 54px; line-height: 1; }
+.rn-top h1 { margin: 0; font-size: 32px; }
+.rn-top p { margin: 4px 0 0; font-size: 17px; opacity: .95; }
+.rn-purse { background: #fff; color: #7a4b00; font-size: 24px; font-weight: 800; border-radius: 18px; padding: 8px 16px; }
+.rn-sec { margin-top: 22px; }
+.rn-sec h2 { font-size: 21px; margin: 0 0 10px; }
+.rn-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rn-chip { font: inherit; font-size: 17px; font-weight: 700; padding: 9px 15px; border-radius: 999px; border: 2px solid #d9d2c3; background: #fff; cursor: pointer; }
+.rn-chip.on { background: #2f6fe4; border-color: #2f6fe4; color: #fff; }
+.rn-note { color: #6b6457; margin: 8px 0 0; font-size: 15px; }
+.rn-runners { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+.rn-run { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; border-radius: 20px; border: 3px solid #e6dfd0; background: #fff; cursor: pointer; }
+.rn-run.on { border-color: #8a4fe0; background: #f4eeff; box-shadow: 0 5px 0 #8a4fe0; }
+.rn-run.locked { background: #f6f3ec; }
+.rn-run.locked .rn-run-em { filter: grayscale(.8); opacity: .65; }
+.rn-run-em { font-size: 48px; line-height: 1.1; }
+.rn-run b { font-size: 17px; }
+.rn-run small { font-size: 13px; color: #6b6457; }
+.rn-go { text-align: center; background: #fff7e8; border-radius: 24px; padding: 18px; }
+.rn-read { display: inline-flex; gap: 8px; align-items: center; font-size: 17px; font-weight: 700; cursor: pointer; }
+.rn-read input { width: 22px; height: 22px; }
+.rn-start { display: block; margin: 14px auto 8px; font: inherit; font-size: 26px; font-weight: 800; color: #fff; background: #f08a1c; border: 0; border-radius: 22px; padding: 14px 40px; box-shadow: 0 7px 0 #b35f05; cursor: pointer; }
+.rn-start:disabled { background: #cfc6b4; box-shadow: none; cursor: not-allowed; }
+.rn-start:active { transform: translateY(4px); box-shadow: 0 3px 0 #b35f05; }
+.rn-how { margin: 6px 0 0; color: #6b6457; font-size: 14px; }
+
+.rn-play { position: fixed; inset: 0; z-index: 900; background: #8fd0ff; touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; }
+.rn-play[hidden] { display: none; }
+.rn-play canvas { display: block; width: 100%; height: 100%; }
+.rn-hud { position: absolute; top: 10px; inset-inline: 10px; display: flex; gap: 8px; align-items: center; justify-content: flex-start; pointer-events: none; }
+.rn-hud > * { pointer-events: auto; }
+.rn-stat { background: rgba(255, 255, 255, .9); border-radius: 14px; padding: 6px 12px; font-size: 18px; font-weight: 800; }
+.rn-x { font: inherit; font-size: 20px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; cursor: pointer; margin-inline-end: auto; order: 9; }
+.rn-q { box-sizing: border-box; position: absolute; top: 62px; left: 50%; transform: translate(-50%, -12px); width: min(94vw, 760px); background: #fff; border-radius: 22px; padding: 14px 18px 12px 56px;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, .15); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; }
+.rn-q.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.rn-qt { font-size: clamp(18px, 2.6vw, 26px); font-weight: 800; line-height: 1.45; text-align: center; }
+.rn-opts { display: flex; justify-content: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.rn-opts span { background: var(--c); color: #fff; font-weight: 800; font-size: 16px; border-radius: 12px; padding: 4px 12px; }
+.rn-say { position: absolute; left: 10px; top: 10px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #eef4ff; font-size: 20px; cursor: pointer; }
+.rn-msg { position: absolute; left: 50%; bottom: 22%; transform: translate(-50%, 10px); background: #fff; border-radius: 18px; padding: 10px 20px; font-size: 22px; font-weight: 800;
+  opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+.rn-msg.on { opacity: 1; transform: translate(-50%, 0); }
+.rn-msg.ok { background: #fff4c2; }
+.rn-msg.no { background: #ffe1e6; }
+.rn-pad { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; direction: ltr; }
+.rn-pad button { width: 68px; height: 68px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .82); font-size: 26px; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, .15); }
+.rn-pad { flex-direction: row-reverse; }
+@media (pointer: fine) and (min-width: 900px) { .rn-pad { opacity: .55; } }
+.rn-load { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(143, 208, 255, .92); font-size: 24px; font-weight: 800; text-align: center; padding: 20px; overflow: auto; }
+.rn-load[hidden] { display: none; }
+.rn-end { background: #fff; border-radius: 28px; padding: 22px 26px; max-width: 560px; box-shadow: 0 10px 0 rgba(0, 0, 0, .15); }
+.rn-end h2 { margin: 8px 0; font-size: 28px; }
+.rn-end p { font-size: 18px; font-weight: 700; margin: 8px 0; }
+.rn-stars { font-size: 44px; }
+.rn-stars span { filter: grayscale(1); opacity: .3; }
+.rn-review { text-align: start; background: #fff7e8; border-radius: 16px; padding: 10px 14px; margin: 10px 0; font-size: 16px; }
+.rn-review p { font-size: 16px; font-weight: 600; margin: 8px 0; }
+.rn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.rn-btn { font: inherit; font-size: 19px; font-weight: 800; padding: 11px 20px; border-radius: 16px; border: 2px solid #d9d2c3; background: #fff; cursor: pointer; }
+.rn-btn.main { background: #f08a1c; color: #fff; border-color: #f08a1c; box-shadow: 0 5px 0 #b35f05; }

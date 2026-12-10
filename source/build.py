@@ -27,7 +27,7 @@ Reads:
       app.js     logic (any other *.js here runs after it, same scope); may use ROOT (the app's container) and must set APPS.<id> = {open(sub), close()}
 Only the Python standard library is needed.
 """
-import base64, json, os, re, sys
+import base64, json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'src')
@@ -143,6 +143,9 @@ def main():
                         with open(dst, 'wb') as wf: wf.write(data)
                     audio[key] = 'assets/audio/' + fn
     audio_js = '<script>window.HS_AUDIO = ' + json.dumps(audio, ensure_ascii=False) + ';</script>'
+    # 3D games (src/apps/runner): three.js and the CC0 models are separate files, loaded only when a 3D game opens
+    if os.path.isdir(os.path.join(HERE, '3d')):
+        shutil.copytree(os.path.join(HERE, '3d'), os.path.join(DIST, 'assets', '3d'), dirs_exist_ok=True)
     # voices recorded on GitHub after this build go in assets/audio/extra.json (tools/auto_voices.py); this build has them all
     os.makedirs(os.path.join(DIST, 'assets', 'audio'), exist_ok=True)
     with open(os.path.join(DIST, 'assets', 'audio', 'extra.json'), 'w', encoding='utf-8') as wf: wf.write('{}')
