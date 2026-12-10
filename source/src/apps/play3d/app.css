@@ -101,3 +101,37 @@
   .p3-msg { font-size: 17px; white-space: normal; text-align: center; width: max-content; max-width: 88vw; }
 }
 .p3-ans.on ~ .p3-msg { bottom: auto; top: 34%; }
+
+.p3-load { z-index: 7; }
+.p3-q { top: 104px; }
+@media (max-width: 600px) { .p3-q { top: 86px; } }
+
+.p3-speed { position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--speed, 0) * .6); transition: opacity .3s;
+  background: repeating-conic-gradient(from 0deg at 50% 46%, rgba(255,255,255,0) 0deg 5deg, rgba(255,255,255,.55) 5.4deg 6deg);
+  -webkit-mask: radial-gradient(circle at 50% 46%, transparent 34%, #000 75%); mask: radial-gradient(circle at 50% 46%, transparent 34%, #000 75%); }
+.p3-meter { height: 8px; border-radius: 4px; background: #efe7d6; margin: 10px auto 0; max-width: 360px; overflow: hidden; }
+.p3-meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd23f, #f08a1c); border-radius: 4px; }
+.p3-play canvas.p3-mini { position: absolute; bottom: 16px; left: 16px; width: 150px; height: 150px; z-index: 3; pointer-events: none; filter: drop-shadow(0 3px 0 rgba(0,0,0,.12)); }
+.p3-place { font-size: 24px !important; } .p3-place small { font-size: 16px; color: #6b6457; }
+@media (max-width: 600px) { .p3-play canvas.p3-mini { width: 96px; height: 96px; bottom: 96px; left: 8px; } }
+
+/* robot rescue: tower panel, wave / speed buttons, station battery */
+.p3-tw { position: absolute; z-index: 5; left: 50%; bottom: 90px; transform: translateX(-50%); width: min(94vw, 620px); background: rgba(255,255,255,.95); border-radius: 22px; padding: 12px 14px 14px; box-shadow: 0 8px 0 rgba(0,0,0,.15); text-align: center; }
+.p3-tw[hidden] { display: none; }
+.p3-tw > b { font-size: 19px; display: block; margin-bottom: 8px; }
+.p3-tw > div { display: flex; gap: 8px; justify-content: center; }
+.p3-tw > div button { font: inherit; flex: 1; max-width: 190px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 16px; border: 3px solid #e6dfd0; background: #fff; cursor: pointer; }
+.p3-tw > div button:not(:disabled):hover { border-color: #8a4fe0; }
+.p3-tw > div button:disabled { opacity: .45; cursor: not-allowed; }
+.p3-tw button span { font-size: 30px; } .p3-tw button b { font-size: 16px; } .p3-tw button small { font-size: 12px; color: #6b6457; } .p3-tw button i { font-style: normal; font-weight: 900; color: #b35f05; }
+.p3-tw .x { position: absolute; top: 8px; left: 10px; font: inherit; border: 0; background: #f1ece2; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; }
+.p3-side { position: absolute; z-index: 4; right: 12px; bottom: 96px; display: flex; flex-direction: column; gap: 8px; }
+.p3-side button { font: inherit; font-weight: 900; font-size: 16px; border: 0; border-radius: 14px; padding: 8px 12px; background: rgba(255,255,255,.9); box-shadow: 0 3px 0 rgba(0,0,0,.15); cursor: pointer; }
+.p3-side button:disabled { opacity: .45; }
+.p3-bat { display: inline-block; width: 54px; height: 12px; border-radius: 6px; background: #e5ddcd; overflow: hidden; vertical-align: middle; }
+.p3-bat i { display: block; height: 100%; border-radius: 6px; transition: width .3s; }
+@media (max-width: 600px) { .p3-tw { bottom: 74px; padding: 10px; } .p3-tw button small { display: none; } .p3-side { bottom: 76px; right: 6px; } .p3-side button { font-size: 13px; padding: 6px 8px; } }
+
+.p3-q { top: calc(var(--hudH, 90px) + 8px) !important; }
+@media (max-width: 600px) { .p3-q { padding: 8px 10px 8px 44px; } .p3-qt { font-size: 17px; } }
+@media (max-width:600px){.p3-bat{width:36px}}

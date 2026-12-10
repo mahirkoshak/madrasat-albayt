@@ -78,23 +78,23 @@ const CUR = { menu: null };
 function view() {
   if (V) return V;
   const { THREE } = G3.T, canvas = $('p3Canvas');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.outputColorSpace = THREE.SRGBColorSpace;
-  V = { renderer, size() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; renderer.setSize(w, h, false); if (E) { E.cam.aspect = w / h; E.cam.fov = (w < h ? 1.25 : 1) * (E.fov || 55); E.cam.updateProjectionMatrix(); } } };
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  G3.tune(renderer); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  V = { renderer, size() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; renderer.setSize(w, h, false); if (E) { E.cam.aspect = w / h; E.cam.fov = (w < h ? 1.25 : 1) * (E.fov || 55); E.cam.updateProjectionMatrix(); if (E.post) E.post.size(w, h); } } };
   addEventListener('resize', () => E && V.size());
   return V;
 }
 function newEngine(id, g) {
   const { THREE } = G3.T, s = setOf(id);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
-  const sky = g.sky || 0x8fd0ff; scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, g.fogNear || 50, g.fogFar || 140);
-  const hemi = new THREE.HemisphereLight(0xffffff, 0xcfb487, 1.2), sun = new THREE.DirectionalLight(0xffffff, 1.8);
-  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 80 });
+  const sky = G3.sky(scene, { near: g.fogNear || 60, far: g.fogFar || 190 });
+  const hemi = new THREE.HemisphereLight(0xe8f4ff, 0xd2b07a, 1.15), sun = new THREE.DirectionalLight(0xfff1d6, 2.2);
+  sun.castShadow = true; const sm = G3.hq() ? 2048 : 1024; sun.shadow.mapSize.set(sm, sm); sun.shadow.bias = -0.0005;
+  Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 });
   scene.add(hemi, sun, sun.target);
   const E = { id, g, s, THREE, scene, cam, sun, world: new THREE.Group(), hearts: 3, coins: 0, right: 0, asked: 0, wrong: [], streak: 0, total: g.total || 8,
-    keys: new Set(), joy: { x: 0, y: 0 }, t: 0, on: true, end: false, fov: g.fov || 55, timers: [] };
-  scene.add(E.world);
+    keys: new Set(), joy: { x: 0, y: 0 }, t: 0, on: true, end: false, fov: g.fov || 55, timers: [], log: [], sky };
+  scene.add(E.world); E.sparks = G3.sparks(E.world);
   if (g.kind === 'quiz') { E.qs = G3.racePool({ year: s.year, subject: s.subject }, g.maxLen); E.total = Math.min(E.total, E.qs.length); E.qi = 0; }
   /** the next question (a missed one comes back once, a few questions later) */
   E.next = () => { const q = E.qs[E.qi % E.qs.length]; E.qi++; E.asked++; hud(); return q; };
@@ -102,18 +102,14 @@ function newEngine(id, g) {
   E.hud = hud; E.msg = msg; E.say = (t, lang) => { if (s.read || g.kind === 'kg') HS.speak([[t, lang || 'ar']]); };
   E.later = (ms, f) => { const t = setTimeout(() => { if (E.on) f(); }, ms); E.timers.push(t); };
   E.add = (o, x = 0, y = 0, z = 0) => { o.position.set(x, y, z); E.world.add(o); return o; };
-  E.ground = (color, w = 300, d = 300) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ color })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; E.world.add(m); return m; };
+  E.ground = (color, w = 300, d = 300, tex) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial(tex ? { map: tex } : { color })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; E.world.add(m); return m; };
+  /** sand with ripples, repeated every few metres */
+  E.sand = (w = 300, d = 300, every = 8, a, b) => { const t = G3.sand(a, b); t.repeat.set(w / every, d / every); return E.ground(0, w, d, t); };
+  E.pop = (html, at, cls) => G3.pop(html, at, cam, $('p3Play'), cls);
   E.mat = (color, opt) => new THREE.MeshLambertMaterial(Object.assign({ color }, opt));
   E.box = (w, h, d, color) => G3.shadows(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), E.mat(color)));
   E.cyl = (rt, rb, h, color, seg = 24) => G3.shadows(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), E.mat(color)));
-  E.parts = [];
-  E.burst = (pos, n = 24, cols = [0xffd23f, 0xff6fae, 0x5aa9ff, 0xffffff]) => {
-    for (let i = 0; i < n; i++) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), new THREE.MeshBasicMaterial({ color: cols[i % cols.length] }));
-      m.position.set(pos.x + (Math.random() - .5), (pos.y || 1.5) + Math.random(), pos.z + (Math.random() - .5)); E.world.add(m);
-      E.parts.push({ m, v: new THREE.Vector3((Math.random() - .5) * 8, 3 + Math.random() * 6, (Math.random() - .5) * 8), life: 1 + Math.random() * .5 });
-    }
-  };
+  E.burst = (pos, n = 24, cols = [0xffd23f, 0xff6fae, 0x5aa9ff, 0xffffff], speed = 6) => E.sparks.burst(new THREE.Vector3(pos.x, pos.y == null ? 1.5 : pos.y, pos.z), n, cols, speed);
   E.sunAt = (x, z) => { sun.position.set(x + 10, 22, z + 8); sun.target.position.set(x, 0, z); };
   /** answers as tappable buttons at the bottom (for games where you choose by tapping) */
   E.buttons = (q, onPick) => {
@@ -135,19 +131,21 @@ function newEngine(id, g) {
   };
   E.hideCard = () => { $('p3Q').classList.remove('on'); E.cardQ = null; E.cardSay = null; };
   /** right / wrong bookkeeping shared by the games */
-  E.good = (pos, text, small) => { E.right++; E.streak++; const bonus = small ? 2 : 5 + Math.min(10, (E.streak - 1) * 2); E.coins += bonus; HS.fx(E.streak >= 3 ? 'combo' : 'ok');
-    if (pos) E.burst(pos); msg(`✅ ${text || 'أحسنت!'} +${ar(bonus)} 🪙${E.streak >= 3 ? `  🔥 ${ar(E.streak)} متتالية` : ''}`, 1500, 'ok'); hud(); };
-  E.bad = (q, lose = true) => { E.streak = 0; if (lose) E.hearts--; HS.fx('no'); if (q) { E.missed(q); msg(`الجواب الصحيح: <b dir="auto">${esc(q.opts[q.ok])}</b>`, 2600, 'no'); } hud();
+  E.good = (pos, text, small) => { E.right++; E.streak++; E.log.push(true); const bonus = small ? 2 : 5 * Math.min(5, E.streak); E.coins += bonus; HS.fx(E.streak >= 3 ? 'combo' : 'ok');
+    if (pos) { E.burst(pos, 40, undefined, 7); E.pop(`+${ar(bonus)} 🪙`, new THREE.Vector3(pos.x, (pos.y || 1.5) + 1, pos.z)); }
+    msg(`✅ ${text || 'أحسنت!'}${pos ? '' : ` +${ar(bonus)} 🪙`}`, 1500, 'ok'); hud(); };
+  E.bad = (q, lose = true) => { E.streak = 0; E.log.push(false); if (lose) E.hearts--; HS.fx('no'); if (q) { E.missed(q); msg(`الجواب الصحيح: <b dir="auto">${esc(q.opts[q.ok])}</b>`, 2600, 'no'); } hud();
     if (E.hearts <= 0) E.later(900, () => finish(false)); };
   E.finish = finish;
   return E;
 }
+let HUD = null;
 function hud() {
   if (!E) return;
-  $('p3Hearts').hidden = E.g.kind === 'kg' || !!E.g.noHearts; $('p3Hearts').textContent = '❤️'.repeat(Math.max(0, E.hearts)) + '🤍'.repeat(Math.max(0, 3 - E.hearts));
-  $('p3Coins').textContent = '🪙 ' + ar(E.coins);
-  $('p3Prog').textContent = (E.g.progEm || '❓') + ' ' + (E.total >= 99 ? ar(E.asked) : ar(Math.min(E.asked, E.total)) + ' / ' + ar(E.total));
-  if (E.g.extra) { $('p3Extra').hidden = false; $('p3Extra').innerHTML = E.g.extra(E); } else $('p3Extra').hidden = true;
+  HUD = HUD || G3.hud($('p3Play'));
+  const kg = E.g.kind === 'kg' || E.g.noHearts;
+  HUD.set({ hearts: kg ? -1 : Math.max(0, E.hearts), max: E.g.maxHearts || 3, coins: E.coins, total: E.total >= 99 ? 0 : E.total, log: E.log, combo: E.streak,
+    chips: [E.total >= 99 && innerWidth > 600 ? `${E.g.progEm || '❓'} ${ar(E.asked)}` : null, ...(E.g.chips ? E.g.chips(E) : E.g.extra ? [E.g.extra(E)] : [])] });
 }
 let msgT = 0;
 function msg(html, ms = 1600, kind = '') { const m = $('p3Msg'); m.className = 'p3-msg on ' + kind; m.innerHTML = html; clearTimeout(msgT); msgT = setTimeout(() => { m.className = 'p3-msg'; }, ms); }
@@ -163,8 +161,10 @@ async function start(id) {
     if (g.kind === 'quiz' && E.qs.length < 3) { location.hash = R(id); return; }
     await g.build(E);
     if (location.hash !== '#' + R(id + '-play') || !E) return;
+    E.post = await G3.post(V.renderer, E.scene, E.cam);
     V.size(); $('p3Load').hidden = true; hud();
-    if (g.ready) g.ready(E);
+    if (g.countdown) { E.waiting = true; const me = E; G3.countdown($('p3Play'), () => { if (E === me) { E.waiting = false; if (g.ready) g.ready(E); } }); }
+    else if (g.ready) g.ready(E);
     raf = requestAnimationFrame(frame);
   } catch (err) {
     console.error(err);
@@ -174,15 +174,14 @@ async function start(id) {
 function stop() {
   cancelAnimationFrame(raf); raf = 0;
   if (E) { E.on = false; E.timers.forEach(clearTimeout); if (E.g.stop) E.g.stop(E); E = null; }
+  document.querySelectorAll('#p3Play .g3-count, #p3Play .g3-pop').forEach(e => e.remove());
   HS.stopSpeak && HS.stopSpeak();
 }
 function frame(t) {
   if (!E || !E.on) return; raf = requestAnimationFrame(frame);
   const dt = Math.min(0.05, E.t ? (t - E.t) / 1000 : 0.016); E.t = t;
-  E.g.step(dt, E);
-  for (let i = E.parts.length - 1; i >= 0; i--) { const p = E.parts[i]; p.life -= dt; p.v.y -= 14 * dt; p.m.position.addScaledVector(p.v, dt); p.m.rotation.x += dt * 6;
-    if (p.life <= 0) { E.world.remove(p.m); E.parts.splice(i, 1); } }
-  V.renderer.render(E.scene, E.cam);
+  E.g.step(dt, E); E.sparks.update(dt); E.sky.position.copy(E.cam.position);
+  E.post.render();
 }
 function finish(won, note) {
   if (!E || E.end) return; E.end = true; E.hideCard(); E.clearButtons();
@@ -216,7 +215,7 @@ function bind() {
   pl.addEventListener('pointerdown', e => {
     if (!E || E.end) return;
     if (e.target.closest('#p3Joy')) { jp = e.pointerId; joy.setPointerCapture(e.pointerId); moveJoy(e); return; }
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button, .p3-tw, .p3-side')) return;
     sw = { x: e.clientX, y: e.clientY, t: performance.now() };
   });
   pl.addEventListener('pointermove', e => { if (jp === e.pointerId) moveJoy(e); });
@@ -245,7 +244,7 @@ function bind() {
     else if (b.dataset.ans != null && E && E.onAns) { const f = E.onAns; f(+b.dataset.ans); }
     else if (b.dataset.say != null && E && E.cardSay) HS.speak(E.cardSay);
     else if (b.dataset.go === 'again' && E) { HS.fx('tap'); start(E.id); }
-    else if (b.dataset.go === 'menu' || b.id === 'p3Exit') location.hash = R(CUR.menu || '');
+    else if (b.dataset.go === 'menu' || b.dataset.exit != null) location.hash = R(CUR.menu || '');
     else if (b.dataset.go === 'hub') location.hash = R();
   });
   $('p3Menu').addEventListener('click', menuClick);

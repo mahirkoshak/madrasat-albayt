@@ -1,73 +1,26 @@
 /* ============================================================
    سباق الأسئلة — a 3D endless runner where the answer is the move.
-   The child runs down a three-lane track; each question puts up one gate per answer and the child
-   steers through the right one. No enemies, nothing gets hurt: a wrong gate costs a heart and shows
-   the right answer, a right gate gives coins and speed. Coins unlock new runners (robot, kid, animals, dinosaurs).
-   Questions come from the school units on this site (src/units): the year and subject the child picks.
-   three.js and the CC0 models are separate files under assets/3d/, loaded only when a race starts.
+   The child runs down a three-lane desert road; each question puts up one glowing gate per answer and the child
+   steers through the right one. Nothing is hurt: a wrong gate costs a heart and shows the right answer,
+   a right gate gives coins, speed and the combo flame (×2…×5 coins). Between questions: coins, crates and fences to jump,
+   and power-ups (🧲 magnet, ⭐ double coins, ❤️ heart or 🛡️ shield). Coins unlock new runners.
+   Questions come from the school units (HS.G3), three.js and the CC0 models from assets/3d/.
    Routes: app-runner (menu) · app-runner-play (the race)
    ============================================================ */
 const D0 = APPDATA.runner;
+const G3 = HS.G3;
 const $ = id => document.getElementById(id);
 const esc = HS.esc;
 const ar = n => HS.toAr(n);
-const NS = 'runner';
 const R = sub => 'app-runner' + (sub ? '-' + sub : '');
-const BASE = './assets/3d/';
-const LANE = 2.3;                       // distance between lanes
-const COLORS = [0x2f6fe4, 0x8a4fe0, 0xf08a1c];   // gate colours, left → right: blue, purple, orange
+const LANE = 2.3;
+const COLORS = [0x2f6fe4, 0x8a4fe0, 0xf08a1c];   // gate colours, left → right: blue, purple, orange (never green)
 const CSS_COLORS = ['#2f6fe4', '#8a4fe0', '#f08a1c'];
 const RUNNER = Object.fromEntries(D0.RUNNERS.map(r => [r.id, r]));
-const D = () => {
-  const d = HS.data(NS);
-  d.coins = d.coins || 0; d.own = d.own || D0.RUNNERS.filter(r => !r.cost).map(r => r.id);
-  if (!RUNNER[d.pick]) d.pick = 'robot'; d.races = d.races || 0; d.best = d.best || 0;
-  return d;
-};
-const RUN_EM = { robot: '🤖', kid: '🧒', fox: '🦊', shiba: '🐕', husky: '🐺', deer: '🦌', horse: '🐴', trex: '🦖', trice: '🦕' };
-
-/* ---------- questions: from the units of the chosen year and subject ---------- */
-const strip = h => String(h == null ? '' : h).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-const isLatin = s => /[A-Za-z]/.test(s) && !/[؀-ۿ]/.test(s);
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function years() {
-  const U = window.UNITS || {};
-  return (window.CATALOG || []).filter(y => !y.app && y.subjects).map(y => ({
-    id: y.id, name: y.name, em: y.em,
-    subjects: y.subjects.map(sb => ({ id: sb.id, name: sb.name, em: sb.em, units: (sb.units || []).filter(u => u.unit && U[u.unit] && !u.soon).map(u => u.unit) }))
-      .filter(s => s.units.length && s.units.some(id => pool([id]).length))
-  })).filter(y => y.subjects.length);
-}
-/** a unit question as a race question: {q, opts, ok, lang}; null when it cannot be a gate question */
-function asRace(q) {
-  if (q.model || q.pic || q.img || q.svg || q.html) return null;
-  const text = strip(q.q); if (!text || text.length > 150) return null;
-  let opts, ok;
-  if ((q.t === 'mcq' || q.t === 'fill') && Array.isArray(q.o) && q.o.length >= 2) {
-    const all = q.o.map(strip), right = all[q.a]; if (!right) return null;
-    const wrong = shuffle(all.filter((x, i) => i !== q.a && x && x !== right)).slice(0, 2);
-    opts = shuffle([right, ...wrong]); ok = opts.indexOf(right);
-  } else if (q.t === 'tf') {
-    opts = ['صح', 'خطأ']; ok = q.a ? 0 : 1;
-  } else if (q.t === 'num' && typeof q.a === 'number' && isFinite(q.a)) {
-    const a = q.a, near = a >= 1000 ? [a + 100, a - 100, a + 1000, a - 10] : a >= 20 ? [a + 10, a - 10, a + 1, a - 1] : [a + 1, a - 1, a + 2, a + 3];
-    const wrong = shuffle(near.filter(x => x >= 0 && x !== a && Math.round(x) === x)).slice(0, 2);
-    if (wrong.length < 2) return null;
-    opts = shuffle([a, ...wrong]).map(x => ar(x)); ok = opts.indexOf(ar(a));
-  } else return null;
-  if (opts.some(o => !o || o.length > 30)) return null;
-  return { q: text, opts, ok, lang: isLatin(text) ? 'en' : 'ar', id: q.id };
-}
-function pool(unitIds) {
-  const out = [];
-  unitIds.forEach(id => ((window.UNITS[id] || {}).questions || []).forEach(q => { const r = asRace(q); if (r) out.push(r); }));
-  return out;
-}
-function racePool(set) {
-  const ys = years(), y = ys.find(x => x.id === set.year) || ys[0]; if (!y) return [];
-  const subs = set.subject === 'all' ? y.subjects : y.subjects.filter(s => s.id === set.subject);
-  return shuffle(pool((subs.length ? subs : y.subjects).flatMap(s => s.units)));
-}
+const D = () => G3.wallet();
+const RUN_EM = G3.EM;
+const years = () => G3.years(), racePool = set => G3.racePool(set);
+const POWER = { magnet: ['🧲', 'مغناطيس', 8, 0x5aa9ff, 'Gem_Blue'], double: ['⭐', 'عملات مضاعفة', 8, 0xffd23f, 'Star'], heart: ['❤️', 'قلب', 0, 0xff6fae, 'Heart'] };
 
 /* ---------- menu ---------- */
 function menu() {
@@ -111,116 +64,85 @@ function menuClick(e) {
   HS.fx('tap'); HS.save(); menu();
 }
 
-/* ---------- 3D: three.js and the models, loaded once ---------- */
-let T = null;
-async function load3d() {
-  if (T) return T;
-  const [THREE, L, SK] = await Promise.all([import(BASE + 'lib/three.module.min.js'), import(BASE + 'lib/GLTFLoader.js'), import(BASE + 'lib/SkeletonUtils.js')]);
-  T = { THREE, SK, loader: new L.GLTFLoader(), cache: {} };
-  return T;
-}
-const glb = name => T.cache[name] || (T.cache[name] = new Promise((res, rej) => T.loader.load(BASE + 'models/' + name + '.glb', res, undefined, rej)));
-/** scale an object to a height and stand it on y = 0, centred */
-function fit(obj, h) {
-  const { THREE } = T;
-  obj.updateMatrixWorld(true);
-  let b = new THREE.Box3().setFromObject(obj); const s = h / Math.max(0.001, b.max.y - b.min.y);
-  obj.scale.multiplyScalar(s); obj.updateMatrixWorld(true);
-  b = new THREE.Box3().setFromObject(obj); const c = b.getCenter(new THREE.Vector3());
-  obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= b.min.y;
-  const g = new THREE.Group(); g.add(obj); return g;
-}
-const shadows = (o, cast = true) => o.traverse(m => { if (m.isMesh) { m.castShadow = cast; m.receiveShadow = true; } });
-async function prop(name, h) { const g = await glb(name); const o = fit(g.scene.clone(true), h); shadows(o); return o; }
 
-let V = null;   // the renderer, camera, lights and track (made once)
+/* ---------- the world (made once, kept between races) ---------- */
+let V = null;
 function view() {
   if (V) return V;
-  const { THREE } = T, canvas = $('rnCanvas');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x8fd0ff); scene.fog = new THREE.Fog(0x8fd0ff, 45, 120);
-  const cam = new THREE.PerspectiveCamera(60, 1, 0.1, 300);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9b77e, 1.25));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 });
+  const { THREE } = G3.T, canvas = $('rnCanvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  G3.tune(renderer); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
+  const sky = G3.sky(scene, { near: 55, far: 170 });
+  scene.add(new THREE.HemisphereLight(0xe8f4ff, 0xd9b77e, 1.15));
+  const sun = new THREE.DirectionalLight(0xfff1d6, 2.3); sun.castShadow = true;
+  sun.shadow.mapSize.set(G3.hq() ? 2048 : 1024, G3.hq() ? 2048 : 1024); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 }); sun.shadow.bias = -0.0005;
   scene.add(sun, sun.target);
-  // desert sand on both sides, a light track with lane lines
-  const sand = new THREE.Mesh(new THREE.PlaneGeometry(220, 320), new THREE.MeshLambertMaterial({ color: 0xf1cf8f }));
-  sand.rotation.x = -Math.PI / 2; sand.position.y = -0.02; sand.receiveShadow = true; scene.add(sand);
-  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
-  g.fillStyle = '#fff3dc'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#fbebd0'; g.fillRect(0, 0, 256, 128);
-  g.fillStyle = '#ffffff'; [256 / 3, 512 / 3].forEach(x => g.fillRect(x - 3, 20, 6, 90));
-  g.fillStyle = '#e0b66e'; g.fillRect(0, 0, 8, 256); g.fillRect(248, 0, 8, 256);
-  const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 40); tex.colorSpace = THREE.SRGBColorSpace;
-  const track = new THREE.Mesh(new THREE.PlaneGeometry(LANE * 3 + 0.6, 280), new THREE.MeshLambertMaterial({ map: tex }));
+  // sand all around, with soft dunes far on each side
+  const sandTex = G3.sand(); sandTex.repeat.set(30, 40);
+  const sand = new THREE.Mesh(new THREE.PlaneGeometry(260, 340), new THREE.MeshLambertMaterial({ map: sandTex }));
+  sand.rotation.x = -Math.PI / 2; sand.position.y = -0.03; sand.receiveShadow = true; scene.add(sand);
+  const dunes = [-1, 1].map(side => {
+    const g = new THREE.PlaneGeometry(90, 340, 30, 60); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), edge = Math.min(1, Math.max(0, (Math.abs(x + 45 * side) - 8) / 38)); p.setY(i, (Math.sin(z * .06 + x * .09) * 1.6 + Math.sin(z * .021) * 2.2 + 3.8) * edge * edge * 1.6); }
+    g.computeVertexNormals(); const t = G3.sand('#efc883', '#e1b16a'); t.repeat.set(12, 40);
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t })); m.position.x = side * 52; m.receiveShadow = true; scene.add(m); return m;
+  });
+  // the road: warm stone, white lane lines, orange kerbs
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 512, 0); grd.addColorStop(0, '#f6e3c0'); grd.addColorStop(.5, '#fff4dd'); grd.addColorStop(1, '#f6e3c0');
+  g.fillStyle = grd; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(160,120,70,${Math.random() * .08})`; g.fillRect(Math.random() * 512, Math.random() * 512, 3, 3); }
+  g.strokeStyle = 'rgba(190,150,100,.25)'; g.lineWidth = 2; for (let y = 0; y < 512; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+  g.fillStyle = '#ffffff'; [512 / 3, 1024 / 3].forEach(x => { g.fillRect(x - 5, 40, 10, 180); g.fillRect(x - 5, 296, 10, 180); });
+  for (let y = 0; y < 512; y += 64) { g.fillStyle = (y / 64) % 2 ? '#ffffff' : '#f08a1c'; g.fillRect(0, y, 18, 64); g.fillRect(494, y, 18, 64); }
+  const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 36); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const track = new THREE.Mesh(new THREE.PlaneGeometry(LANE * 3 + 1.1, 300), new THREE.MeshLambertMaterial({ map: tex }));
   track.rotation.x = -Math.PI / 2; track.receiveShadow = true; scene.add(track);
-  V = { renderer, scene, cam, sun, sand, track, tex };
-  const size = () => { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 60; cam.updateProjectionMatrix(); };
-  V.size = size; addEventListener('resize', () => { if (G) size(); });
+  V = { renderer, scene, cam, sun, sand, sandTex, dunes, track, tex, sky };
+  V.size = () => { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (V.post) V.post.size(w, h); };
+  addEventListener('resize', () => { if (G) V.size(); });
   return V;
 }
 
-/** a gate panel's picture: the answer written on a coloured board */
-function panelTex(text, color) {
-  const { THREE } = T, c = document.createElement('canvas'); c.width = 512; c.height = 256;
-  const g = c.getContext('2d'), font = getComputedStyle(ROOT).fontFamily || 'sans-serif';
-  g.fillStyle = color; g.beginPath(); g.roundRect(6, 6, 500, 244, 40); g.fill();
-  g.lineWidth = 12; g.strokeStyle = '#ffffff'; g.stroke();
-  g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = isLatin(text) ? 'ltr' : 'rtl';
-  let size = 120, lines = [text];
-  const fits = () => lines.every(l => g.measureText(l).width < 450) && lines.length * size * 1.15 < 220;
-  for (; size > 34; size -= 4) {
-    g.font = `800 ${size}px ${font}`; lines = [text]; if (fits()) break;
-    const w = text.split(' '); if (w.length > 1) { let best = null; for (let i = 1; i < w.length; i++) { const L = [w.slice(0, i).join(' '), w.slice(i).join(' ')]; const m = Math.max(...L.map(l => g.measureText(l).width)); if (!best || m < best.m) best = { L, m }; } lines = best.L; if (fits()) break; }
-  }
-  lines.forEach((l, i) => g.fillText(l, 256, 128 + (i - (lines.length - 1) / 2) * size * 1.12));
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
-}
-
 /* ---------- one race ---------- */
-let G = null, raf = 0;
+let G = null, raf = 0, HUD = null;
 const say = (t, lang) => { if (D().read) HS.speak([[t, lang || 'ar']]); };
-const clipsOf = r => r.animal ? (a => ({ run: a + 'Gallop', jump: a + 'Gallop_Jump', idle: a + 'Idle', yes: a + 'Idle_2', no: a + 'Idle_HitReact_Left', hit: a + 'Idle_HitReact_Right', win: a + 'Eating' }))('AnimalArmature|')
-  : r.dino ? (a => ({ run: a + 'Run', jump: a + 'Jump', idle: a + 'Idle', yes: a + 'Jump', no: a + 'Idle', hit: a + 'Idle', win: a + 'Attack' }))('Armature|' + r.dino + '_') : r;
-
 async function start() {
   const d = D(); stop();
-  $('rnPlay').hidden = false;
-  $('rnLoad').hidden = false; $('rnLoad').textContent = 'جارٍ تجهيز السباق…'; $('rnQ').innerHTML = ''; $('rnMsg').innerHTML = '';
+  $('rnPlay').hidden = false; $('rnLoad').hidden = false; $('rnLoad').textContent = 'جارٍ تجهيز السباق…'; $('rnQ').innerHTML = ''; $('rnQ').className = 'rn-q'; $('rnMsg').innerHTML = '';
   const qs = racePool({ year: d.year, subject: d.subject });
   if (qs.length < 3) { location.hash = R(); return; }
   try {
-    await load3d();
+    await G3.load(); const { THREE } = G3.T, v = view();
+    if (!v.post) v.post = await G3.post(v.renderer, v.scene, v.cam);
     const r = RUNNER[d.pick] || RUNNER.robot;
-    const [hero, coin, crate, rock, flag, ...scen] = await Promise.all([glb(r.file), prop('Coin', 0.75), prop('Cube_Crate', 1.0), prop('Rock_2', 0.9), prop('Goal_Flag', 3.2),
-      ...['Tree', 'Tree_Fruit', 'Bush', 'Bush_Fruit', 'Rock_1', 'Plant_Large', 'Tree1', 'Tree3'].map((n, i) => prop(n, [4.2, 4.4, 1.3, 1.3, 1.1, 1.6, 4.8, 3.8][i]))]);
-    const clouds = await Promise.all(['Cloud_1', 'Cloud_2', 'Cloud_3'].map(n => prop(n, 2.2)));
-    const white = new T.THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xdfeeff, emissiveIntensity: 0.55 });
+    const glow = (o, color, k = 0.5) => { o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.emissive = new THREE.Color(color); m.material.emissiveIntensity = k; } }); return o; };
+    const [hero, coin, crate, rock, fence, flag, gem, star, heart, ...scen] = await Promise.all([G3.hero(), G3.prop('Coin', 0.75), G3.prop('Cube_Crate', 1.0), G3.prop('Rock_2', 0.9), G3.prop('Fence_Middle', 0.9), G3.prop('Goal_Flag', 3.4),
+      G3.prop('Gem_Blue', 0.9), G3.prop('Star', 0.9), G3.prop('Heart', 0.8),
+      ...['PalmTree_1', 'PalmTree_2', 'PalmTree_1', 'Bush_Fruit', 'Rock_1', 'Tree_Fruit', 'Plant_Large', 'Rock_Moss_1'].map((n, i) => G3.prop(n, [5.6, 5, 6.2, 1.3, 1.1, 4.4, 1.6, 1.0][i]))]);
+    const clouds = await Promise.all(['Cloud_1', 'Cloud_2', 'Cloud_3'].map(n => G3.prop(n, 2.4)));
+    if (location.hash !== '#' + R('play')) return;
+    glow(coin, 0x8a5a00, 0.55); glow(gem, 0x2a6fd8, 0.9); glow(star, 0xb88a00, 0.8); glow(heart, 0xc0306a, 0.7);
+    const white = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xe8f2ff, emissiveIntensity: 0.6 });
     clouds.forEach(c => c.traverse(m => { if (m.isMesh) { m.material = white; m.castShadow = false; } }));
-    coin.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.emissive = new T.THREE.Color(0x7a4a00); } });
-    if (location.hash !== '#' + R('play')) return;    // left while loading
-    const { THREE, SK } = T, v = view();
     const world = new THREE.Group(); v.scene.add(world);
-    // the runner
-    const body = SK.clone(hero.scene); body.rotation.y = Math.PI; const P = fit(body, r.h); shadows(P); world.add(P);   // the models face the camera; turn them to run away from it
-    const mixer = new THREE.AnimationMixer(body), find = n => hero.animations.find(a => a.name.toLowerCase() === String(n).toLowerCase());
-    const C = clipsOf(r), acts = {};
-    Object.entries(C).forEach(([k, n]) => { const cl = typeof n === 'string' && find(n); if (cl) acts[k] = mixer.clipAction(cl); });
-    // scenery: trees and bushes on the sand, clouds in the sky; moved ahead as the runner passes them
+    world.add(hero.P);
     const scenery = [];
-    for (let i = 0; i < 34; i++) { const o = scen[i % scen.length].clone(true); const side = i % 2 ? 1 : -1; o.position.set(side * (6.5 + Math.random() * 14), 0, -i * 7 - Math.random() * 4); o.rotation.y = Math.random() * 6.3; world.add(o); scenery.push(o); }
-    for (let i = 0; i < 10; i++) { const o = clouds[i % 3].clone(true); o.position.set((Math.random() - .5) * 70, 11 + Math.random() * 8, -i * 22); o.scale.multiplyScalar(1.5 + Math.random()); world.add(o); scenery.push(o); o.userData.cloud = 1; }
-    G = { r, P, body, mixer, acts, cur: null, world, coin, crate, rock, flag, qs, asked: 0, total: Math.min(D0.PER_RACE, qs.length), right: 0, wrong: [],
-      hearts: 3, coins: 0, streak: 0, z: 0, x: 0, lane: 0, y: 0, vy: 0, speed: 9, slow: 0, items: [], parts: [], scenery, phase: 'run', next: 30, q: null, on: true, t: 0, end: false, again: 0 };
-    play('run');
+    for (let i = 0; i < 44; i++) { const o = scen[i % scen.length].clone(true), side = i % 2 ? 1 : -1; o.position.set(side * (6.6 + Math.random() * 16), 0, -i * 6 - Math.random() * 4); o.rotation.y = Math.random() * 6.3; world.add(o); scenery.push(o); }
+    for (let i = 0; i < 12; i++) { const o = clouds[i % 3].clone(true); o.position.set((Math.random() - .5) * 90, 14 + Math.random() * 10, -i * 20); o.scale.multiplyScalar(1.6 + Math.random() * 1.4); o.userData.cloud = 1; world.add(o); scenery.push(o); }
+    const sparks = G3.sparks(world);
+    G = { r, hero, P: hero.P, world, sparks, coin, crate, rock, fence, flag, power: { magnet: gem, double: star, heart }, qs, asked: 0, total: Math.min(D0.PER_RACE, qs.length), right: 0, wrong: [], log: [],
+      hearts: 3, coins: 0, streak: 0, best: 0, z: 0, x: 0, lane: 0, y: 0, vy: 0, base: 9, speed: 9, slow: 0, shake: 0, items: [], scenery, phase: 'wait', next: 34, q: null, on: true, t: 0, end: false, again: 0,
+      fx: { magnet: 0, double: 0, shield: 0 }, nextPower: 70 };
+    G.bubble = new THREE.Mesh(new THREE.SphereGeometry(r.h * 0.75, 20, 14), new THREE.MeshBasicMaterial({ color: 0x5aa9ff, transparent: true, opacity: .22, depthWrite: false }));
+    G.bubble.position.y = r.h * 0.5; G.bubble.visible = false; hero.P.add(G.bubble);
+    hero.play('idle');
+    if (!HUD) HUD = G3.hud($('rnPlay'));
     v.size(); $('rnLoad').hidden = true; hud();
-    msg('🏁 انطلق!', 1200); say('هيا نلعب!');
-    coinsRow(-12); coinsRow(-22);
+    coinsRow(-14); coinsRow(-26);
     raf = requestAnimationFrame(frame);
+    G3.countdown($('rnPlay'), () => { if (!G) return; G.phase = 'run'; G.hero.play('run'); say('هيا نلعب!'); });
   } catch (e) {
     console.error(e);
     $('rnLoad').innerHTML = 'تعذّر تحميل السباق. تأكد من الاتصال بالإنترنت ثم جرّب مرة ثانية.<br><button type="button" class="rn-btn" data-go="menu">رجوع</button>';
@@ -229,47 +151,59 @@ async function start() {
 function stop() {
   cancelAnimationFrame(raf); raf = 0;
   if (G) { G.on = false; if (G.world && V) V.scene.remove(G.world); G = null; }
+  document.querySelectorAll('#rnPlay .g3-count, #rnPlay .g3-pop').forEach(e => e.remove());
   HS.stopSpeak && HS.stopSpeak();
 }
-function play(k, once) {
-  const a = G.acts[k] || G.acts.run; if (!a || G.cur === a && !once) return;
-  if (once) { a.reset(); a.setLoop(T.THREE.LoopOnce, 1); a.clampWhenFinished = true; } else a.setLoop(T.THREE.LoopRepeat);
-  a.reset().fadeIn(0.15).play(); if (G.cur && G.cur !== a) G.cur.fadeOut(0.15); G.cur = a;
-}
+const play = (k, once) => G.hero.play(k, once);
+const mult = () => Math.min(5, Math.max(1, G.streak)) * (G.fx.double > 0 ? 2 : 1);
 function hud() {
-  $('rnHearts').textContent = '❤️'.repeat(G.hearts) + '🤍'.repeat(3 - G.hearts);
-  $('rnCoins').textContent = '🪙 ' + ar(G.coins);
-  $('rnProg').textContent = '❓ ' + ar(Math.min(G.asked, G.total)) + ' / ' + ar(G.total);
+  const fx = Object.entries(G.fx).filter(([k, t]) => t > 0).map(([k, t]) => k === 'shield' ? '🛡️' : `${POWER[k][0]} ${ar(Math.ceil(t))}`);
+  HUD.set({ hearts: G.hearts, max: 3, coins: G.coins, total: G.total, log: G.log, combo: G.streak,
+    chips: [`🏃 ${ar(Math.round(-G.z))} م`, ...fx] });
 }
 let msgT = 0;
 function msg(html, ms = 1600, kind = '') { const m = $('rnMsg'); m.className = 'rn-msg on ' + kind; m.innerHTML = html; clearTimeout(msgT); msgT = setTimeout(() => { m.className = 'rn-msg'; }, ms); }
+const pop = (html, at, cls) => G3.pop(html, at, V.cam, $('rnPlay'), cls);
 
 function add(obj, z, lane, kind, extra) { obj.position.x = lane * LANE; obj.position.z = z; G.world.add(obj); const it = Object.assign({ obj, z, lane, kind }, extra); G.items.push(it); return it; }
-/** a row of coins in one lane; with all = true, the same row in all three lanes (used while a question is up, so coins never point to a gate) */
+/** a row of coins in one lane; with all = true, the same row in all three lanes (while a question is up, so coins never point to a gate) */
 function coinsRow(z0, all) { const lanes = all ? [-1, 0, 1] : [Math.floor(Math.random() * 3) - 1];
-  lanes.forEach(lane => { for (let i = 0; i < 5; i++) { const c = add(G.coin.clone(true), G.z + z0 - i * 1.6, lane, 'coin'); c.obj.position.y = 0.55; } }); }
-function obstacle(z) { const lane = Math.floor(Math.random() * 3) - 1, o = (Math.random() < .5 ? G.crate : G.rock).clone(true); add(o, z, lane, 'block'); }
+  lanes.forEach(lane => { for (let i = 0; i < 5; i++) { const c = add(G.coin.clone(true), G.z + z0 - i * 1.6, lane, 'coin'); c.obj.position.y = 0.6; } }); }
+/** crates and rocks to jump, a low fence across one lane, or crates in two lanes to steer round */
+function obstacle(z) {
+  const k = Math.random(), lane = Math.floor(Math.random() * 3) - 1;
+  if (k < 0.25) { const lanes = G3.shuffle([-1, 0, 1]).slice(0, 2); lanes.forEach(l => add(G.crate.clone(true), z, l, 'block')); }
+  else if (k < 0.5) { const f = G.fence.clone(true); f.scale.x = 1.6; add(f, z, lane, 'block'); }
+  else add((Math.random() < .5 ? G.crate : G.rock).clone(true), z, lane, 'block');
+}
+function powerUp(z) {
+  const kind = G.hearts < 3 && Math.random() < .35 ? 'heart' : Math.random() < .5 ? 'magnet' : 'double';
+  const it = add(G.power[kind].clone(true), z, Math.floor(Math.random() * 3) - 1, 'power', { power: kind }); it.obj.position.y = 0.9;
+}
 
-/** put up the next question: one gate per answer, far enough ahead to read it */
+/** a glowing arch per answer, far enough ahead to read the question */
+function gateArch(text, color, css) {
+  const { THREE } = G3.T, g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35, roughness: .4, metalness: .1 });
+  [-1, 1].forEach(s => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 3.6, 12), mat); p.position.set(s * 1.02, 1.8, 0); p.castShadow = true; g.add(p);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), mat); cap.position.set(s * 1.02, 3.65, 0); g.add(cap); });
+  const board = G3.sign(text, css, 2.2, 1.1); board.position.set(0, 3.05, 0.04); g.add(board);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.4), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .35, depthWrite: false }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = 0.03; g.add(floor);
+  g.userData = { mat, board, floor }; return g;
+}
 function ask() {
   const q = G.qs[G.asked % G.qs.length]; G.q = q; G.asked++;
-  const lanes = q.opts.length === 2 ? [-1, 1] : [-1, 0, 1];
-  const read = Math.min(14, 5 + q.q.length / 11 + q.opts.join('').length / 25);
-  const z = G.z - Math.max(45, G.speed * read);
-  G.gate = { z, lanes, q, parts: [] };
-  // coins already on the track must not lead to one gate: clear single-lane coins in the stretch before the gates
-  for (let i = G.items.length - 1; i >= 0; i--) { const it = G.items[i]; if (it.kind === 'coin' && it.obj.position.z < G.z - 6) { G.world.remove(it.obj); G.items.splice(i, 1); } }
-  lanes.forEach((lane, i) => {
-    const { THREE } = T, g = new THREE.Group(), col = COLORS[q.opts.length === 2 ? i * 2 : i];
-    const post = new THREE.MeshLambertMaterial({ color: col });
-    [-1, 1].forEach(s => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 3.4, 10), post); p.position.set(s * 1.0, 1.7, 0); p.castShadow = true; g.add(p); });
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 1.08), new THREE.MeshBasicMaterial({ map: panelTex(q.opts[i], CSS_COLORS[q.opts.length === 2 ? i * 2 : i]), transparent: true }));
-    board.position.set(0, 3.0, 0.02); g.add(board);
-    const it = add(g, z, lane, 'gate', { opt: i }); G.gate.parts.push(it);
-  });
-  if (q.opts.length === 2) { const m = new T.THREE.Mesh(new T.THREE.ConeGeometry(0.5, 1.2, 8), new T.THREE.MeshLambertMaterial({ color: 0xffffff })); m.position.y = 0.6; G.gate.parts.push(add(m, z, 0, 'mid')); }
-  const chips = lanes.map((lane, i) => `<span style="--c:${CSS_COLORS[q.opts.length === 2 ? i * 2 : i]}" dir="auto">${esc(q.opts[i])}</span>`).join('');
-  $('rnQ').innerHTML = `<div class="rn-qt" dir="auto">${esc(q.q)}</div><div class="rn-opts" dir="ltr">${chips}</div><button type="button" class="rn-say" data-say aria-label="اقرأ السؤال">🔊</button>`;
+  const n = q.opts.length, lanes = n === 2 ? [-1, 1] : [-1, 0, 1], cols = n === 2 ? [0, 2] : [0, 1, 2];
+  const read = Math.min(14, 5 + q.q.length / 11 + q.opts.join('').length / 25), dist = Math.max(48, G.speed * read);
+  const z = G.z - dist;
+  G.gate = { z, dist, lanes, q, parts: [] };
+  // coins already on the road must not lead to one gate
+  for (let i = G.items.length - 1; i >= 0; i--) { const it = G.items[i]; if ((it.kind === 'coin' || it.kind === 'power' || it.kind === 'block') && it.obj.position.z < G.z - 6) { G.world.remove(it.obj); G.items.splice(i, 1); } }
+  lanes.forEach((lane, i) => G.gate.parts.push(add(gateArch(q.opts[i], COLORS[cols[i]], CSS_COLORS[cols[i]]), z, lane, 'gate', { opt: i })));
+  if (n === 2) { const m = new G3.T.THREE.Mesh(new G3.T.THREE.ConeGeometry(0.5, 1.2, 8), new G3.T.THREE.MeshLambertMaterial({ color: 0xffffff })); m.position.y = 0.6; G.gate.parts.push(add(m, z, 0, 'mid')); }
+  const chips = lanes.map((lane, i) => `<span style="--c:${CSS_COLORS[cols[i]]}" dir="auto">${esc(q.opts[i])}</span>`).join('');
+  $('rnQ').innerHTML = `<div class="rn-qt" dir="auto">${esc(q.q)}</div><div class="rn-opts" dir="ltr">${chips}</div><div class="rn-meter"><i></i></div><button type="button" class="rn-say" data-say aria-label="اقرأ السؤال">🔊</button>`;
   $('rnQ').classList.add('on'); hud();
   say(q.q, q.lang);
   G.phase = 'ask';
@@ -277,86 +211,115 @@ function ask() {
 function judge() {
   const gt = G.gate, lane = Math.max(-1, Math.min(1, Math.round(G.x / LANE)));
   const hit = gt.parts.find(p => p.kind === 'gate' && p.lane === lane);
-  if (!hit) {                        // the middle lane between two gates: no answer yet, the gates move ahead again
+  if (!hit) {                         // the middle lane between two gates: the gates move ahead again
     gt.parts.forEach(p => { p.z -= 34; p.obj.position.z = p.z; }); gt.z -= 34;
     msg('↔️ اختر بوابة: يمين أو يسار', 1800); HS.fx('tap'); return;
   }
-  const q = gt.q, ok = hit.opt === q.ok;
+  const q = gt.q, ok = hit.opt === q.ok, at = hit.obj.position.clone().setY(2.6);
   if (ok) {
-    G.right++; G.streak++; const bonus = 5 + Math.min(10, (G.streak - 1) * 2); G.coins += bonus;
-    G.speed = Math.min(17, G.speed + 0.6); burst(hit.obj.position, 0xffd23f, 26); HS.fx(G.streak >= 3 ? 'combo' : 'ok');
-    msg(`✅ أحسنت! +${ar(bonus)} 🪙${G.streak >= 3 ? ` · 🔥 ${ar(G.streak)} متتالية` : ''}`, 1500, 'ok'); jump(true);
+    G.right++; G.streak++; G.best = Math.max(G.best, G.streak); G.log.push(true);
+    const bonus = 5 * mult(); G.coins += bonus;
+    G.base = Math.min(15, G.base + 0.45); G.sparks.burst(at, 46, [CSS_COLORS[0], 0xffd23f, 0xffffff, 0xff6fae], 7);
+    hit.obj.userData.mat.emissiveIntensity = 2.2; hit.flash = 1;
+    HS.fx(G.streak >= 3 ? 'combo' : 'ok'); pop(`+${ar(bonus)} 🪙`, at);
+    msg(`✅ أحسنت!${G.streak >= 2 ? ` 🔥 ×${ar(Math.min(5, G.streak))}` : ''}`, 1300, 'ok'); jump(true);
   } else {
-    G.streak = 0; G.hearts--; G.slow = 1.2; G.wrong.push(q); HS.fx('no'); play('hit', true); setTimeout(() => G && G.on && !G.end && play('run'), 650);
+    G.streak = 0; G.hearts--; G.slow = 1.2; G.shake = .45; G.wrong.push(q); G.log.push(false); HS.fx('no'); play('hit', true);
+    setTimeout(() => G && G.on && !G.end && play('run'), 650);
+    G.sparks.burst(at, 16, [0xff6fae, 0xffffff], 4); pop('💔', at, 'bad');
     msg(`الجواب الصحيح: <b dir="auto">${esc(q.opts[q.ok])}</b>`, 2600, 'no');
     if (G.again < 3 && G.qs.length > G.total) { G.qs.splice(G.asked + 2, 0, q); G.total++; G.again++; }   // a missed question comes back once in the same race
   }
-  gt.parts.forEach(p => { if (p.kind === 'mid' || p.opt !== q.ok) p.fade = 1; });
+  gt.parts.forEach(p => { if (p.kind === 'mid' || p.opt !== q.ok) p.fade = 1; else if (!ok) p.obj.userData.mat.emissiveIntensity = 1.2; });
   G.gate = null; G.q = null; $('rnQ').classList.remove('on'); hud();
-  G.phase = 'run'; G.next = G.z - 22;
+  G.phase = 'run'; G.next = G.z - 24;
   if (G.hearts <= 0) setTimeout(() => finish(false), 900);
-  else if (G.asked >= G.total) { G.phase = 'goal'; const f = G.z - 30; [-1, 1].forEach(s => { const o = G.flag.clone(true); add(o, f, s * 1.6, 'flag'); }); G.goalZ = f; }
+  else if (G.asked >= G.total) { G.phase = 'goal'; const f = G.z - 34; [-1, 1].forEach(s => add(G.flag.clone(true), f, s * 1.7, 'flag')); G.goalZ = f; }
 }
-function jump(auto) { if (G.y > 0.01 || G.end) return; G.vy = auto ? 8 : 9.5; play('jump', true); }
-function burst(pos, color, n) {
-  const { THREE } = T, cols = [color, 0xff6fae, 0x5aa9ff, 0xffffff];
-  for (let i = 0; i < n; i++) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), new THREE.MeshBasicMaterial({ color: cols[i % 4] }));
-    m.position.set(pos.x + (Math.random() - .5), 2.6 + Math.random(), pos.z); G.world.add(m);
-    G.parts.push({ m, v: new THREE.Vector3((Math.random() - .5) * 8, 3 + Math.random() * 6, (Math.random() - .5) * 6), life: 1 + Math.random() * .5 });
-  }
-}
+function jump(auto) { if (G.y > 0.01 || G.end || G.phase === 'wait') return; G.vy = auto ? 8 : 9.8; play('jump', true); }
 
 function frame(t) {
   if (!G || !G.on) return; raf = requestAnimationFrame(frame);
   const dt = Math.min(0.05, G.t ? (t - G.t) / 1000 : 0.016); G.t = t;
-  step(dt); V.renderer.render(V.scene, V.cam);
+  step(dt); V.post.render();
 }
 function step(dt) {
   const g = G, v = V;
-  g.mixer.update(dt);
-  // move
-  if (!g.end) {
+  g.hero.mixer.update(dt); g.sparks.update(dt);
+  const moving = g.phase !== 'wait';
+  if (!g.end && moving) {
+    g.speed += (g.base + Math.min(2, -g.z / 900) - g.speed) * Math.min(1, dt * 2);
     const sp = g.speed * (g.slow > 0 ? 0.55 : 1); g.slow -= dt; g.z -= sp * dt;
-  } else g.speed = Math.max(0, g.speed - 14 * dt), g.z -= g.speed * dt;
+    for (const k in g.fx) if (k !== 'shield' && g.fx[k] > 0) { g.fx[k] -= dt; if (g.fx[k] <= 0) hud(); }
+  } else if (g.end) { g.speed = Math.max(0, g.speed - 14 * dt); g.z -= g.speed * dt; }
   g.x += (g.lane * LANE - g.x) * Math.min(1, dt * 12);
-  if (g.y > 0 || g.vy > 0) { g.vy -= 26 * dt; g.y += g.vy * dt; if (g.y <= 0) { g.y = 0; g.vy = 0; if (!g.end) play('run'); } }
+  if (g.y > 0 || g.vy > 0) { g.vy -= 26 * dt; g.y += g.vy * dt; if (g.y <= 0) { g.y = 0; g.vy = 0; if (!g.end) { play('run'); for (let i = 0; i < 6; i++) g.sparks.trail(g.P.position.clone().setY(.1), 0xe8c98e, .5, .5); } } }
   g.P.position.set(g.x, g.y, g.z);
   g.P.rotation.y = g.end ? Math.min(Math.PI, g.P.rotation.y + dt * 4) : (g.lane * LANE - g.x) * -0.12;
-  // camera, sun and ground follow the runner
-  v.cam.position.set(g.x * 0.55, 4.3 + g.y * 0.3, g.z + 7.8); v.cam.lookAt(g.x * 0.3, 1.4, g.z - 9);
-  v.sun.position.set(g.x + 8, 18, g.z + 6); v.sun.target.position.set(g.x, 0, g.z - 4);
-  v.track.position.z = g.z - 100; v.sand.position.z = g.z - 120; v.tex.offset.y = -(g.z - 100) / 280 * 40 % 1;
-  g.scenery.forEach(o => { if (o.position.z > g.z + 12) o.position.z -= o.userData.cloud ? 220 : 238; });
+  if (moving && !g.end && g.y === 0 && Math.random() < .5) g.sparks.trail(g.P.position.clone().add(new G3.T.THREE.Vector3(0, .1, .4)), 0xf3d49a, .32, .4, new G3.T.THREE.Vector3((Math.random() - .5), Math.random() * .6, 2));
+  if (g.fx.magnet > 0 && Math.random() < .3) g.sparks.trail(g.P.position.clone().setY(1), 0x5aa9ff, .35, .6);
+  g.bubble.visible = !!g.fx.shield; if (g.fx.shield) g.bubble.rotation.y += dt;
+  // camera: a little wider and lower when fast, shakes on a hit
+  const fast = Math.max(0, (g.speed - 10) / 6);
+  v.cam.fov = (v.cam.aspect < 1 ? 74 : 60) + fast * 8; v.cam.updateProjectionMatrix();
+  g.shake = Math.max(0, g.shake - dt); const sh = g.shake * 0.5;
+  v.cam.position.set(g.x * 0.55 + (Math.random() - .5) * sh, 4.2 - fast * .3 + g.y * 0.3 + (Math.random() - .5) * sh, g.z + 7.6);
+  v.cam.lookAt(g.x * 0.3, 1.4, g.z - 9);
+  v.sky.position.copy(v.cam.position);
+  v.sun.position.set(g.x + 10, 20, g.z + 6); v.sun.target.position.set(g.x, 0, g.z - 4);
+  v.track.position.z = g.z - 110; v.tex.offset.y = -(g.z - 110) / 300 * 36 % 1;
+  v.sand.position.z = g.z - 130; v.sandTex.offset.y = (-(g.z - 130) / 340 * 40) % 1;
+  v.dunes.forEach(d => d.position.z = g.z - 130);
+  $('rnPlay').style.setProperty('--speed', Math.min(1, Math.max(0, (g.speed - 11) / 5)).toFixed(2));
+  g.scenery.forEach(o => { if (o.position.z > g.z + 12) o.position.z -= o.userData.cloud ? 240 : 264; });
   // what comes next
-  if (g.phase === 'run' && g.z <= g.next) {
-    if (g.asked < g.total && g.hearts > 0) ask();
+  if (g.phase === 'run' && g.z <= g.next && g.asked < g.total && g.hearts > 0) ask();
+  if (g.phase === 'run' || g.phase === 'ask') {
+    if (!g.spawnZ || g.z < g.spawnZ) { g.spawnZ = g.z - 9; const ahead = g.z - 42;
+      if (g.phase === 'ask') { if (ahead - 8 > g.gate.z + 20 && Math.random() < .4) coinsRow(-42, true); }   // while a question is up: even rows across all lanes only
+      else if (g.z < g.nextPowerZ || (g.nextPowerZ == null && -g.z > g.nextPower)) { g.nextPowerZ = g.z - 140 - Math.random() * 80; powerUp(ahead); }
+      else if (Math.random() < .5) coinsRow(-42); else if (g.z < -40 && Math.random() < .75) obstacle(ahead); }
   }
-  if (g.phase === 'run' || (g.phase === 'ask' && g.gate && g.gate.z < g.z - 34)) {
-    if (!g.spawnZ || g.z < g.spawnZ) { g.spawnZ = g.z - 9; const ahead = g.z - 40;
-      if (g.phase === 'ask') { if (ahead - 8 > g.gate.z + 20 && Math.random() < .4) coinsRow(-40, true); }     // while a question is up: only even rows across all lanes, none near the gates
-      else if (Math.random() < .5) coinsRow(-40); else if (g.z < -40 && Math.random() < .7) obstacle(ahead); }
+  if (g.phase === 'ask' && g.gate) {
+    const left = (g.z - g.gate.z) / g.gate.dist, m = document.querySelector('#rnQ .rn-meter i'); if (m) m.style.width = (Math.max(0, Math.min(1, 1 - left)) * 100) + '%';
+    if (g.z <= g.gate.z) judge();
   }
-  if (g.phase === 'ask' && g.gate && g.z <= g.gate.z) judge();
-  if (g.phase === 'goal' && g.z <= g.goalZ) { g.phase = 'done'; burst({ x: 0, z: g.z - 2 }, 0xffd23f, 60); finish(true); }
+  if (g.phase === 'goal' && g.z <= g.goalZ) { g.phase = 'done'; g.sparks.burst(g.P.position.clone().setY(2.5), 90, [0xffd23f, 0xff6fae, 0x5aa9ff, 0xffffff], 9); finish(true); }
   // items
+  const T3 = G3.T.THREE;
   for (let i = g.items.length - 1; i >= 0; i--) {
-    const it = g.items[i], o = it.obj;
-    if (it.kind === 'coin') { o.rotation.y += dt * 4;
-      if (Math.abs(o.position.z - g.z) < 0.8 && Math.abs(o.position.x - g.x) < 0.9 && g.y < 1.6) { g.coins++; HS.fx('tap'); hud(); g.world.remove(o); g.items.splice(i, 1); continue; } }
-    if (it.kind === 'block' && !it.done && Math.abs(it.z - g.z) < 0.75 && Math.abs(it.lane * LANE - g.x) < 1.0 && g.y < 0.85) {
-      it.done = true; g.slow = 1; HS.fx('no'); play('hit', true); setTimeout(() => G && G.on && !G.end && play('run'), 600); msg('💥 اقفز فوق الصناديق والصخور!', 1300); }
+    const it = g.items[i], o = it.obj, dz = o.position.z - g.z, dx = o.position.x - g.x;
+    if (it.kind === 'coin') {
+      o.rotation.y += dt * 4;
+      if (g.fx.magnet > 0 && dz < 0 && dz > -14) { o.position.x += (g.x - o.position.x) * Math.min(1, dt * 6); o.position.z += (g.z - o.position.z) * Math.min(1, dt * 3); o.position.y += (g.y + .8 - o.position.y) * dt * 4; }
+      if (Math.abs(o.position.z - g.z) < 0.8 && Math.abs(o.position.x - g.x) < 0.9 && Math.abs(o.position.y - g.y) < 1.6) {
+        const c = g.fx.double > 0 ? 2 : 1; g.coins += c;   /* the combo multiplies the gate bonus, ⭐ doubles every coin */ HS.fx('tap'); g.sparks.burst(o.position, 6, [0xffd23f, 0xffffff], 2.5); if (c > 1) pop(`+${ar(c)}`, o.position.clone().setY(1.5)); hud(); g.world.remove(o); g.items.splice(i, 1); continue; }
+    }
+    if (it.kind === 'power') {
+      o.rotation.y += dt * 2.5; o.position.y = 0.9 + Math.sin(g.t / 250) * .2; if (Math.random() < .2) g.sparks.trail(o.position, POWER[it.power][3], .3, .5);
+      if (Math.abs(dz) < 0.9 && Math.abs(dx) < 1 && g.y < 1.8) {
+        const p = it.power;
+        if (p === 'heart') { if (g.hearts < 3) { g.hearts++; pop('❤️ +١', o.position.clone().setY(1.8)); } else { g.fx.shield = 1; pop('🛡️', o.position.clone().setY(1.8)); } }
+        else { g.fx[p] = POWER[p][2]; pop(`${POWER[p][0]} ${POWER[p][1]}`, o.position.clone().setY(1.8)); }
+        HS.fx('combo'); g.sparks.burst(o.position, 30, [POWER[p][3], 0xffffff], 5); hud(); g.world.remove(o); g.items.splice(i, 1); continue;
+      }
+    }
+    if (it.kind === 'block' && !it.done && Math.abs(dz) < 0.75 && Math.abs(dx) < 1.0 && g.y < 0.85) {
+      it.done = true;
+      if (g.fx.shield) { g.fx.shield = 0; g.sparks.burst(o.position.clone().setY(1), 24, [0x5aa9ff, 0xffffff], 5); pop('🛡️', o.position.clone().setY(1.6)); g.world.remove(o); g.items.splice(i, 1); hud(); continue; }
+      g.slow = 1; g.shake = .3; g.streak = Math.max(0, g.streak - 1); HS.fx('no'); play('hit', true); setTimeout(() => G && G.on && !G.end && play('run'), 600); msg('💥 اقفز فوقها! ⬆️', 1100); hud();
+    }
+    if (it.kind === 'gate') { const u = o.userData; if (u.mat && !it.fade && !it.flash) u.mat.emissiveIntensity = 0.35 + Math.max(0, 1 - Math.abs(dz) / 22) * 0.8 + Math.sin(g.t / 160) * .1; if (it.flash) { it.flash -= dt; u.mat.emissiveIntensity = 0.5 + it.flash * 2; if (it.flash <= 0) it.flash = 0; } }
     if (it.fade) { it.fade -= dt * 1.5; o.scale.setScalar(Math.max(0.01, it.fade)); }
     if (o.position.z > g.z + 10 || (it.fade != null && it.fade <= 0)) { g.world.remove(o); g.items.splice(i, 1); }
   }
-  for (let i = g.parts.length - 1; i >= 0; i--) { const p = g.parts[i]; p.life -= dt; p.v.y -= 14 * dt; p.m.position.addScaledVector(p.v, dt); p.m.rotation.x += dt * 6;
-    if (p.life <= 0) { g.world.remove(p.m); g.parts.splice(i, 1); } }
 }
 function finish(won) {
   if (!G || G.end) return; G.end = true; $('rnQ').classList.remove('on');
   play(won ? 'win' : 'idle');
   const d = D(), n = G.right / Math.max(1, G.asked), stars = !won ? 1 : n >= 0.9 ? 3 : n >= 0.6 ? 2 : 1;
   const bonus = won ? 20 : 0; G.coins += bonus; d.coins += G.coins; d.races++; d.best = Math.max(d.best, G.right);
+  const dist = Math.round(-G.z), newBest = dist > (d.far || 0); if (won) d.far = Math.max(d.far || 0, dist);
   HS.addStars(stars); HS.markPractice(); HS.save(); if (won) { HS.fx('win'); if (stars === 3) HS.party(); }
   const wrong = [...new Map(G.wrong.map(q => [q.q, q])).values()];
   setTimeout(() => {
@@ -365,7 +328,8 @@ function finish(won) {
     $('rnLoad').hidden = false;
     $('rnLoad').innerHTML = `<div class="rn-end">${HS.kidCheer()}<h2>${won ? '🏁 وصلت خط النهاية!' : 'انتهت القلوب، أحسنت المحاولة!'}</h2>
       <div class="rn-stars">${'⭐'.repeat(stars)}<span>${'⭐'.repeat(3 - stars)}</span></div>
-      <p>${ar(G.right)} إجابات صحيحة من ${ar(G.asked)} · جمعت ${ar(G.coins)} 🪙${bonus ? ` (منها ${ar(bonus)} مكافأة الوصول)` : ''}</p>
+      <div class="rn-res"><div><b>${ar(G.right)}/${ar(G.asked)}</b><small>إجابات صحيحة</small></div><div><b>${ar(G.coins)} 🪙</b><small>عملات${bonus ? ' مع مكافأة الوصول' : ''}</small></div>
+        <div><b>🔥 ×${ar(Math.min(5, G.best))}</b><small>أطول سلسلة</small></div><div><b>${ar(dist)} م</b><small>${won && newBest ? '🏆 أطول مسافة لك!' : 'المسافة'}</small></div></div>
       ${wrong.length ? `<div class="rn-review"><b>نراجع معًا:</b>${wrong.slice(0, 4).map(q => `<p><span dir="auto">${esc(q.q)}</span><br>✔️ <b dir="auto">${esc(q.opts[q.ok])}</b></p>`).join('')}</div>` : ''}
       <div class="rn-row"><button type="button" class="rn-btn main" data-go="again">🔁 سباق جديد</button><button type="button" class="rn-btn" data-go="menu">🏪 العدّاؤون والإعدادات</button></div></div>`;
     say(won ? 'أحسنت!' : 'حاول مرة ثانية');
@@ -398,7 +362,7 @@ function bind() {
     if (b.dataset.k && G && !G.end) { if (b.dataset.k === 'jump') jump(); else G.lane = Math.max(-1, Math.min(1, G.lane + (b.dataset.k === 'right' ? 1 : -1))); }
     else if (b.dataset.say != null && G && G.q) HS.speak([[G.q.q, G.q.lang]]);
     else if (b.dataset.go === 'again') { HS.fx('tap'); start(); }
-    else if (b.dataset.go === 'menu' || b.id === 'rnExit') location.hash = R();
+    else if (b.dataset.go === 'menu' || b.dataset.exit != null) location.hash = R();
   });
   $('rnMenu').addEventListener('click', menuClick);
   $('rnMenu').addEventListener('change', e => { if (e.target.id === 'rnRead') { D().read = e.target.checked; HS.save(); } });
@@ -414,5 +378,5 @@ APPS.runner = {
   close() { stop(); $('rnPlay').hidden = true; },
   games: () => [{ route: R(), title: 'سباق الأسئلة ثلاثي الأبعاد', em: '🏃', sub: 'اعبر بوابة الجواب الصحيح', type: 'extra' }],
   /** for checks */
-  _pool: racePool, _years: years, _state: () => G, _coinLanes: () => G ? G.items.filter(i => i.kind === 'coin' && i.obj.position.z < G.z - 2).map(i => [i.lane, i.obj.position.z]) : [], _judgeLane: l => { if (G) { G.lane = l; G.x = l * LANE; } }
+  _pool: racePool, _years: years, _state: () => G, _coinLanes: () => G ? G.items.filter(i => i.kind === 'coin' && i.obj.position.z < G.z - 2).map(i => [i.lane, i.obj.position.z]) : []
 };
