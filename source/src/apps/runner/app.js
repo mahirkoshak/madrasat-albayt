@@ -243,7 +243,9 @@ let msgT = 0;
 function msg(html, ms = 1600, kind = '') { const m = $('rnMsg'); m.className = 'rn-msg on ' + kind; m.innerHTML = html; clearTimeout(msgT); msgT = setTimeout(() => { m.className = 'rn-msg'; }, ms); }
 
 function add(obj, z, lane, kind, extra) { obj.position.x = lane * LANE; obj.position.z = z; G.world.add(obj); const it = Object.assign({ obj, z, lane, kind }, extra); G.items.push(it); return it; }
-function coinsRow(z0) { const lane = Math.floor(Math.random() * 3) - 1; for (let i = 0; i < 5; i++) { const c = add(G.coin.clone(true), G.z + z0 - i * 1.6, lane, 'coin'); c.obj.position.y = 0.55; } }
+/** a row of coins in one lane; with all = true, the same row in all three lanes (used while a question is up, so coins never point to a gate) */
+function coinsRow(z0, all) { const lanes = all ? [-1, 0, 1] : [Math.floor(Math.random() * 3) - 1];
+  lanes.forEach(lane => { for (let i = 0; i < 5; i++) { const c = add(G.coin.clone(true), G.z + z0 - i * 1.6, lane, 'coin'); c.obj.position.y = 0.55; } }); }
 function obstacle(z) { const lane = Math.floor(Math.random() * 3) - 1, o = (Math.random() < .5 ? G.crate : G.rock).clone(true); add(o, z, lane, 'block'); }
 
 /** put up the next question: one gate per answer, far enough ahead to read it */
@@ -253,6 +255,8 @@ function ask() {
   const read = Math.min(14, 5 + q.q.length / 11 + q.opts.join('').length / 25);
   const z = G.z - Math.max(45, G.speed * read);
   G.gate = { z, lanes, q, parts: [] };
+  // coins already on the track must not lead to one gate: clear single-lane coins in the stretch before the gates
+  for (let i = G.items.length - 1; i >= 0; i--) { const it = G.items[i]; if (it.kind === 'coin' && it.obj.position.z < G.z - 6) { G.world.remove(it.obj); G.items.splice(i, 1); } }
   lanes.forEach((lane, i) => {
     const { THREE } = T, g = new THREE.Group(), col = COLORS[q.opts.length === 2 ? i * 2 : i];
     const post = new THREE.MeshLambertMaterial({ color: col });
@@ -328,7 +332,7 @@ function step(dt) {
   }
   if (g.phase === 'run' || (g.phase === 'ask' && g.gate && g.gate.z < g.z - 34)) {
     if (!g.spawnZ || g.z < g.spawnZ) { g.spawnZ = g.z - 9; const ahead = g.z - 40;
-      if (g.phase === 'ask') { if (ahead > g.gate.z + 10 && Math.random() < .5) coinsRow(-40); }     // while reading a question: coins only, nothing to jump
+      if (g.phase === 'ask') { if (ahead - 8 > g.gate.z + 20 && Math.random() < .4) coinsRow(-40, true); }     // while a question is up: only even rows across all lanes, none near the gates
       else if (Math.random() < .5) coinsRow(-40); else if (g.z < -40 && Math.random() < .7) obstacle(ahead); }
   }
   if (g.phase === 'ask' && g.gate && g.z <= g.gate.z) judge();
@@ -408,5 +412,5 @@ APPS.runner = {
   close() { stop(); $('rnPlay').hidden = true; },
   games: () => [{ route: R(), title: 'سباق الأسئلة ثلاثي الأبعاد', em: '🏃', sub: 'اعبر بوابة الجواب الصحيح', type: 'extra' }],
   /** for checks */
-  _pool: racePool, _years: years, _state: () => G, _judgeLane: l => { if (G) { G.lane = l; G.x = l * LANE; } }
+  _pool: racePool, _years: years, _state: () => G, _coinLanes: () => G ? G.items.filter(i => i.kind === 'coin' && i.obj.position.z < G.z - 2).map(i => [i.lane, i.obj.position.z]) : [], _judgeLane: l => { if (G) { G.lane = l; G.x = l * LANE; } }
 };

@@ -20,6 +20,10 @@ with sync_playwright() as p:
     st = None
     for i in range(5000):
         st = pg.evaluate(STEER)
+        if st and st['phase'] == 'ask':   # while a question is up, coins never favour one lane (they would point to a gate)
+            rows = {}
+            for lane, z in pg.evaluate("APPS.runner._coinLanes()"): rows.setdefault(round(z, 1), set()).add(lane)
+            assert all(len(l) == 3 for l in rows.values()), rows
         if st is None or st['end']: break
         pg.wait_for_timeout(100)
     assert st and st['end'] and st['right'] == st['asked'] == st['total'] and st['hearts'] == 3, st
