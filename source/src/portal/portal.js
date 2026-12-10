@@ -558,7 +558,7 @@
       if (groups.some(g => g.games.length)) sets.push({ key: y.id, name: y.name, em: y.em, art: y.art, groups: groups.filter(g => g.games.length) });
     }
     const ex = [];
-    if (APPS.runner && APPS.runner.games) { const d = CATALOG.find(x => x.app === 'runner'); ex.push({ name: d ? d.name : 'سباق الأسئلة', em: '🏃', art: d && d.art, nav: 'app-runner', games: APPS.runner.games() }); }
+    if (APPS.play3d && APPS.play3d.games) { const d = CATALOG.find(x => x.app === 'play3d'); ex.push({ name: d ? d.name : 'عالم الألعاب', em: '🎮', art: d && d.art, nav: 'app-play3d', games: [...(APPS.runner ? APPS.runner.games() : []), ...APPS.play3d.games()] }); }
     if (APPS.atlas && APPS.atlas.games) { const d = CATALOG.find(x => x.app === 'atlas'); ex.push({ name: d ? d.name : 'أطلس العالم', em: '🗺️', art: d && d.art, nav: 'app-atlas', games: APPS.atlas.games() }); }
     if (APPS.dict) { const d = CATALOG.find(x => x.app === 'dict'); ex.push({ name: d ? d.name : 'قاموسي', em: '📖', art: d && d.art, nav: 'app-dict', games: [
       { route: 'app-dict-practice', title: 'تدرّب على الكلمات', em: '🃏', sub: 'كلمات بالصورة والصوت', type: 'extra' },

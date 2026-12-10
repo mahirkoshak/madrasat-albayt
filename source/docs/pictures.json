@@ -13582,7 +13582,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: kg-2",
-"used": "dict/data, kg/data, runner/app"
+"used": "core/g3d, dict/data, kg/data, runner/app"
 },
 {
 "id": "kg-eggplant",
@@ -13791,7 +13791,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: kg-6",
-"used": "atlas/app, atlas/data, dict/data, g1ar/data, kg/data, units/g3ar1 …"
+"used": "atlas/app, atlas/data, dict/data, g1ar/data, kg/data, play3d/robots …"
 },
 {
 "id": "kg-u1f327",
@@ -13824,7 +13824,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: kg-5",
-"used": "dict/data, kg/data, portal/catalog, portal/portal, unit/labs, unit/math …"
+"used": "dict/data, kg/data, play3d/valley, portal/catalog, portal/portal, unit/labs …"
 },
 {
 "id": "kg-u1f338",
@@ -13835,7 +13835,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: kg-5",
-"used": "dict/data, kg/data, unit/math, units/g3scilife, units/g4scicells, units/g5scieco …"
+"used": "dict/data, kg/data, play3d/valley, unit/math, units/g3scilife, units/g4scicells …"
 },
 {
 "id": "kg-u1f339",
@@ -14132,7 +14132,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: kg-1",
-"used": "core/core, dict/data, kg/data, runner/app"
+"used": "core/core, core/g3d, dict/data, kg/data, runner/app"
 },
 {
 "id": "kg-u1f436",
@@ -14198,7 +14198,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: kg-5",
-"used": "core/core, dict/data, dict/spell, kg/data, portal/i18n, portal/portal …"
+"used": "core/core, dict/data, dict/spell, kg/data, play3d/app, portal/i18n …"
 },
 {
 "id": "kg-u1f573",
@@ -14308,7 +14308,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: kg-1",
-"used": "core/core, dict/data, kg/data, runner/app, units/g5scieco"
+"used": "core/core, core/g3d, dict/data, kg/data, runner/app, units/g5scieco"
 },
 {
 "id": "kg-u1f992",
@@ -14319,7 +14319,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: kg-1",
-"used": "dict/data, kg/data, units/g4scieco"
+"used": "dict/data, kg/data, play3d/zoo, units/g4scieco"
 },
 {
 "id": "kg-u1f9f8",
@@ -14374,7 +14374,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: kg-1",
-"used": "dict/data, kg/data, units/_TEMPLATE, units/g3ar1, units/g3sciearth, units/g3scieco …"
+"used": "dict/data, kg/data, play3d/valley, units/_TEMPLATE, units/g3ar1, units/g3sciearth …"
 },
 {
 "id": "kg-u2601",
@@ -15518,7 +15518,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-02",
-"used": "atlas/app, atlas/data, dict/data, g1ar/data, kg/data, units/g3ar1 …"
+"used": "atlas/app, atlas/data, dict/data, g1ar/data, kg/data, play3d/robots …"
 },
 {
 "id": "sci-u1f30a-1f420",
@@ -15639,7 +15639,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-02",
-"used": "dict/data, kg/data, portal/catalog, portal/portal, unit/labs, unit/math …"
+"used": "dict/data, kg/data, play3d/valley, portal/catalog, portal/portal, unit/labs …"
 },
 {
 "id": "sci-u1f331-1f334",
@@ -15760,7 +15760,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-09",
-"used": "atlas/app, atlas/data, dict/data, portal/catalog, units/g3ar3, units/g3scieco …"
+"used": "atlas/app, atlas/data, dict/data, play3d/valley, portal/catalog, units/g3ar3 …"
 },
 {
 "id": "sci-u1f33f-1f997-1f985",
@@ -15958,7 +15958,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-01",
-"used": "dict/data, portal/catalog, portal/portal, runner/app, units/g3ar1, units/g3ar3 …"
+"used": "dict/data, play3d/app, runner/app, units/g3ar1, units/g3ar3, units/g3sciearth …"
 },
 {
 "id": "sci-u1f3d6",
@@ -16046,7 +16046,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-06",
-"used": "atlas/app, atlas/data, dict/data, units/g3sciearth, units/g5sciearth"
+"used": "atlas/app, atlas/data, dict/data, play3d/island, units/g3sciearth, units/g5sciearth"
 },
 {
 "id": "sci-u1f3de",
@@ -16365,7 +16365,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-13",
-"used": "dict/data, runner/app, units/g3scieco, units/g4scieco, units/g5scieco"
+"used": "core/g3d, dict/data, runner/app, units/g3scieco, units/g4scieco, units/g5scieco"
 },
 {
 "id": "sci-u1f43b",
@@ -16519,7 +16519,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-04",
-"used": "core/core, dict/data, dict/spell, kg/data, portal/i18n, portal/portal …"
+"used": "core/core, dict/data, dict/spell, kg/data, play3d/app, portal/i18n …"
 },
 {
 "id": "sci-u1f534",
@@ -17014,7 +17014,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-13",
-"used": "dict/data, g1ar/data, runner/app, units/g4scieco, units/g4soc2"
+"used": "core/g3d, dict/data, g1ar/data, runner/app, units/g4scieco, units/g4soc2"
 },
 {
 "id": "sci-u1f98e",
@@ -17047,7 +17047,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-13",
-"used": "dict/data, kg/data, units/g4scieco"
+"used": "dict/data, kg/data, play3d/zoo, units/g4scieco"
 },
 {
 "id": "sci-u1f993",
@@ -17454,7 +17454,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-02",
-"used": "dict/data, kg/data, units/_TEMPLATE, units/g3ar1, units/g3sciearth, units/g3scieco …"
+"used": "dict/data, kg/data, play3d/valley, units/_TEMPLATE, units/g3ar1, units/g3sciearth …"
 },
 {
 "id": "sci-u2600-1f32c-1f4a7",
@@ -17520,7 +17520,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-14",
-"used": "dict/data, portal/portal, unit/app, units/g3life1, units/g3sciearth, units/g3scieco …"
+"used": "dict/data, play3d/robots, portal/portal, unit/app, units/g3life1, units/g3sciearth …"
 },
 {
 "id": "sci-u26a1-1f422",
@@ -17641,7 +17641,7 @@
 "draw": "",
 "style": "2d",
 "extra": "sheet: sci-20",
-"used": "dict/data, kg/data, runner/app, unit/arcade, units/g4isl1, units/g4scianimals …"
+"used": "dict/data, kg/data, play3d/app, runner/app, unit/arcade, units/g4isl1 …"
 },
 {
 "id": "star",

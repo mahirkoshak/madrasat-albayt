@@ -6,3 +6,4 @@
 - Every other model — by Quaternius (quaternius.com), CC0 1.0: Platformer Game Kit, Ultimate Animated Animal Pack,
   Animated Dinosaur Pack, Simple Nature Pack. See LICENSES-quaternius.md.
 CC0 needs no credit; it is given here with thanks.
+- Also by Quaternius (CC0): Ultimate Nature Pack, Ultimate Crops Pack, Easy Enemy Pack (frog, rat, snake), Modular Streets Pack (street light).

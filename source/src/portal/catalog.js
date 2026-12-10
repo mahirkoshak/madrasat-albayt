@@ -195,8 +195,8 @@ window.CATALOG = [
     ]
   },
   /* Not a year: an app shown next to the years on the home page (for every child) */
-  { id: 'runner', name: 'سباق الأسئلة', sub: 'لعبة ثلاثية الأبعاد · اعبر بوابة الجواب الصحيح', em: '🏃',
-    color: 'var(--t-orange)', app: 'runner' },
+  { id: 'play3d', name: 'عالم الألعاب', sub: 'ألعاب ثلاثية الأبعاد تحلّ فيها أسئلة دروسك', em: '🎮',
+    color: 'var(--t-orange)', app: 'play3d' },
   { id: 'dict', name: 'قاموسي', sub: 'إنجليزي وعربي · أكثر من ١١٠٠ كلمة', em: '📖', art: 'dict-cover',
     color: 'var(--t-purple)', app: 'dict' },
   { id: 'atlas', name: 'أطلس العالم', sub: 'القارات والدول والعواصم والأعلام والتضاريس', em: '🗺️', art: 'atlas-cover',

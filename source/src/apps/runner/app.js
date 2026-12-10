@@ -93,10 +93,12 @@ function menu() {
     <section class="rn-sec rn-go">
       <label class="rn-read"><input type="checkbox" id="rnRead" ${d.read ? 'checked' : ''}> 🔊 اقرأ لي الأسئلة بصوت</label>
       <button type="button" class="rn-start" data-go="play" ${n < 3 ? 'disabled' : ''}>🏁 ابدأ السباق</button>
-      <p class="rn-how">⬅️ ➡️ لتغيير المسار · ⬆️ أو المسافة للقفز · على الجوال: اسحب بإصبعك أو استخدم الأزرار</p></section>`;
+      <p class="rn-how">⬅️ ➡️ لتغيير المسار · ⬆️ أو المسافة للقفز · على الجوال: اسحب بإصبعك أو استخدم الأزرار</p>
+      <p><button type="button" class="rn-link" data-nav="app-play3d">🎮 ألعاب ثلاثية الأبعاد أخرى</button></p></section>`;
 }
 function menuClick(e) {
   const d = D(), b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.nav) { HS.fx('tap'); location.hash = b.dataset.nav; return; }
   if (b.dataset.year) { d.year = b.dataset.year; d.subject = 'all'; d.read = ['g1', 'g2', 'g3'].includes(d.year); }
   else if (b.dataset.sub) d.subject = b.dataset.sub;
   else if (b.dataset.runner) {

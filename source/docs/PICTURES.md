@@ -1147,7 +1147,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `kg-chocolate` | 🍫 | الشوكولاتة |  |  | sheet: kg-4 | dict/data, kg/data, units/g5math6 |
 | `kg-cow` | 🐄 | بقرة |  |  | sheet: kg-3 | dict/data, kg/app.html, kg/data, units/g3scieco, units/g3scilife, units/g4scianimals … |
 | `kg-cucumber` | 🥒 | الخيارة |  |  | sheet: kg-4 | dict/data, kg/data, units/g5scilife |
-| `kg-dog` | 🐕 | كلب | Dog |  | sheet: kg-2 | dict/data, kg/data, runner/app |
+| `kg-dog` | 🐕 | كلب | Dog |  | sheet: kg-2 | core/g3d, dict/data, kg/data, runner/app |
 | `kg-eggplant` | 🍆 | الباذنجانة |  |  | sheet: kg-4 | dict/data, kg/data |
 | `kg-hat` | 🎩 |  | Hat |  | sheet: kg-2 | kg/data |
 | `kg-ice-cream` | 🍦 | آيس كريم بارد | Ice cream |  | sheet: kg-2 | core/core, dict/data, kg/data |
@@ -1166,11 +1166,11 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `kg-u1f305` | 🌅 | الصباح / نصحو |  |  | sheet: kg-6 | dict/data, kg/data, units/g3ar1, units/g3en2 |
 | `kg-u1f307` | 🌇 | المساء |  |  | sheet: kg-6 | dict/data, kg/data |
 | `kg-u1f308` | 🌈 | يظهر قوس قزح |  |  | sheet: kg-4 | colorlab/app, dict/app, dict/data, kg/data, units/g4isl1 |
-| `kg-u1f30a` | 🌊 | تأتي موجة |  |  | sheet: kg-6 | atlas/app, atlas/data, dict/data, g1ar/data, kg/data, units/g3ar1 … |
+| `kg-u1f30a` | 🌊 | تأتي موجة |  |  | sheet: kg-6 | atlas/app, atlas/data, dict/data, g1ar/data, kg/data, play3d/robots … |
 | `kg-u1f327` | 🌧 | ينزل المطر |  |  | sheet: kg-4 | dict/data, kg/data, unit/labs, units/g4isl3, units/g5sciearth, units/g5scieco |
 | `kg-u1f330` | 🌰 | بذرة |  |  | sheet: kg-5 | dict/data, kg/data, units/g3scilife, units/g5scilife |
-| `kg-u1f331` | 🌱 | تنبت |  |  | sheet: kg-5 | dict/data, kg/data, portal/catalog, portal/portal, unit/labs, unit/math … |
-| `kg-u1f338` | 🌸 | زهرة على الشجرة |  |  | sheet: kg-5 | dict/data, kg/data, unit/math, units/g3scilife, units/g4scicells, units/g5scieco … |
+| `kg-u1f331` | 🌱 | تنبت |  |  | sheet: kg-5 | dict/data, kg/data, play3d/valley, portal/catalog, portal/portal, unit/labs … |
+| `kg-u1f338` | 🌸 | زهرة على الشجرة |  |  | sheet: kg-5 | dict/data, kg/data, play3d/valley, unit/math, units/g3scilife, units/g4scicells … |
 | `kg-u1f339` | 🌹 | وردة / الوردة |  |  | sheet: kg-2 | dict/data, g1ar/data, kg/data |
 | `kg-u1f33b` | 🌻 | تصبح زهرة / زهرة كبيرة |  |  | sheet: kg-5 | dict/data, kg/data, units/g3sciearth, units/g3scilife, units/g4scicells |
 | `kg-u1f33d` | 🌽 | ذرة |  |  | sheet: kg-1 | dict/data, kg/data |
@@ -1197,13 +1197,13 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `kg-u1f42a` | 🐪 | جمل |  |  | sheet: kg-1 | atlas/app, atlas/data, core/core, dict/data, g1ar/data, kg/data … |
 | `kg-u1f430` | 🐰 | الأرنب |  |  | sheet: kg-4 | core/core, dict/data, kg/data |
 | `kg-u1f431` | 🐱 | القطة |  |  | sheet: kg-4 | dict/data, kg/app.html, kg/data, units/g3en1 |
-| `kg-u1f434` | 🐴 | حصان |  |  | sheet: kg-1 | core/core, dict/data, kg/data, runner/app |
+| `kg-u1f434` | 🐴 | حصان |  |  | sheet: kg-1 | core/core, core/g3d, dict/data, kg/data, runner/app |
 | `kg-u1f436` | 🐶 | الكلب |  |  | sheet: kg-4 | dict/data, kg/data |
 | `kg-u1f438` | 🐸 | ضفدع / الضفدع |  |  | sheet: kg-1 | dict/data, kg/data, unit/math, units/g3math5, units/g3scieco, units/g3scilife … |
 | `kg-u1f43b` | 🐻 | دب / الدب |  |  | sheet: kg-1 | dict/data, g1ar/data, kg/data, units/g3scieco, units/g4scieco, units/g5scieco |
 | `kg-u1f4a7` | 💧 | ذاب الآيس كريم / نسقيها بالماء / نسقيها |  |  | sheet: kg-4 | atlas/app, dict/data, kg/data, portal/catalog, units/_TEMPLATE, units/g3ar3 … |
 | `kg-u1f4d6` | 📖 | تسمع قصة |  |  | sheet: kg-5 | core/core, dict/app, dict/data, dict/spell, g1ar/app, g1ar/data … |
-| `kg-u1f525` | 🔥 | نخبزها |  |  | sheet: kg-5 | core/core, dict/data, dict/spell, kg/data, portal/i18n, portal/portal … |
+| `kg-u1f525` | 🔥 | نخبزها |  |  | sheet: kg-5 | core/core, dict/data, dict/spell, kg/data, play3d/app, portal/i18n … |
 | `kg-u1f573` | 🕳 | نزرعها في التراب |  |  | sheet: kg-6 | dict/data, kg/data, units/g4isl3, units/g5sciearth |
 | `kg-u1f60b` | 😋 | نأكلها |  |  | sheet: kg-6 | dict/data, kg/data |
 | `kg-u1f62e` | 😮 | ذهبت القلعة |  |  | sheet: kg-6 | dict/data, kg/data, units/g3ar3 |
@@ -1213,13 +1213,13 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `kg-u1f963` | 🥣 | نخلطها |  |  | sheet: kg-5 | dict/data, kg/data |
 | `kg-u1f985` | 🦅 | صقر |  |  | sheet: kg-1 | atlas/app, atlas/data, dict/data, kg/data, unit/labs, units/g3en1 … |
 | `kg-u1f986` | 🦆 | بطة |  |  | sheet: kg-1 | dict/data, kg/data, units/g4scianimals, units/g5scieco |
-| `kg-u1f98a` | 🦊 | ثعلب |  |  | sheet: kg-1 | core/core, dict/data, kg/data, runner/app, units/g5scieco |
-| `kg-u1f992` | 🦒 | زرافة |  |  | sheet: kg-1 | dict/data, kg/data, units/g4scieco |
+| `kg-u1f98a` | 🦊 | ثعلب |  |  | sheet: kg-1 | core/core, core/g3d, dict/data, kg/data, runner/app, units/g5scieco |
+| `kg-u1f992` | 🦒 | زرافة |  |  | sheet: kg-1 | dict/data, kg/data, play3d/zoo, units/g4scieco |
 | `kg-u1f9f8` | 🧸 | دبدوب جميل |  |  | sheet: kg-5 | core/core, dict/data, g1ar/data, kg/data, kg/thinking, portal/catalog … |
 | `kg-u1faa3` | 🪣 | نملأ الدلو رملًا |  |  | sheet: kg-6 | dict/data, kg/data |
 | `kg-u1faa5` | 🪥 | تفرّش أسنانها |  |  | sheet: kg-5 | dict/data, kg/data, units/g4isl3, units/g4life1, units/g4scihealth |
 | `kg-u1fab6` | 🪶 | ريشة |  |  | sheet: kg-1 | dict/data, kg/data |
-| `kg-u2600` | ☀ | شمس / الشمس حارة | Sun |  | sheet: kg-1 | dict/data, kg/data, units/_TEMPLATE, units/g3ar1, units/g3sciearth, units/g3scieco … |
+| `kg-u2600` | ☀ | شمس / الشمس حارة | Sun |  | sheet: kg-1 | dict/data, kg/data, play3d/valley, units/_TEMPLATE, units/g3ar1, units/g3sciearth … |
 | `kg-u2601` | ☁ | غيمة / الغيمة / غيوم في السماء |  |  | sheet: kg-2 | dict/data, kg/data, portal/portal, units/g3ar2, units/g5sciearth, units/g5scieco |
 | `kg-u26bd` | ⚽ | كرة / الكرة | Ball |  | sheet: kg-2 | dict/data, kg/data, unit/math, units/g3ar1, units/g3en1, units/g4math3 … |
 | `kg-u2708` | ✈ | طائرة |  |  | sheet: kg-1 | dict/data, kg/data, units/g3ar1, units/g3ar4, units/g3en2, units/g4isl3 |
@@ -1235,7 +1235,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 
 | id | emoji | Arabic | English | drawn / meaning | notes | used in |
 |---|---|---|---|---|---|---|
-| `sci-u1f30a` | 🌊 | الأمواج / سيل جارف / موج يجرف الشاطئ |  |  | sheet: sci-02 | atlas/app, atlas/data, dict/data, g1ar/data, kg/data, units/g3ar1 … |
+| `sci-u1f30a` | 🌊 | الأمواج / سيل جارف / موج يجرف الشاطئ |  |  | sheet: sci-02 | atlas/app, atlas/data, dict/data, g1ar/data, kg/data, play3d/robots … |
 | `sci-u1f30a-1f420` | 🌊🐠 | مياه مالحة |  |  | sheet: sci-08 | units/g4scieco |
 | `sci-u1f30b` | 🌋 | تغيرات الأرض الفجائية / البركان / ثوران بركان |  |  | sheet: sci-01 | atlas/app, dict/data, portal/catalog, units/g3sciearth, units/g4scieco, units/g5sciearth … |
 | `sci-u1f30b-1f9ab-1f3d7` | 🌋🦫🏗 | من سبّب التغيّر؟ |  |  | sheet: sci-13 | units/g4scieco |
@@ -1246,7 +1246,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u1f32a-1f30b-1f525` | 🌪🌋🔥 | الطبيعة |  |  | sheet: sci-09 |  |
 | `sci-u1f32c` | 🌬 | الرياح / رياح تحمل الرمل |  |  | sheet: sci-02 | dict/data, units/g3sciearth, units/g3scilife, units/g4ar1, units/g5sciearth |
 | `sci-u1f32c-1f69a` | 🌬🚚 | ٢. التعرية |  |  | sheet: sci-01 |  |
-| `sci-u1f331` | 🌱 | التربة / تربة / تكوّن التربة |  |  | sheet: sci-02 | dict/data, kg/data, portal/catalog, portal/portal, unit/labs, unit/math … |
+| `sci-u1f331` | 🌱 | التربة / تربة / تكوّن التربة |  |  | sheet: sci-02 | dict/data, kg/data, play3d/valley, portal/catalog, portal/portal, unit/labs … |
 | `sci-u1f331-1f334` | 🌱🌴 | المنتجات |  |  | sheet: sci-08 | units/g4scieco |
 | `sci-u1f331-1f407-1f344` | 🌱🐇🍄 | منتج أم مستهلك أم محلّل؟ |  |  | sheet: sci-12 | units/g4scieco |
 | `sci-u1f331-1f7eb` | 🌱🟫 | ١. الطبقة السطحية |  |  | sheet: sci-03 | units/g3sciearth |
@@ -1257,7 +1257,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u1f33b` | 🌻 | التربة الدبالية (الزراعية) / الأفضل للزراعة |  |  | sheet: sci-03 | dict/data, kg/data, units/g3sciearth, units/g3scilife, units/g4scicells |
 | `sci-u1f33e` | 🌾 | القمح / قمح / حشائش |  |  | sheet: sci-12 | dict/data, units/g3scieco, units/g4ar1, units/g4scieco, units/g4soc2, units/g5scieco … |
 | `sci-u1f33e-1f981` | 🌾🦁 | المنطقة العشبية |  |  | sheet: sci-07 | units/g4scieco |
-| `sci-u1f33f` | 🌿 | عشب / العشب / طحالب |  |  | sheet: sci-09 | atlas/app, atlas/data, dict/data, portal/catalog, units/g3ar3, units/g3scieco … |
+| `sci-u1f33f` | 🌿 | عشب / العشب / طحالب |  |  | sheet: sci-09 | atlas/app, atlas/data, dict/data, play3d/valley, portal/catalog, units/g3ar3 … |
 | `sci-u1f33f-1f997-1f985` | 🌿🦗🦅 | رتّب السلسلة الغذائية |  |  | sheet: sci-14 | units/g4scieco |
 | `sci-u1f342` | 🍂 | دبال / غنية بالدبال / تختلط بالدبال |  |  | sheet: sci-03 | dict/data, units/g3sciearth, units/g3scieco, units/g4scieco, units/g5scieco |
 | `sci-u1f342-1f98c` | 🍂🦌 | الغابة المعتدلة |  |  | sheet: sci-07 | units/g4scieco |
@@ -1275,7 +1275,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u1f372-1f6b0` | 🍲🚰 | الطعام والشراب |  |  | sheet: sci-17 | units/g4scihealth |
 | `sci-u1f372-274c` | 🍲❌ | تجنّب المكشوف |  |  | sheet: sci-18 | units/g4scihealth |
 | `sci-u1f37d` | 🍽 | العلاقات في الأنظمة البيئية |  |  | sheet: sci-08 | core/core, dict/data, unit/math, units/g3en2, units/g3scieco, units/g4scianimals … |
-| `sci-u1f3c3` | 🏃 | عند البركان / المحافظة على الصحة / الركض |  |  | sheet: sci-01 | dict/data, portal/catalog, portal/portal, runner/app, units/g3ar1, units/g3ar3 … |
+| `sci-u1f3c3` | 🏃 | عند البركان / المحافظة على الصحة / الركض |  |  | sheet: sci-01 | dict/data, play3d/app, runner/app, units/g3ar1, units/g3ar3, units/g3sciearth … |
 | `sci-u1f3d6` | 🏖 | التربة الرملية / رمل يتجمّع عند المصب / الرمل |  |  | sheet: sci-03 | dict/data, g1ar/data, kg/data, units/g3sciearth, units/g4scieco, units/g4soc2 … |
 | `sci-u1f3d6-1f3fa-1f33b` | 🏖🏺🌻 | أيّ تربة؟ |  |  | sheet: sci-05 |  |
 | `sci-u1f3d6-1f4e5` | 🏖📥 | ٣. الترسيب |  |  | sheet: sci-01 |  |
@@ -1283,7 +1283,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u1f3d7-1fa93-1f3ed` | 🏗🪓🏭 | الإنسان |  |  | sheet: sci-09 |  |
 | `sci-u1f3dc` | 🏜 | تكوّن الكثبان / كثيب رملي يتكوّن / النظام البيئي |  |  | sheet: sci-05 | atlas/app, atlas/data, dict/data, portal/catalog, units/g3ar2, units/g3isl2 … |
 | `sci-u1f3dc-1f334` | 🏜🌴 | أين أعيش؟ |  |  | sheet: sci-11 |  |
-| `sci-u1f3dd` | 🏝 | جزيرة جديدة |  |  | sheet: sci-06 | atlas/app, atlas/data, dict/data, units/g3sciearth, units/g5sciearth |
+| `sci-u1f3dd` | 🏝 | جزيرة جديدة |  |  | sheet: sci-06 | atlas/app, atlas/data, dict/data, play3d/island, units/g3sciearth, units/g5sciearth |
 | `sci-u1f3de` | 🏞 | الماء الجاري / نهر يحفر واديًا / نهر يحمل الحصى |  |  | sheet: sci-02 | atlas/app, atlas/data, core/core, dict/data, units/g3sciearth, units/g4isl3 … |
 | `sci-u1f3de-1f438` | 🏞🐸 | مياه عذبة |  |  | sheet: sci-08 |  |
 | `sci-u1f3ed` | 🏭 | دخان المصانع |  |  | sheet: sci-11 | dict/data, units/g3scieco, units/g4scieco, units/g4soc2, units/g5sciearth |
@@ -1312,7 +1312,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u1f42a-1f98e-1f335-1f985` | 🐪🦎🌵🦅 | المجتمع الحيوي |  |  | sheet: sci-07 | units/g4scieco |
 | `sci-u1f42d` | 🐭 | فأر |  |  | sheet: sci-10 | dict/data, kg/data, units/g4scieco, units/g5scilife |
 | `sci-u1f438` | 🐸 | ضفدع الشجر |  |  | sheet: sci-12 | dict/data, kg/data, unit/math, units/g3math5, units/g3scieco, units/g3scilife … |
-| `sci-u1f43a` | 🐺 | الذئب / ذئب |  |  | sheet: sci-13 | dict/data, runner/app, units/g3scieco, units/g4scieco, units/g5scieco |
+| `sci-u1f43a` | 🐺 | الذئب / ذئب |  |  | sheet: sci-13 | core/g3d, dict/data, runner/app, units/g3scieco, units/g4scieco, units/g5scieco |
 | `sci-u1f43b` | 🐻 | الدب |  |  | sheet: sci-10 | dict/data, g1ar/data, kg/data, units/g3scieco, units/g4scieco, units/g5scieco |
 | `sci-u1f43b-1f9d1` | 🐻🧑 | القارتات (آكلات الكل) |  |  | sheet: sci-08 | units/g4scieco |
 | `sci-u1f43b-200d-2744` | 🐻‍❄ | الدب القطبي |  |  | sheet: sci-12 | units/g4scieco |
@@ -1326,7 +1326,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u1f4a8` | 💨 | يمرّ منها الماء بسرعة / الهواء |  |  | sheet: sci-06 | dict/data, units/g3sciearth, units/g3scieco, units/g3scilife, units/g4ar1, units/g4scieco … |
 | `sci-u1f4aa` | 💪 | المناعة الطبيعية |  |  | sheet: sci-17 | dict/data, unit/app, units/g4isl3, units/g4scianimals, units/g4scihealth |
 | `sci-u1f4e5` | 📥 | الترسيب: تتجمّع |  |  | sheet: sci-05 | dict/data, units/g3sciearth, units/g4math4, units/g5math5 |
-| `sci-u1f525` | 🔥 | الغاز الطبيعي / صهارة تحت الأرض |  |  | sheet: sci-04 | core/core, dict/data, dict/spell, kg/data, portal/i18n, portal/portal … |
+| `sci-u1f525` | 🔥 | الغاز الطبيعي / صهارة تحت الأرض |  |  | sheet: sci-04 | core/core, dict/data, dict/spell, kg/data, play3d/app, portal/i18n … |
 | `sci-u1f534` | 🔴 | الحصبة |  |  | sheet: sci-20 | core/core, dict/app, dict/data, kg/app.html, kg/data, unit/math … |
 | `sci-u1f535` | 🔵 | حبيباتها كبيرة |  |  | sheet: sci-06 | core/core, dict/data, kg/app.html, kg/data, unit/math, units/g3sciearth … |
 | `sci-u1f53a` | 🔺 | رتّب: الهرم ونبض القلب |  |  | sheet: sci-10 | dict/data, kg/app.html, kg/data, portal/portal, units/g4scieco, units/g4scihealth … |
@@ -1371,10 +1371,10 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u1f985` | 🦅 | صقر / الصقر |  |  | sheet: sci-09 | atlas/app, atlas/data, dict/data, kg/data, unit/labs, units/g3en1 … |
 | `sci-u1f985-27a1` | 🦅➡ | تنتقل |  |  | sheet: sci-09 | units/g4scieco |
 | `sci-u1f988` | 🦈 | القرش / قرش |  |  | sheet: sci-13 | dict/data, units/g3en1, units/g4scianimals, units/g4scieco, units/g5scieco |
-| `sci-u1f98c` | 🦌 | الغزال |  |  | sheet: sci-13 | dict/data, g1ar/data, runner/app, units/g4scieco, units/g4soc2 |
+| `sci-u1f98c` | 🦌 | الغزال |  |  | sheet: sci-13 | core/g3d, dict/data, g1ar/data, runner/app, units/g4scieco, units/g4soc2 |
 | `sci-u1f98e` | 🦎 | سحلية / الضبّ |  |  | sheet: sci-09 | core/core, dict/data, units/_TEMPLATE, units/g3scilife, units/g4scianimals, units/g4scicells … |
 | `sci-u1f990` | 🦐 | مخلوقات بحرية صغيرة تموت |  |  | sheet: sci-06 | units/g3sciearth, units/g4scianimals |
-| `sci-u1f992` | 🦒 | الزرافة |  |  | sheet: sci-13 | dict/data, kg/data, units/g4scieco |
+| `sci-u1f992` | 🦒 | الزرافة |  |  | sheet: sci-13 | dict/data, kg/data, play3d/zoo, units/g4scieco |
 | `sci-u1f993` | 🦓 | حمار وحشي |  |  | sheet: sci-15 | atlas/app, atlas/data, dict/data, kg/data, units/g4scieco |
 | `sci-u1f995-1f9a4` | 🦕🦤 | منقرضة |  |  | sheet: sci-10 | units/g4scieco |
 | `sci-u1f997` | 🦗 | جرادة / جراد يأكل المزارع |  |  | sheet: sci-09 | units/g3scieco, units/g4scianimals, units/g4scieco, units/g5scilife |
@@ -1411,13 +1411,13 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u1fad2` | 🫒 | الزيت |  |  | sheet: sci-22 | dict/data, kg/data, units/g3math2, units/g4scihealth |
 | `sci-u1fad8` | 🫘 | البقوليات |  |  | sheet: sci-21 | dict/data, units/g3scilife, units/g4scianimals, units/g4scihealth, units/g5scieco |
 | `sci-u23f3` | ⏳ | زمن طويل / زمن طويل جدًا / ملايين السنين |  |  | sheet: sci-04 | dict/data, portal/portal, units/g3sciearth, units/g4ar3, units/g4soc1 |
-| `sci-u2600` | ☀ | حرارة الشمس / حرارة تشقّق الصخر / الشمس |  |  | sheet: sci-02 | dict/data, kg/data, units/_TEMPLATE, units/g3ar1, units/g3sciearth, units/g3scieco … |
+| `sci-u2600` | ☀ | حرارة الشمس / حرارة تشقّق الصخر / الشمس |  |  | sheet: sci-02 | dict/data, kg/data, play3d/valley, units/_TEMPLATE, units/g3ar1, units/g3sciearth … |
 | `sci-u2600-1f32c-1f4a7` | ☀🌬💧 | موارد متجددة |  |  | sheet: sci-04 |  |
 | `sci-u2600-1f4a7-1faa8` | ☀💧🪨 | العوامل اللاحيوية |  |  | sheet: sci-07 |  |
 | `sci-u2600-1f6e2` | ☀🛢 | متجدد أم غير متجدد؟ |  |  | sheet: sci-06 |  |
 | `sci-u267b` | ♻ | إعادة التدوير |  |  | sheet: sci-10 | dict/data, units/g3sciearth, units/g3scieco, units/g4scieco, units/g5sciearth |
 | `sci-u2696` | ⚖ | السمنة |  |  | sheet: sci-16 | dict/data, g1ar/data, kg/app, kg/app.html, kg/thinking3, units/g3math1 … |
-| `sci-u26a1` | ⚡ | حريق بسبب البرق |  |  | sheet: sci-14 | dict/data, portal/portal, unit/app, units/g3life1, units/g3sciearth, units/g3scieco … |
+| `sci-u26a1` | ⚡ | حريق بسبب البرق |  |  | sheet: sci-14 | dict/data, play3d/robots, portal/portal, unit/app, units/g3life1, units/g3sciearth … |
 | `sci-u26a1-1f422` | ⚡🐢 | سريع أم بطيء؟ |  |  | sheet: sci-05 | units/g3sciearth |
 | `sci-u26ab` | ⚫ | الفحم |  |  | sheet: sci-04 | core/core, dict/data, units/g3sciearth, units/g5sciearth |
 | `sci-u26bd` | ⚽ | ممارسة الرياضة |  |  | sheet: sci-19 | dict/data, kg/data, unit/math, units/g3ar1, units/g3en1, units/g4math3 … |
@@ -1428,7 +1428,7 @@ Columns: `used in` = source files (under `src/`) that already show the picture, 
 | `sci-u2728` | ✨ | حبيباتها ناعمة جدًا |  |  | sheet: sci-06 | colorlab/app, core/core, dict/data, kg/app.html, units/g3math5, units/g3sciearth … |
 | `sci-u2744` | ❄ | تبرد وتتصلّب |  |  | sheet: sci-06 | atlas/app, atlas/data, dict/data, g1ar/data, units/g3sciearth, units/g4scieco … |
 | `sci-u2744-1f43b-200d-2744` | ❄🐻‍❄ | التندرا (المنطقة القطبية) |  |  | sheet: sci-07 |  |
-| `sci-u2764` | ❤ | أمراض القلب |  |  | sheet: sci-20 | dict/data, kg/data, runner/app, unit/arcade, units/g4isl1, units/g4scianimals … |
+| `sci-u2764` | ❤ | أمراض القلب |  |  | sheet: sci-20 | dict/data, kg/data, play3d/app, runner/app, unit/arcade, units/g4isl1 … |
 
 ## Maths (countable objects for counting, equal groups, arrays, money, shapes, measuring)
 

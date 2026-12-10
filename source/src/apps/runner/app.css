@@ -64,3 +64,10 @@
 .rn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
 .rn-btn { font: inherit; font-size: 19px; font-weight: 800; padding: 11px 20px; border-radius: 16px; border: 2px solid #d9d2c3; background: #fff; cursor: pointer; }
 .rn-btn.main { background: #f08a1c; color: #fff; border-color: #f08a1c; box-shadow: 0 5px 0 #b35f05; }
+.rn-link { font: inherit; background: none; border: 0; color: #2f6fe4; font-weight: 700; text-decoration: underline; cursor: pointer; font-size: 16px; }
+@media (max-width: 600px) {
+  .rn-hud { gap: 5px; top: 8px; inset-inline: 6px; }
+  .rn-stat { font-size: 14px; padding: 5px 8px; white-space: nowrap; }
+  .rn-x { width: 38px; height: 38px; font-size: 17px; }
+  .rn-q { top: 54px; }
+}
