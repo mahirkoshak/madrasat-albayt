@@ -97,7 +97,7 @@ ul.rules{text-align:left;font-size:15px;line-height:1.5;padding-left:20px;margin
 <canvas id="mini" width="256" height="192"></canvas>
 <button class="tb" id="camBtn" aria-label="Change camera">🎥</button>
 <button class="tb" id="menuBtn" aria-label="Menu">☰</button>
-<div id="arBar"><button class="liveOnly noXr" id="arFlip" aria-label="Flip camera">🔄 Flip</button><button class="xrOnly" id="xrPlace">📍 Place here</button><button class="liveOnly noXr" id="arHere" aria-label="Bring critter to where you look">📍 Here</button><button id="arSmall" aria-label="Smaller">➖</button><button id="arBig" aria-label="Bigger">➕</button><button class="noXr" id="arSnap" aria-label="Take picture">📸</button><button class="photoOnly" id="arNew">🖼️ New photo</button><button id="arExit">✕ Exit</button></div>
+<div id="arBar"><button class="liveOnly noXr" id="arFlip" aria-label="Flip camera">🔄 Flip</button><button class="xrOnly" id="xrPlace">📍 Place here</button><button class="liveOnly noXr" id="arHere" aria-label="Bring critter to where you look">📍 Here</button><button id="arKeep" aria-label="Keep the same size when far away">📏 Same size</button><button id="arSmall" aria-label="Smaller">➖</button><button id="arBig" aria-label="Bigger">➕</button><button class="noXr" id="arSnap" aria-label="Take picture">📸</button><button class="photoOnly" id="arNew">🖼️ New photo</button><button id="arExit">✕ Exit</button></div>
 <div id="bubble"><img id="bFace" alt=""><span></span></div>
 <div id="msg"></div>
 <div id="joy"><i></i></div>
@@ -155,7 +155,7 @@ ul.rules{text-align:left;font-size:15px;line-height:1.5;padding-left:20px;margin
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const BUILD="12 Dec 17:24";
+const BUILD="12 Dec 17:35";
 // auto-update: on a website, check for a newer version and reload to it (skips the phone's saved copy)
 (function(){const v=document.getElementById('verTxt');if(v)v.textContent='Version '+BUILD;
   if(!/^https?:/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.host))return;
@@ -531,7 +531,7 @@ function updatePlayer(dt){
   P.x+=Math.sin(P.yaw)*v*dt;P.z+=Math.cos(P.yaw)*v*dt;
   P.speed=Math.abs(v)+Math.abs(t)*0.4;}
   let gnd=0,ceilY=9;
-  if(AR){if(!((arLive&&facing==='environment')||xr)){const zmax=(0.45-actor.position.z)/arScale;if(P.z>zmax)P.z=zmax;}} // no distance limit in AR
+  if(AR){if(!((arLive&&facing==='environment')||xr)){const zmax=(0.45-arAnchor.z)/arScale;if(P.z>zmax)P.z=zmax;}} // no distance limit in AR
   else{
     const p={x:P.x,z:P.z};const hit=pushOut(p,0.05,walls.concat(solids.filter(b=>P.y<b.top-0.06)));P.x=p.x;P.z=p.z;
     if(hit&&f>0.3&&!(P.fly&&!P.ground)){const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);if(-(fx*hit.nx+fz*hit.nz)>0.55){P.climbPush+=dt;if(P.climbPush>0.18){P.climb={nx:hit.nx,nz:hit.nz,top:hit.b.top||WH};P.yaw=Math.atan2(-hit.nx,-hit.nz);P.vy=0;P.y+=0.02;P.climbPush=0;flash(kind==='lizard'?'Climbing! 🦎🧗':'Climbing! 🪳🧗',1);return;}}else P.climbPush=0;}else P.climbPush=0;
@@ -659,7 +659,7 @@ function startHouse(){
   [npc.x,npc.z]=roachSpot(true);npc.tx=npc.x;npc.tz=npc.z;npc.alive=true;
   applyKindUI();running=true;$('start').style.display='none';bubbleT=0;flash('Scare her! 😈',1.8);
 }
-function arCommon(){arFollow.set(0,0,0);audioOn();mode='ar';document.body.classList.add('ar');arScene.add(actor);shadow.visible=true;actor.visible=true;arScale=sizeK;actor.scale.setScalar(sizeK);actor.position.set(0,0,0);resetPlayer(0,0,0);applyKindUI();running=true;$('start').style.display='none';$('arFail').style.display='none';bubbleT=0;}
+function arCommon(){arAnchor.set(0,0,0);needDist0=true;arFollow.set(0,0,0);audioOn();mode='ar';document.body.classList.add('ar');arScene.add(actor);shadow.visible=true;actor.visible=true;arScale=sizeK;actor.scale.setScalar(sizeK);actor.position.set(0,0,0);resetPlayer(0,0,0);applyKindUI();running=true;$('start').style.display='none';$('arFail').style.display='none';bubbleT=0;}
 function startAR(img){
   audioOn();
   const cv=document.createElement('canvas');const sc=Math.min(1,2048/Math.max(img.width,img.height));cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
@@ -688,19 +688,28 @@ async function startLive(){
   flash(facing==='user'?'Selfie mode! 🤳':'Turn your phone to look around 📱',2.2);
 }
 function placeLive(first){
-  if(facing==='user'){actor.position.set(0,0,0);P.x=P.z=0;return;}
+  needDist0=true;if(facing==='user'){arAnchor.set(0,0,0);P.x=P.z=0;return;}
   alpha0=first?null:alpha0;
   let p=new THREE.Vector3(0,0,-1.0);
   if(!first){camFwd3(V);if(V.y<-0.12){const t=-1.2/V.y;p.set(V.x*t,0,V.z*t);}else p.set(V.x,0,V.z).normalize().multiplyScalar(1.2);const d=Math.hypot(p.x,p.z);if(d>3)p.multiplyScalar(3/d);if(d<0.5)p.multiplyScalar(0.5/Math.max(d,0.01));}
-  actor.position.copy(p);P.x=P.z=0;P.y=0;P.vy=0;P.yaw=Math.atan2(-p.x,-p.z);segs.forEach((s,i)=>s.p.set(-Math.sin(P.yaw)*i*SEGL,0.03,-Math.cos(P.yaw)*i*SEGL));
+  arAnchor.copy(p);P.x=P.z=0;P.y=0;P.vy=0;P.yaw=Math.atan2(-p.x,-p.z);segs.forEach((s,i)=>s.p.set(-Math.sin(P.yaw)*i*SEGL,0.03,-Math.cos(P.yaw)*i*SEGL));
 }
 const arFollow=new THREE.Vector3();
-function critterWorld(v){return v.set(actor.position.x+P.x*arScale,actor.position.y+P.y*arScale,actor.position.z+P.z*arScale);}
+const arAnchor=new THREE.Vector3();let keepSize=true,dist0=1,needDist0=true;try{keepSize=localStorage.getItem('lizKeepSize')!=='0';}catch(e){}
+function critterWorld(v){return v.set(arAnchor.x+P.x*arScale,arAnchor.y+P.y*arScale,arAnchor.z+P.z*arScale);}
+// AR: place the critter; with "Same size" on, grow it with distance so it looks the same size on screen
+const W3=new THREE.Vector3();
+function arPlaceActor(){critterWorld(W3);const cp=xr&&xr.has?xr.p:camera.position;const d=Math.max(0.05,cp.distanceTo(W3));
+  if(needDist0){dist0=d;needDist0=false;}
+  const v=arScale*(keepSize?Math.max(0.25,Math.min(30,d/dist0)):1);
+  actor.scale.setScalar(v);actor.position.set(W3.x-v*P.x,W3.y-v*P.y,W3.z-v*P.z);}
 function camFwd3(v){if(xr&&xr.has){v.set(0,0,-1).applyQuaternion(xr.q);}else camera.getWorldDirection(v);return v;}
 function camFwd(v){camFwd3(v);v.y=0;if(v.lengthSq()<1e-4)v.set(0,0,-1);v.normalize();return v;}
 $('arFlip').onclick=async()=>{facing=facing==='environment'?'user':'environment';try{await openCam();}catch(e){facing='environment';try{await openCam();}catch(_){}}arScene.background=null;placeLive(true);flash(facing==='user'?'Selfie camera 🤳':'Back camera 📷',1.2);};
 $('arHere').onclick=()=>placeLive(false);
-function setScale(k){arScale=Math.max(0.4,Math.min(4,arScale*k));actor.scale.setScalar(arScale);}
+function setScale(k){arScale=Math.max(0.2,Math.min(16,arScale*k));}
+function keepUI(){$('arKeep').textContent=keepSize?'📏 Same size: on':'📏 Same size: off';$('arKeep').style.background=keepSize?'rgba(246,211,107,.85)':'';$('arKeep').style.color=keepSize?'#2a2a10':'';}
+$('arKeep').onclick=()=>{keepSize=!keepSize;try{localStorage.setItem('lizKeepSize',keepSize?'1':'0');}catch(e){}keepUI();flash(keepSize?'Stays the same size when far away 📏':'Real size: smaller when far away',1.6);};keepUI();
 $('arSmall').onclick=()=>setScale(1/1.3);$('arBig').onclick=()=>setScale(1.3);
 // snapshot
 let snapReq=false;$('arSnap').onclick=()=>{snapReq=true;};
@@ -731,7 +740,7 @@ async function startXR(){
   }catch(e){flash('Floor tracking not available on this phone',2);}
 }
 document.body.addEventListener('beforexrselect',e=>e.preventDefault());
-$('xrPlace').onclick=()=>{if(!xr)return;if(!reticle.visible){flash('Point at the floor first',1.2);return;}actor.position.setFromMatrixPosition(reticle.matrix);actor.visible=true;camFwd(V);P.x=P.z=0;P.y=0;P.yaw=Math.atan2(-V.x,-V.z);segs.forEach((s,i)=>s.p.set(-Math.sin(P.yaw)*i*SEGL,0.03,-Math.cos(P.yaw)*i*SEGL));flash('Placed! 🦎',1);};
+$('xrPlace').onclick=()=>{if(!xr)return;if(!reticle.visible){flash('Point at the floor first',1.2);return;}arAnchor.setFromMatrixPosition(reticle.matrix);needDist0=true;actor.visible=true;camFwd(V);P.x=P.z=0;P.y=0;P.yaw=Math.atan2(-V.x,-V.z);segs.forEach((s,i)=>s.p.set(-Math.sin(P.yaw)*i*SEGL,0.03,-Math.cos(P.yaw)*i*SEGL));flash('Placed! 🦎',1);};
 $('xrBtn').onclick=startXR;
 $('playBtn').onclick=startHouse;
 $('arBtn').onclick=startLive;$('photoBtn').onclick=()=>$('arFile').click();$('failPhoto').onclick=()=>$('arFile').click();$('failBack').onclick=()=>{$('arFail').style.display='none';$('start').style.display='flex';};
@@ -746,7 +755,7 @@ updateBest();resetPlayer(-7.6,-2.8,Math.PI/2);pickSpot();
 // ---------- loop ----------
 let last=performance.now(),spawnT=0;
 function loop(now,frame){
-  if(frame&&xr){const ref=renderer.xr.getReferenceSpace();const vp=frame.getViewerPose(ref);if(vp){const o=vp.transform.orientation;xr.q.set(o.x,o.y,o.z,o.w);xr.has=true;}const hits=frame.getHitTestResults(xr.hit);if(hits.length){const pose=hits[0].getPose(ref);reticle.visible=true;reticle.matrix.fromArray(pose.transform.matrix);}else reticle.visible=false;}
+  if(frame&&xr){const ref=renderer.xr.getReferenceSpace();const vp=frame.getViewerPose(ref);if(vp){const o=vp.transform.orientation,pp=vp.transform.position;xr.q.set(o.x,o.y,o.z,o.w);xr.p.set(pp.x,pp.y,pp.z);xr.has=true;}const hits=frame.getHitTestResults(xr.hit);if(hits.length){const pose=hits[0].getPose(ref);reticle.visible=true;reticle.matrix.fromArray(pose.transform.matrix);}else reticle.visible=false;}
   const dt=Math.min(0.05,(now-last)/1000);last=now;const ts=now/1000;
   if(running)updatePlayer(dt);
   if(kind==='lizard'){poseLizard(dt);}else{if(P.tongueT>0)P.tongueT-=dt;poseRoach(pRoach,{x:P.x,y:P.y,z:P.z,yaw:P.yaw,speed:P.speed,dt,fly:P.fly,ground:P.ground,climb:P.climb,emote:P.emote,t:ts});if(P.climb)pRoach.G.position.add(V.set(P.climb.nx*0.0,0,P.climb.nz*0.0));}
@@ -756,7 +765,7 @@ function loop(now,frame){
   updatePuffs(dt);
   let seen=false;
   if(mode==='house'){seen=updateGirl(dt);updateBugs(dt);if(running)updateNpc(dt);if(running){spawnT-=dt;if(spawnT<=0&&bugs.length<7){spawnBug();spawnT=2.5;}}scr.material.color.setHSL((ts/4)%1,0.5,0.45);}
-  updateCamera(dt);renderer.render(mode==='ar'?arScene:scene,camera);if(snapReq){snapReq=false;try{doSnap();}catch(e){}}
+  updateCamera(dt);if(mode==='ar')arPlaceActor();renderer.render(mode==='ar'?arScene:scene,camera);if(snapReq){snapReq=false;try{doSnap();}catch(e){}}
   $('score').textContent=`😱 Scares: ${P.scares}`;$('bugsP').textContent=`🪲 Bugs: ${P.bugs}`;
   const al=$('alert');
   al.firstChild.textContent=girl.state==='flee'?'😱 She\'s running away!':girl.state==='answer'?'🚪 She\'s coming to the door…':P.climb?'🧗 Climbing':P.fly&&!P.ground?'🪽 Flying':hidden()?'🫥 Hidden':seen?'👀 She sees you…':'😌 Unseen';
