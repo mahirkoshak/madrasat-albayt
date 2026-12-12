@@ -155,7 +155,7 @@ ul.rules{text-align:left;font-size:15px;line-height:1.5;padding-left:20px;margin
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const BUILD="12 Dec 17:12";
+const BUILD="12 Dec 17:24";
 // auto-update: on a website, check for a newer version and reload to it (skips the phone's saved copy)
 (function(){const v=document.getElementById('verTxt');if(v)v.textContent='Version '+BUILD;
   if(!/^https?:/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.host))return;
@@ -340,7 +340,12 @@ function updatePuffs(dt){for(let i=puffs.length-1;i>=0;i--){const p=puffs[i];p.t
 // ---------- player state ----------
 let mode='house';            // 'house' | 'ar'
 const SIZES=[{n:'Tiny',k:0.5,e:'🐜'},{n:'Small',k:0.75,e:'🐞'},{n:'Normal',k:1,e:'🦎'},{n:'Big',k:2,e:'🐊'},{n:'Giant',k:4,e:'🦖'}];
-let sizeK=1;try{sizeK=+localStorage.getItem('lizSize')||1;}catch(e){}
+const CSIZES=[{n:'Tiny',k:'0.5',e:'🐜'},{n:'Small',k:'0.75',e:'🐞'},{n:'Normal',k:'1',e:'🦎'},{n:'Big',k:'2',e:'🐊'},{n:'Human',k:'human',e:'🧍'},{n:'Giant',k:'8',e:'🦖'}];
+let sizeChoice='1';try{sizeChoice=localStorage.getItem('lizSize')||'1';}catch(e){}
+if(!CSIZES.some(z=>z.k===sizeChoice))sizeChoice='1';
+// "Human" = as tall/long as a person (about 1.7 m): the lizard is long, the upright cockroach is tall
+const sizeOf=c=>c==='human'?(kind==='roach'?5.9:3.8):+c;
+let sizeK=1;
 let bugK=1;try{bugK=+localStorage.getItem('lizBugSize')||1;}catch(e){}
 let kind='lizard';try{kind=localStorage.getItem('lizKind')||'lizard';}catch(e){}
 const P={x:-7.6,z:-2.8,y:0,vy:0,yaw:Math.PI/2,ground:true,climb:null,climbPush:0,fly:false,stam:100,speed:0,phase:0,emote:null,bugs:0,scares:0,tongueT:0};
@@ -635,11 +640,11 @@ function drawMini(){
 }
 
 // ---------- start / modes ----------
-function renderSizes(){$('sizes').innerHTML=SIZES.map(z=>`<button data-k="${z.k}" class="${z.k===sizeK?'on':''}"><b>${z.e}</b>${z.n}</button>`).join('');$('bugSizes').innerHTML=SIZES.map((z,i)=>`<button data-k="${z.k}" class="${z.k===bugK?'on':''}"><b>${['🦟','🪰','🦗','🪲','🪳'][i]}</b>${z.n}</button>`).join('');}
+function renderSizes(){sizeK=sizeOf(sizeChoice);$('sizes').innerHTML=CSIZES.map(z=>`<button data-k="${z.k}" class="${z.k===sizeChoice?'on':''}"><b>${z.e}</b>${z.n}</button>`).join('');$('bugSizes').innerHTML=SIZES.map((z,i)=>`<button data-k="${z.k}" class="${z.k===bugK?'on':''}"><b>${['🦟','🪰','🦗','🪲','🪳'][i]}</b>${z.n}</button>`).join('');}
 $('bugSizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bugK=+b.dataset.k;try{localStorage.setItem('lizBugSize',bugK);}catch(_){}renderSizes();});
-$('sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sizeK=+b.dataset.k;try{localStorage.setItem('lizSize',sizeK);}catch(_){}renderSizes();});
+$('sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sizeChoice=b.dataset.k;try{localStorage.setItem('lizSize',sizeChoice);}catch(_){}renderSizes();});
 renderSizes();
-function setKind(k){kind=k;try{localStorage.setItem('lizKind',k);}catch(e){}document.querySelectorAll('.pick button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('skinBox').style.display=k==='lizard'?'':'none';}
+function setKind(k){kind=k;sizeK=sizeOf(sizeChoice);try{localStorage.setItem('lizKind',k);}catch(e){}document.querySelectorAll('.pick button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('skinBox').style.display=k==='lizard'?'':'none';}
 document.querySelectorAll('.pick button').forEach(b=>b.addEventListener('click',()=>setKind(b.dataset.k)));
 setKind(kind);
 function updateBest(){$('bestTxt').textContent=best?`Best: ${best} scares`:'';}
