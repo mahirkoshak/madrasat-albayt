@@ -155,7 +155,7 @@ ul.rules{text-align:left;font-size:15px;line-height:1.5;padding-left:20px;margin
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const BUILD="12 Dec 17:45";
+const BUILD="12 Dec 17:55";
 // auto-update: on a website, check for a newer version and reload to it (skips the phone's saved copy)
 (function(){const v=document.getElementById('verTxt');if(v)v.textContent='Version '+BUILD;
   if(!/^https?:/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.host))return;
@@ -307,26 +307,54 @@ document.addEventListener('click',e=>{const b=e.target.closest('.skins button');
 renderSkins();applySkin();
 
 // ---------- cockroach model (walks upright) ----------
+// realistic cockroach: glossy wings on the back, head shield, segmented belly, spiny legs, long antennae, tail cerci
+const ROACH_LEAN=0.28;
 function makeRoach(){
-  const brown=M(0x6b3414),dark=M(0x3a1a08),legM=M(0x2a1206);
+  const P_=(c,sh=60)=>new THREE.MeshPhongMaterial({color:c,shininess:sh,specular:0x6a3a22});
+  const wingM=P_(0x4e1d0b,110),bodyM=P_(0x5c2612,70),bellyM=P_(0x8e4a22,40),bandM=P_(0x3a1408,20),legM=P_(0x7a3a18,50),shieldM=P_(0x2e1206,120),rimM=P_(0xa8743e,60),headM=P_(0x6b3418,60),eyeM=P_(0x0a0503,140);
   const G=new THREE.Group(),B=new THREE.Group();B.position.y=0.1;G.add(B);
-  const body=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),brown);body.scale.set(0.035,0.06,0.028);B.add(body);
-  const wings=[-1,1].map(s=>{const w=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),dark);w.scale.set(0.022,0.058,0.01);w.position.set(s*0.017,0.005,-0.024);B.add(w);return {w,s};});
-  const hd=new THREE.Mesh(new THREE.SphereGeometry(0.022,10,8),brown);hd.position.y=0.075;B.add(hd);
-  [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(0.008,6,4),new THREE.MeshBasicMaterial({color:0xffffff}));e.position.set(s*0.01,0.08,0.018);B.add(e);const p=new THREE.Mesh(new THREE.SphereGeometry(0.004,6,4),M(0x000000));p.position.set(s*0.01,0.08,0.025);B.add(p);const a=new THREE.Mesh(new THREE.CylinderGeometry(0.0015,0.0015,0.09,4),legM);a.position.set(s*0.025,0.125,0.01);a.rotation.z=-s*0.6;a.rotation.x=0.3;B.add(a);});
-  const lg=[-1,1].map(s=>{const L=new THREE.Group();L.position.set(s*0.016,-0.05,0);const m=new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.003,0.05,5),legM);m.position.y=-0.025;L.add(m);const f=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.004,0.016),legM);f.position.set(0,-0.05,0.004);L.add(f);B.add(L);return L;});
-  const arms=[[0.03,1],[0.03,-1],[-0.005,1],[-0.005,-1]].map(([y,s])=>{const A=new THREE.Group();A.position.set(s*0.03,y,0);const m=new THREE.Mesh(new THREE.CylinderGeometry(0.003,0.002,0.045,5),legM);m.position.y=-0.022;A.add(m);B.add(A);return {A,s};});
-  return {G,B,wings,legs:lg,arms,phase:0};
+  const ell=(m,sx,sy,sz,x,y,z,par=B)=>{const e=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),m);e.scale.set(sx,sy,sz);e.position.set(x,y,z);par.add(e);return e;};
+  // abdomen (belly faces forward because it walks upright) with segment bands
+  ell(bellyM,0.031,0.064,0.022,0,-0.005,0.002);
+  for(let i=0;i<6;i++){const y=-0.05+i*0.016;const k=Math.sqrt(Math.max(0,1-((y+0.005)/0.064)**2));ell(bandM,0.031*k+0.0006,0.0014,0.022*k+0.0006,0,y,0.002);}
+  ell(bodyM,0.03,0.06,0.016,0,-0.006,-0.006); // back plate under the wings
+  // cerci (tail spikes)
+  [-1,1].forEach(s=>{const c=new THREE.Mesh(new THREE.ConeGeometry(0.0025,0.022,5),legM);c.position.set(s*0.009,-0.072,-0.004);c.rotation.set(Math.PI,0,s*0.35);B.add(c);});
+  // wings: long glossy plates on the back, hinged at the shoulders
+  const wings=[-1,1].map(s=>{const w=new THREE.Group();w.position.set(s*0.008,0.046,-0.018);B.add(w);const m=ell(wingM,0.02,0.068,0.006,s*0.006,-0.058,0,w);m.rotation.z=s*0.05;return{w,s};});
+  // thorax + pronotum shield over the head (dark centre, pale rim)
+  ell(bodyM,0.026,0.02,0.018,0,0.05,-0.002);
+  const sh=new THREE.Group();sh.position.set(0,0.064,-0.004);sh.rotation.x=-0.55;B.add(sh);
+  ell(rimM,0.03,0.022,0.008,0,0,0,sh);ell(shieldM,0.024,0.017,0.009,0,0.001,-0.001,sh);
+  // head tucked under the shield, compound eyes, mouthparts
+  ell(headM,0.016,0.014,0.013,0,0.07,0.014);
+  [-1,1].forEach(s=>{ell(eyeM,0.0055,0.008,0.004,s*0.011,0.074,0.02);const p=new THREE.Mesh(new THREE.CylinderGeometry(0.0012,0.0008,0.012,4),legM);p.position.set(s*0.005,0.058,0.024);p.rotation.x=0.4;B.add(p);});
+  // antennae: long, thin, arching back
+  const ant=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(s*0.006,0.082,0.02);B.add(g);
+    const pts=[];for(let i=0;i<=10;i++){const u=i/10;pts.push(new THREE.Vector3(s*(0.01*u+0.03*u*u),0.11*Math.sin(u*1.9),0.03*u-0.12*u*u));}
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,0.0011,4),P_(0x3a1408,80)));return{g,s};});
+  // spiny leg: femur + tibia with spines + foot, hanging down from its pivot
+  function spinyLeg(par,x,y,z,l1,l2,r){const pv=new THREE.Group();pv.position.set(x,y,z);par.add(pv);
+    const f=new THREE.Mesh(new THREE.CylinderGeometry(r,r*0.8,l1,6),legM);f.position.y=-l1/2;pv.add(f);
+    const knee=new THREE.Group();knee.position.y=-l1;knee.rotation.x=0.35;pv.add(knee);
+    const tb=new THREE.Mesh(new THREE.CylinderGeometry(r*0.7,r*0.45,l2,5),legM);tb.position.y=-l2/2;knee.add(tb);
+    for(let i=0;i<4;i++){const sp=new THREE.Mesh(new THREE.ConeGeometry(r*0.35,l2*0.22,4),legM);sp.position.set((i%2?1:-1)*r*0.6,-l2*(0.2+i*0.2),-r*0.4);sp.rotation.z=(i%2?-1:1)*1.0;knee.add(sp);}
+    const ft=new THREE.Mesh(new THREE.CylinderGeometry(r*0.35,r*0.25,l2*0.35,4),legM);ft.position.set(0,-l2-l2*0.12,l2*0.08);ft.rotation.x=-1.0;knee.add(ft);
+    return pv;}
+  const lg=[-1,1].map(s=>spinyLeg(B,s*0.017,-0.045,0.002,0.03,0.033,0.0042)); // big hind legs it walks on
+  const arms=[[0.03,1],[0.03,-1],[-0.005,1],[-0.005,-1]].map(([y,s])=>({A:spinyLeg(B,s*0.026,y,0.008,0.024,0.026,0.0032),s}));
+  return {G,B,wings,legs:lg,arms,ant,phase:0};
 }
 const pRoach=makeRoach();pRoach.G.scale.setScalar(1.15);actor.add(pRoach.G);
 function poseRoach(R,o){ // o:{x,y,z,yaw,speed,fly,climb,emote,t,flee}
   R.G.position.set(o.x,o.y,o.z);R.G.rotation.set(0,o.yaw,0);
-  R.B.rotation.set(0,0,0);R.B.position.set(0,0.1,0);
+  R.B.rotation.set(ROACH_LEAN,0,0);R.B.position.set(0,0.1,0);
+  if(R.ant)R.ant.forEach(({g,s},i)=>g.rotation.set(Math.sin(o.t*2.3+i)*0.18,Math.sin(o.t*1.7+i*2)*0.15,s*Math.sin(o.t*3.1+i)*0.08));
   R.phase+=o.dt*(o.speed*40+(o.fly?0:0));const ph=R.phase,sw=Math.sin(ph)*0.7*Math.min(1,o.speed*2);
   R.legs[0].rotation.set(sw,0,0);R.legs[1].rotation.set(-sw,0,0);
   R.arms.forEach((a,i)=>{a.A.rotation.set(o.flee?Math.sin(ph*1.5+i)*1.2:Math.sin(ph+i*1.6)*0.4,0,a.s*(o.flee?2.2:0.9));});
   R.B.position.y=0.1+Math.abs(Math.sin(ph))*0.008*Math.min(1,o.speed*2);
-  const open=o.fly&&!o.ground;R.wings.forEach(({w,s})=>{w.rotation.set(open?0.6:0,0,s*(open?1.1+Math.sin(o.t*45)*0.5:0.12));});
+  const open=o.fly&&!o.ground;R.wings.forEach(({w,s})=>{w.rotation.set(open?-0.5:0,0,s*(open?0.9+Math.sin(o.t*45)*0.5:0));});
   if(open){R.B.rotation.x=0.35;R.legs.forEach((L,i)=>L.rotation.x=0.4+Math.sin(o.t*6+i)*0.15);}
   if(o.climb){R.arms.forEach((a,i)=>{a.A.rotation.set(Math.PI+Math.sin(ph+i*Math.PI)*0.5,0,a.s*0.3);});R.legs[0].rotation.x=Math.sin(ph)*0.5-0.3;R.legs[1].rotation.x=-Math.sin(ph)*0.5-0.3;}
   const e=o.emote;if(!e)return;const t=e.t,p=t/e.dur;
