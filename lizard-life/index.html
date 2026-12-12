@@ -508,7 +508,7 @@ function updatePlayer(dt){
   P.x+=Math.sin(P.yaw)*v*dt;P.z+=Math.cos(P.yaw)*v*dt;
   P.speed=Math.abs(v)+Math.abs(t)*0.4;}
   let gnd=0,ceilY=9;
-  if(AR){if(!((arLive&&facing==='environment')||xr)){const r=Math.hypot(P.x,P.z),R=1.25;if(r>R){P.x*=R/r;P.z*=R/r;}}}
+  if(AR){if(!((arLive&&facing==='environment')||xr)){const zmax=(0.45-actor.position.z)/arScale;if(P.z>zmax)P.z=zmax;}} // no distance limit in AR
   else{
     const p={x:P.x,z:P.z};const hit=pushOut(p,0.05,walls.concat(solids.filter(b=>P.y<b.top-0.06)));P.x=p.x;P.z=p.z;
     if(hit&&f>0.3&&!(P.fly&&!P.ground)){const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);if(-(fx*hit.nx+fz*hit.nz)>0.55){P.climbPush+=dt;if(P.climbPush>0.18){P.climb={nx:hit.nx,nz:hit.nz,top:hit.b.top||WH};P.yaw=Math.atan2(-hit.nx,-hit.nz);P.vy=0;P.y+=0.02;P.climbPush=0;flash(kind==='lizard'?'Climbing! 🦎🧗':'Climbing! 🪳🧗',1);return;}}else P.climbPush=0;}else P.climbPush=0;
@@ -583,9 +583,13 @@ function updateCamera(dt){
     if(arLive&&facing==='environment'){camera.position.set(0,1.2,0);
       if(gyro){if(alpha0===null)alpha0=gyro.a;const D=Math.PI/180;const orient=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*D;
         gEuler.set(gyro.b*D,(gyro.a-alpha0)*D,-gyro.g*D,'YXZ');camera.quaternion.setFromEuler(gEuler);camera.quaternion.multiply(gQ1);camera.quaternion.multiply(gQ0.setFromAxisAngle(gZ,-orient));}
-      else camera.lookAt(actor.position);
+      else{critterWorld(V);camera.lookAt(V);}
       camera.updateMatrixWorld();return;}
-    camera.position.set(0,0.42,0.72);camera.lookAt(0,0.06,0);camera.updateMatrixWorld();return;}
+    // photo / selfie: the camera turns to follow the critter wherever it goes
+    camera.position.set(0,0.42,0.72);critterWorld(V);V.y+=0.06*arScale;
+    if(arFollow.lengthSq()===0)arFollow.copy(V);arFollow.lerp(V,Math.min(1,dt*4));
+    const dist=Math.hypot(arFollow.x,arFollow.z-0.72);arFollow.y=Math.max(arFollow.y,0.06-dist*0.02);
+    camera.lookAt(arFollow);camera.updateMatrixWorld();return;}
   const ch=kind==='roach'?0.12:0;
   let tp,tl;
   if(P.climb){const c=P.climb,back=camFar?1.9:0.8;tp=new THREE.Vector3(P.x+c.nx*back,P.y+(camFar?0.5:0.12),P.z+c.nz*back);tl=new THREE.Vector3(P.x,P.y+0.15,P.z);}
@@ -628,7 +632,7 @@ function startHouse(){
   [npc.x,npc.z]=roachSpot(true);npc.tx=npc.x;npc.tz=npc.z;npc.alive=true;
   applyKindUI();running=true;$('start').style.display='none';bubbleT=0;flash('Scare her! 😈',1.8);
 }
-function arCommon(){audioOn();mode='ar';document.body.classList.add('ar');arScene.add(actor);shadow.visible=true;actor.visible=true;arScale=1;actor.scale.setScalar(1);actor.position.set(0,0,0);resetPlayer(0,0,0);applyKindUI();running=true;$('start').style.display='none';$('arFail').style.display='none';bubbleT=0;}
+function arCommon(){arFollow.set(0,0,0);audioOn();mode='ar';document.body.classList.add('ar');arScene.add(actor);shadow.visible=true;actor.visible=true;arScale=1;actor.scale.setScalar(1);actor.position.set(0,0,0);resetPlayer(0,0,0);applyKindUI();running=true;$('start').style.display='none';$('arFail').style.display='none';bubbleT=0;}
 function startAR(img){
   audioOn();
   const cv=document.createElement('canvas');const sc=Math.min(1,2048/Math.max(img.width,img.height));cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
@@ -663,6 +667,8 @@ function placeLive(first){
   if(!first){camFwd3(V);if(V.y<-0.12){const t=-1.2/V.y;p.set(V.x*t,0,V.z*t);}else p.set(V.x,0,V.z).normalize().multiplyScalar(1.2);const d=Math.hypot(p.x,p.z);if(d>3)p.multiplyScalar(3/d);if(d<0.5)p.multiplyScalar(0.5/Math.max(d,0.01));}
   actor.position.copy(p);P.x=P.z=0;P.y=0;P.vy=0;P.yaw=Math.atan2(-p.x,-p.z);segs.forEach((s,i)=>s.p.set(-Math.sin(P.yaw)*i*SEGL,0.03,-Math.cos(P.yaw)*i*SEGL));
 }
+const arFollow=new THREE.Vector3();
+function critterWorld(v){return v.set(actor.position.x+P.x*arScale,actor.position.y+P.y*arScale,actor.position.z+P.z*arScale);}
 function camFwd3(v){if(xr&&xr.has){v.set(0,0,-1).applyQuaternion(xr.q);}else camera.getWorldDirection(v);return v;}
 function camFwd(v){camFwd3(v);v.y=0;if(v.lengthSq()<1e-4)v.set(0,0,-1);v.normalize();return v;}
 $('arFlip').onclick=async()=>{facing=facing==='environment'?'user':'environment';try{await openCam();}catch(e){facing='environment';try{await openCam();}catch(_){}}arScene.background=null;placeLive(true);flash(facing==='user'?'Selfie camera 🤳':'Back camera 📷',1.2);};
