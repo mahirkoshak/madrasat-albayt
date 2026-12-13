@@ -152,7 +152,7 @@ ul.rules{text-align:left;font-size:15px;line-height:1.5;padding-left:20px;margin
     </ul>
     <p class="small" id="bestTxt"></p>
     <p class="small">Live AR world tracking uses the 8th Wall Engine by Niantic Spatial, Inc. © 2026, under the <a href="https://github.com/8thwall/engine/blob/main/LICENSE" style="color:#f6d36b">XR Engine License Agreement</a>. Provided as is, without warranty.</p>
-    <p class="small" id="verTxt">Version 13 Dec 07:15</p>
+    <p class="small" id="verTxt">Version 13 Dec 07:10</p>
     <p class="small">Keyboard: WASD move · Space jump · F eat · Shift dash · G fly · 1–6 moves · C camera</p>
   </div>
 </div>
@@ -160,7 +160,7 @@ ul.rules{text-align:left;font-size:15px;line-height:1.5;padding-left:20px;margin
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const BUILD="13 Dec 07:15";
+const BUILD="13 Dec 07:10";
 // auto-update: on a website, check for a newer version and reload to it (skips the phone's saved copy)
 (function(){const v=document.getElementById('verTxt');if(v)v.textContent='Version '+BUILD;
   if(!/^https?:/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.host))return;
@@ -805,6 +805,8 @@ async function startTracked(){
       cm.position.set(0,1.2,0);X.XrController.updateCameraProjectionMatrix({origin:cm.position,facing:cm.quaternion});
       setTimeout(()=>{if(slam){placeLive(true);flash('Walk around it! It stays where you put it 📍',2.4);}},600);},
     onCameraStatusChange:({status})=>{if(status==='failed'){stopSlam();$('start').style.display='none';$('arFail').style.display='flex';}},
+    onUpdate:()=>{if(slam)step(performance.now());},
+    listeners:[{event:'reality.trackingstatus',process:({detail})=>{if(!slam)return;const lim=detail&&detail.status==='LIMITED';if(lim&&!slam.lim)flash(detail.reason==='INITIALIZING'?'Move your phone slowly left and right 📱':'Tracking is weak: move slower and use more light 💡',2.5);slam.lim=lim;}}],
     onException:()=>{if(document.body.classList.contains('slam')){stopSlam();startLive();}}};
   sizeXrc();
   try{X.XrController.configure({scale:'responsive',disableWorldTracking:false});
@@ -892,7 +894,8 @@ updateBest();resetPlayer(-7.6,-2.8,Math.PI/2);pickSpot();
 
 // ---------- loop ----------
 let last=performance.now(),spawnT=0;
-function loop(now,frame){
+function loop(now,frame){if(slam)return;step(now,frame);}
+function step(now,frame){
   if(frame&&xr){const ref=renderer.xr.getReferenceSpace();const vp=frame.getViewerPose(ref);if(vp){const o=vp.transform.orientation,pp=vp.transform.position;xr.q.set(o.x,o.y,o.z,o.w);xr.p.set(pp.x,pp.y,pp.z);xr.has=true;}const hits=frame.getHitTestResults(xr.hit);if(hits.length){const pose=hits[0].getPose(ref);reticle.visible=true;reticle.matrix.fromArray(pose.transform.matrix);}else reticle.visible=false;}
   const dt=Math.min(0.05,(now-last)/1000);last=now;const ts=now/1000;
   if(running)updatePlayer(dt);
