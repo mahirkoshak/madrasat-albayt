@@ -312,33 +312,46 @@ function band(s,ch,i,t,eb,intro){
 }
 // frog singing: buzzy throat through two mouth-shaped filters
 const VOW=[[430,820],[620,1050],[720,1250],[560,1750]];
-function sing(m,lane,t,dur,v=.5,low=1){
+function sing(m,lane,t,dur,v=.5,low=1,to=bus){
   const out=ac.createGain(),f=hz(m),a=ac.createOscillator(),b=ac.createOscillator(),vib=ac.createOscillator(),vg=ac.createGain();
   a.type='sawtooth';b.type='triangle';for(const o of[a,b]){o.frequency.setValueAtTime(f*.86,t);o.frequency.exponentialRampToValueAtTime(f,t+.045)}
   vib.frequency.value=5.8;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.012,t+.35);vib.connect(vg);vg.connect(a.frequency);vg.connect(b.frequency);
   VOW[lane].forEach((q,i)=>{const p=ac.createBiquadFilter(),pg=ac.createGain();p.type='bandpass';p.Q.value=3.2;p.frequency.setValueAtTime(q*.45*low,t);p.frequency.exponentialRampToValueAtTime(q*low,t+.07);pg.gain.value=i?.55:.9;a.connect(p);p.connect(pg);pg.connect(out)});
   const bg=ac.createGain();bg.gain.value=.5;b.connect(bg);bg.connect(out);
-  out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(v,t+.015);out.gain.setTargetAtTime(v*.7,t+.03,.12);out.connect(bus);
+  out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(v,t+.015);out.gain.setTargetAtTime(v*.7,t+.03,.12);out.connect(to);
   let done=0;const rel=w=>{if(done)return;done=1;w=Math.max(w,t+.06);out.gain.setTargetAtTime(0,w,.045);for(const o of[a,b,vib])o.stop(w+.4)};
   for(const o of[a,b,vib])o.start(t);if(dur)rel(t+Math.max(.1,dur*.85));return rel}
 const blip=(f=500)=>{audio();osc('sine',f,ac.currentTime,.1,.25,master,f*1.5)};
 
 /* ---------- menu music: a calm tune, quiet, that fades away whenever a song starts ---------- */
-const TUNE={base:65,scale:MAJ,ch:[0,5,3,4,0,5,3,0,3,4,2,5,3,4,0,0],
- m:'4 - . 2 4 - 5 -|4 - 2 - 0 - - -|3 - . 2 3 - 5 -|4 - - - . . . .|7 - . 5 4 - 2 -|5 - 4 - 2 - - -|3 - 2 1 3 - 1 -|0 - - - . . . .|5 - - 7 5 - 3 -|6 - - 4 6 - - -|4 - 6 - 8 - 6 -|7 - - - 5 - - -|5 - 3 - 5 - 7 -|8 - 6 - 4 - - -|7 - - - 4 - 2 -|0 - - - . . . .'.split('|').flatMap(b=>b.split(' '))};
+const T8=m=>m.split('|').flatMap(b=>b.trim().split(/\s+/));
+const TUNE={base:65,scale:MAJ,
+ A:{ch:[0,5,3,4,0,5,3,0],m:T8('4 - . 2 4 - 5 -|4 - 2 - 0 - - -|3 - . 2 3 - 5 -|4 - - - . . . .|7 - . 5 4 - 2 -|5 - 4 - 2 - - -|3 - 2 1 3 - 1 -|0 - - - . . . .')},
+ B:{ch:[3,4,2,5,3,4,0,0],m:T8('5 - - 7 5 - 3 -|6 - - 4 6 - - -|4 - 6 - 8 - 6 -|7 - - - 5 - - -|5 - 3 - 5 - 7 -|8 - 6 - 4 - - -|7 - - - 4 - 2 -|0 - - - . . . .')},
+ // the bells ask on one bar and the frogs answer on the next
+ C:{ch:[5,5,3,3,1,1,4,4],m:T8('7 . 5 . 7 - - .|. . 2 4 5 - . .|7 . 5 . 8 - - .|. . 3 5 7 - . .|5 . 3 . 8 - - .|. . 1 3 5 - . .|6 . 8 . 6 - 4 -|. . 4 6 8 - . .')}};
+// who plays in each section: beat, frogs singing, bells, harmony
+const SHOW=[{k:'A',beat:0,bell:1},{k:'B',beat:1,bell:1},{k:'A',beat:1,frog:1,harm:1},{k:'C',beat:1,talk:1},{k:'B',beat:1,frog:1,bell:1,harm:1},{k:'A',beat:1,bell:1,harm:1,high:1}];
 let mbus=null,mi=0,mt=0,mOn=false;
 const menuWants=()=>save.music!==0&&!G&&!pv&&!document.hidden&&['menu','pick','mp','net','band','dr','rs'].some(v=>!$(v).hidden);
 function menuMusic(){
   if(!ac)return;if(!mbus){mbus=ac.createGain();mbus.gain.value=0;mbus.connect(master)}
   const w=menuWants()&&ac.state=='running';
-  if(w!=mOn){mOn=w;const t=ac.currentTime,v=mbus.gain.value;mbus.gain.cancelScheduledValues(0);mbus.gain.setValueAtTime(w?Math.max(v,.05):v,t);mbus.gain.linearRampToValueAtTime(w?.8:0,t+(w?.9:.35));if(w){mi-=mi%8;mt=ac.currentTime+.25}}
-  if(!w)return;const eb=.31;
-  while(mt<ac.currentTime+.2){const i=mi%128,b=i>>3,k=i%8,t=Math.max(mt,ac.currentTime),c=TUNE.ch[b],up=mi%256>127?12:0,n=TUNE.m[i],p=d=>pitch(TUNE,d);
-    if(k==0){osc('sine',hz(p(c)-24),t,1.3,.2,mbus);osc('triangle',hz(p(c)-12),t,.9,.07,mbus)}if(k==5)osc('sine',hz(p(c)-17),t,.6,.12,mbus);
-    if(k%2)for(const d of[0,2,4])osc('triangle',hz(p(c+d)-12),t,.3,.04,mbus);
-    if(k%2==0)hiss(t,.05,.018,'highpass',7000,mbus);
-    if(n!='-'&&n!='.'){osc('sine',hz(p(+n)+up),t,1.1,up?.14:.2,mbus);osc('triangle',hz(p(+n)+up),t,.8,.14,mbus);osc('sine',hz(p(+n)+up+12),t,.4,.05,mbus)}
-    if(up&&k%4==2)osc('sine',hz(p(c+4)+12),t,.7,.05,mbus);
+  if(w!=mOn){mOn=w;const t=ac.currentTime,v=mbus.gain.value;mbus.gain.cancelScheduledValues(0);mbus.gain.setValueAtTime(w?Math.max(v,.05):v,t);mbus.gain.linearRampToValueAtTime(w?.8:0,t+(w?.9:.35));if(w){mi-=mi%64;mt=ac.currentTime+.25}}
+  if(!w)return;const eb=.285;
+  while(mt<ac.currentTime+.2){const i=mi%(SHOW.length*64),q=SHOW[i>>6],sec=TUNE[q.k],j=i%64,b=j>>3,k=j%8,t=Math.max(mt+(k%2?eb*.14:0),ac.currentTime),c=sec.ch[b],n=sec.m[j],p=d=>pitch(TUNE,d);
+    // walking bass with an overtone, so small speakers play it too
+    const bass=[[0,0],[3,0],[4,4],[6,q.beat?5:4]].find(x=>x[0]==k);if(bass&&(q.beat||k!=3)){const m=p(c+bass[1])-24,h=m<44?m+12:m;osc('sine',hz(h),t,k==3?.25:.5,.2,mbus);osc('triangle',hz(h+12),t,.3,.05,mbus)}
+    // light guitar-like chords on the off-beats
+    if(k%2)for(const d of[0,2,4])osc('triangle',hz(p(c+d)-(p(c+d)>74?12:0)),t,.16,k==3||k==7?.045:.03,mbus);
+    if(q.beat){if(k==0||k==5)osc('sine',120,t,.16,.22,mbus,48);if(k==2||k==6)hiss(t,.09,.05,'bandpass',2200,mbus);hiss(t,.035,k%2?.035:.018,'highpass',7500,mbus);if(b==7&&k>4)osc('sine',[520,440,360][k-5],t,.09,.1,mbus)}
+    // the tune
+    if(n!='-'&&n!='.'){let l=1;while(sec.m[j+l]=='-')l++;const d=+n,frogs=q.frog||(q.talk&&b%2),bells=q.bell||(q.talk&&!(b%2)),lane=clamp(Math.floor(d/2.3),0,3);
+      if(bells){const o=q.high?12:0;osc('sine',hz(p(d)+o),t,1.1,q.frog?.09:.18,mbus);osc('triangle',hz(p(d)+o),t,.7,q.frog?.05:.12,mbus);osc('sine',hz(p(d)+o+12),t,.4,.045,mbus)}
+      if(frogs)sing(p(d),lane,t,Math.min(l*eb,1.2),.2,.9,mbus);
+      if(q.harm&&k%4==0){let h=d-2;while(![0,2,4].includes(((h-c)%7+7)%7))h--;frogs?sing(p(h),Math.max(0,lane-1),t,Math.min(l*eb,1.2),.1,.8,mbus):osc('triangle',hz(p(h)),t,.6,.07,mbus)}}
+    // sparkles over the long notes
+    if((q.high||q.frog)&&n=='-'&&k>4&&b%2)osc('sine',hz(p(c+[0,2,4][k-5])+12),t,.5,.05,mbus);
     mt+=eb;mi++}}
 const drawMus=()=>{const on=save.music!==0;$('musOff').style.display=on?'none':'';$('bMus').setAttribute('aria-pressed',on);$('bMus').setAttribute('aria-label','Menu music '+(on?'on':'off'))};
 $('bMus').onclick=()=>{save.music=save.music===0?1:0;store();audio();drawMus()};drawMus();
@@ -816,6 +829,6 @@ function pumpPreview(){const s=mySong(),K=keyOf(save.mine),eb=30/s.bpm;
 
 size();menu();requestAnimationFrame(draw);
 document.fonts&&document.fonts.load('400 30px Shrikhand').catch(()=>{});
-window.croakTest={get G(){return G},gameNow,tap,lift,build,duel,halves,SONGS,mySong};
+window.croakTest={menuAt:n=>{mi=n},get G(){return G},gameNow,tap,lift,build,duel,halves,SONGS,mySong};
 }
 </script></body></html>
