@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood Piggy · Model test room</title>
+<style>
+/* VOICE: a backstage prop room before the show — practical, a bit spooky
+   IDEA: every model on display stands on the floor with its name tag, like props lined up for inspection
+   PICTURE: the 3D room itself, full screen
+   COLOUR and TYPE: the game's own night palette — near-black, blood red, warm candle orange; system UI font
+   LAYOUT: room fills the screen; a list drawer on the right (bottom on phones) with animation buttons */
+:root{color-scheme:dark;--bg:#07040a;--ink:#f3e9ea;--red:#c0001a;--warm:#ffb347;--panel:rgba(18,8,12,.92)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;left:0;top:0;right:0;display:flex;gap:10px;align-items:center;padding:10px 14px;background:linear-gradient(#000c,#0000);pointer-events:none}
+header>*{pointer-events:auto}
+h1{font-size:17px;margin:0;color:var(--warm)}
+#stat{font-size:13px;opacity:.85}
+a.back,button{font:inherit;color:var(--ink);background:#2a0c12;border:1px solid #5a1a24;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+button.on{background:var(--red);border-color:#ff4a5e}
+#panel{position:fixed;right:0;top:0;bottom:0;width:min(360px,42vw);background:var(--panel);border-left:1px solid #3a1018;display:flex;flex-direction:column;padding-top:62px}
+#sel{padding:10px 14px;border-bottom:1px solid #3a1018}
+#sel h2{margin:0 0 4px;font-size:18px}
+#sel .meta{font-size:13px;opacity:.8;margin-bottom:8px}
+#anims{display:flex;flex-wrap:wrap;gap:6px}
+#anims button{min-height:34px;padding:5px 10px;font-size:13px}#anims .jumpB{background:#1a4a2a;border-color:#3aaa5a;font-weight:800}
+#list{overflow:auto;padding:6px 8px 20px;flex:1}
+#list h3{font-size:12px;opacity:.7;margin:12px 6px 4px;font-weight:600}
+.row{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin:2px 0;min-height:38px;background:#16070b;border-color:#2c0d13}
+.row small{opacity:.7}
+.row.err{border-color:#ff3b4e;color:#ff9aa5}
+@media(max-width:700px){#panel{top:auto;width:100%;height:44vh;border-left:0;border-top:1px solid #3a1018;padding-top:0}}
+</style></head><body>
+<canvas id="c"></canvas>
+<header><a class="back" href="index.html">← Back to game</a><h1>Model test room</h1><span id="stat">Loading…</span></header>
+<aside id="panel"><div id="sel"><h2 id="selName">Tap a model</h2><div class="meta" id="selMeta">Drag to look around, pinch or scroll to zoom.</div><div id="anims"></div></div><div id="list"></div></aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+(async()=>{
+const cover=document.createElement('div');cover.id='lockCover';cover.style.cssText='position:fixed;inset:0;z-index:99999;background:#0a0204;color:#eee;font:700 18px system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px';
+const show=()=>{if(!cover.isConnected)(document.body||document.documentElement).appendChild(cover)};show();document.addEventListener('DOMContentLoaded',show);
+const block=()=>{cover.innerHTML='<div>🔒 The model test room is locked. Sign in to Claude to enter the code.</div><a href="index.html" style="color:#ff8a8a">← Back to the game</a>'};
+const hash=async t=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bp-test-room|'+t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')};
+cover.textContent='Checking…';
+try{if(!(window.claude&&claude.use))return block();
+const db=await claude.use('db');if(!db)return block();const rd=async p=>{const sn=await db.doc(p).get();return sn&&(typeof sn.data==='function'?sn.data():sn)};
+const c=await rd('creator/code');if(!c||!c.h)return block();const fresh=false;let tries=0;
+cover.innerHTML='<div style="font-size:42px">🧪🔒</div><div id="lkT"></div><input id="lkIn" type="password" inputmode="numeric" maxlength="12" autocomplete="off" style="font:700 24px system-ui;text-align:center;width:200px;padding:10px;border-radius:10px;border:2px solid #7a0a14;background:#1a0508;color:#fff"><input id="lkIn2" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Type it again" style="font:700 24px system-ui;text-align:center;width:200px;padding:10px;border-radius:10px;border:2px solid #7a0a14;background:#1a0508;color:#fff"><button id="lkGo" style="font:800 18px system-ui;padding:10px 26px;border-radius:10px;border:0;background:#b00018;color:#fff">Open</button><div id="lkMsg" style="color:#ff8a8a;min-height:22px;font-size:15px"></div><a href="index.html" style="color:#ff8a8a;font-size:15px">← Back to the game</a>';
+const T=document.getElementById('lkT'),I=document.getElementById('lkIn'),I2=document.getElementById('lkIn2'),M=document.getElementById('lkMsg');
+T.textContent=fresh?'Make your secret code (4 to 12 numbers). Only you will know it.':'Enter the secret code';I2.style.display=fresh?'':'none';I.focus();
+const go=async()=>{const v=I.value.trim();if(fresh){if(!/^\d{4,12}$/.test(v)){M.textContent='Use 4 to 12 numbers.';return}if(v!==I2.value.trim()){M.textContent='The two codes are different.';return}
+  await db.doc('creator/code').set({h:await hash(v)});cover.remove();return}
+  if(tries>=5){M.textContent='Too many tries. Come back later.';return}
+  if(await hash(v)===c.h){cover.remove()}else{tries++;I.value='';M.textContent='Wrong code.'}};
+document.getElementById('lkGo').onclick=go;[I,I2].forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter')go()}));
+}catch(_){block()}})();
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// [file, label, group, size in metres, 'h' = height or 'm' = longest side, preferred clip]
+const LIST=[
+ ['boar','Blood Piggy (boar)','Characters',1.7,'h','walk'],['pig-animated','Pig (backup)','Characters',1.3,'h','Walk'],
+ ['man-casual','Man','Characters',1.8,'h','Walk'],['man-zombie','Zombie man','Characters',1.8,'h','Walk'],
+ ['ghost','Ghost','Characters',1.6,'h','Flying_Idle'],['bat','Bat','Characters',.7,'m','Bat_Flying'],['spider','Spider','Characters',.7,'m','Spider_Walk'],
+ ['key','Key','Pick-ups',.28,'m'],['hammer','Hammer','Pick-ups',.5,'m'],['wrench','Wrench','Pick-ups',.45,'m'],['note','Code note','Pick-ups',.32,'m'],
+ ['battery','Battery','Pick-ups',.28,'m'],['flashlight','Flashlight','Pick-ups',.35,'m'],['coin','Coin','Pick-ups',.25,'m'],
+ ['food-apple','Apple','Food',.32,'m'],['food-carrot','Carrot','Food',.4,'m'],['food-cupcake','Cupcake','Food',.32,'m'],['food-honey','Honey','Food',.32,'m'],
+ ['food-chili','Chili','Food',.35,'m'],['food-soup','Soup','Food',.38,'m'],['food-candy','Candy','Food',.32,'m'],['food-bread','Bread','Food',.4,'m'],
+ ['food-cheese','Cheese','Food',.35,'m'],['food-donut','Donut','Food',.32,'m'],['food-pizza','Pizza','Food',.4,'m'],['food-icecream','Ice cream','Food',.4,'m'],
+ ['locker','Locker','Maze objects',2.1,'h'],['door-wood','Wooden door','Maze objects',3,'h'],['gate-metal','Metal gate','Maze objects',3.6,'h'],
+ ['exit-door-metal','Exit door','Maze objects',3.2,'h'],['boards','Boards','Maze objects',3.4,'m'],['lever','Lever','Maze objects',.7,'h'],
+ ['electrical-box','Electrical box','Maze objects',.8,'h'],['bear-trap','Bear trap','Maze objects',.75,'m'],['keypad','Keypad','Maze objects',.35,'h'],
+ ['deco-skull','Skull','Decorations',.3,'m'],['deco-bones','Bones','Decorations',.7,'m'],['deco-skeleton','Skeleton','Decorations',1.3,'m'],
+ ['deco-candles','Candles','Decorations',.45,'h'],['deco-pumpkin','Pumpkin','Decorations',.55,'m'],['deco-chains','Chains','Decorations',2.4,'h'],
+ ['deco-cage','Cage','Decorations',1.7,'h'],['deco-coffin','Coffin','Decorations',2,'m'],['deco-cobweb','Cobweb','Decorations',1.3,'m'],
+ ['deco-barrel','Barrel','Decorations',1,'h'],['deco-crate','Crate','Decorations',.9,'h'],['deco-broken-chair','Broken chair','Decorations',1,'h'],
+ ['deco-blood-splatter','Blood splatter','Decorations',1.6,'m'],['deco-creepy-doll','Creepy doll','Decorations',.55,'h'],['deco-wall-lamp','Wall lamp','Decorations',.5,'m']];
+
+const cv=$('c'),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x120a10);scene.fog=new THREE.Fog(0x120a10,30,70);
+const camera=new THREE.PerspectiveCamera(50,1,.05,200);
+scene.add(new THREE.HemisphereLight(0xffe8e0,0x302028,1.1));const sun=new THREE.DirectionalLight(0xffffff,1.2);sun.position.set(5,10,6);scene.add(sun);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x2a2028,roughness:.95}));fl.rotation.x=-Math.PI/2;scene.add(fl);
+const grid=new THREE.GridHelper(80,80,0x4a2a34,0x2c1a22);grid.position.y=.002;scene.add(grid);
+
+// lay the models out in rows, one row per group
+const groups=[...new Set(LIST.map(m=>m[2]))],slots={},items=[];
+LIST.forEach(m=>{const g=groups.indexOf(m[2]),i=(slots[g]=(slots[g]||0)+1)-1,gap=m[2]==='Characters'||m[2]==='Maze objects'?4.2:m[2]==='Decorations'?3:1.4;
+  items.push({file:m[0],label:m[1],group:m[2],size:m[3],mode:m[4],pref:m[5],x:(i-(LIST.filter(n=>n[2]===m[2]).length-1)/2)*gap,z:-g*5,state:'loading'})});
+
+function tag(text){const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.font='600 44px system-ui,sans-serif';x.textAlign='center';x.fillStyle='rgba(0,0,0,.55)';
+  const w=x.measureText(text).width+40;x.fillRect(256-w/2,10,w,76);x.fillStyle='#ffd7a8';x.fillText(text,256,64);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(1.6,.3,1);return s}
+
+// size of a model: skinned characters are measured from their bones (their mesh boxes are unreliable), props from their meshes
+function measure(root){root.updateMatrixWorld(true);const box=new THREE.Box3();let bones=[];root.traverse(o=>{if(o.isBone)bones.push(o)});
+  const skinned=[];root.traverse(o=>{if(o.isSkinnedMesh)skinned.push(o)});
+  if(skinned.length&&bones.length){const v=new THREE.Vector3();bones.forEach(b=>box.expandByPoint(b.getWorldPosition(v)));const s=box.getSize(new THREE.Vector3());box.max.y+=s.y*.08;box.expandByScalar(Math.max(s.x,s.z)*.15)}
+  else box.setFromObject(root);return box}
+
+const loader=new THREE.GLTFLoader(),mixers=[];let done=0,fail=0;
+function stat(){$('stat').textContent=done+fail<items.length?`Loading ${done+fail}/${items.length}…`:`${done} models loaded`+(fail?`, ${fail} failed`:'')}
+items.forEach(it=>{loader.load('models/'+it.file+'.json',gltf=>{const root=gltf.scene;
+    root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;if(o.material&&o.material.map)o.material.map.anisotropy=4}});
+    let box=measure(root),sz=box.getSize(new THREE.Vector3());const raw=it.mode==='h'?sz.y:Math.max(sz.x,sz.y,sz.z);
+    const s=raw>0?it.size/raw:1;root.scale.multiplyScalar(s);box=measure(root);const c=box.getCenter(new THREE.Vector3());
+    const holder=new THREE.Group();holder.add(root);root.position.set(-c.x,-box.min.y,-c.z);holder.position.set(it.x,0,it.z);scene.add(holder);
+    sz=box.getSize(new THREE.Vector3());it.dims=sz;it.holder=holder;it.clips=gltf.animations;
+    let tris=0;root.traverse(o=>{if(o.isMesh)tris+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3});it.tris=tris|0;
+    const t=tag(it.label);t.position.set(it.x,sz.y+.35,it.z);t.scale.multiplyScalar(Math.min(1.4,Math.max(.6,it.size)));scene.add(t);
+    if(gltf.animations.length){it.mixer=new THREE.AnimationMixer(root);mixers.push(it.mixer);const pick=gltf.animations.find(a=>a.name.split('|').pop()===it.pref)||gltf.animations[0];play(it,pick)}
+    it.state='ok';done++;stat();renderList();console.log('[model]',it.file,'tris',it.tris,'size',sz.toArray().map(v=>v.toFixed(2)).join('×'),'anims',gltf.animations.map(a=>a.name.split('|').pop()).join(', '))},
+  undefined,err=>{it.state='err';fail++;stat();renderList();console.warn('[model] failed',it.file,err)})});
+
+function play(it,clip){it.mixer.stopAllAction();const a=it.mixer.clipAction(clip);a.reset().play();it.cur=clip.name}
+const short=n=>n.split('|').pop();
+function renderList(){let h='';groups.forEach(g=>{h+=`<h3>${esc(g)}</h3>`+items.filter(i=>i.group===g).map(i=>`<button class="row${i.state==='err'?' err':''}" data-f="${esc(i.file)}"><span>${esc(i.label)}</span><small>${i.state==='ok'?(i.clips.length?i.clips.length+' anims · ':'')+i.tris+' tris':i.state==='err'?'failed':'…'}</small></button>`).join('')});$('list').innerHTML=h}
+function select(it){if(!it)return;$('selName').textContent=it.label;
+  $('selMeta').textContent=it.state!=='ok'?(it.state==='err'?'This file failed to load.':'Still loading…'):`${it.file} · ${it.dims.x.toFixed(2)} × ${it.dims.y.toFixed(2)} × ${it.dims.z.toFixed(2)} m · ${it.tris} triangles`+(it.clips.length?'':' · no animations');
+  $('anims').innerHTML=it.state==='ok'?(it.clips.length?'<button data-jump="1" class="jumpB">⤴ Jump</button>':'')+it.clips.map((c,i)=>`<button data-i="${i}" class="${c.name===it.cur?'on':''}">${esc(short(c.name))}</button>`).join(''):'';selected=it;
+  if(it.holder){const d=Math.max(1.6,it.size*2.4);target.set(it.x,Math.min(it.dims.y*.5,1.5),it.z);dist=d}}
+let selected=null;
+$('list').addEventListener('click',e=>{const b=e.target.closest('.row');if(b)select(items.find(i=>i.file===b.dataset.f))});
+$('anims').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.jump&&selected&&selected.holder){if(!selected.jt)selected.jt=clock.elapsedTime;return}if(b&&selected&&selected.mixer){play(selected,selected.clips[+b.dataset.i]);select(selected)}});
+
+// simple orbit camera: drag to turn, wheel/pinch to zoom
+const target=new THREE.Vector3(0,1,-2),cur=new THREE.Vector3(0,1,-2);let yaw=.5,pitch=.35,dist=16,curDist=16;const pts=new Map();
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY})});
+cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size===1){yaw-=(e.clientX-p.x)*.006;pitch=Math.max(.05,Math.min(1.4,pitch+(e.clientY-p.y)*.005))}
+  else if(pts.size===2){const o=[...pts.values()],d0=Math.hypot(o[0].x-o[1].x,o[0].y-o[1].y);p.x=e.clientX;p.y=e.clientY;const n=[...pts.values()],d1=Math.hypot(n[0].x-n[1].x,n[0].y-n[1].y);if(d0>0)dist=Math.max(.8,Math.min(40,dist*d0/d1));return}
+  p.x=e.clientX;p.y=e.clientY});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>pts.delete(e.pointerId)));
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(.8,Math.min(40,dist*Math.exp(e.deltaY*.001)))},{passive:false});
+
+const clock=new THREE.Clock();
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);items.forEach(it=>{if(it.jsave){it.jsave.forEach(v=>v[0].quaternion.copy(v[1]));it.jsave=null}});mixers.forEach(m=>m.update(dt));
+  items.forEach(it=>{if(!it.jt||!it.holder)return;const h=it.holder,k=clock.elapsedTime-it.jt,H=Math.max(.5,it.dims?it.dims.y*.3:1);
+    // same jump as in the game: bend the knees, a calm hop with the knees tucked a little, bend again to land
+    if(!it.jb){const B={};h.traverse(o=>{if(!o.isBone)return;const n=o.name.replace(/[.:]/g,'');[['ulL',/UpperLegL$/],['ulR',/UpperLegR$/],['llL',/LowerLegL$/],['llR',/LowerLegR$/],['torso',/^Torso$/]].forEach(([key,re])=>{if(re.test(n)&&!B[key])B[key]=o})});it.jb=Object.keys(B).length===5?B:{}}
+    const B=it.jb,ax=new THREE.Vector3(1,0,0).applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion())),q1=new THREE.Quaternion(),q2=new THREE.Quaternion();
+    const rot=(b,ang)=>{if(!b)return;const pq=b.parent.getWorldQuaternion(q1);b.quaternion.premultiply(pq.clone().invert().multiply(q2.setFromAxisAngle(ax,ang)).multiply(pq))};
+    const tuck=a=>{if(!B.ulL)return 0;it.jsave=Object.values(B).map(b=>[b,b.quaternion.clone()]);rot(B.ulL,-.85*a);rot(B.ulR,-.85*a);rot(B.llL,1.5*a);rot(B.llR,1.5*a);rot(B.torso,.32*a);return a};
+    let a=0,y=0;
+    if(k<.13){a=.6*Math.sin(k/.13*Math.PI/2);y=0}
+    else if(k<.72){const t=(k-.13)/.59;y=4*t*(1-t)*H;a=.5*Math.min(1,t*5,(1-t)*5)+.0}
+    else if(k<.9){a=.6*Math.sin((k-.72)/.18*Math.PI);y=0}
+    else{h.position.y=0;it.jt=0;return}
+    tuck(a);h.position.y=y-(B.ulL?a*it.dims.y*.13:0)});
+  cur.lerp(target,1-Math.exp(-6*dt));curDist+=(dist-curDist)*(1-Math.exp(-6*dt));
+  camera.position.set(cur.x+Math.sin(yaw)*Math.cos(pitch)*curDist,cur.y+Math.sin(pitch)*curDist,cur.z+Math.cos(yaw)*Math.cos(pitch)*curDist);camera.lookAt(cur);renderer.render(scene,camera)});
+renderList();stat();
+}
+</script></body></html>
