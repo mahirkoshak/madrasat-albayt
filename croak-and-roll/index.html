@@ -32,7 +32,7 @@ button.go{background:var(--sun);color:#3a2100}
 <canvas id="c" aria-label="Frog band game"></canvas>
 
 <style>
-#menu{bottom:var(--fz,0)}#menu .col{max-width:720px}
+#menu{bottom:var(--fz,0)}#menu .col{max-width:720px}#menu .row button{padding:6px 3px;font-size:16px}#menu .row{gap:6px}
 #songs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px}#songs p{background:rgba(20,41,61,.88);border-radius:16px;padding:20px}
 #menu h1{text-shadow:0 4px 0 rgba(20,41,61,.55);font-size:clamp(40px,12vw,60px);margin-bottom:4px}
 .seg{display:flex;background:rgba(20,41,61,.88);border-radius:16px;padding:4px}
@@ -47,7 +47,7 @@ button.go{background:var(--sun);color:#3a2100}
 <div class="view" id="menu"><div class="col">
   <h1>Croak &amp; Roll</h1>
   <button class="go" id="bMp" style="min-height:56px;font-size:21px">Multiplayer</button>
-  <div class="row"><button id="bMake">Make a song</button><button id="bDress">My frogs</button><button id="bCal">Fix timing</button></div>
+  <div class="row"><button id="bMake">Make a song</button><button id="bDress">My frogs</button><button id="bCal">Fix timing</button><button id="bMus" style="flex:none;width:52px;padding:0;display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/><path id="musOff" d="M3 3l18 18" stroke="#ff6b5e" stroke-width="3"/></svg></button></div>
   <div class="seg" id="seg" role="group" aria-label="Which songs"></div>
   <div id="songs"></div>
 </div></div>
@@ -323,6 +323,28 @@ function sing(m,lane,t,dur,v=.5,low=1){
   for(const o of[a,b,vib])o.start(t);if(dur)rel(t+Math.max(.1,dur*.85));return rel}
 const blip=(f=500)=>{audio();osc('sine',f,ac.currentTime,.1,.25,master,f*1.5)};
 
+/* ---------- menu music: a calm tune, quiet, that fades away whenever a song starts ---------- */
+const TUNE={base:65,scale:MAJ,ch:[0,5,3,4,0,5,3,0,3,4,2,5,3,4,0,0],
+ m:'4 - . 2 4 - 5 -|4 - 2 - 0 - - -|3 - . 2 3 - 5 -|4 - - - . . . .|7 - . 5 4 - 2 -|5 - 4 - 2 - - -|3 - 2 1 3 - 1 -|0 - - - . . . .|5 - - 7 5 - 3 -|6 - - 4 6 - - -|4 - 6 - 8 - 6 -|7 - - - 5 - - -|5 - 3 - 5 - 7 -|8 - 6 - 4 - - -|7 - - - 4 - 2 -|0 - - - . . . .'.split('|').flatMap(b=>b.split(' '))};
+let mbus=null,mi=0,mt=0,mOn=false;
+const menuWants=()=>save.music!==0&&!G&&!pv&&!document.hidden&&['menu','pick','mp','net','band','dr','rs'].some(v=>!$(v).hidden);
+function menuMusic(){
+  if(!ac)return;if(!mbus){mbus=ac.createGain();mbus.gain.value=0;mbus.connect(master)}
+  const w=menuWants()&&ac.state=='running';
+  if(w!=mOn){mOn=w;mbus.gain.cancelScheduledValues(ac.currentTime);mbus.gain.setTargetAtTime(w?.42:0,ac.currentTime,w?.7:.12);if(w){mi-=mi%8;mt=ac.currentTime+.25}}
+  if(!w)return;const eb=.31;
+  while(mt<ac.currentTime+.2){const i=mi%128,b=i>>3,k=i%8,t=Math.max(mt,ac.currentTime),c=TUNE.ch[b],up=mi%256>127?12:0,n=TUNE.m[i],p=d=>pitch(TUNE,d);
+    if(k==0)osc('sine',hz(p(c)-24),t,1.3,.3,mbus);if(k==5)osc('sine',hz(p(c)-17),t,.6,.18,mbus);
+    if(k%2)for(const d of[0,2,4])osc('triangle',hz(p(c+d)-12),t,.28,.035,mbus);
+    if(k%2==0)hiss(t,.05,.018,'highpass',7000,mbus);
+    if(n!='-'&&n!='.'){osc('sine',hz(p(+n)+up),t,1.1,up?.13:.2,mbus);osc('triangle',hz(p(+n)+up),t,.5,.06,mbus)}
+    if(up&&k%4==2)osc('sine',hz(p(c+4)+12),t,.7,.05,mbus);
+    mt+=eb;mi++}}
+const drawMus=()=>{const on=save.music!==0;$('musOff').style.display=on?'none':'';$('bMus').setAttribute('aria-pressed',on);$('bMus').setAttribute('aria-label','Menu music '+(on?'on':'off'))};
+$('bMus').onclick=()=>{save.music=save.music===0?1:0;store();audio();drawMus()};drawMus();
+// browsers only allow sound after the first touch, so the first tap anywhere wakes it up
+for(const e of['touchend','click'])addEventListener(e,()=>{if(save.music!==0&&!paused&&(!ac||ac.state!='running'))audio()},{passive:true});
+
 /* ---------- the pond ---------- */
 const LOOK={stroll:{sky:['#f9838b','#ffd08a'],sun:'#fff0c2',far:'#d7687f',near:'#8f3f6b',wat:['#e58a7c','#256a7c'],pad:'#3f9c74'},
  rain:{sky:['#33527f','#8fb2c4'],sun:'#dfeaf0',far:'#5b7f9c',near:'#2c4a6b',wat:['#7398ad','#1c3a55'],pad:'#3c8577',rain:1},
@@ -451,6 +473,7 @@ function start(s,di=save.diff,vs=0){
   G.autos.sort((a,c)=>a.t-c.t);paused=false;fx=[];clk={a:ac.currentTime,p:performance.now()/1000};
   for(const f of frogs)Object.assign(f,{open:0,tongue:0,sad:0,press:0,hold:0});show(null)}
 function pump(){
+  menuMusic();
   if(pv)pumpPreview();
   if(!G||paused||ac.state!='running')return;const h=ac.currentTime+.2,eb=30/G.s.bpm;
   while(G.step<G.bars*8&&G.t0+G.at(G.step)<h){const bar=G.step>>3,t=G.t0+G.at(G.step);band(G.s,G.chords[bar],G.step%8,Math.max(t,ac.currentTime),eb,bar<2);
@@ -460,7 +483,7 @@ function pump(){
   while(G.vs&&G.ri<G.rv.length&&G.t0+G.rv[G.ri].t<h){const n=G.rv[G.ri++];sing(n.midi-12,n.lane,Math.max(G.t0+n.t,ac.currentTime),n.end?n.end-n.t:n.dur,n.second?.3:.6,.72)}
   hype.gain.setTargetAtTime(G.combo>=10?1:0,ac.currentTime,.1)}
 setInterval(pump,25);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&!paused)pause();stopPreview()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&!paused)pause();stopPreview();if(ac&&!G)ac.suspend()}else if(ac&&!paused)ac.resume()});
 const mult=()=>G.combo>=30?4:G.combo>=20?3:G.combo>=10?2:1;
 const say=(l,t,c)=>fx.push({k:'t',x:X0+LW/4*(l+.5),y:RY-38*S,t,c,a:1});
 // tug of war: the rival banks a share of each note it sings, the player wins it back
