@@ -569,26 +569,34 @@ $('kDel').onclick=()=>{if($('kDel').textContent=='Delete'){$('kDel').textContent
 
 /* ---------- online play on the website ----------
    Inside Claude the platform carries the players' cards. On the website the same cards travel through two free public
-   message relays (MQTT over a web socket), and only people who type the same band code hear each other. */
+   message relays (MQTT over a web socket), and only people who type the same band code can read each other. */
 const WEB=!window.claude&&(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname));
 function webRoom(){
-  const urls=window.CROAK_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],me=Math.random().toString(36).slice(2,10)+Date.now().toString(36),en=new TextEncoder(),de=new TextDecoder();
-  let code=null,card={},others=new Map(),links=[],n=Date.now(),subs=[],cons=[],due=0,beat=0,was=false;
-  const str=t=>{const b=en.encode(t);return[b.length>>8,b.length&255,...b]},pack=(h,body)=>{const l=[];let k=body.length;do{l.push(k%128|(k>127?128:0));k>>=7}while(k);return new Uint8Array([h,...l,...body])};
-  const topic=p=>`croakroll/v1/${code}/${p}`,changed=()=>subs.forEach(f=>f({})),up=()=>links.some(l=>l.ok);
+  const urls=window.CROAK_RELAYS||['wss://mqtt.eclipseprojects.io/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],me=Math.random().toString(36).slice(2,10)+Date.now().toString(36),en=new TextEncoder(),de=new TextDecoder();
+  let run=0,on=false,key=null,base='',will=null,card={},others=new Map(),links=[],n=Date.now(),subs=[],cons=[],due=0,beat=0,was=false;
+  const str=t=>{const b=typeof t=='string'?en.encode(t):t;return[b.length>>8,b.length&255,...b]},pack=(h,body)=>{const l=[];let k=body.length;do{l.push(k%128|(k>127?128:0));k>>=7}while(k);return new Uint8Array([h,...l,...body])};
+  // the relays are public, so the code never leaves the device: it only makes the address and the key that scrambles every message
+  const hash=async t=>new Uint8Array(await crypto.subtle.digest('SHA-256',en.encode(t)));
+  const lock=async o=>{const iv=crypto.getRandomValues(new Uint8Array(12));return new Uint8Array([...iv,...new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,en.encode(JSON.stringify(o))))])};
+  const open=async b=>JSON.parse(de.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));
+  const changed=()=>subs.forEach(f=>f({})),up=()=>links.some(l=>l.ok);
   const status=()=>{if(up()!=was){was=up();cons.forEach(f=>f(was))}};
-  const send=()=>{clearTimeout(due);due=0;if(!code)return;const m=pack(0x30,[...str(topic(me)),...en.encode(JSON.stringify({p:me,n:++n,d:card}))]);for(const l of links)if(l.ok)l.ws.send(m)};
+  const send=async()=>{clearTimeout(due);due=0;if(!on||!up())return;const r=run,m=pack(0x30,[...str(base+me),...await lock({p:me,n:++n,d:card})]);if(r==run)for(const l of links)if(l.ok)l.ws.send(m)};
   const soon=()=>{if(!due)due=setTimeout(send,120)};
-  function heard(bytes,flags){try{const tl=bytes[0]<<8|bytes[1],m=JSON.parse(de.decode(bytes.subarray(2+tl+(flags&6?2:0))));if(!m||typeof m.p!='string'||m.p==me||m.p.length>40)return;
-      if(m.bye){if(others.delete(m.p))changed();return}if(!m.d||typeof m.d!='object')return;const o=others.get(m.p);if(o&&o.n>=m.n)return;if(!o&&others.size>=24)return;others.set(m.p,{n:+m.n||0,d:m.d,at:Date.now()});if(!o)soon();changed()}catch(e){}}
-  function link(url){const l={ok:false,ws:null,url},c=code;links.push(l);const open=()=>{if(code!=c||!links.includes(l))return;let buf=new Uint8Array(0),ws;try{ws=l.ws=new WebSocket(url,'mqtt')}catch(e){return}ws.binaryType='arraybuffer';
-      ws.onopen=()=>ws.send(pack(0x10,[...str('MQTT'),4,6,0,30,...str('croak'+me+Math.floor(Math.random()*999)),...str(topic(me)),...str(JSON.stringify({p:me,bye:1}))]));
+  async function heard(bytes,flags,url,r){try{const tl=bytes[0]<<8|bytes[1],m=await open(bytes.slice(2+tl+(flags&6?2:0)));if(r!=run||!m||typeof m.p!='string'||m.p==me||m.p.length>40)return;
+      const o=others.get(m.p);if(m.bye){if(o){o.via.delete(url);if(!o.via.size){others.delete(m.p);changed()}}return}if(!m.d||typeof m.d!='object')return;if(o)o.via.add(url);if(o&&o.n>=m.n)return;if(!o&&others.size>=24)return;
+      others.set(m.p,{n:+m.n||0,d:m.d,at:Date.now(),via:o?o.via:new Set([url])});if(!o)soon();changed()}catch(e){}}
+  function link(url,r){const l={ok:false,ws:null};links.push(l);const dial=()=>{if(r!=run)return;let buf=new Uint8Array(0),ws;try{ws=l.ws=new WebSocket(url,'mqtt')}catch(e){return}ws.binaryType='arraybuffer';
+      ws.onopen=()=>ws.send(pack(0x10,[...str('MQTT'),4,6,0,30,...str('croak'+me+Math.floor(Math.random()*999)),...str(base+me),...str(will)]));
       ws.onmessage=e=>{const d=new Uint8Array(e.data),b=new Uint8Array(buf.length+d.length);b.set(buf);b.set(d,buf.length);buf=b;
-        for(;;){if(buf.length<2)return;let len=0,i=1,sh=0,x;do{if(i>=buf.length)return;x=buf[i++];len|=(x&127)<<sh;sh+=7}while(x&128&&sh<28);if(buf.length<i+len)return;const h=buf[0],body=buf.subarray(i,i+len);buf=buf.slice(i+len);
-          if(h>>4==2){if(body[1]!=0){ws.close();return}ws.send(pack(0x82,[0,1,...str(`croakroll/v1/${c}/+`),0]))}else if(h>>4==9){l.ok=true;status();send()}else if(h>>4==3)heard(body,h)}};
-      ws.onclose=()=>{l.ok=false;status();setTimeout(open,3000)}};open()}
-  return{tune(c){this.leave();code=c;card={};others=new Map();urls.forEach(link);beat=setInterval(()=>{for(const l of links)if(l.ok)l.ws.send(new Uint8Array([0xC0,0]));send();let gone=0;for(const[k,o]of others)if(Date.now()-o.at>15000){others.delete(k);gone=1}if(gone)changed()},4000)},
-    leave(){if(code&&up()){const m=pack(0x30,[...str(topic(me)),...en.encode(JSON.stringify({p:me,bye:1}))]);for(const l of links)if(l.ok)l.ws.send(m)}clearInterval(beat);clearTimeout(due);due=0;code=null;const old=links;links=[];others=new Map();old.forEach(l=>{if(l.ws){l.ws.onclose=null;l.ws.close()}});was=false},
+        for(;;){if(buf.length<2)return;let len=0,i=1,sh=0,x;do{if(i>=buf.length)return;x=buf[i++];len|=(x&127)<<sh;sh+=7}while(x&128&&sh<28);if(buf.length<i+len)return;const h=buf[0],body=buf.slice(i,i+len);buf=buf.slice(i+len);
+          if(h>>4==2){if(body[1]!=0){ws.close();return}ws.send(pack(0x82,[0,1,...str(base+'+'),0]))}else if(h>>4==9){l.ok=true;status();send()}else if(h>>4==3)heard(body,h,url,r)}};
+      ws.onclose=()=>{l.ok=false;if(r!=run)return;status();setTimeout(dial,3000)}};dial()}
+  return{async tune(c){this.leave();const r=++run;card={};others=new Map();const h=await hash('croak address '+c),k=await crypto.subtle.importKey('raw',await hash('croak key '+c),'AES-GCM',false,['encrypt','decrypt']);if(r!=run)return;
+      key=k;base='croakroll/v2/'+[...h.slice(0,10)].map(x=>x.toString(16).padStart(2,'0')).join('')+'/';will=await lock({p:me,bye:1});if(r!=run)return;on=true;urls.forEach(u=>link(u,r));
+      beat=setInterval(()=>{for(const l of links)if(l.ok)l.ws.send(new Uint8Array([0xC0,0]));send();let gone=0;for(const[k,o]of others)if(Date.now()-o.at>15000){others.delete(k);gone=1}if(gone)changed()},4000)},
+    // closing without a goodbye makes each relay pass on the "left the band" message stored with it
+    leave(){run++;on=false;clearInterval(beat);clearTimeout(due);due=0;const old=links;links=[];others=new Map();old.forEach(l=>{if(l.ws)l.ws.close()});was=false},
     presence(p){card={...card};for(const k in p)p[k]===null?delete card[k]:card[k]=p[k];soon();return Promise.resolve()},up,
     peers:()=>[{peer:me,kind:'viewer',sameTab:true,presence:card},...[...others].map(([k,o])=>({peer:k,kind:'viewer',sameTab:false,presence:o.d}))],
     onPeers:f=>subs.push(f),onConnection:f=>cons.push(f)}}
