@@ -210,7 +210,7 @@ const okNote=n=>Number.isInteger(n)&&(n>=-1&&n<8||n>256&&n<512)?n:-1;
 const CH=[0,4,5,3],MAXP=24;
 const partsIn=m=>{let n=1;for(let b=0;b<m.g.length/8;b++)if(m.g.slice(b*8,b*8+8).some(v=>v>=0))n=b+1;return n};
 // a long note lasts until the next note, and never past the end of its part
-const held=(m,i)=>{let k=1;const w=m.l&&m.l[i]||1;while(k<w&&(i+k)%8&&m.g[i+k]<0)k++;return k};
+const held=(m,i)=>{let k=1;const w=((m.l&&m.l[i]||1)-1)%8+1;while(k<w&&(i+k)%8&&m.g[i+k]<0)k++;return k};
 /* A copied song remembers only which song it came from. From that we know its key, its chords, and the eight notes the
    frogs have in each part, so the copy sounds like the original. Songs made from nothing use one friendly set of notes. */
 const SRC={};
@@ -227,10 +227,10 @@ const chaps=m=>m.g.length/32,like=(m,k)=>m.c&&m.c[k]!=null?m.c[k]:k;
 const keyOf=m=>{const q=m.src&&source(m.src),at=b=>q.bars[(like(m,b>>2)*4+b%4)%q.bars.length];return q?{base:q.o.base,scale:q.o.scale,pal:b=>at(b).pal,ch:b=>at(b).ch,o:q.o}:{base:60,scale:MAJ,pal:()=>PENTA,ch:b=>CH[b%4]}};
 const pad=m=>{while(m.g.length%32){m.g.push(-1);if(m.l)m.l.push(1);if(m.a)m.a.push(0)}return m};
 // a home-made level is exactly the grid, with no difficulty levels
-const mySong=(m=save.mine,short=0)=>{const n=partsIn(m),K=keyOf(m),bars=[],pal=[],ch=[],au=[];for(let b=0;b<n;b++){const o=[],P=K.pal(b);pal.push(P);ch.push(K.ch(b));au.push(m.a?m.a.slice(b*8,b*8+8).map(v=>[P[v%9-1],P[Math.floor(v/9)-1]]):[]);
+const mySong=(m=save.mine,short=0)=>{const n=partsIn(m),K=keyOf(m),bars=[],pal=[],ch=[],au=[],lo=[];for(let b=0;b<n;b++){const o=[],P=K.pal(b);pal.push(P);ch.push(K.ch(b));lo.push(m.l?m.l.slice(b*8,b*8+8).map(v=>v>9):[]);au.push(m.a?m.a.slice(b*8,b*8+8).map(v=>[P[v%9-1],P[Math.floor(v/9)-1]]):[]);
     for(let i=0;i<8;){const v=m.g[b*8+i];if(v<0){o.push('.');i++;continue}o.push(notesOf(v).map(i=>P[i]).join('+'));const k=held(m,b*8+i);for(let j=1;j<k;j++)o.push('-');i+=k}bars.push(o.join(' '))}
- const back=short?0:Math.min(m.enc||0,n);for(const a of[bars,pal,ch,au])a.push(...a.slice(0,back));
- return{id:m.id||'mine',own:m,pal,au,name:m.name||'My song',bpm:m.bpm,base:K.base,scale:K.scale,kit:m.kit,look:K.o&&K.o.kit==m.kit?K.o.id:KLOOK[m.kit],swing:m.kit==3?.64:.5,order:'A'.repeat(Math.max(back||n>=16?1:m.src&&n==4?4:2,Math.ceil(8/n))),A:[ch.join(' '),bars.join('|')]}};
+ const back=short?0:Math.min(m.enc||0,n);for(const a of[bars,pal,ch,au,lo])a.push(...a.slice(0,back));
+ return{id:m.id||'mine',own:m,pal,au,lo,name:m.name||'My song',bpm:m.bpm,base:K.base,scale:K.scale,kit:m.kit,look:K.o&&K.o.kit==m.kit?K.o.id:KLOOK[m.kit],swing:m.kit==3?.64:.5,order:'A'.repeat(Math.max(back||n>=16?1:m.src&&n==4?4:2,Math.ceil(8/n))),A:[ch.join(' '),bars.join('|')]}};
 const pitch=(s,d)=>s.base+s.scale[((d%7)+7)%7]+12*Math.floor(d/7);
 const hz=m=>440*2**((m-69)/12);
 
@@ -253,7 +253,7 @@ function build(s,di){
     let l=set.length<2?1:Math.round(set.indexOf(n.d)/(set.length-1)*3);
     if(prev&&prev.lane==l&&prev.d!=n.d)l=n.d>prev.d?(l<3?l+1:2):(l>0?l-1:1);
     if(s.own)l=s.pal[(n.bar-2)%s.pal.length].indexOf(n.d)>>1;n.lane=l;prev=n;
-    const hold=n.dur>=.72?n.t+n.dur*.78:0;
+    const hold=n.dur>=.72||(s.lo&&n.l>1&&s.lo[(n.bar-2)%s.lo.length][n.p%8])?n.t+n.dur*.78:0;
     notes.push({p:n.p,t:n.t,lane:l,end:hold,dur:n.dur,midi:n.midi,st:0,...(n.x?{second:1}:{})});
     if(di==2&&n.w<2&&!s.own)notes.push({p:n.p,t:n.t,lane:(l+2)%4,end:hold,dur:n.dur,midi:pitch(s,n.d+2),st:0,second:1})}
   const autos=raw.filter(n=>!kept.includes(n));
@@ -673,7 +673,7 @@ function webRoom(){
 
 /* ---------- multiplayer ---------- */
 const cleanSong=v=>{if(!v||!Array.isArray(v.g)||v.g.length%8||v.g.length<8||v.g.length>MAXP*8)return null;const o={g:v.g.map(okNote),kit:KITS[v.kit]?v.kit:0,bpm:clamp(+v.bpm||108,70,170),name:String(v.name||'My song').slice(0,30)};
-  if(Array.isArray(v.l)&&v.l.length==v.g.length)o.l=v.l.map(n=>Number.isInteger(n)&&n>0&&n<9?n:1);if(typeof v.src=='string'&&source(v.src))o.src=v.src;pad(o);
+  if(Array.isArray(v.l)&&v.l.length==v.g.length)o.l=v.l.map(n=>Number.isInteger(n)&&n>0&&n<17?n:1);if(typeof v.src=='string'&&source(v.src))o.src=v.src;pad(o);
   if(Array.isArray(v.c)&&v.c.length==chaps(o))o.c=v.c.map(n=>Number.isInteger(n)&&n>=0&&n<6?n:0);if(Number.isInteger(v.enc)&&v.enc>0&&v.enc<=16)o.enc=v.enc;if(Array.isArray(v.a)&&v.a.length==o.g.length)o.a=v.a.map(n=>Number.isInteger(n)&&n>0&&n<81?n:0);if([0,1,2].includes(v.lv))o.lv=v.lv;return o};
 const bare=x=>{const o={g:[...x.g],kit:x.kit,bpm:x.bpm,name:x.name};if(x.l)o.l=[...x.l];if(x.src)o.src=x.src;if(x.c)o.c=[...x.c];if(x.enc)o.enc=x.enc;if(x.a)o.a=[...x.a];if(x.lv!=null)o.lv=x.lv;return o};
 const str=(v,n=14)=>String(v==null?'':v).slice(0,n)||'Frog';
@@ -794,16 +794,22 @@ function openMaker(){show('mk');const m=save.mine;$('mName').value=m.name||'';co
   seg($('chaps'),[...Array(nc).keys()].map(i=>i+1).concat(nc<6?['+']:[]),part>>2,i=>{if(i==nc){keep();const c=[...Array(nc).keys()].map(k=>like(m,k));m.c=[...c,c[nc-1]];m.g.push(...Array(32).fill(-1));if(m.l)m.l.push(...Array(32).fill(1));if(m.a)m.a.push(...Array(32).fill(0));touch()}go(i*4)});
   [...$('chaps').children].forEach((b,i)=>b.setAttribute('aria-label',i==nc?'Add a chapter':'Chapter '+(i+1)));$('mDel').hidden=nc<2;
   seg($('parts'),['Part 1','Part 2','Part 3','Part 4'],part%4,i=>go(part-part%4+i));
-  $('mSay').textContent='The bottom row plays first. Fill two frogs in one row to send two flies at once.';$('mClr').textContent='Clear part';
+  $('mSay').textContent='Tap to add a fly. Slide up from a fly to make it long. The bottom row plays first.';$('mClr').textContent='Clear part';
   seg($('kits'),KITS,m.kit,i=>{m.kit=i;touch();openMaker()});$('mBpm').value=m.bpm;paint();makerFrogs();$('mPrev').textContent=pv?'Stop':'Listen'}
 let pen=null;
-const penAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);if(!el||!el.dataset.i||!pen)return;const k=+el.dataset.i,r=noteOf(k),c=part*8+stepOf(k),G0=save.mine.g;
-  const l=notesOf(G0[c]),has=l.includes(r);if(pen.mode==null)pen.mode=has?'off':'on';if(pen.at==k)return;pen.at=k;
-  if(has!=(pen.mode=='on')){if(save.mine.l)save.mine.l[c]=1;if(save.mine.a)save.mine.a[c]=0}
-  if(pen.mode=='off'){if(has)G0[c]=pack(l.filter(i=>i!=r))}
-  else{ // one note per frog in a row; sliding sideways moves the note instead of leaving a trail
-    const slid=pen.add&&pen.add.c==c?pen.add.r:-1;if(!has){G0[c]=pack([...l.filter(i=>i>>1!=r>>1&&i!=slid),r].sort());pen.add={c,r};audio();if(!pv){const K=keyOf(save.mine);sing(pitch(K,K.pal(part)[r]),r>>1,ac.currentTime,.25)}}}paint()};
-$('grid').onpointerdown=e=>{keep();pen={};penAt(e)};$('grid').onpointermove=e=>pen&&penAt(e);addEventListener('pointerup',()=>{if(pen){pen=null;touch()}});
+/* Tap an empty square to add a fly, tap a fly to remove it, slide sideways to move it, slide up to make it long. */
+const penCell=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.dataset.i&&el.parentNode==$('grid')?{r:noteOf(+el.dataset.i),c:part*8+stepOf(+el.dataset.i)}:null};
+const setLen=(c,n)=>{const m=save.mine;if(!m.l){if(n<2)return;m.l=Array(m.g.length).fill(1)}m.l[c]=n>1?n+8:1};
+function putNote(c,r,gone=-1){const m=save.mine;m.g[c]=pack([...notesOf(m.g[c]).filter(i=>i>>1!=r>>1&&i!=gone),r].sort());if(m.a)m.a[c]=0;audio();if(!pv){const K=keyOf(m);sing(pitch(K,K.pal(part)[r]),r>>1,ac.currentTime,.25)}}
+function penDown(e){const q=penCell(e);if(!q)return;keep();const had=notesOf(save.mine.g[q.c]).includes(q.r);pen={...q,had,moved:false,id:e.pointerId};if(!had){if(save.mine.g[q.c]<0)setLen(q.c,1);putNote(q.c,q.r)}paint()}
+function penMove(e){if(!pen||e.pointerId!=pen.id)return;const q=penCell(e);if(!q)return;
+  if(q.c!=pen.c||pen.long){const n=Math.max(1,q.c-pen.c+1);if(n==1&&!pen.long)return;pen.moved=pen.long=true;setLen(pen.c,n)}
+  else if(q.r!=pen.r){pen.moved=true;putNote(pen.c,q.r,pen.r);pen.r=q.r}
+  else return;paint()}
+function penUp(e){if(!pen||e.pointerId!=pen.id)return;const m=save.mine;
+  if(pen.had&&!pen.moved&&e.type=='pointerup'){const l=notesOf(m.g[pen.c]).filter(i=>i!=pen.r);m.g[pen.c]=pack(l);if(!l.length)setLen(pen.c,1);if(m.a)m.a[pen.c]=0;paint()}
+  if(pen.long&&held(m,pen.c)>1)$('mSay').textContent='Long note! In the game, hold your finger down until the tail ends.';pen=null;touch()}
+$('grid').onpointerdown=e=>{if(!pen)penDown(e)};$('grid').onpointermove=penMove;addEventListener('pointerup',penUp);addEventListener('pointercancel',penUp);
 $('mBpm').oninput=e=>{save.mine.bpm=+e.target.value;touch()};
 $('mName').oninput=e=>{save.mine.name=e.target.value;touch()};
 const auto=()=>{if(save.mine.id&&!save.mine.saved&&!empty())saveSong()};
