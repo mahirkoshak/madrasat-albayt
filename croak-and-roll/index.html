@@ -200,17 +200,20 @@ const PENTA=[0,1,2,4,5,7,8,9];
 const KITS=['Stroll','Rain','Disco','Boogie','Rock','Music box','Funk','Mambo'],KLOOK=['stroll','rain','disco','boogie','surf','lullaby','funk','mambo'];
 // the first version filled new songs with a sample tune: clear any part that is still the sample
 const OLD=[4,-1,3,2,3,-1,5,-1,4,-1,3,1,3,-1,-1,-1,5,-1,6,5,4,-1,2,-1,3,4,3,2,0,-1,-1,-1];
-const blank=()=>({g:Array(32).fill(-1),kit:0,bpm:108,name:'',saved:0});
+const blank=()=>({g:Array(32).fill(-1),h:{},kit:0,bpm:108,name:'',saved:0});
 if(!save.mine)save.mine=blank();
 if(!save.v2){for(let b=0;b<4;b++)if(save.mine.g.slice(b*8,b*8+8).join()==OLD.slice(b*8,b*8+8).join())save.mine.g.fill(-1,b*8,b*8+8);save.songs=[];save.v2=1}
-for(const m of[save.mine,...save.songs])while(m.g.length%32){m.g.push(-1);if(m.l)m.l.push(1)}
 // one grid row: -1 is empty, 0-7 is a single note, 256+bits is several frogs at once
 const notesOf=v=>v<0?[]:v<256?[v]:[0,1,2,3,4,5,6,7].filter(i=>v-256>>i&1),pack=l=>l.length?l.length<2?l[0]:256+l.reduce((a,i)=>a|1<<i,0):-1;
 const okNote=n=>Number.isInteger(n)&&(n>=-1&&n<8||n>256&&n<512)?n:-1;
 const CH=[0,4,5,3],MAXP=24;
 const partsIn=m=>{let n=1;for(let b=0;b<m.g.length/8;b++)if(m.g.slice(b*8,b*8+8).some(v=>v>=0))n=b+1;return n};
 // a long note lasts until the next note, and never past the end of its part
-const held=(m,i)=>{let k=1;const w=((m.l&&m.l[i]||1)-1)%8+1;while(k<w&&(i+k)%8&&m.g[i+k]<0)k++;return k};
+/* Every note owns its length: m.h[square*8+note] is 2-8 for a note from a copied song and 10-16 for one stretched by hand.
+   A tail is only drawn and played up to the same frog's next fly; the length itself is kept, so nothing is ever lost. */
+const len=(m,c,r)=>{const w=m.h&&m.h[c*8+r];if(!w)return 1;const n=(w-1)%8+1;let k=1;while(k<n&&(c+k)%8&&!notesOf(m.g[c+k]).some(x=>x>>1==r>>1))k++;return k};
+// older songs kept one length per row that ended at the next fly of any frog
+const modern=m=>{if(m.l){const h=m.h||{};m.g.forEach((v,i)=>{const w=m.l[i]||1,n=(w-1)%8+1;let k=1;while(k<n&&(i+k)%8&&m.g[i+k]<0)k++;if(v>=0&&k>1)for(const r of notesOf(v))h[i*8+r]=k+(w>8?8:0)});m.h=h;delete m.l}if(!m.h)m.h={};return m};
 /* A copied song remembers only which song it came from. From that we know its key, its chords, and the eight notes the
    frogs have in each part, so the copy sounds like the original. Songs made from nothing use one friendly set of notes. */
 const SRC={};
@@ -222,15 +225,16 @@ function source(id){if(SRC[id])return SRC[id];const o=SONGS.find(x=>x.id==id);if
 // the notes of one level: what you would tap goes in the grid, what the band plays for you on that level stays quiet
 function version(id,d){const q=source(id),on=new Set(build({...q.o,order:'AB'},d).notes.map(n=>n.p)),g=[],a=[];
   q.bars.forEach((b,k)=>b.g.forEach((v,i)=>{const p=(k+2)*8+i,tap=v>=0&&on.has(p);let n=tap?v:-1;if(tap&&d==2&&i%4==0){const w=b.pal.indexOf(b.pal[v]+2),x=w>=0&&w>>1!=v>>1?w:v<6?v+2:v-2;n=pack([v,x].sort())}g.push(n);a.push((tap||v<0?0:v+1)+9*b.h[i])}));
-  return{g,a,l:q.bars.flatMap(b=>b.l),kit:q.o.kit,bpm:q.o.bpm,src:id,lv:d,c:[...Array(q.bars.length/4).keys()],enc:[...q.o.order].reduce((n,k)=>n+q.o[k][0].split(' ').length,0)-q.bars.length}}
+  return modern({g,a,l:q.bars.flatMap(b=>b.l),kit:q.o.kit,bpm:q.o.bpm,src:id,lv:d,c:[...Array(q.bars.length/4).keys()],enc:[...q.o.order].reduce((n,k)=>n+q.o[k][0].split(' ').length,0)-q.bars.length})}
 const chaps=m=>m.g.length/32,like=(m,k)=>m.c&&m.c[k]!=null?m.c[k]:k;
 const keyOf=m=>{const q=m.src&&source(m.src),at=b=>q.bars[(like(m,b>>2)*4+b%4)%q.bars.length];return q?{base:q.o.base,scale:q.o.scale,pal:b=>at(b).pal,ch:b=>at(b).ch,o:q.o}:{base:60,scale:MAJ,pal:()=>PENTA,ch:b=>CH[b%4]}};
-const pad=m=>{while(m.g.length%32){m.g.push(-1);if(m.l)m.l.push(1);if(m.a)m.a.push(0)}return m};
+const pad=m=>{while(m.g.length%32){m.g.push(-1);if(m.l)m.l.push(1);if(m.a)m.a.push(0)}return modern(m)};
+[save.mine,...save.songs].forEach(pad);
 // a home-made level is exactly the grid, with no difficulty levels
-const mySong=(m=save.mine,short=0)=>{const n=partsIn(m),K=keyOf(m),bars=[],pal=[],ch=[],au=[],lo=[];for(let b=0;b<n;b++){const o=[],P=K.pal(b);pal.push(P);ch.push(K.ch(b));lo.push(m.l?m.l.slice(b*8,b*8+8).map(v=>v>9):[]);au.push(m.a?m.a.slice(b*8,b*8+8).map(v=>[P[v%9-1],P[Math.floor(v/9)-1]]):[]);
-    for(let i=0;i<8;){const v=m.g[b*8+i];if(v<0){o.push('.');i++;continue}o.push(notesOf(v).map(i=>P[i]).join('+'));const k=held(m,b*8+i);for(let j=1;j<k;j++)o.push('-');i+=k}bars.push(o.join(' '))}
- const back=short?0:Math.min(m.enc||0,n);for(const a of[bars,pal,ch,au,lo])a.push(...a.slice(0,back));
- return{id:m.id||'mine',own:m,pal,au,lo,name:m.name||'My song',bpm:m.bpm,base:K.base,scale:K.scale,kit:m.kit,look:K.o&&K.o.kit==m.kit?K.o.id:KLOOK[m.kit],swing:m.kit==3?.64:.5,order:'A'.repeat(Math.max(back||n>=16?1:m.src&&n==4?4:2,Math.ceil(8/n))),A:[ch.join(' '),bars.join('|')]}};
+const mySong=(m=save.mine,short=0)=>{const n=partsIn(m),K=keyOf(m),bars=[],pal=[],ch=[],au=[];for(let b=0;b<n;b++){const o=[],P=K.pal(b);pal.push(P);ch.push(K.ch(b));au.push(m.a?m.a.slice(b*8,b*8+8).map(v=>[P[v%9-1],P[Math.floor(v/9)-1]]):[]);
+    for(let i=0;i<8;i++)notesOf(m.g[b*8+i]).forEach((r,x)=>{const c=b*8+i;o.push({i,r,d:P[r],x,k:len(m,c,r),f:(m.h[c*8+r]||0)>9})});bars.push(o)}
+ const back=short?0:Math.min(m.enc||0,n);for(const a of[bars,pal,ch,au])a.push(...a.slice(0,back));
+ return{id:m.id||'mine',own:m,au,bars,name:m.name||'My song',bpm:m.bpm,base:K.base,scale:K.scale,kit:m.kit,look:K.o&&K.o.kit==m.kit?K.o.id:KLOOK[m.kit],swing:m.kit==3?.64:.5,order:'A'.repeat(Math.max(back||n>=16?1:m.src&&n==4?4:2,Math.ceil(8/n))),A:[ch.join(' '),'']}};
 const pitch=(s,d)=>s.base+s.scale[((d%7)+7)%7]+12*Math.floor(d/7);
 const hz=m=>440*2**((m-69)/12);
 
@@ -239,6 +243,7 @@ function build(s,di){
   const chords=[s[s.order[0]][0].split(' ').map(Number)[0],0].map((c,i)=>i?s.scale===MIN?0:4:c), raw=[];
   let bar=2;
   for(const k of s.order){const[c,m]=s[k];chords.push(...c.split(' ').map(Number));
+    if(s.own){for(const b of s.bars){for(const e of b)raw.push({p:bar*8+e.i,l:e.k,d:e.d,bar,x:e.x,r:e.r,f:e.f});bar++}continue}
     let last=[];
     for(const b of m.split('|')){b.trim().split(/\s+/).forEach((t,i)=>{const p=bar*8+i;
       if(t=='-')last.forEach(n=>n.l++);else if(t=='.')last=[];
@@ -252,8 +257,10 @@ function build(s,di){
   for(const n of kept){const ph=n.bar>>1,set=[...new Set(kept.filter(k=>k.bar>>1==ph).map(k=>k.d))].sort((a,b)=>a-b);
     let l=set.length<2?1:Math.round(set.indexOf(n.d)/(set.length-1)*3);
     if(prev&&prev.lane==l&&prev.d!=n.d)l=n.d>prev.d?(l<3?l+1:2):(l>0?l-1:1);
-    if(s.own)l=s.pal[(n.bar-2)%s.pal.length].indexOf(n.d)>>1;n.lane=l;prev=n;
-    const hold=n.dur>=.72||(s.lo&&n.l>1&&s.lo[(n.bar-2)%s.lo.length][n.p%8])?n.t+n.dur*.78:0;
+    // one frog, two notes in the same row: one fly that sings both
+    if(s.own){l=n.r>>1;const m=notes.find(m=>m.p==n.p&&m.lane==l);if(m){(m.more=m.more||[]).push(n.midi);if(n.dur>m.dur){m.dur=n.dur;if(n.dur>=.72||n.f&&n.l>1)m.end=n.t+n.dur*.78}continue}}
+    n.lane=l;prev=n;
+    const hold=n.dur>=.72||(n.f&&n.l>1)?n.t+n.dur*.78:0;
     notes.push({p:n.p,t:n.t,lane:l,end:hold,dur:n.dur,midi:n.midi,st:0,...(n.x?{second:1}:{})});
     if(di==2&&n.w<2&&!s.own)notes.push({p:n.p,t:n.t,lane:(l+2)%4,end:hold,dur:n.dur,midi:pitch(s,n.d+2),st:0,second:1})}
   const autos=raw.filter(n=>!kept.includes(n));
@@ -267,11 +274,12 @@ function duel(b){
   const by=(x,y)=>x.t-y.t,total=2+bars*2;
   return{...b,vs:1,rv:b.notes.map(n=>mv(n,0)).sort(by),notes:b.notes.map(n=>mv(n,1)).sort(by),autos:[...b.autos.map(n=>mv(n,0)),...b.autos.map(n=>mv(n,1))],chords,bars:total,len:b.at(total*8)}}
 // two players on one screen: the same tune on both halves, two lanes each
-function halves(b){let x=0,prev=null,run=0;const out=[];
-  for(const n of b.notes.filter(n=>!n.second)){if(prev!=null&&n.midi!=prev){let y=n.midi>prev?1:0;if(y==x&&++run>1){y=1-y;run=0}if(y!=x)run=0;x=y}prev=n.midi;
-    const both=b.notes.find(m=>m.second&&m.t==n.t);
-    for(const w of[0,2]){out.push({...n,lane:w+x});if(both)out.push({...both,lane:w+1-x})}}
-  return{...b,two:1,notes:out}}
+function halves(b){let x=0,prev=null,run=0;const out=[],busy=[null,null];
+  // a lane still being held is avoided; if both are, the older hold ends a little early
+  const put=(n,x)=>{const o=busy[x];if(o&&o[0].end>n.t)for(const m of o)m.end=Math.max(m.t+.05,n.t-.08);busy[x]=[0,2].map(w=>({...n,lane:w+x}));out.push(...busy[x])},held=(x,t)=>busy[x]&&busy[x][0].end>t;
+  for(const n of b.notes.filter(n=>!n.second)){if(prev!=null&&n.midi!=prev){let y=n.midi>prev?1:0;if(y==x&&++run>1){y=1-y;run=0}if(y!=x)run=0;x=y}prev=n.midi;if(held(x,n.t)&&!held(1-x,n.t))x=1-x;
+    const both=b.notes.find(m=>m.second&&m.t==n.t);put(n,x);if(both)put(both,1-x)}
+  return{...b,two:1,notes:out.sort((a,b)=>a.t-b.t)}}
 const NEED=[.5,.62,.75];
 const RIVAL={_:['Big Bubba','#a98be8','#7558bd','#e9dcff',4],lullaby:['Sleepy Pete','#8fa6ea','#5f74c4','#e2e9ff',7],funk:['Mudslide Mo','#c98f5c','#96602f','#f5dfc0',4],haunt:['Count Croakula','#a9b7a0','#6c7d68','#e6ecd8',5],rain:['Drizzle','#6fc3c9','#3d8d98','#dcf6f3',7],
  mambo:['Mama Mango','#ff9d5c','#d96a30','#ffe9c9',4],disco:['DJ Wart','#e06fd0','#a73f9d','#ffdcf7',8],frost:['Chilly Bill','#b5dcf0','#78acd0','#f4fbff',7],space:['Zorg','#7fe0a8','#3ea678','#dcffe9',6],boogie:['Swampy Sue','#b9b04b','#85782a','#f4efc0',4],surf:['Shelly Splash','#4fc6d8','#2590ad','#dcfaff',8],final:['King Croak','#e2574c','#a82f34','#ffd9cf',4]};
@@ -493,7 +501,7 @@ function pump(){
     if(bar==1&&G.step%2==0)rim(Math.max(t,ac.currentTime),.35);G.step++}
   if(G.step==G.bars*8&&G.t0+G.len<h){G.step++;const t=G.t0+G.len;kick(t);[0,2,4].forEach(k=>pluck(pitch(G.s,k),t,1.2,.16));bassN(pitch(G.s,0)-24,t,1.2)}
   while(G.ai<G.autos.length&&G.t0+G.autos[G.ai].t<h){const n=G.autos[G.ai++];pluck(n.midi,Math.max(G.t0+n.t,ac.currentTime),.2,.16)}
-  while(G.vs&&G.ri<G.rv.length&&G.t0+G.rv[G.ri].t<h){const n=G.rv[G.ri++];sing(n.midi-12,n.lane,Math.max(G.t0+n.t,ac.currentTime),n.end?n.end-n.t:n.dur,n.second?.3:.6,.72)}
+  while(G.vs&&G.ri<G.rv.length&&G.t0+G.rv[G.ri].t<h){const n=G.rv[G.ri++];for(const m of[n.midi,...(n.more||[])])sing(m-12,n.lane,Math.max(G.t0+n.t,ac.currentTime),n.end?n.end-n.t:n.dur,n.second||m!=n.midi?.3:.6,.72)}
   hype.gain.setTargetAtTime(G.combo>=10?1:0,ac.currentTime,.1)}
 setInterval(pump,25);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&!paused)pause();stopPreview();if(ac&&!G)ac.suspend()}else if(ac&&!paused)ac.resume()});
@@ -512,7 +520,7 @@ function tap(l){
   const n=G.notes.find(n=>n.lane==l&&!n.st&&Math.abs(n.t-now)<D.win);
   if(!n){osc('sine',150,ac.currentTime,.07,.12,bus,110);return}
   const q=Math.abs(n.t-now)<.06?0:1;f.tongue=1;f.open=1;f.hop=1;f.sad=0;
-  n.rel=sing(n.midi,l,ac.currentTime,n.end?0:n.dur,(n.second?.3:.5)*(G.two?.75:1));n.st=n.end?3:1;f.hold=n.end?n:0;score(n,q);
+  {const v=(n.second?.3:.5)*(G.two?.75:1),all=[n.midi,...(n.more||[])].map((m,i)=>sing(m,l,ac.currentTime,n.end?0:n.dur,i?v*.6:v));n.rel=w=>all.forEach(f=>f(w))}n.st=n.end?3:1;f.hold=n.end?n:0;score(n,q);
   if(!still)for(let i=0;i<(q?5:10);i++){const a=Math.random()*TAU,v=60+Math.random()*130;fx.push({k:'p',x:X0+LW/4*(l+.5),y:RY,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:FROG[l].c,a:1})}}
 function lift(l){const f=frogs[l],n=f.hold;if(!n)return;f.hold=0;n.st=1;n.rel(ac.currentTime);if(G&&gameNow()>n.end-.2){G.score+=50*mult();say(l,'Held!','#ffd15c')}}
 function pause(){if(!G||paused)return;for(let i=0;i<4;i++)lift(i);paused=true;ac.suspend();$('pRe').hidden=G.mode=='net';show('pause')}
@@ -674,8 +682,10 @@ function webRoom(){
 /* ---------- multiplayer ---------- */
 const cleanSong=v=>{if(!v||!Array.isArray(v.g)||v.g.length%8||v.g.length<8||v.g.length>MAXP*8)return null;const o={g:v.g.map(okNote),kit:KITS[v.kit]?v.kit:0,bpm:clamp(+v.bpm||108,70,170),name:String(v.name||'My song').slice(0,30)};
   if(Array.isArray(v.l)&&v.l.length==v.g.length)o.l=v.l.map(n=>Number.isInteger(n)&&n>0&&n<17?n:1);if(typeof v.src=='string'&&source(v.src))o.src=v.src;pad(o);
+  if(Array.isArray(v.h))for(let i=0;i+1<v.h.length&&i<3072;i+=2){const[k,w]=[v.h[i],v.h[i+1]];if(Number.isInteger(k)&&k>=0&&k<o.g.length*8&&Number.isInteger(w)&&w>1&&w<17)o.h[k]=w}
   if(Array.isArray(v.c)&&v.c.length==chaps(o))o.c=v.c.map(n=>Number.isInteger(n)&&n>=0&&n<6?n:0);if(Number.isInteger(v.enc)&&v.enc>0&&v.enc<=16)o.enc=v.enc;if(Array.isArray(v.a)&&v.a.length==o.g.length)o.a=v.a.map(n=>Number.isInteger(n)&&n>0&&n<81?n:0);if([0,1,2].includes(v.lv))o.lv=v.lv;return o};
-const bare=x=>{const o={g:[...x.g],kit:x.kit,bpm:x.bpm,name:x.name};if(x.l)o.l=[...x.l];if(x.src)o.src=x.src;if(x.c)o.c=[...x.c];if(x.enc)o.enc=x.enc;if(x.a)o.a=[...x.a];if(x.lv!=null)o.lv=x.lv;return o};
+const bare=x=>{const o={g:[...x.g],kit:x.kit,bpm:x.bpm,name:x.name};o.h={...x.h};if(x.src)o.src=x.src;if(x.c)o.c=[...x.c];if(x.enc)o.enc=x.enc;if(x.a)o.a=[...x.a];if(x.lv!=null)o.lv=x.lv;return o};
+const wire=x=>({...bare(x),h:Object.entries(x.h||{}).filter(([k])=>notesOf(x.g[k>>3]).includes(k%8)).flatMap(([k,w])=>[+k,w])});
 const str=(v,n=14)=>String(v==null?'':v).slice(0,n)||'Frog';
 let room=null,roomState='wait',mine={},seen=null,bandMode='two',pickK=SONGS[2].id,pickD=save.diff,lastSel='';
 const newName=()=>['Hoppy','Ribbit','Bubbles','Lily','Splash','Jumper','Puddle','Croaky'][Math.floor(Math.random()*8)]+' '+(10+Math.floor(Math.random()*90));
@@ -703,7 +713,7 @@ function drawBand(full){
   if(net&&!boss){const q=host.sel||{};$('bS').textContent=`${host.nm} picked ${str(q.n,30)}${DIFF[q.d]?' on '+DIFF[q.d].n:''}. `+(host.rd&&!host.dn?'They are singing now. You join the next song.':'Wait for the start.')}}
 $('bSong').onchange=e=>{pickK=e.target.value;drawBand(1)};
 $('bGo').onclick=()=>{const s=songFor(pickK);if(bandMode=='two')return start(s,pickD,'two');
-  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5),go={id,k:s.own?'own':s.id,d:pickD};if(s.own)go.o={...bare(s.own),name:s.name};tell({go});sing4(go)};
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5),go={id,k:s.own?'own':s.id,d:pickD};if(s.own)go.o={...wire(s.own),name:s.name};tell({go});sing4(go)};
 function sing4(go){seen=go.id;let s;if(go.k=='own'){const c=cleanSong(go.o);if(!c||c.g.every(v=>v<0))return;s=mySong({...c,saved:1})}else s=SONGS.find(x=>x.id==go.k);if(!s)return;tell({rd:go.id,sc:0,dn:0});start(s,[0,1,2].includes(go.d)?go.d:1,'net')}
 function enter(id,crew){seen=crew&&crew[0]&&crew[0].go?crew[0].go.id:null;lastSel='';tell({in:id,t:crew&&crew.length?crew[crew.length-1].t+1:Date.now(),nm:str(save.nick),rd:0,sc:0,dn:0,go:null,sel:null});openBand('net')}
 function bands(){const m=new Map();for(const p of people())if(p.band&&!p.me&&!m.has(p.band))m.set(p.band,crewOf(p.band));return[...m].filter(([,c])=>c.length<8)}
@@ -737,7 +747,7 @@ else (async()=>{try{const r=window.claude&&claude.use?await claude.use('room'):n
 
 /* ---------- saved songs: kept in this browser and, when signed in to Claude, in the player's private storage ---------- */
 let cloud=null;
-const put=x=>{if(cloud)cloud.doc(x.id).set({...bare(x),at:x.at}).then(()=>{x.up=1;store()}).catch(()=>{})};
+const put=x=>{if(cloud)cloud.doc(x.id).set({...wire(x),at:x.at}).then(()=>{x.up=1;store()}).catch(()=>{})};
 function saveSong(){const m=save.mine;m.name=(m.name||'').trim();
   if(!m.name){let n=1;while(save.songs.some(x=>x.name=='My song '+n))n++;m.name='My song '+n}
   if(!m.id)m.id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -765,11 +775,11 @@ $('cZero').onclick=()=>{save.off=0;store();$('cT').textContent='Timing is back t
 $('cBack').onclick=()=>{endCal();menu()};
 
 /* ---------- song maker ---------- */
-let part=0,pv=null,past=[];const keep=()=>{past.push({g:[...save.mine.g],l:save.mine.l&&[...save.mine.l],c:save.mine.c&&[...save.mine.c],a:save.mine.a&&[...save.mine.a]});if(past.length>40)past.shift()},touch=()=>{save.mine.saved=0;store()};const cells=[];
+let part=0,pv=null,past=[];const keep=()=>{past.push({g:[...save.mine.g],h:{...save.mine.h},c:save.mine.c&&[...save.mine.c],a:save.mine.a&&[...save.mine.a]});if(past.length>40)past.shift()},touch=()=>{save.mine.saved=0;store()};const cells=[];
 // the grid is laid out like the level: across is which frog (low and high note each), up is later in time
 const stepOf=k=>7-(k>>3),noteOf=k=>k%8;
 for(let k=0;k<64;k++){const d=document.createElement('div');d.dataset.i=k;$('grid').append(d);cells.push(d)}
-const paint=()=>cells.forEach((d,k)=>{const m=save.mine,r=noteOf(k),c=stepOf(k),f=FROG[r>>1].c;let tail=0;for(let j=1;j<=c&&!tail;j++)if(m.g[part*8+c-j]>=0){tail=held(m,part*8+c-j)>j&&notesOf(m.g[part*8+c-j]).includes(r);break}d.style.background=notesOf(m.g[part*8+c]).includes(r)?f:tail?f+'90':m.a&&m.a[part*8+c]%9==r+1?`radial-gradient(circle,${f} 0 5px,transparent 6px),${f}38`:f+(c%4<2?'38':'20')});
+const paint=()=>cells.forEach((d,k)=>{const m=save.mine,r=noteOf(k),c=stepOf(k),f=FROG[r>>1].c;let tail=0;for(let j=1;j<=c&&!tail;j++)tail=notesOf(m.g[part*8+c-j]).includes(r)&&len(m,part*8+c-j,r)>j;d.style.background=notesOf(m.g[part*8+c]).includes(r)?f:tail?f+'90':m.a&&m.a[part*8+c]%9==r+1?`radial-gradient(circle,${f} 0 5px,transparent 6px),${f}38`:f+(c%4<2?'38':'20')});
 function fourFrogs(m,tall,feet){const w=m.clientWidth;if(!w)return;const old=[g,LW,X0,S,FY,RY];m.width=w*dpr;m.height=w/4*tall*dpr;
   g=m.getContext('2d');g.scale(dpr,dpr);LW=w;X0=0;S=w/4/112;FY=feet*S;for(let i=0;i<4;i++)frog(i,.5,0);[g,LW,X0,S,FY,RY]=old}
 const makerFrogs=()=>fourFrogs($('mfrogs'),.72,116);
@@ -791,7 +801,7 @@ $('bDress').onclick=()=>{blip();show('dr');drawDress()};$('dOk').onclick=()=>{bl
 $('dRes').onclick=()=>{blip();save.fit=FIT0.map(x=>({...x}));saveFit();drawDress()};
 $('dRnd').onclick=()=>{blip(700);const n=a=>Math.floor(Math.random()*a),c=PAINT.map((_,i)=>i).sort(()=>Math.random()-.5);save.fit=save.fit.map((_,i)=>({k:c[i],h:n(13),e:n(5),p:n(5)}));saveFit();drawDress()};
 function openMaker(){show('mk');const m=save.mine;$('mName').value=m.name||'';const nc=chaps(m);part=Math.min(part,nc*4-1);const go=b=>{part=b;if(pv)pv.i=b<partsIn(m)?b*8:0;openMaker()};
-  seg($('chaps'),[...Array(nc).keys()].map(i=>i+1).concat(nc<6?['+']:[]),part>>2,i=>{if(i==nc){keep();const c=[...Array(nc).keys()].map(k=>like(m,k));m.c=[...c,c[nc-1]];m.g.push(...Array(32).fill(-1));if(m.l)m.l.push(...Array(32).fill(1));if(m.a)m.a.push(...Array(32).fill(0));touch()}go(i*4)});
+  seg($('chaps'),[...Array(nc).keys()].map(i=>i+1).concat(nc<6?['+']:[]),part>>2,i=>{if(i==nc){keep();const c=[...Array(nc).keys()].map(k=>like(m,k));m.c=[...c,c[nc-1]];m.g.push(...Array(32).fill(-1));if(m.a)m.a.push(...Array(32).fill(0));touch()}go(i*4)});
   [...$('chaps').children].forEach((b,i)=>b.setAttribute('aria-label',i==nc?'Add a chapter':'Chapter '+(i+1)));$('mDel').hidden=nc<2;
   seg($('parts'),['Part 1','Part 2','Part 3','Part 4'],part%4,i=>go(part-part%4+i));
   $('mSay').textContent='Tap to add a fly. Slide up from a fly to make it long. The bottom row plays first.';$('mClr').textContent='Clear part';
@@ -799,28 +809,32 @@ function openMaker(){show('mk');const m=save.mine;$('mName').value=m.name||'';co
 let pen=null;
 /* Tap an empty square to add a fly, tap a fly to remove it, slide sideways to move it, slide up to make it long. */
 const penCell=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.dataset.i&&el.parentNode==$('grid')?{r:noteOf(+el.dataset.i),c:part*8+stepOf(+el.dataset.i)}:null};
-const setLen=(c,n)=>{const m=save.mine;if(!m.l){if(n<2)return;m.l=Array(m.g.length).fill(1)}m.l[c]=n>1?n+8:1};
-function putNote(c,r,gone=-1){const m=save.mine;m.g[c]=pack([...notesOf(m.g[c]).filter(i=>i>>1!=r>>1&&i!=gone),r].sort());if(m.a)m.a[c]=0;audio();if(!pv){const K=keyOf(m);sing(pitch(K,K.pal(part)[r]),r>>1,ac.currentTime,.25)}}
-function penDown(e){const q=penCell(e);if(!q)return;keep();const had=notesOf(save.mine.g[q.c]).includes(q.r);pen={...q,had,moved:false,id:e.pointerId};if(!had){if(save.mine.g[q.c]<0)setLen(q.c,1);putNote(q.c,q.r)}paint()}
-function penMove(e){if(!pen||e.pointerId!=pen.id)return;const q=penCell(e);if(!q)return;
-  if(q.c!=pen.c||pen.long){const n=Math.max(1,q.c-pen.c+1);if(n==1&&!pen.long)return;pen.moved=pen.long=true;setLen(pen.c,n)}
-  else if(q.r!=pen.r){pen.moved=true;putNote(pen.c,q.r,pen.r);pen.r=q.r}
+const setLen=(c,r,n)=>{if(n>1)save.mine.h[c*8+r]=n+8;else delete save.mine.h[c*8+r]};
+// the band's quiet dot goes only when a fly takes that very square
+function putNote(c,r){const m=save.mine;m.g[c]=pack([...notesOf(m.g[c]),r].sort());if(m.a&&m.a[c]%9==r+1)m.a[c]-=r+1;audio();if(!pv){const K=keyOf(m);sing(pitch(K,K.pal(part)[r]),r>>1,ac.currentTime,.25)}}
+const dropNote=(c,r)=>{const m=save.mine;m.g[c]=pack(notesOf(m.g[c]).filter(i=>i!=r));delete m.h[c*8+r]};
+function penDown(e){const q=penCell(e);if(!q)return;keep();const had=notesOf(save.mine.g[q.c]).includes(q.r);pen={...q,had,moved:false,id:e.pointerId};if(!had){delete save.mine.h[q.c*8+q.r];putNote(q.c,q.r)}paint()}
+function penMove(e){if(!pen||e.pointerId!=pen.id)return;const q=penCell(e),m=save.mine;if(!q)return;
+  if(q.c!=pen.c||q.r!=pen.r)pen.moved=true; // any slide means it was not a tap, so the fly stays
+  if(q.c!=pen.c||pen.long){const n=Math.max(1,q.c-pen.c+1);if(n==1&&!pen.long)return;pen.moved=pen.long=true;setLen(pen.c,pen.r,n)}
+  // sliding sideways hops over other flies and never lands on one
+  else if(q.r!=pen.r&&!notesOf(m.g[q.c]).includes(q.r)){const w=m.h[pen.c*8+pen.r];pen.moved=true;dropNote(pen.c,pen.r);putNote(pen.c,q.r);if(w)m.h[pen.c*8+q.r]=w;pen.r=q.r}
   else return;paint()}
-function penUp(e){if(!pen||e.pointerId!=pen.id)return;const m=save.mine;
-  if(pen.had&&!pen.moved&&e.type=='pointerup'){const l=notesOf(m.g[pen.c]).filter(i=>i!=pen.r);m.g[pen.c]=pack(l);if(!l.length)setLen(pen.c,1);if(m.a)m.a[pen.c]=0;paint()}
-  if(pen.long&&held(m,pen.c)>1)$('mSay').textContent='Long note! In the game, hold your finger down until the tail ends.';pen=null;touch()}
+function penUp(e){if(!pen||e.pointerId!=pen.id)return;
+  if(pen.had&&!pen.moved&&e.type=='pointerup'){dropNote(pen.c,pen.r);paint()}
+  if(pen.long&&len(save.mine,pen.c,pen.r)>1)$('mSay').textContent='Long note! In the game, hold your finger down until the tail ends.';pen=null;touch()}
 $('grid').onpointerdown=e=>{if(!pen)penDown(e)};$('grid').onpointermove=penMove;addEventListener('pointerup',penUp);addEventListener('pointercancel',penUp);
 $('mBpm').oninput=e=>{save.mine.bpm=+e.target.value;touch()};
 $('mName').oninput=e=>{save.mine.name=e.target.value;touch()};
 const auto=()=>{if(save.mine.id&&!save.mine.saved&&!empty())saveSong()};
 const empty=()=>save.mine.g.every(v=>v<0),nag=b=>{const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent='Add notes first';setTimeout(()=>b.textContent=t,1600)};
 $('mSave').onclick=()=>{if(empty())return nag($('mSave'));blip(700);saveSong();$('mName').value=save.mine.name;$('mSave').textContent='Saved';setTimeout(()=>$('mSave').textContent='Save',1500)};
-$('mDel').onclick=()=>{const m=save.mine,k=part>>2,n=chaps(m);if(n<2)return;blip(300);keep();m.c=[...Array(n).keys()].map(i=>like(m,i));m.c.splice(k,1);m.g.splice(k*32,32);if(m.l)m.l.splice(k*32,32);if(m.a)m.a.splice(k*32,32);part=Math.min(k,n-2)*4;if(pv)pv.i=part*8;touch();openMaker();$('mSay').textContent='Chapter deleted. Press Undo to bring it back.'};
-$('mUndo').onclick=()=>{if(past.length){const o=past.pop();save.mine.g=o.g;if(o.l)save.mine.l=o.l;else delete save.mine.l;if(o.c)save.mine.c=o.c;else delete save.mine.c;if(o.a)save.mine.a=o.a;else delete save.mine.a;touch();openMaker()}};
+$('mDel').onclick=()=>{const m=save.mine,k=part>>2,n=chaps(m);if(n<2)return;blip(300);keep();m.c=[...Array(n).keys()].map(i=>like(m,i));m.c.splice(k,1);m.g.splice(k*32,32);{const h={};for(const[q,w]of Object.entries(m.h)){const ch=q>>8;if(ch!=k)h[ch>k?q-256:q]=w}m.h=h}if(m.a)m.a.splice(k*32,32);part=Math.min(k,n-2)*4;if(pv)pv.i=part*8;touch();openMaker();$('mSay').textContent='Chapter deleted. Press Undo to bring it back.'};
+$('mUndo').onclick=()=>{if(past.length){const o=past.pop();save.mine.g=o.g;save.mine.h=o.h;if(o.c)save.mine.c=o.c;else delete save.mine.c;if(o.a)save.mine.a=o.a;else delete save.mine.a;touch();openMaker()}};
 $('bMake').onclick=()=>{blip();if(save.mine.saved){save.mine=blank();past=[];part=0}openMaker()};$('mBack').onclick=()=>{stopPreview();blip();auto();menu()};
-$('mClr').onclick=()=>{keep();save.mine.g.fill(-1,part*8,part*8+8);if(save.mine.a)save.mine.a.fill(0,part*8,part*8+8);touch();paint()};
+$('mClr').onclick=()=>{keep();save.mine.g.fill(-1,part*8,part*8+8);for(let k=part*64;k<part*64+64;k++)delete save.mine.h[k];if(save.mine.a)save.mine.a.fill(0,part*8,part*8+8);touch();paint()};
 $('mRnd').onclick=()=>{audio();keep();const a=save.mine.g,all=empty()&&a.length==32,from=all?0:part*8,to=all?32:from+8;let p=2+Math.floor(Math.random()*4);const rh=[...Array(8)].map((_,i)=>i%2==0?Math.random()<.85:Math.random()<.45);
-  for(let i=from;i<to;i++){const on=all&&i%16>12?false:i%8==0||rh[i%8];p=clamp(p+Math.round((Math.random()-.5)*4),0,7);a[i]=on?p:-1;if(save.mine.l)save.mine.l[i]=1;if(save.mine.a)save.mine.a[i]=0}
+  for(let i=from;i<to;i++){const on=all&&i%16>12?false:i%8==0||rh[i%8];p=clamp(p+Math.round((Math.random()-.5)*4),0,7);a[i]=on?p:-1;for(let r=0;r<8;r++)delete save.mine.h[i*8+r];if(save.mine.a)save.mine.a[i]=0}
   if(all){for(let i=16;i<20;i++)a[i]=a[i-16];a[28]=[0,3,5][Math.floor(Math.random()*3)]}
   touch();paint();if(!pv)togglePreview()};
 $('mPlay').onclick=()=>{if(empty())return nag($('mPlay'));auto();start(mySong())};
@@ -829,7 +843,7 @@ function togglePreview(){if(pv)return stopPreview();audio();newBus();pv={i:empty
 $('mPrev').onclick=togglePreview;
 function stopPreview(){if(!pv)return;pv=null;newBus();$('mPrev').textContent='Listen';cells.forEach(c=>c.classList.remove('now'))}
 function pumpPreview(){const s=mySong(),K=keyOf(save.mine),eb=30/s.bpm;
-  while(pv.t<ac.currentTime+.12){const i=pv.i%(partsIn(save.mine)*8),sw=s.swing,v=save.mine.g[i];const t=Math.max(pv.t,ac.currentTime);band(s,K.ch(i>>3),i%8,t,eb,1);notesOf(v).forEach((n,x)=>sing(pitch(s,K.pal(i>>3)[n]),n>>1,t,eb*held(save.mine,i),x?.3:.5));if(save.mine.a){const v=save.mine.a[i],P=K.pal(i>>3);if(v%9)pluck(pitch(s,P[v%9-1]),t,.2,.16);if(v>8)pluck(pitch(s,P[Math.floor(v/9)-1]),t+eb/2,.15,.14)}
+  while(pv.t<ac.currentTime+.12){const i=pv.i%(partsIn(save.mine)*8),sw=s.swing,v=save.mine.g[i];const t=Math.max(pv.t,ac.currentTime);band(s,K.ch(i>>3),i%8,t,eb,1);notesOf(v).forEach((n,x)=>sing(pitch(s,K.pal(i>>3)[n]),n>>1,t,eb*len(save.mine,i,n),x?.3:.5));if(save.mine.a){const v=save.mine.a[i],P=K.pal(i>>3);if(v%9)pluck(pitch(s,P[v%9-1]),t,.2,.16);if(v>8)pluck(pitch(s,P[Math.floor(v/9)-1]),t+eb/2,.15,.14)}
     setTimeout(()=>{if(pv&&!pen&&i%8==0&&part!=i>>3&&!$('mk').hidden){part=i>>3;openMaker()}if(pv)cells.forEach((c,k)=>c.classList.toggle('now',i>>3==part&&stepOf(k)==i%8))},Math.max(0,(t-ac.currentTime+lat())*1000));
     pv.t+=eb*2*(i%2?1-sw:sw);pv.i++}}
 
