@@ -70,7 +70,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
   <div id="say"><svg viewBox="0 0 48 48"><path fill="#d9d6cf" d="M4 22L1 10l8 5 1-13 8 8 6-9 6 9 8-8 1 13 8-5-3 12z"/><ellipse cx="24" cy="27" rx="14" ry="17" fill="#e8b48c"/><g fill="#eefcfc" stroke="#15171a" stroke-width="3"><circle cx="16" cy="25" r="7.500"/><circle cx="32" cy="25" r="7.500"/></g><circle cx="17" cy="26" r="2.500"/><circle cx="31" cy="26" r="2.500"/><path d="M15 36q9-5 18 0l-9 2z" fill="#d9d6cf"/></svg><div><b>Professor Zapp</b><span id="sayt"></span></div></div>
   <div id="stick"><i></i></div>
   <button class="btn" id="slam" hidden>Slam</button>
-  <button class="btn" id="goo">Infect</button>
+  <button class="btn" id="goo">Goo</button>
   <button class="btn" id="dash">Dash</button>
   <button class="btn" id="punch"><i></i><span>Punch</span></button>
 </div>
@@ -111,7 +111,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
   <p>Professor Zapp's nerd virus is everywhere. Punch nerds to cure them, grab upgrades, and infect teachers and bosses so they join your team. Pick any place you want. Every round gets harder.</p>
   <button class="go" id="play" disabled>Loading</button>
   <div class="row"><button class="alt gq"></button></div>
-  <p class="keys">Tap Punch for quick hits, hold it for a super punch. Press Infect to turn a teacher into a nerd. You can punch books back.<span id="kb"><br>Keyboard: WASD to move, mouse to look and punch, Shift to dash, Q to infect, E to slam.</span></p>
+  <p class="keys">Tap Punch for quick hits, hold it for a super punch. Throw Goo at a nerd to turn him human, or at a teacher to make him a nerd on your team. You can punch books back.<span id="kb"><br>Keyboard: WASD to move, mouse to look and punch, Shift to dash, Q for goo, E to slam.</span></p>
 </section>
 <section id="choose" class="ov" hidden><div id="chh"><h2 id="cht">Choose a place</h2><button class="alt" id="back">Back</button></div><div id="places"></div></section>
 <section id="pause" class="ov" hidden><h2>Paused</h2><button class="go" id="resume">Keep playing</button><button class="alt" id="pch">Choose a place</button><button class="alt" id="pmm">Main menu</button><button class="alt gq"></button></section>
@@ -331,7 +331,7 @@ function throwPotion(r,off){const o=new T.Group();if(r.lob==='meat')mesh(meatG,b
 function splash(p){ring(p.x,p.z,0x8dff5a,9,1.7);spark(p.x,.3,p.z,46,6,.5,1,.3);flash.position.set(p.x,.8,p.z);flash.color.set(0x8dff5a);flash.intensity=40;snd('super',.6);shake=Math.max(shake,.3);if(Math.hypot(P.x-p.x,P.z-p.z)<1.4)hurt(13,p.x,p.z);for(const b of bodies){const a=b.o.position.x-p.x,c=b.o.position.z-p.z,l=Math.hypot(a,c)||1;if(l<1.6){shove(b,a/l,c/l,5,3);b.hit=0}}}
 /* the suit explodes; he is fine, just smoky and very annoyed */
 const runners=[];const sootM=M(0x2a2826,.95);
-function eject(r,cam){const p=r.g.position,m=cam?man():person(r.o);if(cam){m.pot.visible=false;m.hair.material=sootM}else m.pim.visible=false;m.g.rotation.y=r.g.rotation.y;m.g.position.set(p.x,.9,p.z);sc.add(m.g);sc.attach(m.glasses);const b=body(m.glasses,.22,.12,.05,.2,'part');b.life=99;const[fx,fz]=fwd();shove(b,-fx*.4+rr(-.3,.3),-fz*.4,3,6);b.hit=0;runners.push({m,t:0,g:m.g,cam,y:0})}
+function eject(r,cam){const p=r.g.position,m=cam?man():person({...r.o,nerd:0,...HUMAN[(r.o.sk?SK.indexOf(r.o.sk):0)+r.n&3]});if(cam){m.pot.visible=false;m.hair.material=sootM}else m.glasses.visible=true;m.g.rotation.y=r.g.rotation.y;m.g.position.set(p.x,.9,p.z);sc.add(m.g);sc.attach(m.glasses);const b=body(m.glasses,.22,.12,.05,.2,'part');b.life=99;const[fx,fz]=fwd();shove(b,-fx*.4+rr(-.3,.3),-fz*.4,3,6);b.hit=0;runners.push({m,t:0,g:m.g,cam,y:0})}
 function stepRunners(dt){for(let i=runners.length-1;i>=0;i--){stepRunner(runners[i],dt);const q=runners[i];if(!q.g.visible&&!q.cam)runners.splice(i,1)&&sc.remove(q.g)}if(classDoor){const near=runners.some(q=>!q.cam&&q.t>1&&q.g.position.x>RX-3);doorT-=dt;classDoor.rotation.y=lerp(classDoor.rotation.y,near||doorT>0?-1.9:0,Math.min(1,dt*9))}}
 function stepRunner(q,dt){const m=q.m,p=q.g.position;q.t+=dt;if(q.cam&&R()<.5)spark(p.x+rr(-.12,.12),1.95,p.z+rr(-.12,.12),1,1,.5,.5,.5,.7);const run=q.t>(q.cam?1.3:.8);if(run&&!q.cam)for(const b of bodies){const a=b.o.position.x-p.x,c=b.o.position.z-p.z,l=Math.hypot(a,c)||1;if(l<b.r+.25&&!b.on&&b.kind!=='part'){shove(b,a/l,c/l,3.5,2);b.hit=0}}const oX=LV[lev].out||0;let tx=RX-1,tz=Math.min(4.2,RZ-1.5);if(run&&p.x>RX-1.6)tx=RX+8;const a=run?Math.atan2(tx-p.x,tz-p.z):Math.atan2(P.x-p.x,P.z-p.z)+Math.sin(q.t*7)*.35;let d=a-q.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));q.g.rotation.y+=d*Math.min(1,dt*9);const s=Math.sin(q.t*20);
  if(run){p.x+=Math.sin(a)*4.2*dt;p.z+=Math.cos(a)*4.2*dt;p.y=.92+Math.abs(s)*.06;if(p.x>RX+.5+oX)q.g.visible=false}m.legs.forEach((l,i)=>l.rotation.x=run?(i?s:-s)*.9:0);m.arms.forEach((l,i)=>{l.rotation.x=run?-2.8+(i?s:-s)*.4:-1.6+Math.sin(q.t*9+i)*.3;l.f.rotation.x=-.4});m.head.rotation.z=run?0:Math.sin(q.t*8)*.2;
@@ -363,6 +363,8 @@ const calcG=rbox(.25,.35,.06,.015),calcM2=new T.MeshBasicMaterial({map:calcT});
 /* grown-ups only: moustaches, beards, bald spots */
 const LOOK=[{h:HM[0],st:1,sk:SK[0]},{h:HM[1],bald:1,beard:1,sk:SK[2]},{h:HM[2],st:1,fat:1,sk:SK[1]},{h:HM[3],bald:1,st:1,sk:SK[0],fat:1},{h:HM[4],beard:1,sk:SK[2]},{h:HM[2],beard:1,st:1,sk:SK[3]},{h:HM[3],st:1,sk:SK[3]}];
 const TEACH=[{h:HM[0],st:1,sk:SK[2],suit:M(0x7a5232,.85),tr:khaki},{h:HM[3],bald:1,beard:1,sk:SK[1],suit:M(0x3d6b5c,.85)},{h:HM[2],st:1,fat:1,sk:SK[0],suit:M(0x55617c,.85)}],PRIN={h:HM[3],bald:1,st:1,fat:1,sk:SK[0],suit:suitM,tr:suitM};
+/* normal clothes for anyone who is cured */
+const HUMAN=[{suit:M(0x3f6fa8,.85),tr:navy,tie:tieM},{suit:M(0x7a5232,.85),tr:khaki,tie:suitP},{suit:M(0x4d7f5c,.85),tr:navy,tie:M(0xe0a030,.5)},{suit:M(0x8a3d4c,.85),tr:khaki,tie:M(0x2b4570,.5)}];
 const nerdy=(q,i)=>({...q,nerd:1,plaid:plaids[i%5],bow:[bowM,tieM,suitP][i%3]});
 function rig(kind,n,sK,rad){const g=new T.Group(),r={kind,g,sc:sK,rad,alive:true,st:'drop',t:0,cd:rr(.8,1.4),v:new T.Vector3(),ph:R()*9,wind:0,flin:0,aim:0,n};r.bulbM=new T.MeshStandardMaterial({color:0xff2a1a,emissive:0xff1a0a,emissiveIntensity:2});r.wheel=new T.Group();r.body=new T.Group();g.add(r.wheel,r.body);
  r.glow=new T.Sprite(new T.SpriteMaterial({...add,map:glowT,opacity:.2,toneMapped:false}));r.arms=[0,1].map(()=>{const d=new T.Group();d.userData.f=new T.Group();r.body.add(d);return d});
@@ -410,7 +412,7 @@ function infect(){if(P.gcd>0||mode!=='play')return;let b=null,bs=99;const look=(
  P.gcd=3.2*Math.pow(.7,P.up.goo);const[fx,fz]=fwd(),o=new T.Group();mesh(gooG,gooM,o);const gl=new T.Sprite(new T.SpriteMaterial({...add,map:glowT,color:0x7dff4a,opacity:.6}));gl.scale.setScalar(.9);o.add(gl);o.position.set(P.x+fx*.6,1.4,P.z+fz*.6);sc.add(o);shots.push({kind:'goo',o,to:b,v:new T.Vector3(fx*13,0,fz*13),l:2.2,mine:true});fists[0].t=0;fists[0].d=.4;fists[0].super=false;snd('throw')}
 function stepGoo(s,dt){const p=s.o.position;s.l-=dt;if(s.to){v1.set(s.to.position.x,1.3,s.to.position.z).sub(p).normalize().multiplyScalar(13);s.v.lerp(v1,Math.min(1,dt*9))}p.addScaledVector(s.v,dt);s.o.rotation.x+=dt*8;spark(p.x,p.y,p.z,1,1,.4,1,.2,.3);
  const hit=(g,k)=>Math.hypot(g.position.x-p.x,g.position.z-p.z)<k;for(const f of[...folk])if(f.role==='teacher'&&hit(f.g,.65)){infectFolk(f);return true}
- for(const r of[...bots])if(r.st!=='drop'&&hit(r.g,r.rad+.3)){spark(p.x,p.y,p.z,40,5,.45,1,.25);snd('goo');const d=v2.copy(s.v).setY(0).normalize().clone();if(r.dizzy)smash(r,d);else damage(r,r.big?90:16*(1+P.up.goo),d,{big:true,noCrit:true});return true}
+ for(const r of[...bots])if(r.st!=='drop'&&hit(r.g,r.rad+.3)){spark(p.x,p.y,p.z,40,5,.45,1,.25);snd('goo');const d=v2.copy(s.v).setY(0).normalize().clone();if(r.dizzy)smash(r,d);else if(!r.big){/* goo cures a nerd on the spot */const q=r.g.position;P.gcd=5*Math.pow(.7,P.up.goo);ring(q.x,q.z,0x8dff5a,7,2.6);spark(q.x,1.5,q.z,110,6,.6,1,.4,.9);snd('pop');num(v3.set(q.x,2.5,q.z),'Human again!','#fff6e3',1.2);combo++;best=Math.max(best,combo);comboT=2;smash(r,d)}else damage(r,r.big?90:16*(1+P.up.goo),d,{big:true,noCrit:true});return true}
  if(s.l<=0||Math.abs(p.x)>RX-.15||Math.abs(p.z)>RZ-.15){spark(p.x,p.y,p.z,24,4,.45,1,.25);return true}}
 function shuffleClass(){const mix=a=>a.map(x=>[R(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);looks=mix(LOOK);roster=['book',...mix(['book','ram','laser','book','ram','laser','book','ram','laser'])]}
 const YELL=['I am cured!','My skin is clear!','Who dressed me?!','I can see without glasses!','What year is it?'],HI=['Actually...','Um, technically...','Homework time!','I love fractions!'],LINES=['Hey! That nerd knew ALL of pi!','Those glasses were expensive!','He was my best speller!','He just learned to tie that bow tie!','Stop curing my nerds!'];
@@ -651,7 +653,7 @@ const UPS=[
 ['life','Spare battery','30 more max health, and a full refill.',4,'<path d="M3 8h15v9H3zM21 11v3M10.500 10v5M8 12.500h5"/>'],
 ['snack','Snack time','Beating a nerd heals you a lot more.',3,'<path d="M12 21C2 13 4 5 9 5q2 0 3 3 1-3 3-3c5 0 7 8-3 16z"/>'],
 ['crit','Lucky punch','15% chance to hit for triple damage.',3,'<path d="M12 2l3 7 7 .500-5.500 4.500 2 7.500L12 17l-6.500 4.500 2-7.500L2 9.500 9 9z"/>'],
-['goo','Super goo','Infect recharges faster and hits nerds harder.',3,'<path d="M12 2q7 9 7 13a7 7 0 01-14 0q0-4 7-13z"/><circle cx="10" cy="15" r="1.500"/><circle cx="14.500" cy="12.500" r="1"/>'],
+['goo','Super goo','Goo recharges faster and hits bosses harder.',3,'<path d="M12 2q7 9 7 13a7 7 0 01-14 0q0-4 7-13z"/><circle cx="10" cy="15" r="1.500"/><circle cx="14.500" cy="12.500" r="1"/>'],
 ['ram','Bumper dash','Dashing through nerds damages them.',3,'<path d="M3 12h13M11 6l6 6-6 6M21 5v14"/>'],
 ['crew','Nerd power','Your infected nerds throw much faster.',3,'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20q0-7 6-7 3 0 4 2 1-2 4-2 6 0 6 7"/>'],
 ['reach','Long arms','Punch from further away.',2,'<path d="M2 12h20M2 12l4-4M2 12l4 4M22 12l-4-4M22 12l-4 4"/>']];
