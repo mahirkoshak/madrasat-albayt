@@ -656,3 +656,14 @@ details.parent ul{margin:8px 0 0;padding-inline-start:20px}
 
 /* English inside the Arabic page (English units): left to right, tap to hear */
 .u-en { direction: ltr; unicode-bidi: isolate; display: inline-block; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-weight: 700; color: var(--t-blue, #1c6fd6); border-bottom: 2px dotted currentColor; cursor: pointer; padding: 0 2px; }
+
+/* place-value tables: always left to right, like the number they show (the biggest place on the left, ones on the right) */
+.pv-wrap{overflow-x:auto;margin:8px 0}
+.mt-table.pv{direction:ltr}
+.mt-table.pv td,.mt-table.pv th{min-width:2.4em;white-space:nowrap}
+.mt-table.pv .pv-d td{font-size:1.35em;color:var(--t-primary-ink,#2b2440)}
+.mt-table.pv .pv-b{background:#efe6ff}.mt-table.pv .pv-m{background:#ffe9d6}.mt-table.pv .pv-k{background:#e3efff}.mt-table.pv .pv-o{background:#fff4c9}
+.pv-split{unicode-bidi:isolate;white-space:nowrap;font-weight:800}
+@media (max-width:480px){.mt-table.pv{font-size:.66rem}.mt-table.pv td,.mt-table.pv th{min-width:0;padding:4px 3px}.mt-table.pv .pv-d td{font-size:1.7em}}
+.pv-hint{display:none;font-size:14px;color:var(--t-muted);margin:0}
+@media (max-width:480px){.pv-hint{display:block}}

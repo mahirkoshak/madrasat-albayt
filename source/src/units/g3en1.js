@@ -36,7 +36,7 @@ UNITS.g3en1 = (() => {
             { em: '👧', b: E('her → hers'), p: 'لها', tone: 'berry' },
             { em: '👨‍👩‍👧', b: E('our → ours'), p: 'لنا', tone: 'sky' },
             { em: '👥', b: E('their → theirs'), p: 'لهم', tone: 'sun' } ] },
-          { t: 'text', h: 'have / has', html: `${E('I have a b.')} ${E('He has a c.')} مع ${E('he / she')} نقول ${E('has')}.` }
+          { t: 'text', h: 'have / has', html: `في أنشودة الحروف في الكتاب: ${E('I have a b.')} ${E('He has a c.')} ${E('She has a y.')} (b و c و y حروف). مع ${E('he / she')} نقول ${E('has')}، ومع ${E('I / you')} نقول ${E('have')}.` }
         ],
         remember: ['he / she / it → has', 'I / you / we / they → have']
       },
@@ -117,7 +117,7 @@ UNITS.g3en1 = (() => {
         mis: { 1: 'Her للبنت.', 2: 'My لي أنا.', 3: 'Their لأكثر من واحد.' } },
       { id: 'e5', l: 'l2', t: 'mcq', q: `${E('Whose shoes are these?')} — هي حذاء ستيف.`, o: ['They’re his', 'They’re hers', 'They’re mine', 'They’re ours'], a: 0, ex: 'Steve ولد: his.',
         mis: { 1: 'hers للبنت.', 2: 'mine لي أنا.', 3: 'ours لنا.' } },
-      { id: 'e6', l: 'l2', t: 'mcq', q: `أكمل: ${E('She ___ a y.')}`, o: ['has', 'have', 'is', 'are'], a: 0, ex: 'she → has.',
+      { id: 'e6', l: 'l2', t: 'mcq', q: `أكمل من أنشودة الحروف: ${E('She ___ a y.')}`, o: ['has', 'have', 'is', 'are'], a: 0, ex: 'she → has.',
         mis: { 1: 'have مع I/you/we/they.', 2: 'ليست للتملّك.', 3: 'ليست للتملّك.' } },
       { id: 'e7', l: 'l3', t: 'match', q: 'صِل الحيوان باسمه بالإنجليزي:', pairs: [['🐋 الحوت', 'whale'], ['🦈 القرش', 'shark'], ['🐬 الدلفين', 'dolphin'], ['🦀 السلطعون', 'crab']] },
       { id: 'e8', l: 'l3', t: 'mcq', q: 'ما معنى scary؟', o: ['مخيف', 'لطيف', 'سريع', 'بطيء'], a: 0, ex: 'scary = مخيف.',

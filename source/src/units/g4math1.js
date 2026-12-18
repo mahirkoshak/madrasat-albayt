@@ -14,7 +14,7 @@ UNITS.g4math1 = {
       id: 'l1', em: '🏢', title: 'القيمة المنزلية ضمن مئات الألوف', short: 'الدورات والصيغ الثلاث',
       idea: 'نقسّم أرقام العدد من اليمين إلى <b>دورات</b>، كل دورة ثلاثة أرقام: آحاد، عشرات، مئات. دورة الآحاد ثم دورة <b>الألوف</b>.',
       blocks: [
-        { t: 'html', h: 'لوحة المنازل', html: '<table class="mt-table"><tr><th colspan="3">دورة الألوف</th><th colspan="3">دورة الآحاد</th></tr><tr><td>مئات</td><td>عشرات</td><td>آحاد</td><td>مئات</td><td>عشرات</td><td>آحاد</td></tr><tr><td>٦</td><td>٢</td><td>٨</td><td>٣</td><td>٧</td><td>١</td></tr></table>' },
+        { t: 'html', h: 'لوحة المنازل', html: '<div class="pv-wrap"><table class="mt-table pv" dir="ltr"><tr><th colspan="3" class="pv-k">دورة الألوف</th><th colspan="3" class="pv-o">دورة الآحاد</th></tr><tr><td>مئات</td><td>عشرات</td><td>آحاد</td><td>مئات</td><td>عشرات</td><td>آحاد</td></tr><tr class="pv-d"><td>٦</td><td>٢</td><td>٨</td><td>٣</td><td>٧</td><td>١</td></tr></table></div><p>نقرأ الجدول كما نكتب العدد: المنزلة الكبرى على اليسار، والآحاد على اليمين: <b>٦٢٨٣٧١</b>.</p>' },
         { t: 'tiles', h: 'ثلاث طرق لكتابة ٦٢٨٣٧١', items: [
           { em: '🔢', b: 'الصيغة القياسية', p: '٦٢٨٣٧١: الطريقة المألوفة بالأرقام.', tone: 'sky' },
           { em: '🗣️', b: 'الصيغة اللفظية', p: 'ست مئة وثمانية وعشرون ألفًا وثلاث مئة وواحد وسبعون.', tone: 'sun' },
