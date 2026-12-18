@@ -1,0 +1,5 @@
+Lifetime uses these free works. Thank you!
+
+Leaf, bark, grass and rock art: EZ-Tree by Daniel Greenheck (MIT license), https://github.com/dgreenheck/ez-tree
+Grass ground photo: three.js examples (MIT license), https://github.com/mrdoob/three.js
+Sand, soil and stone ground: Babylon.js Assets (CC BY 4.0, colours evened out and resized), https://github.com/BabylonJS/Assets
