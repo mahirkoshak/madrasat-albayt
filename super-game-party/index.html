@@ -62,7 +62,7 @@ p{margin:0;max-width:30em}
 <button id="pause" class="w">Pause</button></div>
 <div id="tools" hidden><button id="hint" class="w">Hint</button><button id="redo" class="w">Start level again</button></div>
 <div class="card" id="menu"><h1>Super Game Party</h1><div id="bar2"><div id="stars" class="num">0 stars</div><button id="song" class="w"></button><button id="jump" class="w">One player games</button></div>
-<h2 class="sec" id="sec1">Party games</h2><p class="sub">For 1, 2, 3 or 4 players</p>
+<h2 class="sec" id="sec1">Party games</h2><p class="sub">Play with 2, 3 or 4 players, or alone</p>
 <div id="games" class="gg">
 <button id="g4"><canvas id="p4" width="480" height="320"></canvas><span>UFO Cow Party<small>Beam up cows, dodge tomatoes!</small></span></button>
 <button id="g6"><canvas id="p6" width="480" height="320"></canvas><span>Froggy Hop<small>Hop fast, skip the crocs!</small></span></button>
@@ -96,21 +96,28 @@ p{margin:0;max-width:30em}
 <button id="g33" style="order:-3"><canvas id="p33" width="480" height="320"></canvas><span>Hippo Munch<small>Munch the melons!</small></span></button>
 <button id="g35" style="order:-3"><canvas id="p35" width="480" height="320"></canvas><span>Chicken Hop<small>Hop to the sky!</small></span></button>
 <button id="g26" style="order:-2"><canvas id="p26" width="480" height="320"></canvas><span>Animal Stack<small>22 animals to balance!</small></span></button>
-<button id="g25"><canvas id="p25" width="480" height="320"></canvas><span>Paint Party<small>Joystick and paint splashes!</small></span></button></div>
-<h2 class="sec" id="sec2">One player games</h2><p class="sub">Play by yourself and beat your best score</p>
-<div id="games1" class="gg">
-<button id="g0"><canvas id="p0" width="480" height="320"></canvas><span>Penguin Slide<small>Slide, eat fish, run from the bear!</small></span></button>
+<button id="g25"><canvas id="p25" width="480" height="320"></canvas><span>Paint Party<small>Joystick and paint splashes!</small></span></button>
 <button id="g1"><canvas id="p1" width="480" height="320"></canvas><span>Monster Chef<small>Stack silly burgers, fast!</small></span></button>
-<button id="g24"><canvas id="p24" width="480" height="320"></canvas><span>Rainy Cloud<small>You are the cloud!</small></span></button>
 <button id="g2"><canvas id="p2" width="480" height="320"></canvas><span>Tiny Robot Escape<small>Roll out of the toy box!</small></span></button>
 <button id="g3"><canvas id="p3" width="480" height="320"></canvas><span>Cake Tower<small>Stack it up to space!</small></span></button>
 <button id="g23"><canvas id="p23" width="480" height="320"></canvas><span>Toast Launcher<small>Pop it when it is golden!</small></span></button>
 <button id="g5"><canvas id="p5" width="480" height="320"></canvas><span>Octopus Goalie<small>Swipe down, then up to shoot!</small></span></button>
 <button id="g34"><canvas id="p34" width="480" height="320"></canvas><span>Copy the Pizza<small>Remember and ring!</small></span></button>
-<button id="g15"><canvas id="p15" width="480" height="320"></canvas><span>Monster Match<small>36 cards to flip!</small></span></button>
+<button id="g15"><canvas id="p15" width="480" height="320"></canvas><span>Monster Match<small>36 cards to flip!</small></span></button></div>
+<h2 class="sec" id="sec2">One player games</h2><p class="sub">Play by yourself and beat your best score</p>
+<div id="games1" class="gg">
+<button id="g0"><canvas id="p0" width="480" height="320"></canvas><span>Penguin Slide<small>Slide, eat fish, run from the bear!</small></span></button>
+<button id="s1"><canvas id="q1" width="480" height="320"></canvas><span>Monster Chef<small>Stack silly burgers, fast!</small></span></button>
+<button id="g24"><canvas id="p24" width="480" height="320"></canvas><span>Rainy Cloud<small>You are the cloud!</small></span></button>
+<button id="s2"><canvas id="q2" width="480" height="320"></canvas><span>Tiny Robot Escape<small>Roll out of the toy box!</small></span></button>
+<button id="s3"><canvas id="q3" width="480" height="320"></canvas><span>Cake Tower<small>Stack it up to space!</small></span></button>
+<button id="s23"><canvas id="q23" width="480" height="320"></canvas><span>Toast Launcher<small>Pop it when it is golden!</small></span></button>
+<button id="s5"><canvas id="q5" width="480" height="320"></canvas><span>Octopus Goalie<small>Swipe down, then up to shoot!</small></span></button>
+<button id="s34"><canvas id="q34" width="480" height="320"></canvas><span>Copy the Pizza<small>Remember and ring!</small></span></button>
+<button id="s15"><canvas id="q15" width="480" height="320"></canvas><span>Monster Match<small>36 cards to flip!</small></span></button>
 </div>
 <h2 style="font-size:26px">Hat shop</h2><p id="tip">Win stars in the games to get hats. Everyone wears your hat!</p><div id="hats"></div></div>
-<div class="card" id="how" hidden><h2 id="ht"></h2><p id="hp"></p><h2 style="font-size:24px">How many players?</h2><div id="pn"><button id="n1" class="w">1</button><button id="n2" class="w">2</button><button id="n3" class="w">3</button><button id="n4" class="w">4</button></div><p id="ph"></p><canvas id="seat" width="300" height="264" hidden></canvas><button id="fl" class="w"></button><button id="go">Play!</button></div>
+<div class="card" id="how" hidden><h2 id="ht"></h2><p id="hp"></p><h2 id="hm" style="font-size:24px">How many players?</h2><div id="pn"><button id="n1" class="w">1</button><button id="n2" class="w">2</button><button id="n3" class="w">3</button><button id="n4" class="w">4</button></div><p id="ph"></p><canvas id="seat" width="300" height="264" hidden></canvas><button id="fl" class="w"></button><button id="go">Play!</button></div>
 <div class="card" id="turn" hidden><p id="tr"></p><h2 id="tn"></h2><div id="tb"></div><p id="ti"></p><button id="tgo" class="w">Go!</button></div>
 <div class="card" id="over" hidden><h2 id="why"></h2><div id="rank"></div><p id="res"></p><button id="again">Play again</button><button id="home2" class="w">All games</button></div>
 <div class="card" id="paused" hidden><h2>Paused</h2><button id="resume">Keep playing</button><button id="snd" class="w">Sound is on</button><button id="home" class="w">All games</button></div>
@@ -1505,7 +1512,7 @@ const pics=()=>{const t=T;T=1;g=$('p0').getContext('2d');g.fillStyle='#8fd3ea';g
  {const q=bg(39,'#f2a03f');at(85,225,2.1,0,()=>blob(PC[0],DC[0]));at(395,225,2.1,0,()=>blob(PC[1],DC[1],-1));at(240,130,2.4,0,()=>q.potato(.2))}
  {const q=bg(40,'#14305c');for(const[x,y,c]of[[70,70,'#ff7ab8'],[400,260,'#ffd23d'],[250,160,'#7dffb0']]){el(x,y,26,26,c+'40');el(x,y,12,12,c)}const W2=(f,n)=>[...Array(n)].map((_,i)=>f(i));g.save();g.scale(1.7,1.7);q.worm(W2(i=>[120-i*4,55+Math.sin(i/4)*14],26),.2,PC[0],DC[0]);q.worm(W2(i=>[165+i*4,135+Math.cos(i/4)*14],26),Math.PI,PC[2],DC[2]);g.restore()}
  {const q=bg(41,'#f4fbff');for(let i=0;i<6;i++)el(i*90+20,300-i%2*30,70,20,'#dcedf8');aniD('polarbear',115,270,.72);aniD('fox',385,275,.66,-1);for(const[x,y,r]of[[215,110,20],[275,70,16],[290,160,18]]){el(x,y,r+4,r+4,'#6ea6cf');el(x,y,r,r,'#fff')}}
- g=main;T=t};
+ for(const i of SOLO)if($('q'+i))$('q'+i).getContext('2d').drawImage($('p'+i),0,0);g=main;T=t};
 const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
 const TURN=40,ROUNDS=2;let live=null,quick=0,base=0;
 let pick=Math.max(1,Math.min(4,+load('party-n',1)||1));
@@ -1526,9 +1533,9 @@ const endTurn=()=>{act++;if(act>=np){act=0;round++}if(round>ROUNDS)results();els
 const medal=n=>{const[a,b,c]=n==1?['#ffcf33','#d9980a','#fff0a8']:n==2?['#d3dbe6','#8f9db3','#ffffff']:['#d98a4a','#9c5520','#f7c096'];return`<svg viewBox="0 0 60 76" width="50" height="63" role="img" aria-label="${n==1?'Gold':n==2?'Silver':'Bronze'} medal number ${n}"><path d="M14 0h14l8 30-12 6z" fill="#e8402f"/><path d="M46 0H32l-8 30 12 6z" fill="#2d7fe0"/><circle cx="30" cy="50" r="25" fill="${b}"/><circle cx="30" cy="48" r="24" fill="${a}"/><circle cx="30" cy="48" r="18" fill="none" stroke="${c}" stroke-width="2.5"/><text x="30" y="58" text-anchor="middle" font-size="28" font-family="Lilita One,Nunito,sans-serif" fill="#5a3508">${n}</text></svg>`};
 const podium=(a,title,note)=>{setFlip(0);mode='over';endT=T;a=[...a].sort((x,y)=>y.s-x.s);a.forEach(x=>x.n=1+a.filter(y=>y.s>x.s).length);const w=a.filter(x=>x.n==1);$('why').textContent=title||w.length>1?title||"It's a tie!":`Player ${a[0].i+1} wins!`;$('rank').innerHTML=a.map(x=>`<div class="${x.n==1?'win':''}" style="background:${PC[x.i]}">${medal(x.n)}<span>Player ${x.i+1}</span><b>${x.t}</b></div>`).join('');$('hud').hidden=true;$('tools').hidden=true;$('res').textContent=note||'You all won 5 stars for the hat shop.';addStars(5);$('again').textContent='Play again';show('over');party(90);tune([523,659,784,1047])};
 const results=()=>{act=np-1;podium(panes.map((p,i)=>({i,s:p.bank,t:p.bank+(cur==2?p.bank==1?' level':' levels':' points')})))};
-const SOLO=[0,1,24,2,3,23,5,34,15],open=i=>{const pl=+load('party-n',1)||1;pick=SOLO.includes(i)?1:Math.max(1,Math.min(4,pl));setFlip(0);cur=i;wake();mode='how';$('ht').textContent=GAMES[i].name;$('hp').textContent=GAMES[i].how;choose(pick);if(SOLO.includes(i))save('party-n',pl);show('how')};
+const SOLO=[0,1,24,2,3,23,5,34,15],open=(i,solo)=>{const pl=+load('party-n',1)||1;pick=solo?1:Math.max(1,Math.min(4,pl));for(const k of['hm','pn','ph'])$(k).style.display=solo?'none':'';setFlip(0);cur=i;wake();mode='how';$('ht').textContent=GAMES[i].name;$('hp').textContent=GAMES[i].how;choose(pick);if(solo)save('party-n',pl);show('how')};
 for(let i=1;i<5;i++)$('n'+i).onclick=()=>choose(i);$('tgo').onclick=goTurn;$('jump').onclick=()=>$('sec2').scrollIntoView({behavior:calm?'auto':'smooth'});$('fl').onclick=()=>{if(GAMES[cur].race){if(pick==2)save('party-seat2',seat2=(seat2+1)%2);else save('party-seat4',seat4=(seat4+1)%3)}else{flipOn=!flipOn;save('party-flip',flipOn?1:0)}choose(pick)};
-GAMES.forEach((_,i)=>$('g'+i).onclick=()=>open(i));
+GAMES.forEach((_,i)=>$('g'+i).onclick=()=>open(i,SOLO.includes(i)&&!$('s'+i)));for(const i of SOLO)if($('s'+i))$('s'+i).onclick=()=>open(i,true);
 const pause=p=>{if(p&&mode=='play'){mode='paused';show('paused')}else if(!p&&mode=='paused'){mode='play';show('');document.activeElement?.blur()}};
 const sl=()=>$('snd').textContent=mute?'Sound is off':'Sound is on';sl();
 $('go').onclick=$('again').onclick=begin;$('home').onclick=$('home2').onclick=menu;$('resume').onclick=()=>pause(false);$('pause').onclick=()=>pause(true);$('snd').onclick=()=>{mute=!mute;save('party-mute',mute?1:0);sl();songBtn()};
