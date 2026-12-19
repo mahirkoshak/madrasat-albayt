@@ -39,11 +39,11 @@ p{margin:0;max-width:30em}
 #menu{justify-content:flex-start;background:none;overflow-y:auto;padding-top:22px;gap:12px}
 #menu>*{flex:none}
 #stars{font-size:22px;background:#fff;border-radius:20px;padding:4px 18px}
-#games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;max-width:980px}
-#games button{padding:0 0 12px;background:#fff;color:var(--ink);box-shadow:0 6px 0 #12305c55;overflow:hidden;font-size:22px;border-radius:22px}
-#games canvas{display:block;width:100%;aspect-ratio:3/2;margin-bottom:8px}
+.gg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;max-width:980px}
+.gg button{padding:0 0 12px;background:#fff;color:var(--ink);box-shadow:0 6px 0 #12305c55;overflow:hidden;font-size:22px;border-radius:22px}
+.gg canvas{display:block;width:100%;aspect-ratio:3/2;margin-bottom:8px}
 .new{font-style:normal;background:#ffd23d;border-radius:8px;padding:1px 8px;font-size:16px}
-#games small{display:block;font:800 14px/1.3 Nunito,sans-serif;padding:2px 10px 0}
+.gg small{display:block;font:800 14px/1.3 Nunito,sans-serif;padding:2px 10px 0}
 #hats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:980px}
 #hats button{padding:4px 6px 8px;width:98px;font-size:15px;line-height:1.15}
 #hats canvas{display:block;width:60px;height:54px;margin:0 auto}
@@ -54,21 +54,17 @@ p{margin:0;max-width:30em}
 #rank{display:grid;gap:8px;width:min(400px,100%)}#rank:empty{display:none}#rank div{display:flex;gap:12px;align-items:center;color:#fff;border-radius:16px;padding:6px 18px 6px 12px;font:23px "Lilita One",Nunito,sans-serif}#rank svg{flex:none}#rank b{margin-left:auto;font-weight:400}#rank .win{font-size:28px;outline:5px solid #ffd23d}
 #hud.multi{top:0;left:0;right:0;height:50px;background:#12305c;color:#fff;padding:3px 12px;align-items:center}#hud.multi #score,#hud.multi #bar{display:none}#hud.multi #lab{white-space:nowrap;font:20px "Lilita One",Nunito,sans-serif}#hud.multi #mid{padding-left:40px;max-width:none}#hud.multi button{min-height:40px;box-shadow:none}
 #how{overflow-y:auto;justify-content:safe center}
-@media(max-width:640px){#games{grid-template-columns:1fr;gap:12px}#games button{display:grid;grid-template-columns:42% 1fr;align-items:center;padding:0;text-align:left}#games canvas{margin:0;grid-row:span 1}#games span{padding:8px 4px}#games small{padding:2px 8px 0 0}#games span{padding-left:14px}}
-</style></head><body>
+@media(max-width:640px){.gg{grid-template-columns:1fr;gap:12px}.gg button{display:grid;grid-template-columns:42% 1fr;align-items:center;padding:0;text-align:left}.gg canvas{margin:0;grid-row:span 1}.gg span{padding:8px 4px}.gg small{padding:2px 8px 0 0}.gg span{padding-left:14px}}
+#bar2{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}#bar2 button{font-size:17px;min-height:44px;padding:4px 16px;display:flex;align-items:center;gap:8px}.sec{font-size:clamp(26px,6vw,38px);margin-top:10px;background:#12305c;color:#fff;border-radius:18px;padding:6px 26px 8px}.sub{font-size:15px;margin-top:-6px}#sec2{margin-top:30px;background:#e8402f;scroll-margin-top:12px}</style></head><body>
 <canvas id="c" aria-label="Game screen"></canvas>
 <div id="hud" hidden><div id="score" class="num">0</div>
 <div id="mid"><div id="bar"><div id="fill"></div></div><span id="lab"></span></div>
 <button id="pause" class="w">Pause</button></div>
 <div id="tools" hidden><button id="hint" class="w">Hint</button><button id="redo" class="w">Start level again</button></div>
-<div class="card" id="menu"><h1>Super Game Party</h1><div id="stars" class="num">0 stars</div>
-<div id="games">
-<button id="g0"><canvas id="p0" width="480" height="320"></canvas><span>Penguin Slide<small>Slide, eat fish, run from the bear!</small></span></button>
-<button id="g1"><canvas id="p1" width="480" height="320"></canvas><span>Monster Chef<small>Stack silly burgers, fast!</small></span></button>
-<button id="g2"><canvas id="p2" width="480" height="320"></canvas><span>Tiny Robot Escape<small>Roll out of the toy box!</small></span></button>
-<button id="g3"><canvas id="p3" width="480" height="320"></canvas><span>Cake Tower<small>Stack it up to space!</small></span></button>
+<div class="card" id="menu"><h1>Super Game Party</h1><div id="bar2"><div id="stars" class="num">0 stars</div><button id="song" class="w"></button><button id="jump" class="w">One player games</button></div>
+<h2 class="sec" id="sec1">Party games</h2><p class="sub">For 1, 2, 3 or 4 players</p>
+<div id="games" class="gg">
 <button id="g4"><canvas id="p4" width="480" height="320"></canvas><span>UFO Cow Party<small>Beam up cows, dodge tomatoes!</small></span></button>
-<button id="g5"><canvas id="p5" width="480" height="320"></canvas><span>Octopus Goalie<small>Swipe down, then up to shoot!</small></span></button>
 <button id="g6"><canvas id="p6" width="480" height="320"></canvas><span>Froggy Hop<small>Hop fast, skip the crocs!</small></span></button>
 <button id="g7"><canvas id="p7" width="480" height="320"></canvas><span>Ice Cream Catch<small>Catch scoops, not boots!</small></span></button>
 <button id="g8"><canvas id="p8" width="480" height="320"></canvas><span>Dragon Flap<small>Fly and breathe fire!</small></span></button>
@@ -78,7 +74,6 @@ p{margin:0;max-width:30em}
 <button id="g12"><canvas id="p12" width="480" height="320"></canvas><span>Gecko Flip<small>Run on the ceiling!</small></span></button>
 <button id="g13" style="order:-1"><canvas id="p13" width="480" height="320"></canvas><span>Pocket Golf<small>6 new courses!</small></span></button>
 <button id="g14"><canvas id="p14" width="480" height="320"></canvas><span>Donut Toss<small>Forks in, no clangs!</small></span></button>
-<button id="g15"><canvas id="p15" width="480" height="320"></canvas><span>Monster Match<small>36 cards to flip!</small></span></button>
 <button id="g16"><canvas id="p16" width="480" height="320"></canvas><span>Toucan Snack<small>Snap up the fruit, fast!</small></span></button>
 <button id="g17"><canvas id="p17" width="480" height="320"></canvas><span>Strong Bear<small>Ring the bell!</small></span></button>
 <button id="g18"><canvas id="p18" width="480" height="320"></canvas><span>Tic Tac Toe<small>Three in a row!</small></span></button>
@@ -99,12 +94,21 @@ p{margin:0;max-width:30em}
 <button id="g31" style="order:-3"><canvas id="p31" width="480" height="320"></canvas><span>Treasure Grab<small>Use all your fingers!</small></span></button>
 <button id="g32" style="order:-3"><canvas id="p32" width="480" height="320"></canvas><span>Crown Chase<small>Keep the crown!</small></span></button>
 <button id="g33" style="order:-3"><canvas id="p33" width="480" height="320"></canvas><span>Hippo Munch<small>Munch the melons!</small></span></button>
-<button id="g34" style="order:-3"><canvas id="p34" width="480" height="320"></canvas><span>Copy the Pizza<small>Remember and ring!</small></span></button>
 <button id="g35" style="order:-3"><canvas id="p35" width="480" height="320"></canvas><span>Chicken Hop<small>Hop to the sky!</small></span></button>
 <button id="g26" style="order:-2"><canvas id="p26" width="480" height="320"></canvas><span>Animal Stack<small>22 animals to balance!</small></span></button>
-<button id="g23"><canvas id="p23" width="480" height="320"></canvas><span>Toast Launcher<small>Pop it when it is golden!</small></span></button>
-<button id="g24"><canvas id="p24" width="480" height="320"></canvas><span>Rainy Cloud<small>You are the cloud!</small></span></button>
 <button id="g25"><canvas id="p25" width="480" height="320"></canvas><span>Paint Party<small>Joystick and paint splashes!</small></span></button></div>
+<h2 class="sec" id="sec2">One player games</h2><p class="sub">Play by yourself and beat your best score</p>
+<div id="games1" class="gg">
+<button id="g0"><canvas id="p0" width="480" height="320"></canvas><span>Penguin Slide<small>Slide, eat fish, run from the bear!</small></span></button>
+<button id="g1"><canvas id="p1" width="480" height="320"></canvas><span>Monster Chef<small>Stack silly burgers, fast!</small></span></button>
+<button id="g24"><canvas id="p24" width="480" height="320"></canvas><span>Rainy Cloud<small>You are the cloud!</small></span></button>
+<button id="g2"><canvas id="p2" width="480" height="320"></canvas><span>Tiny Robot Escape<small>Roll out of the toy box!</small></span></button>
+<button id="g3"><canvas id="p3" width="480" height="320"></canvas><span>Cake Tower<small>Stack it up to space!</small></span></button>
+<button id="g23"><canvas id="p23" width="480" height="320"></canvas><span>Toast Launcher<small>Pop it when it is golden!</small></span></button>
+<button id="g5"><canvas id="p5" width="480" height="320"></canvas><span>Octopus Goalie<small>Swipe down, then up to shoot!</small></span></button>
+<button id="g34"><canvas id="p34" width="480" height="320"></canvas><span>Copy the Pizza<small>Remember and ring!</small></span></button>
+<button id="g15"><canvas id="p15" width="480" height="320"></canvas><span>Monster Match<small>36 cards to flip!</small></span></button>
+</div>
 <h2 style="font-size:26px">Hat shop</h2><p id="tip">Win stars in the games to get hats. Everyone wears your hat!</p><div id="hats"></div></div>
 <div class="card" id="how" hidden><h2 id="ht"></h2><p id="hp"></p><h2 style="font-size:24px">How many players?</h2><div id="pn"><button id="n1" class="w">1</button><button id="n2" class="w">2</button><button id="n3" class="w">3</button><button id="n4" class="w">4</button></div><p id="ph"></p><canvas id="seat" width="300" height="264" hidden></canvas><button id="fl" class="w"></button><button id="go">Play!</button></div>
 <div class="card" id="turn" hidden><p id="tr"></p><h2 id="tn"></h2><div id="tb"></div><p id="ti"></p><button id="tgo" class="w">Go!</button></div>
@@ -1394,6 +1398,27 @@ const draw=()=>{const A=GAMES[4],G0=GY();g.save();g.scale(u,u);const s=g.createL
  U.forEach((p,i)=>{const y=UY(i)+(calm?0:Math.sin(T*3+i)*4);at(p.x,y,.95,p.stun?Math.sin(T*25)*.2:st.v[i].x*.12,()=>{A.ufo();el(0,5,54,16,DC[i]);el(0,1,54,14,PC[i]);el(0,-3,32,7,'#ffffff70');text(i+1,0,6,15,'#fff')});if(p.stun)for(let k=0;k<3;k++)star(p.x+Math.cos(T*6+k*2.1)*40,y-44+Math.sin(T*6+k*2.1)*9,8,'#ffd23d')});
  g.restore();stickPads(st,U.map(p=>p.s),U.map(p=>p.stun>0));big3(o);hud('',null,Math.max(0,Math.ceil(tm))+' seconds')};
 return{start,tick,down:(x,y,id)=>st.down(x,y,id),move:(x,y,id)=>st.move(x,y,id),up:(k,id)=>st.up(k,id),key:k=>st.key(k),s:()=>({U,an,st,o,tm})}})();
+// Ice Cream Catch with everyone in one shop
+DUO[7]=(()=>{let u,w,h,N=2,P=[],its=[],fall=[],pop=[],o={wait:3},tm=60,sp=0,st=sticks(2);const Z=.82,SH=20,size=()=>{u=Math.min(W/420,H/720);w=W/u;h=H/u},TT=()=>fld(u).t+(across()?44/u:26),CY=()=>fld(u).b-76*Z-12,need=()=>Math.max(5,Math.min(9,Math.floor((CY()-TT()-96)/SH))),lv=(p,k)=>k>0?p.st[Math.min(k,p.st.length)-1]?.o??p.x:p.x;
+const start=n=>{N=n;size();st=sticks(n);o={wait:3};tm=60;sp=0;its=[];fall=[];pop=[];P=[...Array(n)].map((_,i)=>({x:w*(i+.5)/n,s:0,c:0,st:[],stun:0,big:0}))};
+const tick=dt=>{size();for(const f of fall){f.vy+=900*dt;f.x+=f.vx*dt;f.y+=f.vy*dt}fall=fall.filter(f=>f.y<h+60);pop=pop.filter(q=>(q.t+=dt)<.9);if(mode=='play'&&!count3(o,dt)){tm-=dt;const cy=CY();P.forEach((p,i)=>{p.stun=Math.max(0,p.stun-dt);p.big=Math.max(0,p.big-dt);const v=p.stun?0:st.v[i].x;p.v=v;p.x=Math.max(32,Math.min(w-32,p.x+v*360*dt));p.st.forEach((s,k)=>{const b=k?p.st[k-1].o:p.x;s.o+=(b-s.o)*Math.min(.92,dt*(30+p.st.length*7))})});
+ for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=P[i],b=P[j],d=b.x-a.x;if(Math.abs(d)<54){const q=(d||i-j)>0?1:-1,e=(54-Math.abs(d))*4.5*dt;a.x=Math.max(32,Math.min(w-32,a.x-q*e));b.x=Math.max(32,Math.min(w-32,b.x+q*e))}}
+ sp-=dt;if(sp<0){sp=(.62-(60-tm)*.003)/Math.sqrt(N/1.5);const r=Math.random(),k=r<.17?'boot':r<.25?'star':'scoop',v=(205+(60-tm)*2)*rnd(.9,1.15);its.push({k,c:Math.random()*6|0,x:rnd(34,w-34),y:TT()-(k=='boot'?v*.8:10),v,r:rnd(0,6)})}
+ for(const i of its){i.y+=i.v*dt;let b=null,m=90;for(const p of P){const ty=cy-p.st.length*SH;if(i.y<ty-10||i.y>cy+26||i.k=='boot'&&p.stun)continue;const d=Math.abs(i.x-lv(p,Math.round((cy-i.y)/SH)));if(d<36&&d+(d<24?0:d)+rnd(0,9)<m){m=d+(d<24?0:d);b=p}}if(!b)continue;i.gone=1;const p=b,n=P.indexOf(p),ty=cy-p.st.length*SH;
+  if(i.k=='boot'){p.stun=1.2;p.st.splice(Math.max(0,p.st.length-3)).forEach(s=>fall.push({x:s.o,y:ty+16,vx:rnd(-160,160),vy:-200,c:s.c}));say(`Player ${n+1}: yuck, a boot!`);beep(220,80,.3,'sawtooth',.1)}
+  else if(i.k=='star'){p.s+=3;pop.push({x:p.x,y:ty-30,t:0,s:'+3'});beep(784,1200,.15,'triangle')}
+  else{p.st.push({c:i.c,o:i.x});p.s++;beep(340+p.st.length*40,500+p.st.length*44,.1,'triangle');if(p.st.length>=need()){p.s+=5;p.c++;p.big=1.4;p.bc=p.st.slice(-4).map(s=>s.c);p.st=[];pop.push({x:p.x,y:cy-150,t:0,s:'GIANT! +5'});say(`Player ${n+1}: GIANT CONE! +5`);party(50);tune([523,659,784,1047])}}}
+ its=its.filter(i=>!i.gone&&i.y<cy+70);if(tm<=0)podium(P.map((p,i)=>({i,s:p.s,t:`${p.s} point${p.s==1?'':'s'}`})))}draw()};
+const draw=()=>{const A=GAMES[7],tt=TT(),cy=CY(),fl=cy+76*Z-6;g.save();g.scale(u,u);g.fillStyle='#ffe3ef';g.fillRect(0,0,w,h);g.fillStyle='#ffd0e3';for(let i=0;i*70<w;i+=2)g.fillRect(i*70,0,70,h);const ly=tt+14+(need()-1)*0;
+ for(const q of[.18,.82])if(w>560){const p=w*q;box(p-62,fl-196,124,150,10,'#7fdcc4');box(p-50,fl-182,100,56,6,'#fff');at(p-22,fl-138,.8,0,()=>A.scoop(0));at(p+22,fl-138,.8,0,()=>A.scoop(2))}
+ const top=cy-need()*SH-14;g.setLineDash([12,10]);line([[0,top],[w,top]],'#ff8fae',3);g.setLineDash([]);const a=58;g.fillStyle='#e8402f';g.fillRect(0,0,w,tt-28);for(let i=0;i*a<w+a;i++){g.fillStyle=i%2?'#fff':'#e8402f';g.beginPath();g.roundRect(i*a-20,tt-44,a,48,[0,0,28,28]);g.fill()}
+ g.fillStyle='#7fdcc4';g.fillRect(0,fl,w,h);g.fillStyle='#52b9a0';g.fillRect(0,fl,w,8);
+ for(const i of its)if(i.k=='boot'&&i.y<tt&&!(Math.floor(T*8)%2)){el(i.x,tt+26,17,17,'#e8402f');text('!',i.x,tt+27,25,'#fff')}
+ for(const i of its)if(i.y>tt-30)at(i.x,i.y,i.k=='scoop'?Z:.85,i.k=='scoop'?0:Math.sin(T*3+i.r)*.35,()=>i.k=='scoop'?A.scoop(i.c):i.k=='boot'?A.boot():(star(0,0,24,'#dd9c0c'),star(0,-2,21,'#ffd23d')));for(const f of fall)at(f.x,f.y,Z,f.x*.02,()=>A.scoop(f.c));
+ P.forEach((p,i)=>{const n=p.st.length,r=p.stun?Math.sin(T*28)*.12:(p.v||0)*.08;el(p.x,fl+5,24,6,'#12305c28');at(p.x,cy+6,Z,r,()=>{A.cone();box(-32,-6,64,15,7,DC[i]);box(-32,-7,64,13,6,PC[i])});p.st.forEach((s,k)=>at(s.o,cy+2-k*SH,Z,0,()=>A.scoop(s.c)));const ty=cy+2-n*SH,tx=n?p.st[n-1].o:p.x;if(p.stun)for(let k=0;k<3;k++)star(p.x+Math.cos(T*7+k*2.1)*34,ty-22+Math.sin(T*7+k*2.1)*8,8,'#ffd23d');if(p.big&&p.bc){const z=Math.min(1,(1.4-p.big)*5)*Math.min(1,p.big*4);at(p.x,cy-52,1.75*z+.001,Math.sin(T*7)*.06,()=>{A.cone();p.bc.forEach((c,k)=>at(0,-5-k*21,1,0,()=>A.scoop(c)));at(0,-93,1,0,()=>hatD('crown'))})}tag(i,tx,ty-34,11)});
+ for(const q of pop){g.globalAlpha=1-q.t/.9;text(q.s,Math.max(70,Math.min(w-70,q.x)),q.y-q.t*50,28,'#e8402f','#fff');g.globalAlpha=1}
+ box(w/2-52,tt-38,104,34,17,'#12305c');text(Math.max(0,Math.ceil(tm))+' sec',w/2,tt-20,21,'#fff');g.restore();stickPads(st,P.map(p=>p.s),P.map(p=>p.stun>0));big3(o);hud('',null,'')};
+return{start,tick,down:(x,y,id)=>st.down(x,y,id),move:(x,y,id)=>st.move(x,y,id),up:(k,id)=>st.up(k,id),key:k=>st.key(k),s:()=>({P,its,st,o,tm,need:need(),cy:CY(),u})}})();
 // Mole Bonk with a mole color for every player
 DUO[9]=(()=>{let u,w,h,N=2,ho=[],S=[],o={wait:3},tm=45,sp=0,nx=0,hm=[];const size=()=>{u=Math.min(W/420,H/720);w=W/u;h=H/u},C=()=>w>h*1.1?4:3,R=()=>C()==4?3:4,TG=46,pos=i=>{const c=C(),t=(across()?TG+54:104)/u,b=(H-TG-6)/u,rh=(b-t)/R();return[w/2+(i%c-(c-1)/2)*Math.min(w/c,190),t+rh*((i/c|0)+.93)-14]};
 const start=n=>{N=n;size();ho=Array(12).fill(null);S=Array(n).fill(0);o={wait:3};tm=45;sp=0;nx=0;hm=[]};
@@ -1430,11 +1455,11 @@ const draw=()=>{g.save();g.scale(u,u);const f=fld(u),cy=(f.t+f.b)/2+14,cx=w/2;g.
  const off=Math.min(w*.5-58,190),sc=Math.min(.78,w/620);B.forEach((b,i)=>{const n1=(N+1)>>1,s=i<n1?-1:1,row=(i<n1?n1:N-n1)>1?((N>3&&i>1?i==3:i==0)?1:-1):0,l=b.sn<.26?Math.sin(b.sn/.26*Math.PI)*46:0,q=b.sn<.12?1-b.sn/.12:.3;const X=cx+s*(off-l),Y=cy-30+row*104+(b.z?Math.sin(T*20)*3:0);at(X,Y,sc,0,()=>{g.scale(s,1);if(b.z)g.globalAlpha=.6;GAMES[16].bird(b.sn<.26?q:.35);g.globalAlpha=1});tagN(i,X+s*36*sc,Y+96*sc,15);if(b.z){for(let k=0;k<4;k++)star(X+s*20*sc+Math.cos(T*6+k*1.57)*34,Y-58*sc+Math.sin(T*6+k*1.57)*9,9,'#ffd23d');text(Math.ceil(b.z),X+s*20*sc,Y+30*sc,40,'#e8402f','#fff')}});
  g.restore();pads(B.map(()=>false),['A','Up arrow','J','4'],0,B.map(b=>b.z?'Dizzy! '+Math.ceil(b.z):b.s));big3(o);hud('',null,'First to 10 fruits!')};
 return{start,tick,down:(x,y)=>snap(zone(x,y)),key:k=>{const i=keyWho(k);if(i>=0)snap(i)},snap,s:()=>({B,it,res,age,o})}})();
-for(const[i,m]of[[8,'Everyone flies on the same screen! Tap your own color to flap. Eat 5 hot chilis to breathe fire. The dragon that flies the farthest wins!'],[6,'Split screen! Tap left or right on your side to hop. When one frog falls in, the race is over for everyone, and the frog that got the farthest wins!'],[4,'Everyone plays on the same screen! Hold your joystick to beam, and slide it to move. Tomatoes make you dizzy. The most animals in 60 seconds wins!'],[9,'Every player has a mole color! Bonk only your own color as fast as you can. The most moles in 45 seconds wins. Touch the moles to bonk them.'],[11,'Everyone fishes in the same sea! Tap your color to drop the hook, and tap again to pull it up. Catch 3 or more for double points. Jellyfish zap you! You have 60 seconds.'],[16,'Everyone watches the same plate! The first to tap gets the fruit. If you eat something yucky, you are dizzy and cannot tap for 3 seconds. First to 10 fruits wins!']]){GAMES[i].multi=m;GAMES[i].race=true;GAMES[i].one=0}
+for(const[i,m]of[[7,'Everyone plays in the same ice cream shop! Slide your joystick to catch scoops. When your ice cream reaches the pink line, you get a GIANT cone and 5 more points. Stars are 3 points, and stinky boots knock your scoops off. The most points in 60 seconds wins!'],[8,'Everyone flies on the same screen! Tap your own color to flap. Eat 5 hot chilis to breathe fire. The dragon that flies the farthest wins!'],[6,'Split screen! Tap left or right on your side to hop. When one frog falls in, the race is over for everyone, and the frog that got the farthest wins!'],[4,'Everyone plays on the same screen! Hold your joystick to beam, and slide it to move. Tomatoes make you dizzy. The most animals in 60 seconds wins!'],[9,'Every player has a mole color! Bonk only your own color as fast as you can. The most moles in 45 seconds wins. Touch the moles to bonk them.'],[11,'Everyone fishes in the same sea! Tap your color to drop the hook, and tap again to pull it up. Catch 3 or more for double points. Jellyfish zap you! You have 60 seconds.'],[16,'Everyone watches the same plate! The first to tap gets the fruit. If you eat something yucky, you are dizzy and cannot tap for 3 seconds. First to 10 fruits wins!']]){GAMES[i].multi=m;GAMES[i].race=true;GAMES[i].one=0}
 
 // ---------- shell
 const CARDS=['menu','how','turn','over','paused'],show=i=>CARDS.forEach(c=>$(c).hidden=c!=i);
-const menu=()=>{setFlip(0);mode='menu';msg=null;panes=[];show('menu');$('hud').hidden=$('tools').hidden=true;$('stars').textContent=stars+(stars==1?' star':' stars');
+const menu=()=>{if(typeof songBtn=='function')songBtn();setFlip(0);mode='menu';msg=null;panes=[];show('menu');$('hud').hidden=$('tools').hidden=true;$('stars').textContent=stars+(stars==1?' star':' stars');
  $('hats').innerHTML=HATS.map(([i,n,c])=>`<button id="h-${i}" class="w${hat==i?' on':''}"><canvas width="120" height="108"></canvas>${n}<br>${hat==i?'Wearing':own.includes(i)?'Wear it':c+' stars'}</button>`).join('');
  HATS.forEach(([i,n,c])=>{const b=$('h-'+i);g=b.firstChild.getContext('2d');if(i=='none')line([[44,38],[76,70]],'#12305c',8),line([[76,38],[44,70]],'#12305c',8);else at(60,96,1.95,0,()=>hatD(i,0));
   b.onclick=()=>{if(!own.includes(i)){if(stars<c){$('tip').textContent=`You need ${c-stars} more star${c-stars>1?'s':''} for the ${n.toLowerCase()}. Play to win some!`;beep(200,120,.15,'square',.06);return}addStars(-c);own.push(i);save('party-own',own.join());party();tune([523,784,1047])}hat=i;save('party-hat',hat);$('tip').textContent=i=='none'?'No hat today!':`Everyone is wearing the ${n.toLowerCase().replace(' hat','')} hat now!`;menu()}});
@@ -1501,13 +1526,35 @@ const endTurn=()=>{act++;if(act>=np){act=0;round++}if(round>ROUNDS)results();els
 const medal=n=>{const[a,b,c]=n==1?['#ffcf33','#d9980a','#fff0a8']:n==2?['#d3dbe6','#8f9db3','#ffffff']:['#d98a4a','#9c5520','#f7c096'];return`<svg viewBox="0 0 60 76" width="50" height="63" role="img" aria-label="${n==1?'Gold':n==2?'Silver':'Bronze'} medal number ${n}"><path d="M14 0h14l8 30-12 6z" fill="#e8402f"/><path d="M46 0H32l-8 30 12 6z" fill="#2d7fe0"/><circle cx="30" cy="50" r="25" fill="${b}"/><circle cx="30" cy="48" r="24" fill="${a}"/><circle cx="30" cy="48" r="18" fill="none" stroke="${c}" stroke-width="2.5"/><text x="30" y="58" text-anchor="middle" font-size="28" font-family="Lilita One,Nunito,sans-serif" fill="#5a3508">${n}</text></svg>`};
 const podium=(a,title,note)=>{setFlip(0);mode='over';endT=T;a=[...a].sort((x,y)=>y.s-x.s);a.forEach(x=>x.n=1+a.filter(y=>y.s>x.s).length);const w=a.filter(x=>x.n==1);$('why').textContent=title||w.length>1?title||"It's a tie!":`Player ${a[0].i+1} wins!`;$('rank').innerHTML=a.map(x=>`<div class="${x.n==1?'win':''}" style="background:${PC[x.i]}">${medal(x.n)}<span>Player ${x.i+1}</span><b>${x.t}</b></div>`).join('');$('hud').hidden=true;$('tools').hidden=true;$('res').textContent=note||'You all won 5 stars for the hat shop.';addStars(5);$('again').textContent='Play again';show('over');party(90);tune([523,659,784,1047])};
 const results=()=>{act=np-1;podium(panes.map((p,i)=>({i,s:p.bank,t:p.bank+(cur==2?p.bank==1?' level':' levels':' points')})))};
-const open=i=>{setFlip(0);cur=i;wake();mode='how';$('ht').textContent=GAMES[i].name;$('hp').textContent=GAMES[i].how;choose(pick);show('how')};
-for(let i=1;i<5;i++)$('n'+i).onclick=()=>choose(i);$('tgo').onclick=goTurn;$('fl').onclick=()=>{if(GAMES[cur].race){if(pick==2)save('party-seat2',seat2=(seat2+1)%2);else save('party-seat4',seat4=(seat4+1)%3)}else{flipOn=!flipOn;save('party-flip',flipOn?1:0)}choose(pick)};
+const SOLO=[0,1,24,2,3,23,5,34,15],open=i=>{const pl=+load('party-n',1)||1;pick=SOLO.includes(i)?1:Math.max(1,Math.min(4,pl));setFlip(0);cur=i;wake();mode='how';$('ht').textContent=GAMES[i].name;$('hp').textContent=GAMES[i].how;choose(pick);if(SOLO.includes(i))save('party-n',pl);show('how')};
+for(let i=1;i<5;i++)$('n'+i).onclick=()=>choose(i);$('tgo').onclick=goTurn;$('jump').onclick=()=>$('sec2').scrollIntoView({behavior:calm?'auto':'smooth'});$('fl').onclick=()=>{if(GAMES[cur].race){if(pick==2)save('party-seat2',seat2=(seat2+1)%2);else save('party-seat4',seat4=(seat4+1)%3)}else{flipOn=!flipOn;save('party-flip',flipOn?1:0)}choose(pick)};
 GAMES.forEach((_,i)=>$('g'+i).onclick=()=>open(i));
 const pause=p=>{if(p&&mode=='play'){mode='paused';show('paused')}else if(!p&&mode=='paused'){mode='play';show('');document.activeElement?.blur()}};
 const sl=()=>$('snd').textContent=mute?'Sound is off':'Sound is on';sl();
-$('go').onclick=$('again').onclick=begin;$('home').onclick=$('home2').onclick=menu;$('resume').onclick=()=>pause(false);$('pause').onclick=()=>pause(true);$('snd').onclick=()=>{mute=!mute;save('party-mute',mute?1:0);sl()};
+$('go').onclick=$('again').onclick=begin;$('home').onclick=$('home2').onclick=menu;$('resume').onclick=()=>pause(false);$('pause').onclick=()=>pause(true);$('snd').onclick=()=>{mute=!mute;save('party-mute',mute?1:0);sl();songBtn()};
 $('hint').onclick=e=>{GAMES[2].hint();e.target.blur()};$('redo').onclick=e=>{GAMES[2].redo();e.target.blur()};
+// ---------- the menu song: our own tune, played by the page itself (no sound file)
+let songOn=load('party-song','1')=='1',sg=null,songT=0,songI=0,songId=0;
+const SONG=(()=>{const N={C:0,D:2,E:4,F:5,G:7,A:9,B:11},m=s=>s=='.'?0:12*(+s[1]+1)+N[s[0]],L=a=>a.join(' ').split(' ').map(m);
+const A=['E5 G5 . G5 A5 G5 E5 C5','C5 E5 . E5 D5 C5 A4 .','A4 C5 . F5 E5 D5 C5 .','D5 . B4 D5 G5 . D5 .','E5 G5 . G5 A5 G5 E5 G5','C6 . A5 . E5 . C5 .','A5 G5 F5 E5 D5 . F5 .'],B=['A5 . A5 C6 A5 . F5 .','G5 . G5 C6 G5 . E5 .','A5 . A5 C6 A5 G5 F5 .','D5 E5 F5 G5 A5 . B5 .','C6 . B5 A5 E5 . A5 .','A5 . G5 F5 C5 . F5 .','G5 F5 D5 . B4 D5 G5 .','C5 E5 G5 . C6 . . .'],R='. . . . . . . .';
+const a='C A F G C A F G'.split(' '),b='F C F G A F G C'.split(' '),c='C C F G C A G C'.split(' ');
+return{lead:L([...A,'G5 . F5 . D5 . B4 .',...B,...A,'G5 . B5 . C6 . . .',R,R,'C5 . F5 . A5 . F5 .','B4 . D5 . G5 . D5 .',R,R,'G5 G5 . G5 A5 . B5 .','C6 . G5 . E5 . C5 .']),ch:[...a,...b,...a.slice(0,6),'G','C',...c]}})();
+const CHORD={C:[48,64,67,72],A:[45,64,69,72],F:[41,65,69,72],G:[43,62,67,71]},hz=n=>440*2**((n-69)/12);
+// one eighth note of the song: melody, bass, little chords and drums
+const songStep=(ac,out,i,t)=>{const L=SONG.lead.length,k=i%L,bar=k>>3,b=k&7,sec=bar>>3,c=CHORD[SONG.ch[bar]],E=.2273;
+ const v=(type,f,at,len,vol,f2)=>{const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,at);if(f2)o.frequency.exponentialRampToValueAtTime(f2,at+len);a.gain.setValueAtTime(.0001,at);a.gain.exponentialRampToValueAtTime(vol,at+.008);a.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(a).connect(out);o.start(at);o.stop(at+len+.02)};
+ const nz=(at,len,vol,hp)=>{if(!ac.nzb){const q=ac.createBuffer(1,ac.sampleRate/4,ac.sampleRate),d=q.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=Math.random()*2-1;ac.nzb=q}const s=ac.createBufferSource(),a=ac.createGain(),f=ac.createBiquadFilter();s.buffer=ac.nzb;f.type='highpass';f.frequency.value=hp;a.gain.setValueAtTime(vol,at);a.gain.exponentialRampToValueAtTime(.0001,at+len);s.connect(f).connect(a).connect(out);s.start(at);s.stop(at+len)};
+ const n=SONG.lead[k];if(n){let d=1;while(d<4&&b+d<8&&!SONG.lead[k+d])d++;const f=hz(n),l=E*d*.95+.06;if(sec%2){v('sine',f,t,l+.1,.2);v('sine',f*4,t,.09,.05);v('triangle',f*2,t,.16,.05)}else{v('triangle',f,t,l,.2);v('sine',f*2,t,l*.6,.05)}}
+ if([0,3,4,6].includes(b)){const r=c[0]-(c[0]>46?12:0);v('triangle',hz(b==3||b==6?r+7:r),t,E*1.3,.26)}
+ if(b%2)for(const q of c.slice(1))v('triangle',hz(q),t,.11,.045);if(sec==3&&!n&&b%2==0)v('sine',hz(c[1+(b>>1)%3]+12),t,.22,.07);
+ if(b==0||b==4)v('sine',150,t,.13,.34,45);if(b==2||b==6)nz(t,.09,.11,1500);nz(t,b%2?.03:.05,b%2?.03:.045,7000)};
+const songGo=()=>{const want=songOn&&!mute&&(mode=='menu'||mode=='how')&&!document.hidden&&ac&&ac.state=='running';if(want&&!sg){sg=ac.createGain();sg.gain.setValueAtTime(.0001,ac.currentTime);sg.gain.linearRampToValueAtTime(1,ac.currentTime+.25);sg.connect(ac.destination);songT=ac.currentTime+.08;songI=0}
+ if(!want&&sg){const q=sg;sg=null;if(ac){q.gain.cancelScheduledValues(ac.currentTime);q.gain.setValueAtTime(q.gain.value,ac.currentTime);q.gain.linearRampToValueAtTime(0,ac.currentTime+.25);setTimeout(()=>q.disconnect(),400)}}
+ if(sg){if(songT<ac.currentTime-.3)songT=ac.currentTime+.05;while(songT<ac.currentTime+.6){songStep(ac,sg,songI,songT+(songI%2?.028:0));songI++;songT+=.2273}}};
+const songBtn=()=>{$('song').innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><ellipse cx="6" cy="18" rx="4" ry="3.2" fill="currentColor"/><ellipse cx="17" cy="16" rx="4" ry="3.2" fill="currentColor"/>${songOn&&!mute?'':'<path d="M2 3l20 19" stroke="#e8402f" stroke-width="3.4" stroke-linecap="round"/>'}</svg> Music: ${songOn&&!mute?'On':'Off'}`};
+songId=setInterval(songGo,120);songBtn();$('song').onclick=()=>{wake();if(mute){mute=false;save('party-mute',0);sl();songOn=true}else songOn=!songOn;save('party-song',songOn?1:0);songBtn();songGo()};
+// browsers only allow sound after the first touch
+for(const t of['pointerdown','touchend','click','keydown'])addEventListener(t,()=>{if(!ac||ac.state!='running')wake()},{passive:true});
 const redoAt=p=>[p.w/2-62,p.h-42,124,34];
 const who=()=>panes.length?panes[act]:null;let held=null;
 let fin=null,finT=0;const race=()=>!!GAMES[cur].race,mine=e=>race()||fin===e.pointerId;
@@ -1534,7 +1581,7 @@ const multi=dt=>{if(mode=='play'){if(panes[act].mode=='play')left-=dt;$('lab').t
 const tick=dt=>{T+=dt;g=main;if(mode=='play'||mode=='over'){if(panes.length)multi(dt);else live.tick(dt)}else if(mode=='menu'||mode=='how'){g.fillStyle='#59b7d6';g.fillRect(0,0,W,H);for(let i=0;i<16;i++){const x=(i*211+40)%W,y=((i*137+(calm?0:T*18))%(H+60))-30;star(x,y,12+i%3*8,'#7cc9e2')}}
  if(mode!='paused')fx(dt)};
 let last=0;const loop=t=>{if(!window.party.stop)tick(Math.min(.04,(t-last)/1000||0));last=t;requestAnimationFrame(loop)};
-window.party={get live(){return live},get act(){return act},get flipped(){return flipped},goTurn,GAMES,choose,get panes(){return panes},inP,tick,open,begin,menu,addStars,get mode(){return mode}};
+window.party={song:()=>!!sg&&ac.state,step:songStep,get live(){return live},get act(){return act},get flipped(){return flipped},goTurn,GAMES,choose,get panes(){return panes},inP,tick,open,begin,menu,addStars,get mode(){return mode}};
 menu();document.fonts?.ready.then(()=>mode=='menu'&&pics());requestAnimationFrame(loop);
 }
 </script></body></html>
