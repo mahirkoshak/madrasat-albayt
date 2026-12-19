@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أسئلة دفتر الشاحنات</title>
+<meta name="claude:search" content="Arabic questionnaire for the owner of a trucking company, about how the business runs, so a truck management app can be adjusted to fit. Seven short sections with tap-to-choose answers, notes and photo uploads, then a review step that shares everything as one file. Dark showroom header with five trucks and brass accents. Also known as requirements form, discovery survey.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141210);--ink:light-dark(#1a1714,#f3efe8);--soft:light-dark(#625c54,#b5aca0);--line:light-dark(#d3cec7,#443c33);--fill:light-dark(#f4f3f1,#1f1c18);--go:light-dark(#7a5620,#86602a);--on:light-dark(#f6ecd9,#3b2e1a);--brass:#d9ae66;--dark:#14110e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alexandria,"IBM Plex Sans Arabic",Tahoma,sans-serif;margin:0;line-height:1.35}
+p{margin:0}.in{max-width:720px;margin-inline:auto;padding-inline:18px}.soft{color:var(--soft);font-size:15px}
+button,textarea,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #e08a3c;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--dark);color:#fff}.hero img{display:block;width:100%;height:clamp(190px,36vw,380px);object-fit:cover;object-position:50% 45%}
+.hero .in{margin-top:-56px;position:relative;padding-bottom:22px}.hero::before{content:"";position:absolute;inset-inline:0;top:0;height:clamp(190px,36vw,380px);background:linear-gradient(#14110e00 45%,#14110e)}
+.hero{position:relative}.hero h1{font-size:clamp(27px,6vw,40px)}.hero p{color:#e2d8c7;margin-top:6px}
+.small .hero img,.small .hero::before{display:none}.small .hero .in{margin:0;padding-block:14px}.small .hero h1{font-size:20px}.small .hero p{display:none}
+#bar{position:sticky;top:0;z-index:3;background:#1d1916;color:#f6f1e8;padding-block:10px}#bar .in{display:grid;gap:7px}
+#bar div div{display:flex;justify-content:space-between;font-size:15px}#bar i{display:block;height:5px;border-radius:3px;background:#ffffff26;overflow:hidden}#bar u{display:block;height:100%;background:var(--brass);transition:width .3s}
+</style>
+<div class="hero"><img src="fleet.webp" width="1440" height="600" alt="شاحنات بن يعقوب في المعرض"><div class="in"><h1>خلّنا نضبط البرنامج على شغلك</h1><p>أسئلة عن طريقة شغلك، أغلبها اختيارات بضغطة. ما نحتاج أرقام لوحات ولا رواتب ولا أسعار.</p></div></div>
+<div id="bar"><div class="in"><div><b id="bt"></b><span id="bn"></span></div><i><u id="bu"></u></i></div></div>
+<style>
+main{padding-block:26px 130px}main h2{font-size:26px}
+fieldset{border:0;margin:0;padding:24px 0;border-bottom:1px solid var(--line)}legend{font:600 19px/1.5 Alexandria,"IBM Plex Sans Arabic",Tahoma,sans-serif;padding:0;float:inline-start;width:100%}legend+*{clear:both}
+.op{display:flex;flex-wrap:wrap;gap:9px;padding-top:12px}
+.op label{display:flex;align-items:center;min-height:48px;padding:8px 16px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--bg);line-height:1.4}
+.op input{position:absolute;opacity:0;width:1px;height:1px}.op label:has(:checked){background:var(--on);border-color:var(--go);font-weight:600}.op label:has(:checked)::before{content:"✓";margin-inline-end:8px;color:var(--go);font-weight:700}.op label:has(:focus-visible){outline:3px solid #e08a3c}
+details{margin-top:12px}summary{color:var(--soft);font-size:15px;min-height:40px;padding-top:8px;cursor:pointer;width:max-content}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:11px 14px;min-height:50px;margin-top:10px}textarea{min-height:84px;resize:vertical}
+.up{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.up>label{display:grid;place-items:center;text-align:center;width:104px;height:104px;border:2px dashed var(--go);border-radius:12px;cursor:pointer;font-size:15px;color:var(--go);font-weight:600}.up input{position:absolute;opacity:0;width:1px;height:1px}.up>label:focus-within{outline:3px solid #e08a3c}
+.up figure{margin:0;position:relative}.up img{width:104px;height:104px;object-fit:cover;border-radius:12px;display:block}.up button{position:absolute;top:4px;inset-inline-end:4px;width:34px;height:34px;border-radius:50%;border:0;background:#000a;color:#fff}
+#nav{position:fixed;inset-inline:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:11px 0 calc(11px + env(safe-area-inset-bottom));z-index:3}#nav .in{display:flex;gap:10px}
+.b{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:8px 20px;font-weight:600}.b.go{background:var(--go);border-color:var(--go);color:#fff;flex:1}
+.rv{border-bottom:1px solid var(--line);padding:14px 0}.rv h3{display:flex;justify-content:space-between;align-items:center;font-size:18px}.rv dl{margin:6px 0 0}.rv dt{color:var(--soft);font-size:15px;margin-top:8px}.rv dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rv button{border:0;background:none;color:var(--go);min-height:44px;font-weight:600}:root[data-theme=dark] .rv button,:root[data-theme=dark] .up>label{color:var(--brass)}
+#msg{margin-top:18px;background:var(--fill);border-radius:12px;padding:16px}#msg:empty{display:none}#out{width:100%;min-height:150px;font-size:15px}
+</style>
+<main class="in" id="app"></main>
+<div id="nav"><div class="in" id="nv"></div></div>
+<script>
+{
+// [المفتاح، السؤال، النوع: 1 اختيار واحد، 2 أكثر من اختيار، t كتابة، p صور، الاختيارات، توضيح]
+const D=[
+['شغلك اليومي',[
+['who','مين بيستخدم البرنامج؟',2,['أنا بس','محاسب','مشرف حركة','السواقين','موظف مبيعات','العملاء يتابعوا شحناتهم']],
+['dev','من وين بتفتحه أكثر؟',1,['الجوال','الكمبيوتر','الاثنين']],
+['first','لما تفتحه الصباح، وش أهم شي تبغى تشوفه؟',2,['وين شاحناتي الآن','الرحلات المتأخرة','الشاحنات الفاضية','أرباح الشهر','الصيانة القريبة','الفلوس اللي لسا عند العملاء','وثائق قربت تنتهي'],'اختر أهم 3.',3],
+['pain','وش أكثر شي متعبك اليوم في إدارة الشاحنات؟',2,['ما أعرف مين وصل ومين سلّم','ما في إثبات للتسليم','ما أعرف ربحي الحقيقي','مصاريف السواقين ضايعة','الصيانة تجي فجأة','متابعة كل شي بالواتساب','تحصيل الفلوس من العملاء'],'اختر أكثر 3.',3]]],
+['الطلبات والأسعار',[
+['req','كيف يجيك طلب النقل عادة؟',2,['واتساب','مكالمة','إيميل','عقد ثابت مع شركات','عن طريق وسيط']],
+['price','كيف تحسب السعر؟',2,['مبلغ للرحلة كاملة','بالطن','بالكيلو','باليوم','حسب العقد','يختلف كل مرة']],
+['ok','لو موظف سوّى عرض سعر، لازم توافق عليه قبل ما يروح للعميل؟',1,['نعم، كل عرض','بس لو السعر قليل أو فيه خسارة','لا، يرسله على طول']],
+['agree','كيف تبغى العميل يوافق؟',1,['رابط يفتحه ويوافق باسمه','يوقّع على عرض رسمي','رده بالواتساب يكفيني']],
+['wait','لو تأخر التحميل أو التنزيل، تحسب على العميل زيادة؟',1,['نعم، بعد مهلة ساعات','نعم، باليوم','لا','أتفاهم معه وقتها']]]],
+['الرحلة نفسها',[
+['stops','ممكن الرحلة الوحدة يكون فيها أكثر من مكان تحميل أو تنزيل؟',1,['كثير','أحيانًا','لا']],
+['share','ممكن تشيل بضاعة أكثر من عميل في نفس الشاحنة؟',1,['كثير','أحيانًا','لا']],
+['swap','المقطورات تتبدل بين الروس؟',1,['كثير','أحيانًا','كل راس له مقطورته']],
+['mid','ممكن يتغير السواق أو الراس في نص الرحلة؟',1,['يصير','نادر','لا']],
+['sub','تستعين بشاحنات ناس ثانيين؟',1,['كثير','أحيانًا','لا']],
+['out','تروحوا برا المملكة؟',2,['البحرين','الإمارات','الكويت','قطر','عُمان','الأردن','دول ثانية','داخل المملكة بس']],
+['back','وش تسوي في رجعة الشاحنة؟',1,['غالبًا ترجع فاضية','أدوّر لها حمولة رجعة','حسب الرحلة']]]],
+['السواقين',[
+['lang','وش اللغات اللي يقروها السواقين؟',2,['عربي','إنجليزي','أوردو','هندي','بنغالي','بشتو','في سواقين ما يقروا'],'عشان نجهّز شاشة السواق بلغتهم.'],
+['phone','وش جوالاتهم؟',1,['أغلبها أندرويد','أغلبها آيفون','مخلوطة','ما أدري']],
+['net','لما يطلعوا برا المملكة، عندهم نت؟',1,['دايمًا','ينقطع كثير','ما عندهم','ما يطلعوا برا']],
+['exp','مين يسجّل مصاريف الطريق في البرنامج؟',1,['السواق من جواله مع صورة الفاتورة','المكتب بعد ما يرجع','الاثنين']],
+['see','تبغى السواق يشوف سعر الرحلة؟',1,['لا','نعم']],
+['fixd','كل سواق ثابت على شاحنته؟',1,['ثابت','يتبدلوا']]]],
+['التسليم والإثبات',[
+['now','كيف تتأكد اليوم إن البضاعة وصلت؟',2,['ورقة موقعة','صورة بالواتساب','مكالمة السواق','مكالمة العميل','ما في شي ثابت']],
+['proof','وش تبغى البرنامج يطلب وقت التسليم؟',2,['صور البضاعة','توقيع المستلم','رمز يوصل لجوال المستلم','ختم الشركة على الورقة','موقع الشاحنة على الخريطة','وزن البضاعة']],
+['load','وعند التحميل، تبغى نفس الإثبات؟',1,['نعم، نفسه','صور بس','ما أحتاج']],
+['bad','لو في نقص أو تلف، وش المفروض يصير؟',2,['يوصلني تنبيه على طول','السواق يصوّر ويكتب ملاحظة','ما تتقفل الرحلة إلا بموافقتي']],
+['link','تبغى العميل يتابع شحنته من رابط؟',1,['نعم، وين وصلت الشاحنة','نعم، بس لما تحمّل ولما تسلّم','لا']],
+['paper','صوّر الورق اللي تستخدموه الآن',3,0,'سند تسليم أو عرض سعر أو فاتورة. الأحسن نموذج فاضي، أو غطِّ أسماء العملاء وأرقامهم.']]],
+['الفلوس والصيانة',[
+['pay','متى يدفع العميل عادة؟',2,['مقدم','جزء مقدم والباقي بعد التسليم','بعد التسليم','آجل (شهر أو أكثر)']],
+['inv','تبغى البرنامج يطلّع الفواتير؟',1,['نعم','لا، عندنا برنامج محاسبة','يجهّز البيانات والمحاسب يطلعها']],
+['acc','وش اسم برنامج المحاسبة اللي عندكم؟','t',0,'لو ما في، خليه فاضي.'],
+['gain','مين يشوف الأرباح؟',2,['أنا بس','المحاسب','المشرف']],
+['fuel','كيف يتعبى الديزل؟',2,['من محطاتي','بطاقة وقود','السواق يدفع كاش','من أي محطة على الطريق']],
+['fix','مين يتابع الصيانة؟',1,['ورشة عندنا','ورشة برا','السواق يبلّغ لما يخرب شي']],
+['tyre','كيف تبغى تتابع الكفرات؟',1,['كل كفر برقمه ومكانه','كل طقم مع بعض','بس متى آخر تغيير']]]],
+['رأيك في البرنامج',[
+['tell','على وش تبغى يوصلك تنبيه؟',2,['شاحنة تأخرت','وصلت وما سلّمت','تم التسليم','شاحنة واقفة بدون شغل','صيانة أو كفرات قربت','وثيقة بتنتهي','رحلة فيها خسارة','مصروف كبير']],
+['where','وين تبغى التنبيه؟',2,['واتساب','إشعار على الجوال','داخل البرنامج بس']],
+['gps','وش اسم برنامج التتبع اللي عندك؟','t',0,'عشان نشوف إذا ينربط مع الخريطة.'],
+['gshot','صورة من شاشة برنامج التتبع',3,0,'لقطة شاشة وحدة تكفي.'],
+['like','وش أكثر شي عجبك في النموذج؟',2,['المعرض والشاحنات','الخريطة','صحة القطع والكفرات','حساب سعر الرحلة','الأرباح','إثبات التسليم','ما شفته لسا']],
+['skip','في شي ما تحتاجه ونشيله؟','t',0,''],
+['miss','وش ناقص، أو وش تتمنى البرنامج يسويه؟','t',0,'اكتب براحتك، حتى لو الفكرة غريبة.'],
+['pics','صور شاحناتك ومقطوراتك',3,0,'من قدام ومن الجنب، عشان نخلي الشكل في المعرض زيها. غطِّ اللوحة لو تبغى.']]]];
+const KEY='truck-ask-v1',$=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S={i:0,a:{},n:{}},P={},dbp;
+const all=D.flatMap(d=>d[1]);
+// الإجابات في localStorage والصور في IndexedDB عشان ما تضيع لو انقفلت الصفحة
+const idb=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open(KEY,1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function keep(k){try{const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(P[k]||[],k);t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}catch{say('ما قدرت أحفظ الصورة في الجوال. لا تقفل الصفحة قبل ما ترسل.')}}
+async function loadP(){try{const d=await idb();await Promise.all(all.filter(q=>q[2]===3).map(q=>new Promise(ok=>{const r=d.transaction('p').objectStore('p').get(q[0]);r.onsuccess=()=>{if(r.result?.length)P[q[0]]=r.result;ok()};r.onerror=ok})))}catch{}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const has=q=>q[2]===3?P[q[0]]?.length:(S.a[q[0]]?.length||S.n[q[0]]?.trim());
+function say(m){const e=$('#msg');if(e)e.textContent=m}
+function pics(k){return (P[k]||[]).map((u,i)=>`<figure><img src="${esc(u)}" alt="صورة ${i+1}"><button type="button" data-x="${k}" data-i="${i}" aria-label="احذف الصورة ${i+1}">✕</button></figure>`).join('')+`<label>أضف صورة<input type="file" id="f-${k}" accept="image/*" multiple data-p="${k}"></label>`}
+function qh([k,t,y,o,h]){const a=S.a[k];if(y==='t')return `<fieldset><legend>${t}</legend>${h?`<p class="soft">${h}</p>`:''}<textarea id="t-${k}" data-t="${k}" aria-label="${t}" rows="2">${esc(a)}</textarea></fieldset>`;
+ if(y===3)return `<fieldset><legend>${t}</legend><p class="soft">${h}</p><div class="up" id="u-${k}">${pics(k)}</div></fieldset>`;
+ return `<fieldset><legend>${t}</legend>${h||y===2?`<p class="soft">${h||'تقدر تختار أكثر من وحدة.'}</p>`:''}<div class="op">${o.map((l,i)=>`<label><input type="${y===1?'radio':'checkbox'}" name="${k}" id="${k}-${i}" value="${l}"${(a||[]).includes(l)?' checked':''}>${l}</label>`).join('')}</div><details${S.n[k]?' open':''}><summary>غير كذا، أو ملاحظة</summary><textarea id="n-${k}" data-n="${k}" aria-label="ملاحظة على: ${t}" rows="2">${esc(S.n[k])}</textarea></details></fieldset>`}
+const done=()=>all.filter(has).length;
+function bar(){const L=D.length;$('#bt').textContent=S.i<L?D[S.i][0]:'راجع وأرسل';$('#bn').textContent=`جاوبت ${done()} من ${all.length}`;$('#bu').style.width=Math.round(S.i/L*100)+'%'}
+const val=q=>q[2]===3?`${P[q[0]].length} صور مرفقة`:[[].concat(S.a[q[0]]||[]).join('، '),S.n[q[0]]?.trim()&&'ملاحظة: '+S.n[q[0]].trim()].filter(Boolean).join('\n');
+const text=()=>'إجابات دفتر الشاحنات\n'+D.map(([t,Q])=>{const R=Q.filter(has);return R.length?`\n*${t}*\n`+R.map(q=>`- ${q[1]}\n  ${val(q).replace(/\n/g,'\n  ')}`).join('\n'):''}).filter(Boolean).join('\n')+(all.some(q=>!has(q))?'\n\nما جاوب عليها: '+all.filter(q=>!has(q)).map(q=>q[1]).join(' / '):'');
+function draw(top){const L=D.length;document.body.classList.toggle('small',S.i>0);bar();
+ if(S.i<L){const [t,Q]=D[S.i];$('#app').innerHTML=`<h2>${t}</h2><p class="soft">كل سؤال اختياري، عدّي اللي ما يهمك.</p>${Q.map(qh).join('')}<div id="msg" role="status"></div>`;
+  $('#nv').innerHTML=`${S.i?'<button class="b" data-g="-1">رجوع</button>':''}<button class="b go" data-g="1">${S.i===L-1?'راجع إجاباتي':'التالي: '+D[S.i+1][0]}</button>`}
+ else{$('#app').innerHTML=`<h2>${done()?'هذي إجاباتك':'ما جاوبت على شي لسا'}</h2><p class="soft">${done()?'راجعها، وبعدها اضغط "أرسل" واختر الواتساب. بيطلع ملف واحد فيه كل الإجابات والصور.':'ارجع واختر اللي يناسبك.'}</p>${D.map(([t,Q],i)=>{const R=Q.filter(has);return `<section class="rv"><h3>${t}<button data-to="${i}">عدّل</button></h3>${R.length?`<dl>${R.map(q=>`<dt>${q[1]}</dt><dd>${esc(val(q))}</dd>`).join('')}</dl>`:'<p class="soft">ما في إجابات هنا.</p>'}</section>`}).join('')}<div id="msg" role="status"></div>`;
+  $('#nv').innerHTML=`<button class="b" data-g="-1">رجوع</button><button class="b" data-copy>انسخ</button><button class="b go" data-send${done()?'':' disabled'}>أرسل</button>`}
+ if(top)scrollTo(0,0)}
+// ملف واحد ينفتح على أي جهاز: الإجابات والصور داخله
+function file(){const b=D.map(([t,Q])=>{const R=Q.filter(has);return R.length?`<h2>${t}</h2>`+R.map(q=>`<h3>${q[1]}</h3>${q[2]===3?P[q[0]].map((u,i)=>`<img src="${esc(u)}" alt="${q[0]}-${i+1}">`).join(''):`<p>${esc(val(q))}</p>`}`).join(''):''}).join('');
+ return new File([`<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>إجابات دفتر الشاحنات</title><style>body{font:17px/1.7 Tahoma,sans-serif;max-width:760px;margin:auto;padding:18px}h2{border-top:3px solid #7a5620;padding-top:14px;margin-top:30px}h3{font-size:16px;color:#625c54;margin:16px 0 2px}p{margin:0;white-space:pre-wrap;font-weight:600}img{max-width:100%;margin:8px 0;border-radius:8px}</style><h1>إجابات دفتر الشاحنات</h1><p>${new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn')}</p>${b}<script type="application/json" id="answers">${JSON.stringify({answers:S.a,notes:S.n}).replace(/</g,'\\u003c')}<\/script></html>`],'truck-answers.html',{type:'text/html'})}
+function fallback(f){const ph=all.some(q=>P[q[0]]?.length),fr=self!==top;$('#msg').innerHTML=`<p><b>انسخ الإجابات والصقها في الواتساب${ph?'، وأرسل الصور معها من جوالك':''}.</b></p><textarea id="out" readonly aria-label="الإجابات">${esc(text())}</textarea><button class="b" data-copy style="margin-top:10px">انسخ الإجابات</button>${fr?'':' <a class="b" id="dl" style="display:inline-block;margin-top:10px;text-decoration:none">نزّل الملف</a>'}`;const a=$('#dl');if(a){a.href=URL.createObjectURL(f);a.download=f.name}$('#msg').scrollIntoView({block:'center'})}
+async function send(){const f=file();if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f],title:'إجابات دفتر الشاحنات'});return say('لو وصل الملف في الواتساب، خلاص انتهينا. شاكرين لك! إجاباتك باقية هنا لو حبيت تعدّل.')}catch(e){if(e.name==='AbortError')return}fallback(f)}
+async function copy(){try{await navigator.clipboard.writeText(text());say('انتسخت الإجابات، الصقها في الواتساب.'+(all.some(q=>P[q[0]]?.length)?' والصور أرسلها لحالها.':''))}catch{fallback(file());const o=$('#out');o.focus();o.select()}}
+const shrink=f=>new Promise(ok=>{const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{const s=Math.min(1,1500/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))};i.onerror=()=>{URL.revokeObjectURL(u);ok('')};i.src=u});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.g){S.i=Math.max(0,Math.min(D.length,S.i+ +d.g));save();draw(1)}else if(d.to){S.i=+d.to;save();draw(1)}else if('send' in d)send();else if('copy' in d)copy();else if(d.x){P[d.x].splice(+d.i,1);keep(d.x);$('#u-'+d.x).innerHTML=pics(d.x);bar()}});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.t)S.a[d.t]=t.value.trim()?t.value:'';else if(d.n)S.n[d.n]=t.value;else return;save();bar()});
+document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.p){const k=t.dataset.p,F=[...t.files],n=S.i;say('أجهّز الصور…');let bad=0;for(const f of F){if((P[k]||[]).length>=10){say('تكفي 10 صور للسؤال.');break}const u=await shrink(f);u?(P[k]??=[]).push(u):bad++}await keep(k);const U=$('#u-'+k);if(U)U.innerHTML=pics(k);say(bad?'في صورة ما قدرت أقرأها، جرّب لقطة شاشة منها.':'');return bar()}
+ if(t.name&&/radio|checkbox/.test(t.type)){const q=all.find(q=>q[0]===t.name);let v=[...document.querySelectorAll(`input[name="${t.name}"]:checked`)].map(x=>x.value);if(q[5]&&v.length>q[5]){t.checked=false;v=v.filter(x=>x!==t.value);say(`تقدر تختار ${q[5]} بس. شيل وحدة عشان تختار غيرها.`);$('#msg').scrollIntoView({block:'center',behavior:'smooth'})}else say('');S.a[t.name]=v;save();bar()}});
+async function start(d){try{S=d?.S||JSON.parse(localStorage.getItem(KEY))||S}catch{}await loadP();draw()}
+window.claude?.hot?.snapshot?.(()=>({S}));window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
