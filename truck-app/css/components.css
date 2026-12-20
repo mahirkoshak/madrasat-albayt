@@ -1951,3 +1951,11 @@ body.solo footer,
 body.solo .officebar {
   display: none;
 }
+
+.ask-phone {
+  width: min(94vw, 420px);
+  padding: 22px;
+}
+.ask-phone label {
+  margin-top: 14px;
+}

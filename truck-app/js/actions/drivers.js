@@ -3,9 +3,12 @@
  */
 import { findDriver, truckOfDriver } from '../domain/drivers.js';
 import { activeTrip } from '../domain/trips.js';
+import { $, fieldHtml } from '../lib/dom.js';
 import { parseNumber } from '../lib/format.js';
+import { normalizePhone } from '../lib/phone.js';
 import { pictureStore } from '../lib/pictures.js';
 import { commit, currentView, saveState, setCurrentView, state } from '../state/store.js';
+import { rememberTestPhone, withTestPhone } from '../state/test-phone.js';
 import { openDriverWizard, rejectInvalidWizard } from '../ui/driver-wizard.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
@@ -113,7 +116,32 @@ export const driversActions = {
     render();
   },
   faketel() {
-    toast('هذا سواق تجريبي، ورقمه غير حقيقي');
+    const d = document.createElement('dialog');
+    d.className = 'ask-phone';
+    d.innerHTML = /* HTML */ `<h2>رقم تجريبي</h2>
+      <p>اكتب رقمك لتجربة أزرار الاتصال والواتساب. يُحفظ في هذا المتصفح فقط.</p>
+      ${fieldHtml('tp', 'رقم الجوال', '', 'inputmode="tel" dir="ltr" autocomplete="tel" placeholder="05xxxxxxxx"')}
+      <p id="tp-err" class="bad" role="alert"></p>
+      <div class="row" style="margin-top:14px">
+        <button class="go" data-act="testphone">استخدام الرقم</button
+        ><button data-act="closedialog">إغلاق</button>
+      </div>`;
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d);
+    d.showModal();
+  },
+  closedialog() {
+    document.querySelector('dialog[open]')?.close();
+  },
+  testphone() {
+    const v = $('#tp').value;
+    if (!normalizePhone(v)) {
+      $('#tp-err').textContent = 'راجع رقم الجوال، مثال: 05xxxxxxxx';
+      return $('#tp').focus();
+    }
+    rememberTestPhone(v);
+    document.querySelector('dialog[open]')?.close();
+    commit('أزرار الاتصال والواتساب تستخدم رقمك الآن', () => withTestPhone(state));
   },
   zoom(k) {
     pictureStore.get(k).then((v) => {

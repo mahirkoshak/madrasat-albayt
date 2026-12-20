@@ -6,7 +6,9 @@ import { findVehicle } from '../domain/fleet.js';
 import { $ } from '../lib/dom.js';
 import { formatDate } from '../lib/format.js';
 import { migrate } from '../state/migrate.js';
-import { currentView, setCurrentView, setState, state } from '../state/store.js';
+import { createDemo } from '../state/seed.js';
+import { takeTestPhone, withTestPhone } from '../state/test-phone.js';
+import { currentView, saveState, setCurrentView, setState, state } from '../state/store.js';
 import { placeMapLabels } from '../ui/map.js';
 import { render } from '../ui/render.js';
 import { views } from '../views/index.js';
@@ -16,6 +18,13 @@ addEventListener('resize', () => placeMapLabels());
 document.fonts?.ready.then(() => state && placeMapLabels());
 
 addEventListener('hashchange', () => {
+  // A link with a test number, opened while the page is already open
+  if (takeTestPhone()) {
+    setState(withTestPhone(state.demo || state.trucks.length ? state : createDemo()));
+    saveState();
+    if (currentView === 'start') setCurrentView('fleet');
+    render();
+  }
   const v = location.hash.slice(1);
   if ((views[v] && v !== currentView) || (views[v] && !$('#qf'))) {
     setCurrentView(v);
@@ -41,6 +50,6 @@ addEventListener('claude:export', (e) => {
 // The same ledger open in another tab, for example the driver's page beside the office
 addEventListener('storage', (e) => {
   if (e.key !== STORAGE_KEY || !e.newValue) return;
-  setState(migrate(JSON.parse(e.newValue)));
+  setState(withTestPhone(migrate(JSON.parse(e.newValue))));
   if (!$('#qf')) render(); // an open quote form would lose what was typed
 });

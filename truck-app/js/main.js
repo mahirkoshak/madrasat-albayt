@@ -28,8 +28,7 @@ function openLedger(previous) {
   const testing = takeTestPhone(),
     saved = previous?.S || loadLedger();
   if (saved?.trucks && (saved.trucks.length || !testing)) {
-    const ledger = migrate(saved);
-    return testing ? withTestPhone(ledger) : ledger;
+    return withTestPhone(migrate(saved));
   }
   return testing || ownPage || location.hash === '#demo' ? withTestPhone(createDemo()) : createEmpty();
 }
