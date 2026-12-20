@@ -15,7 +15,8 @@ import { connectShowroom } from './showroom/connect.js';
 import { migrate } from './state/migrate.js';
 import { createDemo, createEmpty } from './state/seed.js';
 import { loadLedger } from './state/storage.js';
-import { currentView, setCurrentView, setState, state } from './state/store.js';
+import { takeTestPhone, withTestPhone } from './state/test-phone.js';
+import { currentView, saveState, setCurrentView, setState, state } from './state/store.js';
 import { render } from './ui/render.js';
 import { views } from './views/index.js';
 
@@ -24,9 +25,13 @@ const ownPage = ['driver', 'customer'].find((x) => x === new URLSearchParams(loc
 
 /** The ledger to open: what the page held before an update, else the saved one, else a new one. */
 function openLedger(previous) {
-  const saved = previous?.S || loadLedger();
-  if (saved?.trucks) return migrate(saved);
-  return ownPage || location.hash === '#demo' ? createDemo() : createEmpty();
+  const testing = takeTestPhone(),
+    saved = previous?.S || loadLedger();
+  if (saved?.trucks && (saved.trucks.length || !testing)) {
+    const ledger = migrate(saved);
+    return testing ? withTestPhone(ledger) : ledger;
+  }
+  return testing || ownPage || location.hash === '#demo' ? withTestPhone(createDemo()) : createEmpty();
 }
 
 /** The view to open: the address, else the one before an update, else home. */
@@ -40,6 +45,7 @@ function openingView(previous) {
 function start(previous) {
   document.body.classList.toggle('solo', !!ownPage);
   setState(openLedger(previous));
+  if (state.demo) saveState();
   connectShowroom();
   if (ownPage) {
     const who = new URLSearchParams(location.search).get('id');

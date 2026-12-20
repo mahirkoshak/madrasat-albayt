@@ -4,6 +4,7 @@
 import { actions } from './index.js';
 import { $ } from '../lib/dom.js';
 import { createDemo, createEmpty } from '../state/seed.js';
+import { withTestPhone } from '../state/test-phone.js';
 import { commit, saveState, setState, state } from '../state/store.js';
 import { finishOnboarding, syncOnboardingRows } from '../ui/onboarding.js';
 import { navigate, render } from '../ui/render.js';
@@ -14,7 +15,7 @@ export const setupActions = {
     if (hasOwnData() && v !== 'sure')
       return confirmToast('ستمسح البيانات التجريبية شاحناتك ورحلاتك. هل أنت متأكد؟', 'reset');
     commit('هذه بيانات تجريبية', () => {
-      setState(createDemo());
+      setState(withTestPhone(createDemo()));
     });
     navigate('fleet');
   },
