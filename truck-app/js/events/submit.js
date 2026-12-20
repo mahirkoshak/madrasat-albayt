@@ -1,0 +1,197 @@
+/**
+ * Form submissions, by form id.
+ */
+import { askController, askLedger, conversation, setAskController } from '../ai/ask.js';
+import { dictation } from '../ai/client.js';
+import { isListening } from '../ai/voice.js';
+import { DAY_MS } from '../config/constants.js';
+import { coupleTrailer, findTrailer, findVehicle, selectCalcTruck } from '../domain/fleet.js';
+import { createParts, setPartWear } from '../domain/parts.js';
+import { addQuote, findTrip, isDelivered, priceQuantity, tripBalance } from '../domain/trips.js';
+import { $ } from '../lib/dom.js';
+import { formatDecimal, isoDate, moneyText, parseDay, parseNumber } from '../lib/format.js';
+import { commit, state } from '../state/store.js';
+import { draftOf, navigate } from '../ui/render.js';
+import { toast } from '../ui/toast.js';
+
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === 'hask') {
+    const q = $('#hask-t').value;
+    if (!q.trim()) return;
+    conversation.length = 0;
+    askController?.abort();
+    setAskController(null);
+    navigate('ask');
+    setTimeout(() => askLedger(q), 60);
+    return;
+  }
+  if (f.id === 'askf') {
+    const t = $('#ask-t'),
+      q = t.value;
+    if (askController || !q.trim()) return;
+    if (isListening) dictation?.stop();
+    t.value = '';
+    askLedger(q);
+    return;
+  }
+  if (f.id === 'ef') {
+    const D = draftOf('exp');
+    if (!parseNumber(D.amount)) return toast('اكتب المبلغ أولًا');
+    if (D.date && !parseDay(D.date)) return toast('راجع تاريخ المصروف');
+    commit(`حُفظ المصروف: ${D.kind} ${formatDecimal(parseNumber(D.amount))} ريال`, () => {
+      state.exps.push({
+        id: 'e' + Date.now(),
+        truck: D.truck,
+        trip: D.trip,
+        driver: D.trip ? '' : D.driver || '',
+        kind: D.kind,
+        amount: parseNumber(D.amount),
+        liters: D.kind === 'ديزل' ? parseNumber(D.liters) : 0,
+        note: D.note,
+        photo: D.photo,
+        no: D.no || '',
+        at: !D.date || D.date === isoDate(Date.now()) ? Date.now() : Math.min(Date.now(), parseDay(D.date)),
+      });
+      state.draft.exp = {
+        truck: D.truck,
+        trip: D.trip,
+        kind: D.kind,
+        amount: '',
+        liters: '',
+        note: '',
+        photo: '',
+      };
+    });
+  }
+  if (f.matches('.payf')) {
+    const r = findTrip(f.dataset.v),
+      a = parseNumber(f.elements.a.value);
+    if (!a) return toast('اكتب المبلغ أولًا');
+    if (a > tripBalance(r) + 0.5) return toast('المبلغ أكبر من الباقي، الباقي ' + moneyText(tripBalance(r)));
+    commit(`سُجّلت دفعة ${moneyText(a)} من ${r.customer}`, () =>
+      (r.pays ??= []).push({
+        id: 'p' + Date.now(),
+        amount: a,
+        at: Date.now(),
+        note: isDelivered(r) ? '' : 'مقدم',
+      }),
+    );
+    return;
+  }
+  if (f.id === 'nf') {
+    const n = state.nt,
+      M = n.mode === 'm',
+      L = M ? state.trailers : state.trucks;
+    if (!n.name.trim()) return toast('اكتب الاسم أو رقم اللوحة');
+    const id = (M ? 'm' : 't') + (Math.max(0, ...L.map((t) => +t.id.slice(1))) + 1),
+      at = (v) => {
+        const d = new Date(v + 'T12:00');
+        return isNaN(d) ? null : +d;
+      },
+      odo = parseNumber(n.odo),
+      P = createParts(M, odo);
+    const o = {
+      id,
+      name: n.name.trim(),
+      paint: n.paint,
+      city: n.city.trim() || 'جدة',
+      odo,
+      buy: parseNumber(n.buy),
+      resale: parseNumber(n.resale),
+      years: parseNumber(n.years) || 8,
+      ins: M ? 0 : parseNumber(n.ins),
+      permits: parseNumber(n.permits),
+      docs: {
+        insp: at(n.insp),
+      },
+      parts: P,
+      unk: 1,
+      shop: false,
+    };
+    commit('أُضيف: ' + o.name, () => {
+      state.part = '';
+      if (M) {
+        state.trailers.push({
+          ...o,
+          type: n.type,
+          since: Date.now(),
+        });
+        state.tm = id;
+      } else {
+        const t = {
+          ...o,
+          driver: '',
+          norm: parseNumber(n.norm) || 40,
+          trailer: '',
+        };
+        t.docs.card = at(n.card);
+        t.docs.ins = at(n.insd);
+        state.trucks.push(t);
+        if (n.trailer) coupleTrailer(findTrailer(n.trailer), t);
+        state.tk = id;
+        selectCalcTruck(id);
+      }
+    });
+    return navigate(M ? 'trailer' : 'truck');
+  }
+  if (f.id === 'wf') {
+    const o = findVehicle(f.dataset.v);
+    commit('تم الحفظ وحساب المواعيد', () => {
+      for (const e of f.elements) {
+        if (!e.name || !e.value) continue;
+        if (e.name === 'oil') {
+          const p = o.parts.oil,
+            v = parseNumber(e.value);
+          delete p.q;
+          p.last = Math.min(v, o.odo || v);
+          if (!o.odo) o.odo = v;
+        } else setPartWear(o, e.name, +e.value);
+      }
+      o.unk = 0;
+    });
+    return;
+  }
+  if (f.id === 'qf') {
+    const o = {},
+      V = (k) => $('#q-' + k).value;
+    for (const k of ['customer', 'from', 'to', 'cargo']) o[k] = V(k).trim();
+    for (const k of ['weight', 'km', 'empty', 'days', 'rate', 'dep', 'term', 'free', 'late', 'vat'])
+      o[k] = parseNumber(V(k));
+    o.need = V('need');
+    o.memo = V('note').trim().slice(0, 200);
+    {
+      const t = +new Date(V('date') + 'T08:00');
+      o.loadDate = V('date') && t ? t : 0;
+      if (o.loadDate) o.eta = o.loadDate + Math.ceil(o.km / 700) * DAY_MS;
+    }
+    o.unit = V('unit');
+    o.days = Math.max(1, o.days);
+    o.price = Math.round(priceQuantity(o) * o.rate);
+    const r = findTrip(f.dataset.v),
+      pt = (k) =>
+        [...f.querySelectorAll('#pts-' + k + ' select')]
+          .map((x) => x.value)
+          .filter(Boolean)
+          .map((city) => ({
+            city,
+          }));
+    o.loads = pt('loads');
+    o.more = pt('more');
+    if (!o.price) return toast('يجب أن يكون السعر أكبر من صفر');
+    if (!o.km) return (toast('اكتب مسافة الرحلة بالكيلومترات'), $('#q-km').focus());
+    if (o.dep > o.price * (1 + o.vat / 100) + 0.01)
+      return (toast('المقدم أكبر من الإجمالي'), $('#q-dep').focus());
+    commit('حُفظ العرض، وينتظر موافقتك', () => {
+      if (r) {
+        delete r.request;
+        Object.assign(r, o, {
+          status: 'draft',
+        });
+        state.sel = r.id;
+      } else state.sel = addQuote(o);
+    });
+    navigate('trips');
+  }
+});

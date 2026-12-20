@@ -1,0 +1,141 @@
+/**
+ * Actions: Driver files and wizard. Each key is the data-act of a button.
+ */
+import { findDriver, truckOfDriver } from '../domain/drivers.js';
+import { activeTrip } from '../domain/trips.js';
+import { parseNumber } from '../lib/format.js';
+import { pictureStore } from '../lib/pictures.js';
+import { commit, currentView, saveState, setCurrentView, state } from '../state/store.js';
+import { openDriverWizard, rejectInvalidWizard } from '../ui/driver-wizard.js';
+import { navigate, render } from '../ui/render.js';
+import { toast } from '../ui/toast.js';
+
+export const driversActions = {
+  dmore(v) {
+    state.dmore = v;
+    saveState();
+    render();
+  },
+  dexp(v) {
+    const r = activeTrip(v);
+    state.draft.exp = {
+      truck: r?.truck || state.trucks[0].id,
+      trip: '',
+      driver: v,
+      kind: r ? 'مصروف سواق' : 'غرامة',
+      amount: '',
+      liters: '',
+      note: '',
+      photo: '',
+    };
+    saveState();
+    navigate('costs');
+  },
+  dtab(v) {
+    state.dtab = v;
+    saveState();
+    render();
+  },
+  dfile(v) {
+    [state.df, state.dtab = 'trips'] = v.split(':');
+    saveState();
+    navigate('dfile');
+  },
+  dwedit(v) {
+    const [id, n] = v.split(':');
+    openDriverWizard(id, n);
+  },
+  dwgo(v) {
+    if (+v > state.dw.step && rejectInvalidWizard()) return;
+    state.dw.step = +v;
+    saveState();
+    render();
+    scrollTo(0, 0);
+  },
+  dwx() {
+    const id = state.dw.id;
+    commit('لم تُحفظ التعديلات', () => {
+      state.dw = null;
+      state.df = id;
+      setCurrentView(id ? 'dfile' : 'drivers');
+      history.replaceState(null, '', '#' + currentView);
+    });
+  },
+  dwok() {
+    if (rejectInvalidWizard()) return;
+    const { id, d: x } = state.dw,
+      at = (v) => {
+        const t = +new Date(v + 'T12:00');
+        return v && t ? t : 0;
+      };
+    commit(id ? 'حُفظ ملف السواق' : 'أُضيف ' + x.name.trim(), () => {
+      let d = findDriver(id);
+      if (!d) {
+        d = {
+          id: 'd' + (Math.max(0, ...state.drivers.map((q) => +q.id.slice(1))) + 1),
+          since: Date.now(),
+        };
+        state.drivers.push(d);
+      }
+      if (d.phone !== x.phone) d.fake = 0;
+      Object.assign(d, {
+        name: x.name.trim(),
+        phone: x.phone.trim(),
+        lang: x.lang,
+        sos: x.sos.trim(),
+        salary: parseNumber(x.salary),
+        start: at(x.start),
+        end: at(x.end),
+        note: x.note.trim(),
+        docs: Object.fromEntries(
+          Object.entries(x.docs).map(([k, q]) => [
+            k,
+            {
+              no: q.no.trim(),
+              exp: at(q.exp),
+              pic: q.pic,
+            },
+          ]),
+        ),
+      });
+      if (!id || !activeTrip(id)) d.city = x.city;
+      state.df = d.id;
+      state.dtab = 'doc';
+      state.dw = null;
+      setCurrentView('dfile');
+      history.replaceState(null, '', '#dfile');
+    });
+    scrollTo(0, 0);
+  },
+  dwnop(v) {
+    state.dw.d.docs[v].pic = '';
+    saveState();
+    render();
+  },
+  faketel() {
+    toast('هذا سواق تجريبي، ورقمه غير حقيقي');
+  },
+  zoom(k) {
+    pictureStore.get(k).then((v) => {
+      if (!v) return;
+      const d = document.createElement('dialog');
+      d.innerHTML = '<img alt="صورة الوثيقة"><button type="button">إغلاق</button>';
+      d.firstChild.src = v;
+      d.onclick = () => d.close();
+      d.onclose = () => d.remove();
+      document.body.append(d);
+      d.showModal();
+    });
+  },
+  leave(v) {
+    const d = findDriver(v);
+    if (activeTrip(v)) return toast('لديه رحلة الآن');
+    commit(d.name + ' أُزيل من القائمة، ورحلاته السابقة محفوظة', () => {
+      const h = truckOfDriver(d);
+      if (h) h.driver = '';
+      d.gone = true;
+      setCurrentView('drivers');
+      history.replaceState(null, '', '#drivers');
+    });
+  },
+};

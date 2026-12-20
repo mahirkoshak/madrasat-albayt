@@ -1,0 +1,128 @@
+/**
+ * When a trip does not go as planned: cancel, change the truck, problems on the road.
+ */
+import { ISSUE_KINDS } from '../config/constants.js';
+import { availableDrivers, driverContactHtml, driverLabel, findDriver } from '../domain/drivers.js';
+import { availableTrailers, findTruck, trailerLabel } from '../domain/fleet.js';
+import { activeTrip, paidAmount } from '../domain/trips.js';
+import { cancelProblem, openIssues } from '../domain/workflow.js';
+import { fieldHtml, optionsHtml } from '../lib/dom.js';
+import { escapeHtml, formatDateTime, moneyExact } from '../lib/format.js';
+import { state } from '../state/store.js';
+import { cityField } from './fields.js';
+
+const CANCEL_REASONS = ['ألغى العميل', 'لا توجد شاحنة مناسبة', 'عطل', 'السعر غير مناسب لنا', 'سبب آخر'];
+
+/** Cancel a trip that has not loaded. */
+export const cancelFormHtml = (r) =>
+  cancelProblem(r)
+    ? ''
+    : /* HTML */ `<details class="chg">
+        <summary>إلغاء الرحلة</summary>
+        <div class="grid" style="margin-top:8px;align-items:end">
+          <label
+            >السبب<select id="k-why">
+              ${optionsHtml(
+                CANCEL_REASONS.map((x) => [x, x]),
+                '',
+              )}
+            </select></label
+          >${fieldHtml('k-note', 'تفاصيل (اختياري)', '', 'maxlength="160" autocomplete="off"')}<button
+            class="no"
+            data-act="cancel"
+            data-v="${r.id}"
+          >
+            إلغاء الرحلة
+          </button>
+        </div>
+      </details>`;
+
+/** Move a running trip to another truck. */
+export function changeTruckHtml(r) {
+  if (r.ext || r.run || !findTruck(r.truck)) return '';
+  const old = findTruck(r.truck),
+    loaded = r.status !== 'assigned',
+    trucks = state.trucks.filter((t) => t.id !== old.id && !t.shop && !activeTrip(t.id));
+  return /* HTML */ `<details class="chg">
+    <summary>تبديل الشاحنة (عطل أو تغيير)</summary>
+    ${
+      trucks.length
+        ? /* HTML */ `<div class="grid" style="margin-top:8px;align-items:end">
+              <label
+                >الرأس الجديد<select id="s-truck">
+                  ${optionsHtml(
+                    trucks.map((t) => [t.id, `${t.name}، في ${t.city}`]),
+                    '',
+                  )}
+                </select></label
+              ><label
+                >المقطورة<select id="s-trailer">
+                  ${optionsHtml(
+                    availableTrailers(old)
+                      .filter((m) => !m.shop)
+                      .map((m) => [m.id, trailerLabel(m, old)]),
+                    r.trailer,
+                  )}
+                </select></label
+              ><label
+                >السواق<select id="s-driver">
+                  ${optionsHtml(
+                    availableDrivers(old).map((d) => [d.id, driverLabel(d, old)]),
+                    r.driver,
+                  )}
+                </select></label
+              >${cityField('s-city', 'مكان التبديل', old.city, '', 0)}${loaded ? fieldHtml('s-km', `كم قطعت ${escapeHtml(old.name)} في هذه الرحلة؟`, '', 'inputmode="numeric" placeholder="كم"') : ''}${fieldHtml('s-why', 'السبب', '', 'maxlength="160" autocomplete="off"')}
+            </div>
+            <label class="ck"
+              ><input type="checkbox" id="s-shop" checked />${escapeHtml(old.name)} تدخل الورشة</label
+            >
+            <button style="margin-top:10px" data-act="swap" data-v="${r.id}">تبديل الشاحنة</button>`
+        : '<p class="bad" style="margin-top:8px">لا يوجد رأس آخر متاح. يمكنك إرسالها مع شاحنة خارجية بعد إلغائها.</p>'
+    }
+  </details>`;
+}
+
+/** Earlier trucks of a trip. */
+export const truckMovesHtml = (r) =>
+  (r.moves || [])
+    .map(
+      (x) =>
+        `<br><span class="soft">بدل ${escapeHtml(findTruck(x.a)?.name || '')} في ${escapeHtml(x.city)}، ${formatDateTime(x.at)}${x.why ? '، ' + escapeHtml(x.why) : ''}</span>`,
+    )
+    .join('');
+
+/** Problems that the driver reported. */
+export const issuesHtml = (r) =>
+  (r.issues || [])
+    .map(
+      (x) =>
+        /* HTML */ `<div class="box${x.done ? '' : ' warnbox'}">
+          <h3>${ISSUE_KINDS[x.kind] || ISSUE_KINDS.other}${x.stop && !x.done ? '، والشاحنة متوقفة' : ''}</h3>
+          ${x.note ? `<p>${escapeHtml(x.note)}</p>` : ''}${x.photo ? `<div class="ph"><img src="${escapeHtml(x.photo)}" alt="صورة المشكلة"></div>` : ''}
+          <p class="soft">
+            ${escapeHtml(findDriver(x.by)?.name || r.ext?.driver || '')}،
+            ${formatDateTime(x.at)}${x.done ? '، انتهت ' + formatDateTime(x.done) : ''}
+          </p>
+          ${
+            x.done
+              ? ''
+              : /* HTML */ `<div class="row" style="margin-top:10px">
+                  <button class="go" data-act="issuedone" data-v="${r.id}:${x.id}">انتهت المشكلة</button
+                  >${driverContactHtml(findDriver(r.driver), r)}
+                </div>`
+          }
+        </div>`,
+    )
+    .join('');
+
+/** Money received for a canceled trip. */
+export function refundHtml(r) {
+  const paid = paidAmount(r);
+  return paid > 0
+    ? /* HTML */ `<p class="bad" style="margin-top:10px">دفع العميل ${moneyExact(paid)} ولم يُعَد إليه.</p>
+        <button style="margin-top:8px" data-act="refund" data-v="${r.id}">تسجيل إعادة المبلغ</button>`
+    : '';
+}
+
+/** Open problems of all trips, as [trip, problem]. */
+export const allOpenIssues = () => state.trips.flatMap((r) => openIssues(r).map((x) => [r, x]));

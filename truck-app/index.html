@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>دفتر الشاحنات</title>
+    <meta
+      name="claude:search"
+      content="Arabic prototype of a small trucking office app with made-up sample data. Shows which trucks are loaded, empty, arrived or in the workshop, runs a trip from customer quote to signed proof of delivery, tracks expenses, works out profit per truck and per trip, and has a route calculator for distance, diesel and wear. Each truck has a page with a rotatable 3D model marked with what is left on tyres, oil and other parts. Dark showroom look with brass accents, realistic truck renders and a map of Saudi Arabia. Also known as fleet board, TMS, proof of delivery app."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/header.css" />
+    <link rel="stylesheet" href="css/components.css" />
+  </head>
+  <body>
+    <header>
+      <div class="in">
+        <img src="img/logo.png" alt="بن يعقوب للنقليات" width="40" height="40" />
+        <div><b>دفتر الشاحنات</b><small id="hs"></small></div>
+        <nav id="nav" aria-label="الأقسام"></nav>
+        <a class="pv" id="pask" href="#ask" hidden>اسأل دفترك</a
+        ><a class="pv" href="#driver"><span>شاشات </span>السواق والعميل</a>
+      </div>
+    </header>
+    <div id="sub"></div>
+    <div id="demo"></div>
+    <main id="app"></main>
+    <footer>
+      <div class="in row" style="justify-content: space-between">
+        <p class="soft">نسخة أولية، وتُحفظ البيانات في هذا الجهاز فقط. إذا مُسحت بيانات المتصفح فستُفقد.</p>
+        <div class="row" id="ftb"></div>
+      </div>
+    </footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

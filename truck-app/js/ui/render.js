@@ -1,0 +1,246 @@
+/**
+ * Draws the current view and connects it to the 3D showroom.
+ */
+import { NAV_SECTIONS } from '../config/constants.js';
+import { PART_DEFS, TRAILER_KINDS } from '../config/vehicles.js';
+import { findTrailer, findTruck } from '../domain/fleet.js';
+import { currentStop, proofCode } from '../domain/trips.js';
+import { DRIVER_TEXT } from '../i18n/driver-text.js';
+import { $ } from '../lib/dom.js';
+import { loadThumbnails } from '../lib/pictures.js';
+import { emptyOnboarding } from '../state/seed.js';
+import { currentView, saveState, setCurrentView, state } from '../state/store.js';
+import { placeMapLabels } from './map.js';
+import { toast } from './toast.js';
+import { views } from '../views/index.js';
+
+/** Open a view. */
+export function navigate(v) {
+  if (location.hash.slice(1) === v) {
+    setCurrentView(v);
+    render();
+  } else location.hash = v;
+  scrollTo(0, 0);
+}
+
+/** Draw the page from the state. */
+export function render() {
+  if (!state.trucks.length && currentView !== 'add') setCurrentView('start');
+  if (currentView === 'start' && !state.ob) {
+    if (state.trucks.length) setCurrentView('fleet');
+    else state.ob = emptyOnboarding();
+  }
+  if (currentView === 'dw' && !state.dw) setCurrentView('drivers');
+  document.body.classList.toggle('ob', currentView === 'start' || currentView === 'dw');
+  $('#demo').innerHTML =
+    state.demo && currentView !== 'start' && currentView !== 'dw'
+      ? '<div class="in"><span>هذه بيانات تجريبية</span><button data-act="fresh">ابدأ ببياناتك</button></div>'
+      : '';
+  $('#hs').innerHTML = state.demo ? 'نموذج تجريبي<span>، الأرقام وهمية</span>' : 'بن يعقوب للنقليات';
+  $('#ftb').innerHTML =
+    '<button data-act="view" data-v="log">سجل التغييرات</button>' +
+    (state.demo
+      ? '<button data-act="reset">إعادة البيانات التجريبية</button>'
+      : '<button data-act="reset">عرض البيانات التجريبية</button><button class="no" data-act="fresh">مسح الكل والبدء من جديد</button>');
+  const at =
+      currentView === 'start'
+        ? 'fleet'
+        : currentView === 'add'
+          ? state.nt.mode === 'm'
+            ? 'trailers'
+            : 'truck'
+          : currentView === 'trailer'
+            ? 'trailers'
+            : currentView === 'dw' || currentView === 'dfile'
+              ? 'drivers'
+              : currentView === 'client'
+                ? 'clients'
+                : currentView,
+    sc = NAV_SECTIONS.findIndex((x) => x[1].some((v) => v[0] === at));
+  $('#nav').innerHTML = NAV_SECTIONS.slice(0, 5)
+    .map(
+      ([l, v, d], i) =>
+        /* HTML */ `<a href="#${v[0][0]}" ${i === sc ? ' aria-current="page"' : ''}
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" /></svg>${l}</a
+        >`,
+    )
+    .join('');
+  $('#pask').toggleAttribute('aria-current', currentView === 'ask');
+  $('.pv[href="#driver"]').toggleAttribute('aria-current', sc === 5);
+  $('#sub').innerHTML =
+    NAV_SECTIONS[sc]?.[1].length > 1
+      ? `<div class="in">${NAV_SECTIONS[sc][1].map(([k, l]) => `<a href="#${k}"${k === at ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div>`
+      : '';
+  $('#app').innerHTML = views[currentView]();
+  {
+    const on = !!$('#stage'),
+      id = currentView === 'truck' ? state.tk : currentView;
+    if (id !== render.id) {
+      stopEngine();
+      updateEngineButton();
+      render.id = id;
+    }
+    window.Rig?.[on ? 'mount' : 'stop'](on ? showroomInfo() : 0);
+    if (on && currentView !== 'trailer') window.Snd?.load();
+  }
+  placeMapLabels();
+  loadThumbnails();
+  const c = $('#sig');
+  if (c) setupSignaturePad(c);
+}
+
+/** What the 3D showroom must show. */
+export function showroomInfo() {
+  const b = {
+      host: $('#stage'),
+      loaded: false,
+      paint: '#f2f3f5',
+      head: true,
+      sel: state.part ? PART_DEFS[state.part][3] : '',
+    },
+    T = (m) => ({
+      kind: m ? TRAILER_KINDS[m.type] || 'flat' : 'none',
+      tpaint: m?.paint || '#f2f3f5',
+    });
+  if (currentView === 'add') {
+    const n = state.nt;
+    return n.mode === 'm'
+      ? {
+          ...b,
+          ...T(n),
+          head: false,
+          sel: '',
+        }
+      : {
+          ...b,
+          ...T(findTrailer(n.trailer)),
+          paint: n.paint,
+          sel: '',
+        };
+  }
+  if (currentView === 'trailer')
+    return {
+      ...b,
+      ...T(findTrailer(state.tm) || state.trailers[0]),
+      head: false,
+    };
+  const t = findTruck(state.tk) || state.trucks[0];
+  return {
+    ...b,
+    ...T(findTrailer(t.trailer)),
+    paint: t.paint,
+  };
+}
+
+/** Unsaved form values, kept across renders. */
+export const draftOf = (k) =>
+  (state.draft[k] ??=
+    k === 'exp'
+      ? {
+          truck: 't1',
+          trip: '',
+          kind: 'ديزل',
+          amount: '',
+          liters: '',
+          note: '',
+          photo: '',
+        }
+      : {
+          photos: [],
+          name: '',
+          note: '',
+          sig: '',
+          otp: '',
+        });
+
+/** Drawing area for a signature. */
+export function setupSignaturePad(c) {
+  const k = c.dataset.d,
+    x = c.getContext('2d'),
+    w = c.clientWidth,
+    h = 150;
+  c.width = w * 2;
+  c.height = h * 2;
+  x.scale(2, 2);
+  x.lineWidth = 2.6;
+  x.lineCap = x.lineJoin = 'round';
+  x.strokeStyle = '#12337a';
+  if (state.draft[k]?.sig) {
+    const i = new Image();
+    i.onload = () => x.drawImage(i, 0, 0, w, h);
+    i.src = state.draft[k].sig;
+  }
+  let on = false;
+  const p = (e) => {
+    const b = c.getBoundingClientRect();
+    return [e.clientX - b.left, e.clientY - b.top];
+  };
+  c.onpointerdown = (e) => {
+    on = true;
+    try {
+      c.setPointerCapture(e.pointerId);
+    } catch {}
+    x.beginPath();
+    x.moveTo(...p(e));
+  };
+  c.onpointermove = (e) => {
+    if (on) {
+      x.lineTo(...p(e));
+      x.stroke();
+    }
+  };
+  c.onpointerup = c.onpointercancel = () => {
+    if (!on) return;
+    on = false;
+    draftOf(k).sig = c.toDataURL('image/png');
+    saveState();
+  };
+}
+
+/** Tell the driver what the proof still needs. */
+export function missingProof(r) {
+  const k = currentStop(r).key,
+    D = draftOf(k),
+    A = DRIVER_TEXT[state.lang],
+    m = [];
+  if (!D.photos.length) m.push(A.m[0]);
+  if (D.bad && !D.note.trim()) m.push(A.badn);
+  if (!D.name.trim()) m.push(A.m[1]);
+  if (!D.sig) m.push(A.m[2]);
+  if (D.otp !== proofCode(k)) m.push(A.m[3]);
+  if (m.length) toast(A.miss + m.join(['hi', 'en'].includes(state.lang) ? ', ' : '، '));
+  return m.length > 0;
+}
+
+/** Sync the engine button with the sound. */
+export const updateEngineButton = () => {
+  const b = $('#eng'),
+    o = !!window.Snd?.on();
+  if (b) {
+    b.setAttribute('aria-pressed', o);
+    b.querySelector('.tx').textContent = o ? 'إطفاء' : 'تشغيل';
+  }
+};
+
+/** Stop sound and lights. */
+export function stopEngine() {
+  if (window.Snd?.on()) {
+    window.Snd.stop(1);
+    window.Rig?.lights(0);
+  }
+  window.Snd?.hornOff();
+}
+
+/** Bring the 3D view on screen. */
+export const scrollToShowroom = () => {
+  if (state.fold && !$('#stage'))
+    return $('.pnl')?.scrollIntoView({
+      block: 'center',
+    });
+  const b = $('#stage')?.getBoundingClientRect();
+  if (b && (b.top < 60 || b.bottom > innerHeight + 60))
+    $('#stage').scrollIntoView({
+      block: 'start',
+      behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth',
+    });
+};
