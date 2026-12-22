@@ -90,7 +90,7 @@ function offer(text, ltr) {
     aria-label="${text.title}"
     dir="${ltr ? 'ltr' : 'rtl'}"
   >
-    <img src="img/icons/192.png" alt="" width="52" height="52" />
+    <img src="img/icons/192.png?v=2" alt="" width="52" height="52" />
     <div>
       <b>${text.title}</b>
       <p>${text.note}</p>

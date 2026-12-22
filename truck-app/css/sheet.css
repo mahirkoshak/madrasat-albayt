@@ -157,7 +157,8 @@ nav .plus {
     visibility 0.35s;
 }
 #boot img {
-  border-radius: 26px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #fff;
 }
 #boot i {
   position: relative;
