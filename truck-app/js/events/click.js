@@ -29,9 +29,12 @@ document.addEventListener(
 );
 
 document.addEventListener('click', (e) => {
-  if (e.target.closest('#nav a,#sub a')) {
+  const menu = e.target.closest('#nav a,#sub a');
+  if (menu) {
+    // Opens the section from its start, also when one of its trips is open now
+    e.preventDefault();
     state.part = '';
-    saveState();
+    return actions.view(menu.hash.slice(1));
   }
   const T = e.target.closest('a[data-tel]');
   if (T)

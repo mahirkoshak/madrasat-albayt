@@ -38,6 +38,7 @@ export const navigationActions = {
     state.sel = '';
     saveState();
     render();
+    scrollTo(0, 0);
   },
   undo() {
     if (undoSnapshot) {

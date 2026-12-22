@@ -13,6 +13,8 @@ import { placeMapLabels } from '../ui/map.js';
 import { render } from '../ui/render.js';
 import { views } from '../views/index.js';
 
+history.scrollRestoration = 'manual'; // every page starts at its top, also with the browser's back button
+
 addEventListener('resize', () => placeMapLabels());
 
 document.fonts?.ready.then(() => state && placeMapLabels());

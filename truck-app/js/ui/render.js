@@ -16,12 +16,11 @@ import { placeMapLabels } from './map.js';
 import { toast } from './toast.js';
 import { views } from '../views/index.js';
 
-/** Open a view. */
+/** Open a view. It is drawn when this returns, so the caller can go on to a field in it. */
 export function navigate(v) {
-  if (location.hash.slice(1) === v) {
-    setCurrentView(v);
-    render();
-  } else location.hash = v;
+  if (location.hash.slice(1) !== v) history.pushState(null, '', '#' + v);
+  setCurrentView(v);
+  render();
   scrollTo(0, 0);
 }
 
@@ -75,10 +74,12 @@ export function render() {
       ? '<button data-act="reset">إعادة البيانات التجريبية</button>'
       : '<button data-act="reset">عرض البيانات التجريبية</button><button class="no" data-act="fresh">مسح الكل والبدء من جديد</button>');
   renderMenus();
-  const page = [currentView, currentView === 'trips' ? state.sel : ''].join();
-  $('#app').classList.toggle('enter', page !== render.page); // animate a new page, not every change on it
+  const page = [currentView, currentView === 'trips' ? state.sel : ''].join(),
+    isNewPage = page !== render.page;
+  $('#app').classList.toggle('enter', isNewPage); // animate a new page, not every change on it
   render.page = page;
   $('#app').innerHTML = views[currentView]();
+  if (isNewPage) scrollTo(0, 0); // a page starts at its top, a change on the same page keeps the place
   {
     const on = !!$('#stage'),
       id = currentView === 'truck' ? state.tk : currentView;
