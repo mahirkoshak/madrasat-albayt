@@ -18,7 +18,11 @@ self.addEventListener('activate', (event) => {
 });
 
 async function save(request, response) {
-  if (response.ok || response.type === 'opaque') (await caches.open(CACHE)).put(request, response.clone());
+  if (!response.ok && response.type !== 'opaque') return response;
+  const kept = response.clone(),
+    cache = await caches.open(CACHE);
+  if (/\.(js|css)$/.test(new URL(request.url).pathname)) await cache.delete(request, { ignoreSearch: true }); // earlier versions
+  await cache.put(request, kept);
   return response;
 }
 
