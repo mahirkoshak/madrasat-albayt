@@ -54,7 +54,7 @@ export function renderAddVehicle() {
     <div class="in">
       <form id="nf" class="sec">
         <h2>${M ? 'بيانات المقطورة' : 'بيانات الرأس'}</h2>
-        <div style="margin-top:12px">${plateFieldHtml('new', n.plate)}</div>
+        ${M ? '' : `<div style="margin-top:12px">${plateFieldHtml('new', n.plate)}</div>`}
         <div class="grid" style="margin-top:12px">
           ${f('name', M ? 'اسم المقطورة' : 'اسم الرأس', 'required')}${M ? cityField('n-city', 'مكانها الآن', n.city) + f('odo', 'ما قطعته بالكيلومترات (اختياري)') : (n.trailer ? '' : cityField('n-city', 'مدينته الآن', n.city)) + f('odo', 'قراءة العداد الآن (كم)') + f('norm', 'استهلاكه المعتاد: لتر لكل 100 كم')}
         </div>

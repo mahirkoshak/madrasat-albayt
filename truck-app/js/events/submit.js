@@ -80,7 +80,7 @@ document.addEventListener('submit', (e) => {
       M = n.mode === 'm',
       L = M ? state.trailers : state.trucks;
     if (!n.name.trim()) return toast('اكتب الاسم');
-    const problem = plateProblem(n.plate);
+    const problem = M ? '' : plateProblem(n.plate);
     if (problem) return toast(problem);
     const id = (M ? 'm' : 't') + (Math.max(0, ...L.map((t) => +t.id.slice(1))) + 1),
       at = (v) => {
@@ -92,7 +92,7 @@ document.addEventListener('submit', (e) => {
     const o = {
       id,
       name: n.name.trim(),
-      plate: cleanPlate(n.plate),
+      plate: M ? undefined : cleanPlate(n.plate),
       paint: n.paint,
       city: n.city.trim() || 'جدة',
       odo,

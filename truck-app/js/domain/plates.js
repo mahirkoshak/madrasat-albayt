@@ -97,8 +97,6 @@ export function cleanPlate(plate) {
 export function plateProblem(plate, ownId) {
   if (!plate?.l && !plate?.n) return '';
   if (!isPlate(plate)) return 'اللوحة 3 حروف ومن رقم إلى 4 أرقام';
-  const other = [...state.trucks, ...state.trailers].find(
-    (x) => x.id !== ownId && x.plate?.l === plate.l && x.plate.n === plate.n,
-  );
+  const other = state.trucks.find((x) => x.id !== ownId && x.plate?.l === plate.l && x.plate.n === plate.n);
   return other ? `هذه اللوحة مسجّلة على ${other.name}` : '';
 }

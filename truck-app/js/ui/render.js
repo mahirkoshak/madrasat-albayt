@@ -4,7 +4,7 @@
 import { NAV_SECTIONS, PARENT_VIEW } from '../config/constants.js';
 import { FEATURES } from '../config/features.js';
 import { PART_DEFS, TRAILER_KINDS } from '../config/vehicles.js';
-import { findTrailer, findTruck } from '../domain/fleet.js';
+import { findTrailer, findTruck, plateOf } from '../domain/fleet.js';
 import { currentStop, proofCode } from '../domain/trips.js';
 import { DRIVER_TEXT } from '../i18n/driver-text.js';
 import { isOn, isViewOn } from '../domain/features.js';
@@ -125,7 +125,7 @@ export function showroomInfo() {
     T = (m) => ({
       kind: m ? TRAILER_KINDS[m.type] || 'flat' : 'none',
       tpaint: m?.paint || '#f2f3f5',
-      tplate: m?.plate,
+      tplate: m?.id && plateOf(m),
     });
   if (currentView === 'add') {
     const n = state.nt;
@@ -133,6 +133,7 @@ export function showroomInfo() {
       ? {
           ...b,
           ...T(n),
+          tplate: undefined,
           head: false,
           sel: '',
         }
@@ -140,6 +141,8 @@ export function showroomInfo() {
           ...b,
           ...T(findTrailer(n.trailer)),
           paint: n.paint,
+          plate: n.plate,
+          tplate: n.plate,
           sel: '',
         };
   }

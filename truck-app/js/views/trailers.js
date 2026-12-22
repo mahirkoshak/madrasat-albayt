@@ -1,7 +1,7 @@
 /**
  * All trailers.
  */
-import { headOfTrailer, monthStats, vehicleState } from '../domain/fleet.js';
+import { headOfTrailer, monthStats, plateOf, vehicleState } from '../domain/fleet.js';
 import { partStatus, remainingLabel } from '../domain/parts.js';
 import { daysText, escapeHtml, money } from '../lib/format.js';
 import { state } from '../state/store.js';
@@ -45,7 +45,7 @@ export function renderTrailers() {
             <div>
               <h3>
                 <a class="t" href="#trailer" data-act="openm" data-v="${m.id}">${escapeHtml(m.name)}</a
-                >${plateHtml(m.plate)}
+                >${plateHtml(plateOf(m))}
               </h3>
               <p class="soft">
                 ${m.name.startsWith(m.type) ? '' : escapeHtml(m.type) + '، '}${h ? 'مع ' + escapeHtml(h.name) + (s.r ? '' : ' في ' + escapeHtml(h.city)) : 'متوقفة في ' + escapeHtml(m.city)}

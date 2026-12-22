@@ -2,7 +2,7 @@
  * One trailer.
  */
 import { TRIP_STATUS } from '../config/constants.js';
-import { findTrailer, fixedMonthlyCost, headOfTrailer, monthStats } from '../domain/fleet.js';
+import { findTrailer, fixedMonthlyCost, headOfTrailer, monthStats, plateOf } from '../domain/fleet.js';
 import { healthText, partsOf } from '../domain/parts.js';
 import { activeTrip } from '../domain/trips.js';
 import { optionsHtml } from '../lib/dom.js';
@@ -12,7 +12,7 @@ import { cityOptions } from '../ui/fields.js';
 import { partListHtml, partPanelHtml, wearFormHtml } from '../ui/parts.js';
 import { foldedShowroom, showroomControls, zoomResetButton } from '../ui/vehicle.js';
 import { views } from './index.js';
-import { plateFieldHtml, plateHtml } from '../ui/plate.js';
+import { plateHtml } from '../ui/plate.js';
 
 export function renderTrailer() {
   const m = findTrailer(state.tm) || state.trailers[0];
@@ -26,7 +26,7 @@ export function renderTrailer() {
       <div class="in row">
         <div>
           <h1>${escapeHtml(m.name)}</h1>
-          ${plateHtml(m.plate)}
+          ${plateHtml(plateOf(m))}
           <p data-f="care">${healthText(P)}</p>
         </div>
         <div class="row">
@@ -58,7 +58,6 @@ export function renderTrailer() {
       ${wearFormHtml(m)}${partListHtml(P, 0, 0)}
       <section class="sec">
         <h2>بيانات المقطورة</h2>
-        <div style="margin-top:12px">${plateFieldHtml(m.id, m.plate)}</div>
         <div class="grid" style="margin-top:12px">
           <label>الاسم<input id="nm" data-nm="${m.id}" value="${escapeHtml(m.name)}" /></label
           ><label

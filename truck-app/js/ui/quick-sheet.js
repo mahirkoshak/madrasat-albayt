@@ -4,7 +4,7 @@
 import { NAV_SECTIONS } from '../config/constants.js';
 import { clientNames, findClient } from '../domain/clients.js';
 import { activeDrivers, driverCity } from '../domain/drivers.js';
-import { trailerCity } from '../domain/fleet.js';
+import { plateOf, trailerCity } from '../domain/fleet.js';
 import { plateSearchText } from '../domain/plates.js';
 import { amountOwed, isDelivered, isOverdue, tripsWithDebt, tripTruckName } from '../domain/trips.js';
 import { $ } from '../lib/dom.js';
@@ -58,7 +58,7 @@ function searchIndex() {
       trailerCity(m),
       'openm',
       m.id,
-      `${m.type} ${plateSearchText(m.plate)}`,
+      `${m.type} ${plateSearchText(plateOf(m))}`,
     ]),
     ...(isOn('drivers') ? activeDrivers() : []).map((d) => [
       'سواق',

@@ -70,7 +70,8 @@ export function migrate(s) {
     ...s.calc,
   };
   s.tk = s.tk || 't1';
-  for (const v of [...s.trucks, ...(s.trailers || [])]) if (v.plate) v.plate = cleanPlate(v.plate);
+  for (const t of s.trucks) if (t.plate) t.plate = cleanPlate(t.plate);
+  for (const m of s.trailers || []) delete m.plate; // a trailer shows the plate of its head
   s.trucks.forEach((t, i) => {
     t.paint = t.paint || PAINT_COLORS[i % PAINT_COLORS.length];
     if (!t.parts) {
@@ -495,7 +496,6 @@ export function migrate(s) {
   if (s.demo && !s.demoPlates) {
     s.demoPlates = 1;
     s.trucks.forEach((t, i) => (t.plate ??= { l: 'ابح', n: String(1201 + i * 7) }));
-    s.trailers.forEach((m, i) => (m.plate ??= { l: 'ردس', n: String(3105 + i * 9) }));
   }
   return s;
 }

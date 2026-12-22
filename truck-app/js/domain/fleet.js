@@ -31,6 +31,9 @@ export const isTrailer = (o) => o.id[0] === 'm';
 /** Truck head a trailer is coupled to. */
 export const headOfTrailer = (m) => state.trucks.find((t) => t.trailer === m.id);
 
+/** The number plate a vehicle shows. A trailer carries the plate of the head that pulls it, and none when it stands alone. */
+export const plateOf = (x) => (isTrailer(x) ? headOfTrailer(x)?.plate : x?.plate);
+
 /** Where a trailer is. */
 export const trailerCity = (m) => headOfTrailer(m)?.city || m.city;
 
