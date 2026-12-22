@@ -27,7 +27,7 @@ export const driversActions = {
       truck: r?.truck || state.trucks[0].id,
       trip: '',
       driver: v,
-      kind: r ? 'مصروف سواق' : 'غرامة',
+      kind: r ? 'مصاريف سواق' : 'غرامة',
       amount: '',
       liters: '',
       note: '',

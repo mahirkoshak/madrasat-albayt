@@ -47,8 +47,8 @@ document.addEventListener('submit', (e) => {
   if (f.id === 'ef') {
     const D = draftOf('exp');
     if (!parseNumber(D.amount)) return toast('اكتب المبلغ أولًا');
-    if (D.date && !parseDay(D.date)) return toast('راجع تاريخ المصروف');
-    commit(`حُفظ المصروف: ${D.kind} ${formatDecimal(parseNumber(D.amount))} ريال`, () => {
+    if (D.date && !parseDay(D.date)) return toast('راجع تاريخ المصاريف');
+    commit(`حُفظت المصاريف: ${D.kind} ${formatDecimal(parseNumber(D.amount))} ريال`, () => {
       state.exps.push({
         id: 'e' + Date.now(),
         truck: D.truck,

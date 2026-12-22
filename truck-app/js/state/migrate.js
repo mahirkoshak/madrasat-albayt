@@ -21,7 +21,7 @@ import { DEFAULT_CALC, demoClients } from './seed.js';
 const RENAMED = {
   جرافة: 'شيول',
   إطارات: 'كفرات',
-  'مصروف سائق': 'مصروف سواق',
+  'مصروف سائق': 'مصاريف سواق',
   'إطاران خلفيان': 'كفرين خلفية',
   'جير، في الورشة': 'ناقل الحركة، في الورشة',
   'غيار زيت': 'تغيير زيت',
@@ -57,6 +57,8 @@ export function migrate(s) {
     renameWords(s);
     s.draft = {};
   }
+  for (const e of [...(s.exps || []), s.draft?.exp, s.draft?.road])
+    if (e?.kind === 'مصروف سواق') e.kind = 'مصاريف سواق';
   s.exps?.forEach((e) => {
     if (!EXPENSE_KINDS.includes(e.kind)) e.kind = 'أخرى';
   });

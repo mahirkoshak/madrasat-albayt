@@ -44,7 +44,7 @@ export function fleetPace(type = '') {
   if (list.length < 3) return null;
   const days = Math.max(30, (Date.now() - Math.min(...all.map((r) => r.endAt))) / DAY_MS),
     ids = new Set(list.map((r) => r.id)),
-    road = state.exps.filter((e) => ids.has(e.trip) && ['رسوم وجمارك', 'مصروف سواق'].includes(e.kind));
+    road = state.exps.filter((e) => ids.has(e.trip) && ['رسوم وجمارك', 'مصاريف سواق'].includes(e.kind));
   return {
     trips: all.length / new Set(all.map((r) => r.truck)).size / (days / 30),
     rate: average(list, tripTotal),

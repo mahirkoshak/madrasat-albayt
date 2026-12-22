@@ -207,7 +207,7 @@ export function driverActivityHtml(d, tab) {
         : /* HTML */ `<section class="sec">
             <div class="row" style="justify-content:space-between">
               <h2>كل مصاريفه</h2>
-              <button data-act="dexp" data-v="${d.id}">تسجيل مصروف عليه</button>
+              <button data-act="dexp" data-v="${d.id}">تسجيل مصاريف عليه</button>
             </div>
 
             ${

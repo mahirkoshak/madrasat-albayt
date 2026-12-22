@@ -50,7 +50,7 @@ function formHtml() {
     trips = state.trips.filter((r) => r.truck && r.truck === D.truck).reverse(),
     more = D.no || D.note || D.driver || D.date;
   return /* HTML */ `<form id="ef">
-    <div class="chips kinds" role="group" aria-label="نوع المصروف">
+    <div class="chips kinds" role="group" aria-label="نوع المصاريف">
       ${EXPENSE_KINDS.map((k) => `<button type="button" data-act="xkind" data-v="${k}" aria-pressed="${k === D.kind}">${k}</button>`).join('')}
     </div>
     <div class="grid pair" style="margin-top:14px">
@@ -83,7 +83,7 @@ function formHtml() {
       </div>
     </details>
     <div class="row" style="margin-top:12px">
-      <button class="go">حفظ المصروف</button
+      <button class="go">حفظ المصاريف</button
       ><label class="file"
         >${D.photo ? 'تغيير الصورة' : 'صورة الفاتورة'}<input
           type="file"
@@ -138,7 +138,7 @@ export function renderExpenses() {
     D = draftOf('exp');
   return /* HTML */ `<div class="in">
     <section class="sec">
-      <h1>تسجيل مصروف</h1>
+      <h1>تسجيل مصاريف</h1>
       <div class="aibox aix">
         <div class="row" style="justify-content:space-between">
           <div>

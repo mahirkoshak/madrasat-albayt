@@ -171,7 +171,7 @@ export function renderTripDetail(r) {
               >
             </dd>
           </dl>
-          <p class="soft">تقديري، دون الرسوم ومصروف السواق.</p>
+          <p class="soft">تقديري، دون الرسوم ومصاريف السواق.</p>
           ${breakdownHtml('كيف حُسب؟', [['السعر دون ضريبة', r.price, '', 1], ...estimateBreakdown(r)], r.price - ec)}${!averageSalary() || state.trucks.some((t) => !t.buy) ? /* HTML */ `<p class="bad" style="margin-top:8px">الربح أعلى من الحقيقي، ينقصه ${[!averageSalary() && '<a class="t" href="#drivers">رواتب السواقين</a>', state.trucks.some((t) => !t.buy) && '<a class="t" href="#fixed">سعر شراء الشاحنات</a>'].filter(Boolean).join(' و')}.</p>` : ''}
           <div class="row" style="margin-top:12px">
             <button class="go" data-act="okq" data-v="${r.id}">موافق، أرسله إلى العميل</button

@@ -114,7 +114,7 @@ export const ISSUE_KINDS = {
 };
 
 /** Expense types (stored values). */
-export const EXPENSE_KINDS = ['ديزل', 'صيانة', 'كفرات', 'رسوم وجمارك', 'مصروف سواق', 'غرامة', 'أخرى'];
+export const EXPENSE_KINDS = ['ديزل', 'صيانة', 'كفرات', 'رسوم وجمارك', 'مصاريف سواق', 'غرامة', 'أخرى'];
 
 /** State of a truck on the home page → label. */
 export const TRUCK_STATE_LABEL = {

@@ -49,7 +49,7 @@ export function renderTruck() {
               data-f="profit"
               data-v="${t.id}"
             >
-              ${iconSvg('bill')}مصروف
+              ${iconSvg('bill')}مصاريف
             </button>
           </div>
         </div>

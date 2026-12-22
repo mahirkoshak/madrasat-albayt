@@ -67,7 +67,7 @@ export function calculatePrice() {
       ['كفرات', km * ty],
       ['زيوت وقطع', km * ot + (t.parts.batt.cost / Math.max(1, t.parts.batt.life * 30)) * c.days],
       ['رسوم وجمارك', c.fees],
-      ['مصروف السواق', c.allow],
+      ['مصاريف السواق', c.allow],
       [
         'راتب واستهلاك وتأمين',
         ((fixedMonthlyCost(t) + (m ? fixedMonthlyCost(m) : 0) + averageSalary()) /

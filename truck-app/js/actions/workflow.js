@@ -166,7 +166,7 @@ export const workflowActions = {
   okexp(v) {
     const x = state.exps.find((e) => e.id === v);
     ask({ title: `اعتماد ${x.kind} بـ ${moneyText(x.amount)}؟`, note: x.note, yes: 'نعم، اعتمده' }, () =>
-      commit('اعتُمد المصروف', () => delete x.wait),
+      commit('اعتُمدت المصاريف', () => delete x.wait),
     );
   },
 };

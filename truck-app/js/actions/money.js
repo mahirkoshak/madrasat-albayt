@@ -31,7 +31,7 @@ export const moneyActions = {
       },
       () =>
         commit(
-          `حُذف المصروف: ${x.kind} ${formatDecimal(x.amount)} ريال، ${findVehicle(x.truck)?.name || ''}`,
+          `حُذفت المصاريف: ${x.kind} ${formatDecimal(x.amount)} ريال، ${findVehicle(x.truck)?.name || ''}`,
           () => (state.exps = state.exps.filter((e) => e.id !== v)),
         ),
     );

@@ -18,7 +18,7 @@ const RESULT_LIMIT = 9;
 /** The jobs done most often: [icon, label, action, argument]. */
 const JOBS = [
   ['trip', 'عرض سعر', 'newq', '', ['quotes']],
-  ['bill', 'مصروف', 'newexp', '', ['profit']],
+  ['bill', 'مصاريف', 'newexp', '', ['profit']],
   ['cash', 'دفعة وصلت', 'quickpay', '', ['due']],
   ['calc', 'حساب سعر', 'view', 'price', ['quotes']],
   ['client', 'عميل', 'addclient', '', ['quotes', 'due']],

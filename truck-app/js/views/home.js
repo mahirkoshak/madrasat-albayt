@@ -135,7 +135,7 @@ export function renderHome() {
           </div>
           <div class="row acts">
             <button class="go" data-act="newq">${isOn('quotes') ? 'عرض سعر جديد' : 'رحلة جديدة'}</button
-            ><button data-act="newexp" data-f="profit">تسجيل مصروف</button
+            ><button data-act="newexp" data-f="profit">تسجيل مصاريف</button
             ><button data-act="quickpay" data-f="due">دفعة وصلت</button>
           </div>
         </div>
