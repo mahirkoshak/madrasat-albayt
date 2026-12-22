@@ -15,7 +15,15 @@ import {
 import { findTruck } from '../domain/fleet.js';
 import { isDelivered, tripExpenses } from '../domain/trips.js';
 import { optionsHtml } from '../lib/dom.js';
-import { escapeHtml, formatDate, formatInt, hijriText, money, tripCountText } from '../lib/format.js';
+import {
+  escapeHtml,
+  formatDate,
+  formatInt,
+  hijriText,
+  latinDigits,
+  money,
+  tripCountText,
+} from '../lib/format.js';
 import { normalizePhone } from '../lib/phone.js';
 import { pictureThumbHtml } from '../lib/pictures.js';
 import { state } from '../state/store.js';
@@ -30,9 +38,7 @@ export function wizardHint(k, v) {
         ? ''
         : 'الرقم غير مكتمل. مثال: 0512345678، أو برمز الدولة لغير السعودي';
   if (k === 'docs.iqama.no')
-    return !v || /^[12]\d{9}$/.test(String(v).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
-      ? ''
-      : 'الرقم عادةً 10 خانات تبدأ بـ 2، أو بـ 1 للسعودي';
+    return !v || /^[12]\d{9}$/.test(latinDigits(v)) ? '' : 'الرقم عادةً 10 خانات تبدأ بـ 2، أو بـ 1 للسعودي';
   return '';
 }
 

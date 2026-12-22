@@ -47,14 +47,16 @@ export const money = (v) => moneyHtml(v, formatInt(Math.abs(v)));
 /** Money as HTML with halalas. */
 export const moneyExact = (v) => moneyHtml(v, formatDecimal(Math.abs(v)));
 
+/** Arabic and Urdu digits → Latin digits. */
+export const latinDigits = (v) => String(v ?? '').replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) & 15);
+
 /**
  * Read a number typed with Arabic or Latin digits; never negative or NaN.
  * The number pad of a phone may offer a comma as its decimal sign: 1,79 is 1.79, while 1,790 is a thousand.
  */
 export const parseNumber = (v) => {
   const x = parseFloat(
-    String(v)
-      .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    latinDigits(v)
       .replace(/٫/g, '.')
       .replace(/^(\s*\d+)[,،](\d{1,2})\s*$/, '$1.$2')
       .replace(/[,،٬]/g, ''),

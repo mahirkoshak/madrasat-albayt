@@ -7,6 +7,7 @@ import { findTrailer, findTruck } from '../domain/fleet.js';
 import { currentStop, proofCode } from '../domain/trips.js';
 import { DRIVER_TEXT } from '../i18n/driver-text.js';
 import { $ } from '../lib/dom.js';
+import { latinDigits } from '../lib/format.js';
 import { iconSvg } from '../lib/phone.js';
 import { loadThumbnails } from '../lib/pictures.js';
 import { emptyOnboarding } from '../state/seed.js';
@@ -198,7 +199,7 @@ export function missingProof(r) {
   if (D.bad && !D.note.trim()) m.push(A.badn);
   if (!D.name.trim()) m.push(A.m[1]);
   if (!D.sig) m.push(A.m[2]);
-  if (D.otp !== proofCode(k)) m.push(A.m[3]);
+  if (latinDigits(D.otp).trim() !== proofCode(k)) m.push(A.m[3]);
   if (m.length) toast(A.miss + m.join(['hi', 'en'].includes(state.lang) ? ', ' : '، '));
   return m.length > 0;
 }

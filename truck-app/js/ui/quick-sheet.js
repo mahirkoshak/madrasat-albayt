@@ -7,7 +7,7 @@ import { activeDrivers, driverCity } from '../domain/drivers.js';
 import { trailerCity } from '../domain/fleet.js';
 import { amountOwed, isDelivered, isOverdue, tripsWithDebt, tripTruckName } from '../domain/trips.js';
 import { $ } from '../lib/dom.js';
-import { escapeHtml, moneyExact } from '../lib/format.js';
+import { escapeHtml, latinDigits, moneyExact } from '../lib/format.js';
 import { formatPhone, iconSvg } from '../lib/phone.js';
 import { state } from '../state/store.js';
 
@@ -27,13 +27,12 @@ const JOBS = [
 
 /** Same letters whatever way a word was typed: أ/ا, ة/ه, ى/ي, and Arabic digits. */
 export const searchKey = (text) =>
-  String(text ?? '')
+  latinDigits(text)
     .toLowerCase()
     .replace(/[أإآ]/g, 'ا')
     .replace(/ة/g, 'ه')
     .replace(/ى/g, 'ي')
-    .replace(/[\u064b-\u0652]/g, '')
-    .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    .replace(/[\u064b-\u0652]/g, '');
 
 /** Everything that can be found: [kind, title, note, action, argument, extra words]. */
 function searchIndex() {

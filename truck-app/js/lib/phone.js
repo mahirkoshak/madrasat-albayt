@@ -2,14 +2,11 @@
  * Phone numbers, and the call and WhatsApp buttons.
  */
 import { ICON_PATHS } from '../config/constants.js';
-import { escapeHtml } from './format.js';
+import { escapeHtml, latinDigits } from './format.js';
 
 /** Any way of writing a number → international digits, or empty if invalid. */
 export const normalizePhone = (v) => {
-  let x = String(v || '')
-    .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-    .replace(/\D/g, '')
-    .replace(/^00/, '');
+  let x = latinDigits(v).replace(/\D/g, '').replace(/^00/, '');
   if (/^0?5\d{8}$/.test(x)) x = '966' + x.replace(/^0/, '');
   return /^[1-9]\d{9,14}$/.test(x) ? x : '';
 };
