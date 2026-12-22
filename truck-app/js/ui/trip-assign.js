@@ -96,7 +96,7 @@ export function assignFormHtml(r) {
         >السواق<select id="a-driver" data-r="${r.id}">
           ${driverOptions(t, d)}
         </select></label
-      >${fieldHtml('a-bayan', 'رقم وثيقة بيان', r.bayan)}
+      >${fieldHtml('a-bayan', 'رقم وثيقة بيان', r.bayan, 'inputmode="numeric" autocomplete="off"')}
     </div>
     <div id="a-foot">${assignFooterHtml(r, t, m, d)}</div>`;
 }

@@ -103,7 +103,7 @@ function quoteActionsHtml(r) {
 }
 
 const bayanFieldHtml = (r) =>
-  `<div style="margin-top:12px">${fieldHtml('b-bayan', 'رقم وثيقة بيان', r.bayan, `data-b="${r.id}" autocomplete="off" placeholder="من المنصة الرسمية"`)}</div>`;
+  `<div style="margin-top:12px">${fieldHtml('b-bayan', 'رقم وثيقة بيان', r.bayan, `data-b="${r.id}" inputmode="numeric" autocomplete="off" placeholder="من المنصة الرسمية"`)}</div>`;
 
 /** While the trip runs: call the driver, or see what he sees. */
 const driverRowHtml = (r) =>
