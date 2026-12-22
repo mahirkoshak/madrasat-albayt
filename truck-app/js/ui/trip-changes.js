@@ -5,12 +5,14 @@ import { pictureHtml } from '../lib/pictures.js';
 import { ISSUE_KINDS } from '../config/constants.js';
 import { availableDrivers, driverContactHtml, driverLabel, findDriver } from '../domain/drivers.js';
 import { availableTrailers, findTruck, trailerLabel } from '../domain/fleet.js';
-import { activeTrip, paidAmount } from '../domain/trips.js';
+import { activeTrip, arrivedAtStop, currentStop, lastReport, paidAmount } from '../domain/trips.js';
 import { cancelProblem, openIssues } from '../domain/workflow.js';
 import { fieldHtml, optionsHtml } from '../lib/dom.js';
 import { escapeHtml, formatDateTime, moneyExact } from '../lib/format.js';
 import { state } from '../state/store.js';
 import { cityField } from './fields.js';
+import { recordedBy } from './trip.js';
+import { isOn } from '../domain/features.js';
 
 const CANCEL_REASONS = ['ألغى العميل', 'لا توجد شاحنة مناسبة', 'عطل', 'السعر غير مناسب لنا', 'سبب آخر'];
 
@@ -37,6 +39,42 @@ export const cancelFormHtml = (r) =>
           </button>
         </div>
       </details>`;
+
+/** The latest thing somebody recorded about a trip, and who did. */
+export function lastReportHtml(r) {
+  const x = lastReport(r);
+  return x
+    ? `<p class="soft">آخر تسجيل: ${escapeHtml(x.text)}، ${formatDateTime(x.at)}${recordedBy(x.by)}</p>`
+    : '';
+}
+
+/** Date and time for a datetime-local field, in the clock of this device. */
+const localTime = (t) => new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+
+/** The office records the next step itself, without photos: the driver called, or he has no link. */
+export function officeRecordHtml(r) {
+  const c = currentStop(r),
+    loading = c.k === 'p',
+    at = arrivedAtStop(r, c),
+    time = `<label>متى؟<input type="datetime-local" id="o-at" value="${localTime(Date.now())}" max="${localTime(Date.now())}" /></label>`;
+  return /* HTML */ `<details class="chg" ${isOn('drivers') ? '' : 'open'}>
+    <summary>${isOn('drivers') ? 'أبلغك السواق بالجوال؟ سجّلها أنت' : 'سجّل ما حدث'}</summary>
+    <div class="grid" style="margin-top:8px;align-items:end">
+      ${time}${
+        at
+          ? fieldHtml('o-name', loading ? 'من سلّم البضاعة؟' : 'اسم المستلم', '', 'autocomplete="off"') +
+            fieldHtml('o-note', 'ملاحظة', '', 'maxlength="200" autocomplete="off"')
+          : ''
+      }
+    </div>
+    ${at ? '<label class="ck"><input type="checkbox" id="o-bad" />يوجد نقص أو تلف</label>' : ''}
+    <div class="row" style="margin-top:10px">
+      <button data-act="${at ? 'oproof' : 'oarrive'}" data-v="${r.id}">
+        ${at ? (loading ? 'حُمّلت البضاعة' : 'سُلّمت البضاعة') : `وصلت إلى ${escapeHtml(c.city)}`}</button
+      >${at ? `<button class="no" data-act="undoarr" data-v="${r.id}">لم تصل بعد</button>` : ''}
+    </div>
+  </details>`;
+}
 
 /** Move a running trip to another truck. */
 export function changeTruckHtml(r) {
@@ -65,7 +103,7 @@ export function changeTruckHtml(r) {
                     r.trailer,
                   )}
                 </select></label
-              ><label
+              ><label data-f="drivers"
                 >السواق<select id="s-driver">
                   ${optionsHtml(
                     availableDrivers(old).map((d) => [d.id, driverLabel(d, old)]),
@@ -75,7 +113,11 @@ export function changeTruckHtml(r) {
               >${cityField('s-city', 'مكان التبديل', old.city)}${loaded ? fieldHtml('s-km', `كم قطعت ${escapeHtml(old.name)} في هذه الرحلة؟`, '', 'inputmode="numeric" placeholder="كم"') : ''}${fieldHtml('s-why', 'السبب', '', 'maxlength="160" autocomplete="off"')}
             </div>
             <label class="ck"
-              ><input type="checkbox" id="s-shop" checked />${escapeHtml(old.name)} تدخل الورشة</label
+              ><input
+                type="checkbox"
+                id="s-shop"
+                ${openIssues(r).some((x) => x.stop) ? 'checked' : ''}
+              />${escapeHtml(old.name)} تدخل الورشة</label
             >
             <button style="margin-top:10px" data-act="swap" data-v="${r.id}">تبديل الشاحنة</button>`
         : '<p class="bad" style="margin-top:8px">لا يوجد رأس آخر متاح.</p>'

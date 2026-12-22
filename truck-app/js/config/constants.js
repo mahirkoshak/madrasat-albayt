@@ -11,6 +11,13 @@ export const AI_ENABLED = false;
 /** Milliseconds in a day. */
 export const DAY_MS = 864e5;
 
+/** Written on a trip whose customer or goods nobody typed. */
+export const UNKNOWN_CUSTOMER = 'عميل غير مسجّل';
+export const UNKNOWN_CARGO = 'غير مسجّلة';
+
+/** What a truck drives in a day, on average. Used for the days of a trip and for every estimated place or date. */
+export const KM_PER_DAY = 700;
+
 /** Navigation, in the order of the menu: [label, [[view, tab label]], svg path]. The + button stands after the second. */
 export const NAV_SECTIONS = [
   ['الرئيسية', [['fleet']], 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'],
@@ -68,7 +75,7 @@ export const TRIP_STATUS = {
   quote: 'بانتظار موافقة العميل',
   approved: 'وافق العميل، وتحتاج إلى شاحنة',
   booked: 'محجوزة لها شاحنة',
-  assigned: 'متجهة إلى التحميل',
+  assigned: 'بانتظار التحميل',
   transit: 'محمّلة في الطريق',
   arrived: 'وصلت ولم تُسلَّم',
   delivered: 'سُلِّمت، وتحتاج إلى مراجعة',
@@ -114,7 +121,7 @@ export const TRUCK_STATE_LABEL = {
   transit: 'محمّلة في الطريق',
   late: 'متأخرة',
   arrived: 'وصلت ولم تُسلَّم',
-  assigned: 'متجهة إلى التحميل',
+  assigned: 'بانتظار التحميل',
   empty: 'فاضية',
   shop: 'في الورشة',
 };

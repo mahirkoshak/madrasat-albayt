@@ -3,9 +3,10 @@
  */
 import { DAY_MS, DRIVER_DOCS } from '../config/constants.js';
 import { leavesKingdom } from './cities.js';
-import { findTruck } from './fleet.js';
+import { expectedLitres } from './fleet.js';
 import {
   activeTrip,
+  arrivedLate,
   damagedStops,
   expensesOf,
   inLast30Days,
@@ -158,7 +159,7 @@ export function driverStats(d) {
     fee = X.filter((e) => ids.has(e.trip) && e.kind === 'رسوم وجمارك').reduce((s, e) => s + e.amount, 0),
     L = R.filter(tripLitresRecorded),
     lk = L.reduce((s, r) => s + tripKm(r), 0),
-    norm = L.reduce((s, r) => s + tripKm(r) * (findTruck(r.truck)?.norm || 40), 0);
+    norm = L.reduce((s, r) => s + expectedLitres(r), 0);
   return {
     d,
     R,
@@ -169,9 +170,9 @@ export function driverStats(d) {
     all: X.reduce((s, e) => s + e.amount, 0),
     per: km ? (tx / km) * 100 : null,
     l100: lk ? (L.reduce((s, r) => s + tripLitresRecorded(r), 0) / lk) * 100 : null,
-    norm: lk ? norm / lk : null,
+    norm: lk ? (norm / lk) * 100 : null,
     fine: X.filter((e) => e.kind === 'غرامة').reduce((s, e) => s + e.amount, 0),
-    late: R.filter((r) => r.eta && r.arrivedAt > r.eta + DAY_MS / 4).length,
+    late: R.filter(arrivedLate).length,
     bad: R.filter((r) => damagedStops(r).length).length,
     net: R.reduce((s, r) => s + tripTotal(r) - tripExpenses(r.id) - tripFixedShare(r), 0),
   };

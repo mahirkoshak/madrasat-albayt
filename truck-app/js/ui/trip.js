@@ -1,7 +1,7 @@
 /**
  * Blocks that show a trip.
  */
-import { DAY_MS, TRIP_STATUS } from '../config/constants.js';
+import { DAY_MS, TRIP_STATUS, VEHICLE_DOCS } from '../config/constants.js';
 import { driverCity, driverDocWarning, findDriver, truckOfDriver } from '../domain/drivers.js';
 import {
   availableTrailers,
@@ -32,6 +32,7 @@ import {
   tripTotal,
   vatLabel,
 } from '../domain/trips.js';
+import { tripWindow } from '../domain/workflow.js';
 import { optionsHtml } from '../lib/dom.js';
 import { pictureHtml } from '../lib/pictures.js';
 import {
@@ -44,6 +45,8 @@ import {
   moneyText,
 } from '../lib/format.js';
 import { state } from '../state/store.js';
+import { isOn } from '../domain/features.js';
+import { UNKNOWN_CARGO, UNKNOWN_CUSTOMER } from '../config/constants.js';
 
 /** "How was it calculated" table. */
 export const breakdownHtml = (t, L, res) =>
@@ -92,22 +95,29 @@ export function tripProfitHtml(r) {
 }
 
 /** Coloured trip status. */
+const tripStatusText = (r) =>
+  r.status === 'quote' && !r.sentAt ? 'لم يُرسل إلى العميل بعد' : TRIP_STATUS[r.status];
+
 export const statusTag = (r) =>
-  `<span class="tag ${isLate(r) || r.status === 'arrived' || r.status === 'delivered' ? 'x' : r.status === 'transit' ? 'l' : ''}">${TRIP_STATUS[r.status]}${isLate(r) ? '، متأخرة' : ''}</span>`;
+  `<span class="tag ${isLate(r) || r.status === 'arrived' || r.status === 'delivered' ? 'x' : r.status === 'transit' ? 'l' : ''}">${tripStatusText(r)}${isLate(r) ? '، متأخرة' : ''}</span>`;
+
+/** Customer and goods, as far as they are known. */
+const tripWhat = (r) =>
+  [r.customer, r.cargo].filter((x) => x && x !== UNKNOWN_CUSTOMER && x !== UNKNOWN_CARGO).join('، ') || r.id;
 
 /** One trip in a list. */
 export const tripLineHtml = (r) =>
   /* HTML */ `<button class="trip" data-act="trip" data-v="${r.id}">
     <span
       ><b>${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</b><br /><span class="soft"
-        >${escapeHtml(r.customer)}، ${escapeHtml(r.cargo)}</span
+        >${escapeHtml(tripWhat(r))}</span
       ></span
     ><span
       >${statusTag(r)}
       <span class="soft"
         >${r.ext ? escapeHtml(r.ext.name) + '، خارجية' : r.truck ? escapeHtml(pairName(findTruck(r.truck), findTrailer(r.trailer))) : ''}</span
       ></span
-    ><span
+    ><span data-f="due"
       >${money(tripTotal(r))}${isOverdue(r) ? '<br><span class="bad" style="font-size:14px">غير مدفوعة</span>' : ''}</span
     >
   </button>`;
@@ -115,35 +125,44 @@ export const tripLineHtml = (r) =>
 /** Progress steps. The customer does not see the closing step. */
 export function tripStepsHtml(r, forCustomer) {
   const L = [
-      ['موافقة العميل', r.approvedAt],
-      ['تحديد الشاحنة والسواق', r.truck || r.ext ? r.approvedAt : 0],
-      ['التحميل', r.status === 'assigned' ? 0 : r.pickup?.at],
+      ...(r.direct ? [] : [['موافقة العميل', r.approvedAt]]),
+      [
+        isOn('drivers') ? 'تحديد الشاحنة والسواق' : 'تحديد الشاحنة',
+        r.status !== 'booked' && (r.truck || r.ext) ? r.assignedAt || 1 : 0,
+      ],
+      ['التحميل', r.status === 'assigned' ? 0 : r.pickup?.before ? 1 : r.pickup?.at],
       ['الوصول', r.arrivedAt],
       ['التسليم', r.drop?.at],
-      ...(forCustomer ? [] : [['الإقفال', r.status === 'closed' ? r.endAt : 0]]),
+      ...(forCustomer || !isOn('proof') ? [] : [['الإقفال', r.status === 'closed' ? r.closedAt || 1 : 0]]),
     ],
     i = L.findIndex((x) => !x[1]);
-  return `<ol class="steps">${L.map(([l, t], j) => `<li class="${t ? 'd' : j === i ? 'n' : ''}">${l}${t && j !== 1 ? `<br><span class="soft" style="font-weight:400">${formatDate(t)}</span>` : ''}</li>`).join('')}</ol>`;
+  return `<ol class="steps">${L.map(([l, t], j) => `<li class="${t ? 'd' : j === i ? 'n' : ''}">${l}${t > 1 ? `<br><span class="soft" style="font-weight:400">${formatDate(t)}</span>` : ''}</li>`).join('')}</ol>`;
 }
 
 /** Stops with proof. */
-export const stopsHtml = (r) =>
+export const stopsHtml = (r, office) =>
   `<div style="margin-top:12px">${tripStops(r)
     .map(
       (x) =>
         /* HTML */ `<div style="padding-block:12px;border-bottom:1px solid var(--line)">
           <h3>${x.t} في ${escapeHtml(x.city)}${x.p?.bad ? ' <span class="tag x">نقص أو تلف</span>' : ''}</h3>
-          ${x.p ? proofHtml(x.p) : `<p class="soft">${x.at ? 'وصلت ' + formatDateTime(x.at) + '، ولم ينتهِ بعد' : 'لم يصل بعد'}</p>`}
+          ${x.p ? (x.at && !x.p.before ? `<p class="soft">وصلت ${formatDateTime(x.at)}${office ? recordedBy(x.via) : ''}</p>` : '') + proofHtml(x.p, office) : `<p class="soft">${x.at ? `وصلت ${formatDateTime(x.at)}${office ? recordedBy(x.via) : ''}، ولم ينتهِ بعد` : 'لم تصل بعد'}</p>`}
         </div>`,
     )
     .join('')}</div>`;
 
+/** Who recorded a step, for the office. */
+export const recordedBy = (via) =>
+  via === 'driver' ? '، سجّلها السواق' : via === 'office' ? '، سجّلها المكتب' : '';
+
 /** Photos, signature and note. */
-export const proofHtml = (p) =>
-  `<div class="ph">${p.photos.map((x) => pictureHtml(x, 'صورة البضاعة')).join('')}${p.sig ? pictureHtml(p.sig, 'التوقيع', 's') : ''}</div><p>${escapeHtml(p.name)}، ${formatDateTime(p.at)}${p.otp ? '، رمز الجوال صحيح' : ''}${findDriver(p.by) ? '، السواق ' + escapeHtml(findDriver(p.by).name) : ''}</p>${p.note ? `<p${p.bad ? ' class="bad"' : ''}>${p.bad ? 'نقص أو تلف' : 'الملاحظة'}: ${escapeHtml(p.note)}</p>` : ''}`;
+export const proofHtml = (p, office) =>
+  p.before
+    ? `<p class="soft">${escapeHtml(p.name)}</p>`
+    : `<div class="ph">${p.photos.map((x) => pictureHtml(x, 'صورة البضاعة')).join('')}${p.sig ? pictureHtml(p.sig, 'التوقيع', 's') : ''}</div><p>${p.name ? escapeHtml(p.name) + '، ' : ''}${formatDateTime(p.at)}${p.otp ? '، رمز الجوال صحيح' : ''}${findDriver(p.by) ? '، السواق ' + escapeHtml(findDriver(p.by).name) : ''}${office ? recordedBy(p.via) : ''}</p>${p.via === 'office' && !p.photos.length && isOn('drivers') ? '<p class="soft">بلا صور ولا توقيع.</p>' : ''}${p.note ? `<p${p.bad ? ' class="bad"' : ''}>${p.bad ? 'نقص أو تلف' : 'الملاحظة'}: ${escapeHtml(p.note)}</p>` : ''}`;
 
 /** Part that must be changed first. */
-export const failingPartText = (w) => (w.length ? '، تحتاج قبلها ' + w[0].n : '');
+export const failingPartText = (w) => (w.length && isOn('care') ? '، تحتاج قبلها ' + w[0].n : '');
 
 /** Trailers for a trip. */
 export const trailerOptions = (r, t, m) =>
@@ -156,6 +175,15 @@ export const trailerOptions = (r, t, m) =>
         trailerLabel(x, t) + failingPartText(partsFailingOnTrip(x, 0, r.km + r.empty, r.days)),
       ]),
     m?.id,
+  );
+
+/** Vehicle documents that end before the trip does. */
+const vehicleDocWarnings = (r, L) =>
+  L.flatMap((x) =>
+    VEHICLE_DOCS.filter(([k]) => x.docs?.[k] && x.docs[k] < tripWindow(r)[1]).map(
+      ([k, label]) =>
+        `${escapeHtml(x.name)}: ${label} ${x.docs[k] < Date.now() ? 'منتهي' : 'ينتهي قبل نهاية الرحلة'}.`,
+    ),
   );
 
 /** Problems with the chosen truck, trailer and driver. */
@@ -175,6 +203,7 @@ export const assignmentWarnings = (r, t, m, d) => {
       w.push(`${escapeHtml(d.name)} في ${escapeHtml(driverCity(d))} والشاحنة في ${escapeHtml(t.city)}.`);
   }
   if (d) w.push(driverDocWarning(r, m, d));
+  if (isOn('care')) w.push(...vehicleDocWarnings(r, [t, m]));
   return w.filter(Boolean).join(' ');
 };
 

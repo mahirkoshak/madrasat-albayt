@@ -27,7 +27,7 @@ export function renderTrailer() {
         <div>
           <h1>${escapeHtml(m.name)}</h1>
           ${plateHtml(m.plate)}
-          <p>${healthText(P)}</p>
+          <p data-f="care">${healthText(P)}</p>
         </div>
         <div class="row">
           <label
@@ -89,12 +89,12 @@ export function renderTrailer() {
           </dd>
           <dt>آخر 30 يومًا</dt>
           <dd>${M.trips ? `${M.days} أيام عمل، ${formatInt(M.km)} كم` : 'لم تعمل'}</dd>
-          <dt>دخل رحلاتها</dt>
-          <dd>${money(M.rev)}</dd>
-          <dt>الصافي</dt>
-          <dd><b class="${M.net < 0 ? 'bad' : 'good'}">${money(M.net)}</b></dd>
-          <dt>تكلفتها الثابتة</dt>
-          <dd>${money(fixedMonthlyCost(m))} شهريًا</dd>
+          <dt data-f="profit">دخل رحلاتها</dt>
+          <dd data-f="profit">${money(M.rev)}</dd>
+          <dt data-f="profit">الصافي</dt>
+          <dd data-f="profit"><b class="${M.net < 0 ? 'bad' : 'good'}">${money(M.net)}</b></dd>
+          <dt data-f="profit">تكلفتها الثابتة</dt>
+          <dd data-f="profit">${money(fixedMonthlyCost(m))} شهريًا</dd>
         </dl>
         <div class="row" style="margin-top:16px">
           ${h ? `<button data-act="open" data-v="${h.id}">عرضها مع ${escapeHtml(h.name)}</button>` : ''}${r ? `<button data-act="trip" data-v="${r.id}">فتح الرحلة</button>` : `<button data-act="shop" data-v="${m.id}">${m.shop ? 'خرجت من الورشة' : 'دخلت الورشة'}</button>`}<button

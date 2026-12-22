@@ -69,8 +69,8 @@ export function shrinkImage(file, cb, M = 520, Q = 0.6) {
 /** Copy text and tell the user. */
 export const copyText = (m, ok) =>
   navigator.clipboard?.writeText(m).then(
-    () => toast(ok),
-    () => toast('منع المتصفح النسخ'),
+    () => (toast(ok), true),
+    () => (toast('منع المتصفح النسخ'), false),
   );
 
 /** The option made by "other city / new customer". */

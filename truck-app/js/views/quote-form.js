@@ -21,6 +21,7 @@ import {
 import { iconSvg } from '../lib/phone.js';
 import { setCurrentView, state } from '../state/store.js';
 import { chipField, cityField, historyField, stopField } from '../ui/fields.js';
+import { KM_PER_DAY } from '../config/constants.js';
 
 /** Stops chosen in the form. */
 export const quoteStops = () => {
@@ -63,7 +64,8 @@ export function updateRouteFields(src) {
   E.readOnly = load;
   if (load) E.value = 0;
   else if (!hand(E) && src !== 'q-empty') E.value = !km ? '' : hand(K) || !back ? km : back;
-  if (!hand(D) && src !== 'q-days') D.value = km ? Math.ceil((km + parseNumber(E.value)) / 700) + 1 : '';
+  if (!hand(D) && src !== 'q-days')
+    D.value = km ? Math.ceil((km + parseNumber(E.value)) / KM_PER_DAY) + 1 : '';
   if (V && !hand(V))
     V.value = String(
       vatRateFor({
@@ -83,7 +85,7 @@ export function updateRouteFields(src) {
       ? `المسافة تقريبية، راجعها في ${link}.`
       : from('trip')
         ? `المسافة من رحلة سابقة. ${link}`
-        : `المسافة من خريطة الطرق <a class="t" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> . ${link}`;
+        : `المسافة من خريطة الطرق <a class="t" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. ${link}`;
   N.innerHTML =
     !a || !b
       ? ''
@@ -403,7 +405,7 @@ export function openQuoteForm(trip, preset) {
       };
     H('km', sum);
     H('empty', distanceKm(source.to, source.from));
-    H('days', Math.ceil((source.km + source.empty) / 700) + 1);
+    H('days', Math.ceil((source.km + source.empty) / KM_PER_DAY) + 1);
   }
   updateRouteFields();
   updateTotals();

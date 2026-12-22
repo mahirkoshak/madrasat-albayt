@@ -3,6 +3,7 @@
  */
 import { actions } from '../actions/index.js';
 import { SHEET_ACTIONS } from '../actions/quick.js';
+import { markSent } from '../actions/trips.js';
 import { $ } from '../lib/dom.js';
 import { saveState, state } from '../state/store.js';
 import { openPicture } from '../ui/picture-dialog.js';
@@ -42,6 +43,8 @@ document.addEventListener('click', (e) => {
       () => toast('نُسخ الرقم أيضًا إذا لم يفتح الاتصال'),
       () => {},
     );
+  const quote = e.target.closest('a[data-sent]');
+  if (quote) setTimeout(() => markSent(quote.dataset.sent)); // after the link itself has opened
   const plainLink = e.target.closest('a[href]:not([data-act])'),
     act = e.target.closest('[data-act]'),
     b = plainLink && act?.contains(plainLink) ? null : act; // a phone link inside a pressable card is only a phone link

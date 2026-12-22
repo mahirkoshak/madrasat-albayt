@@ -4,8 +4,17 @@
 import { TRUCK_STATE_LABEL } from '../config/constants.js';
 import { driverContactHtml, driverNameOf, findDriver } from '../domain/drivers.js';
 import { findTrailer, vehicleState } from '../domain/fleet.js';
-import { amountOwed, arrivalTime, isLate, isOverdue, tripBalance, tripsWithDebt } from '../domain/trips.js';
-import { bookingsOf } from '../domain/workflow.js';
+import {
+  amountOwed,
+  arrivalTime,
+  isLate,
+  isOverdue,
+  lastReport,
+  tripBalance,
+  tripProgress,
+  tripsWithDebt,
+} from '../domain/trips.js';
+import { bookingsOf, emptyReturnOf } from '../domain/workflow.js';
 import { daysText, escapeHtml, formatDate, formatDateTime, money } from '../lib/format.js';
 import { iconSvg } from '../lib/phone.js';
 import { state } from '../state/store.js';
@@ -14,7 +23,9 @@ import { fleetMapHtml, mapStateOf } from '../ui/map.js';
 import { setupChecklistHtml } from '../ui/setup.js';
 import { todoHtml } from '../ui/todo.js';
 import { truckPicture } from '../ui/vehicle.js';
+import { recordedBy } from '../ui/trip.js';
 import { plateHtml } from '../ui/plate.js';
+import { isOn } from '../domain/features.js';
 
 /** Filters of the trucks: key → [label, test]. */
 const FILTERS = {
@@ -37,16 +48,22 @@ function truckCardHtml({ t, s }) {
   const r = s.r,
     k = mapStateOf(s),
     m = findTrailer(t.trailer),
-    progress = r && s.k !== 'assigned' ? Math.round(r.prog * 100) : 0,
+    progress = r && s.k !== 'assigned' ? Math.round(tripProgress(r).share * 100) : 0,
+    report = r && lastReport(r),
+    back = s.k === 'empty' && emptyReturnOf(t),
     booking = bookingsOf(t.id)[0],
     when = r
       ? r.status === 'arrived'
         ? 'وصلت ' + formatDateTime(arrivalTime(r))
-        : 'الموعد ' + formatDate(r.eta)
+        : r.eta
+          ? 'الموعد ' + formatDate(r.eta)
+          : 'بلا موعد محدد'
       : s.k === 'empty'
-        ? s.idle
-          ? 'بلا عمل منذ ' + daysText(s.idle)
-          : 'جاهزة للتحميل'
+        ? back
+          ? `عائدة فاضية إلى ${escapeHtml(back.to)}، تقديرًا حتى ${formatDate(back.at)}`
+          : s.idle
+            ? 'بلا عمل منذ ' + daysText(s.idle)
+            : 'جاهزة للتحميل'
         : 'لا يمكنها التحميل';
   return /* HTML */ `<article
     class="card s-${k}"
@@ -81,9 +98,10 @@ function truckCardHtml({ t, s }) {
           : `<b class="where">في ${escapeHtml(t.city)}</b>`
       }
       <p class="soft">
-        ${r ? escapeHtml(driverNameOf(t)) + '، ' : ''}${m ? escapeHtml(m.name) : 'بلا مقطورة'}، ${when}
+        ${r ? (isOn('drivers') ? escapeHtml(driverNameOf(t)) + '، ' : '') : ''}${m ? escapeHtml(m.name) : 'بلا مقطورة'}،
+        ${when}
       </p>
-      ${booking ? `<p class="soft">محجوزة بعدها: <a class="t" href="#trips" data-act="trip" data-v="${booking.id}">${escapeHtml(booking.from)} ← ${escapeHtml(booking.to)}</a>${booking.loadDate ? '، ' + formatDate(booking.loadDate) : ''}</p>` : ''}
+      ${report && r.status !== 'arrived' ? `<p class="soft">${escapeHtml(report.text)}، ${formatDateTime(report.at)}${recordedBy(report.by)}</p>` : ''}${back ? `<button data-act="cameback" data-v="${t.id}" style="margin-top:8px">عادت إلى ${escapeHtml(back.to)}</button>` : ''}${booking ? `<p class="soft">محجوزة بعدها: <a class="t" href="#trips" data-act="trip" data-v="${booking.id}">${escapeHtml(booking.from)} ← ${escapeHtml(booking.to)}</a>${booking.loadDate ? '، ' + formatDate(booking.loadDate) : ''}</p>` : ''}
     </div>
     <div class="end">
       ${r ? driverContactHtml(findDriver(t.driver), r) : `<button data-act="shop" data-v="${t.id}">${t.shop ? 'خرجت من الورشة' : 'دخلت الورشة'}</button>`}
@@ -110,14 +128,15 @@ export function renderHome() {
         <div class="row">
           <div>
             <h1>أين شاحناتي الآن؟</h1>
-            <p>
+            <p data-f="due">
               لك عند العملاء
               <a href="#due">${money(owed)}</a>${overdue ? `، منها ${money(overdue)} تأخر سدادها` : ''}
             </p>
           </div>
           <div class="row acts">
-            <button class="go" data-act="newq">عرض سعر جديد</button
-            ><button data-act="newexp">تسجيل مصروف</button><button data-act="quickpay">دفعة وصلت</button>
+            <button class="go" data-act="newq">${isOn('quotes') ? 'عرض سعر جديد' : 'رحلة جديدة'}</button
+            ><button data-act="newexp" data-f="profit">تسجيل مصروف</button
+            ><button data-act="quickpay" data-f="due">دفعة وصلت</button>
           </div>
         </div>
         <form class="hask aix" id="hask">

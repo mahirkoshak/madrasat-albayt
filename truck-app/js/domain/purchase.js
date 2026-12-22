@@ -5,7 +5,7 @@
 import { DAY_MS } from '../config/constants.js';
 import { HEAD_PARTS, PART_DEFS, TRAILER_KINDS, TRAILER_PARTS } from '../config/vehicles.js';
 import { averageSalary } from './drivers.js';
-import { headOfTrailer, vehicleState } from './fleet.js';
+import { EMPTY_FUEL, headOfTrailer, vehicleState } from './fleet.js';
 import { wearCostPerKm } from './parts.js';
 import { isDelivered, tripTotal } from './trips.js';
 import { parseNumber } from '../lib/format.js';
@@ -109,7 +109,7 @@ export function purchaseValues(p) {
 
 /** Money per trip and per month. */
 function monthlyOf(v) {
-  const fuel = ((v.km * v.l100 + v.empty * v.l100 * 0.7) / 100) * v.diesel,
+  const fuel = ((v.km * v.l100 + v.empty * v.l100 * EMPTY_FUEL) / 100) * v.diesel,
     wear = (v.km + v.empty) * v.wear,
     perTrip = fuel + wear + v.fees,
     fixed = v.salary + (v.ins + v.permits) / 12 + v.reserve;

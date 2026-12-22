@@ -2,12 +2,14 @@
  * Actions: Demo data, onboarding and erasing. Each key is the data-act of a button.
  */
 import { actions } from './index.js';
+import { FEATURES } from '../config/features.js';
+import { isOn, switchFeature } from '../domain/features.js';
 import { $ } from '../lib/dom.js';
 import { createDemo, createEmpty } from '../state/seed.js';
 import { withTestPhone } from '../state/test-phone.js';
 import { commit, saveState, setState, state } from '../state/store.js';
 import { hideInstallOffer, install } from '../ui/install.js';
-import { finishOnboarding, syncOnboardingRows } from '../ui/onboarding.js';
+import { FEATURES_STEP, finishOnboarding, syncOnboardingRows } from '../ui/onboarding.js';
 import { navigate, render } from '../ui/render.js';
 import { ask } from '../ui/confirm.js';
 import { hasOwnData, toast } from '../ui/toast.js';
@@ -49,7 +51,24 @@ export const setupActions = {
     });
     navigate('start');
   },
+  feature(v) {
+    const on = !isOn(v);
+    if (state.ob) {
+      switchFeature(v, on);
+      saveState();
+      return render();
+    }
+    commit(`${FEATURES[v][0]}: ${on ? 'شُغّلت' : 'أُوقفت'}`, () => switchFeature(v, on));
+  },
+  allfeatures() {
+    const on = !!state.off?.length;
+    commit(state.ob ? null : on ? 'شُغّلت كل المميزات' : 'أُوقفت المميزات الإضافية', () => {
+      for (const k of Object.keys(FEATURES)) switchFeature(k, on);
+    });
+  },
   obgo(v) {
+    // A new owner starts with trucks and trips only, and turns on what he needs
+    if (+v === FEATURES_STEP) state.off ??= Object.keys(FEATURES);
     state.ob.step = +v;
     if (state.ob.step === 4) syncOnboardingRows();
     saveState();

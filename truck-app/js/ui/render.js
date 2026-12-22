@@ -2,10 +2,13 @@
  * Draws the current view and connects it to the 3D showroom.
  */
 import { NAV_SECTIONS, PARENT_VIEW } from '../config/constants.js';
+import { FEATURES } from '../config/features.js';
 import { PART_DEFS, TRAILER_KINDS } from '../config/vehicles.js';
 import { findTrailer, findTruck } from '../domain/fleet.js';
 import { currentStop, proofCode } from '../domain/trips.js';
 import { DRIVER_TEXT } from '../i18n/driver-text.js';
+import { isOn, isViewOn } from '../domain/features.js';
+import { ownPage } from '../lib/own-page.js';
 import { $ } from '../lib/dom.js';
 import { latinDigits } from '../lib/format.js';
 import { iconSvg } from '../lib/phone.js';
@@ -19,6 +22,7 @@ import { views } from '../views/index.js';
 
 /** Open a view. It is drawn when this returns, so the caller can go on to a field in it. */
 export function navigate(v) {
+  if (!isViewOn(v)) v = 'fleet';
   if (location.hash.slice(1) !== v) history.pushState(null, '', '#' + v);
   setCurrentView(v);
   render();
@@ -33,13 +37,16 @@ function renderMenus() {
           ? 'trailers'
           : 'truck'
         : PARENT_VIEW[currentView] || currentView,
-    open = NAV_SECTIONS.findIndex((x) => x[1].some((v) => v[0] === at)),
-    links = NAV_SECTIONS.filter((x) => x[2]).map(
-      ([l, v, d], i) =>
-        /* HTML */ `<a href="#${v[0][0]}" ${i === open ? ' aria-current="page"' : ''}
-          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" /></svg>${l}</a
-        >`,
-    );
+    sections = NAV_SECTIONS.map(([l, v, d]) => [l, v.filter(([k]) => isViewOn(k)), d]),
+    open = sections.findIndex((x) => x[1].some((v) => v[0] === at)),
+    links = sections
+      .filter((x) => x[2] && x[1].length)
+      .map(
+        ([l, v, d]) =>
+          /* HTML */ `<a href="#${v[0][0]}" ${v.some(([k]) => k === at) ? ' aria-current="page"' : ''}
+            ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" /></svg>${l}</a
+          >`,
+      );
   links.splice(
     2,
     0,
@@ -47,8 +54,11 @@ function renderMenus() {
   );
   $('#nav').innerHTML = links.join('');
   $('#pask').toggleAttribute('aria-current', currentView === 'ask');
-  $('.pv[href="#driver"]').toggleAttribute('aria-current', open === 4);
-  const tabs = NAV_SECTIONS[open]?.[1] || [];
+  const screens = $('.pv:not(#pask)');
+  screens.hidden = !sections[4][1].length;
+  screens.href = '#' + (sections[4][1][0]?.[0] || 'fleet');
+  screens.toggleAttribute('aria-current', open === 4);
+  const tabs = sections[open]?.[1] || [];
   $('#sub').innerHTML =
     tabs.length > 1
       ? `<div class="in">${tabs.map(([k, l]) => `<a href="#${k}"${k === at ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div>`
@@ -62,6 +72,11 @@ export function render() {
     if (state.trucks.length) setCurrentView('fleet');
     else state.ob = emptyOnboarding();
   }
+  if (!ownPage && !isViewOn(currentView)) {
+    setCurrentView('fleet');
+    history.replaceState(null, '', '#fleet');
+  }
+  for (const k of Object.keys(FEATURES)) document.body.classList.toggle('off-' + k, !isOn(k));
   if (currentView === 'dw' && !state.dw) setCurrentView('drivers');
   document.body.classList.toggle('ob', currentView === 'start' || currentView === 'dw');
   $('#demo').innerHTML =
@@ -70,7 +85,7 @@ export function render() {
       : '';
   $('#hs').innerHTML = state.demo ? 'نموذج تجريبي<span>، الأرقام وهمية</span>' : 'بن يعقوب للنقليات';
   $('#ftb').innerHTML =
-    '<button data-act="view" data-v="log">النسخ الاحتياطي والسجل</button>' +
+    '<button data-act="view" data-v="features">المميزات</button><button data-act="view" data-v="log">النسخ الاحتياطي والسجل</button>' +
     (state.demo
       ? '<button data-act="reset">إعادة البيانات التجريبية</button>'
       : '<button data-act="reset">عرض البيانات التجريبية</button><button class="no" data-act="fresh">مسح الكل والبدء من جديد</button>');

@@ -12,6 +12,7 @@ import { $, fieldHtml, optionsHtml } from '../lib/dom.js';
 import { daysText, escapeHtml, formatDate, formatInt } from '../lib/format.js';
 import { state } from '../state/store.js';
 import { assignmentWarnings, failingPartText, trailerOptions } from './trip.js';
+import { isOn } from '../domain/features.js';
 
 /** A loading date further away than this is a booking, not a trip to send now. */
 const BOOK_AHEAD_MS = 1.5 * DAY_MS;
@@ -41,7 +42,9 @@ export function assignFooterHtml(r, t, m, d) {
     button = (act, text, main) =>
       `<button ${main ? 'class="go"' : ''} data-act="${act}" data-v="${r.id}">${text}</button>`,
     bookText = r.status === 'booked' ? 'حفظ الحجز' : 'حجز الشاحنة',
-    send = problem ? '' : button('assign', 'إرسال الرحلة إلى السواق', !later);
+    send = problem
+      ? ''
+      : button('assign', isOn('drivers') ? 'إرسال الرحلة إلى السواق' : 'بدء الرحلة', !later);
   return /* HTML */ `<p class="bad">${assignmentWarnings(r, t, m, d)}</p>
     ${
       clash.length
@@ -73,9 +76,9 @@ export function assignFormHtml(r) {
   if (!trucks.length) return '<p class="bad">لا يوجد رأس متاح الآن.</p>';
   const t = findTruck(r.truck) || suggestTruck(r, trucks),
     m = findTrailer(r.trailer) || suggestTrailer(t, r.need),
-    d = findDriver(r.driver) || suggestDriver(t);
+    d = isOn('drivers') ? findDriver(r.driver) || suggestDriver(t) : undefined;
   if (!m) return '<p class="bad">لا توجد مقطورة متاحة الآن.</p>';
-  if (!d) return '<p class="bad">لا يوجد سواق متاح الآن.</p>';
+  if (!d && isOn('drivers')) return '<p class="bad">لا يوجد سواق متاح الآن.</p>';
   return /* HTML */ `<p style="margin-top:4px">${r.need ? `المطلوب: ${escapeHtml(r.need)}` : ''}</p>
     <div class="grid" style="margin-top:10px">
       <label
@@ -89,11 +92,14 @@ export function assignFormHtml(r) {
         >المقطورة<select id="a-trailer" data-r="${r.id}">
           ${trailerOptions(r, t, m)}
         </select></label
-      ><label
+      ><label data-f="drivers"
         >السواق<select id="a-driver" data-r="${r.id}">
           ${driverOptions(t, d)}
         </select></label
-      >${fieldHtml('a-bayan', 'رقم وثيقة بيان', r.bayan, 'inputmode="numeric" autocomplete="off"')}
+      >
+      <div data-f="proof">
+        ${fieldHtml('a-bayan', 'رقم وثيقة بيان', r.bayan, 'inputmode="numeric" autocomplete="off"')}
+      </div>
     </div>
     <div id="a-foot">${assignFooterHtml(r, t, m, d)}</div>`;
 }
@@ -112,7 +118,7 @@ export function driverOptions(t, d) {
 export const assignChoice = () => ({
   truck: $('#a-truck').value,
   trailer: $('#a-trailer').value,
-  driver: $('#a-driver').value,
+  driver: isOn('drivers') ? $('#a-driver').value : '',
   bayan: $('#a-bayan').value.trim(),
 });
 
@@ -127,6 +133,6 @@ export function updateAssignForm(r, truckChanged) {
     r,
     t,
     findTrailer($('#a-trailer').value),
-    findDriver($('#a-driver').value),
+    findDriver(assignChoice().driver),
   );
 }

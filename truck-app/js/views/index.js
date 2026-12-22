@@ -24,6 +24,7 @@ import { renderDriverScreen } from './driver-screen.js';
 import { renderCustomerScreen } from './customer-screen.js';
 import { renderOnboarding } from './onboarding-view.js';
 import { renderAsk } from './ask-view.js';
+import { renderFeatures } from './features-view.js';
 import { renderChangeLog } from './change-log.js';
 export const views = {
   fleet: renderHome,
@@ -48,5 +49,6 @@ export const views = {
   customer: renderCustomerScreen,
   start: renderOnboarding,
   log: renderChangeLog,
+  features: renderFeatures,
 };
 if (AI_ENABLED) views.ask = renderAsk;

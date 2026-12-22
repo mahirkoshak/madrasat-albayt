@@ -17,7 +17,7 @@ export function renderAddVehicle() {
       <div class="in row">
         <div>
           <h1>${M ? 'إضافة مقطورة' : 'إضافة رأس'}</h1>
-          <p>
+          <p data-f="buy">
             <a class="t" href="#buy" data-act="view" data-v="buy" style="color:inherit"
               >لم تشترِ بعد؟ ادرس الشراء</a
             >

@@ -1,0 +1,67 @@
+/* Switches of the features, and what they hide. One line per key of js/config/features.js. */
+body.off-drivers [data-f='drivers'],
+body.off-quotes [data-f='quotes'],
+body.off-due [data-f='due'],
+body.off-profit [data-f='profit'],
+body.off-proof [data-f='proof'],
+body.off-care [data-f='care'],
+body.off-buy [data-f='buy'] {
+  display: none !important;
+}
+.feats {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  max-width: 640px;
+}
+.feat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: none;
+  text-align: start;
+  width: 100%;
+}
+.feat.on {
+  background: var(--fill);
+}
+.feat b,
+.feat small {
+  display: block;
+}
+.feat small {
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+.feat .knob {
+  flex: none;
+  position: relative;
+  width: 50px;
+  height: 30px;
+  border-radius: 15px;
+  background: #8f887e;
+  transition: background 0.18s;
+}
+.feat .knob::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  transition: inset-inline-start 0.18s;
+}
+.feat[aria-checked='true'] .knob {
+  background: #17683c;
+}
+.feat[aria-checked='true'] .knob::after {
+  inset-inline-start: 23px;
+}

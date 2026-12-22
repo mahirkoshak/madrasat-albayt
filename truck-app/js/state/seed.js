@@ -297,6 +297,7 @@ export function demoData() {
       photo: photo ? SAMPLE_PHOTO : '',
     });
   const proof = (name, at, note = '') => ({
+    via: 'driver',
     photos: [SAMPLE_PHOTO],
     name,
     sig: SAMPLE_SIGNATURE,
@@ -347,7 +348,6 @@ export function demoData() {
       eta: a(ago),
       arrivedAt: a(ago + 0.1),
       endAt: a(ago),
-      prog: 1,
       pickup: proof('أمين المستودع', a(ago + days)),
       drop: {
         ...proof('مستلم الموقع', a(ago)),
@@ -380,7 +380,6 @@ export function demoData() {
       bayan: '',
       created: a(4),
       eta: 0,
-      prog: 0,
       ...x,
     });
     return id;
@@ -388,6 +387,8 @@ export function demoData() {
   const ap = {
     approvedAt: a(3),
     approvedBy: 'مدير المشروع',
+    assignedAt: a(2.9),
+    arriveVia: 'driver',
   };
   const A = cur(
     't1',
@@ -406,7 +407,6 @@ export function demoData() {
       bayan: 'B741118',
       startAt: a(0.6),
       eta: now + 0.5 * DAY_MS,
-      prog: 0.6,
       pickup: proof('أمين المستودع', a(0.6), '24 ربطة، سليمة'),
     },
   );
@@ -417,7 +417,6 @@ export function demoData() {
     startAt: a(2.2),
     eta: a(0.4),
     arrivedAt: a(0.3),
-    prog: 1,
     pickup: proof('مشرف الشحن', a(2.2), '14 بكرة'),
   });
   ex('t2', B, 'ديزل', 1060, a(1.5), 592);
@@ -437,8 +436,7 @@ export function demoData() {
       ...ap,
       bayan: '',
       startAt: a(2.4),
-      eta: a(0.5),
-      prog: 0.78,
+      eta: a(1.5),
       pickup: proof('حارس الموقع', a(2.4), 'خدش بسيط قبل التحميل'),
     },
   );
@@ -460,12 +458,12 @@ export function demoData() {
       ...ap,
       created: a(7),
       approvedAt: a(6),
+      assignedAt: a(5.8),
       bayan: 'B741090',
       startAt: a(5),
       eta: a(3.2),
       arrivedAt: a(3.1),
       endAt: a(3),
-      prog: 1,
       pickup: proof('أمين المصنع', a(5), '18 طبلية'),
       drop: {
         ...proof('مشرف الموقع', a(3), 'طبلية واحدة فيها كسر'),
@@ -487,6 +485,7 @@ export function demoData() {
   });
   cur('', 'مؤسسة البنيان', 'جدة', 'أبها', 'مواد بناء', 22, 5200, 640, 640, 4, 'quote', {
     created: a(0.1),
+    sentAt: a(0.1),
     eta: now + 5 * DAY_MS,
   });
   return {

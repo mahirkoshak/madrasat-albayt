@@ -3,22 +3,29 @@
  */
 import { activeDrivers, missingDriverInfo } from '../domain/drivers.js';
 import { state } from '../state/store.js';
+import { isOn } from '../domain/features.js';
 
 /** Each line says what the owner gains. */
 export function setupChecklistHtml() {
   if (state.demo || state.hideSet) return '';
   const u = state.trucks.find((t) => t.unk),
     L = [
-      [state.trips.some((r) => +r.id.slice(2) >= (state.next0 || 1001)), 'أنشئ أول عرض سعر', '', 'newq', ''],
-      [!u, 'حالة قطع الشاحنات', '', 'open', u?.id],
       [
+        state.trips.some((r) => +r.id.slice(2) >= (state.next0 || 1001)),
+        isOn('quotes') ? 'أنشئ أول عرض سعر' : 'سجّل أول رحلة',
+        '',
+        'newq',
+        '',
+      ],
+      isOn('care') && [!u, 'حالة قطع الشاحنات', '', 'open', u?.id],
+      isOn('care') && [
         !state.trucks.some((t) => !t.docs.ins || !t.docs.card || !t.docs.insp),
         'تواريخ التأمين والفحص وبطاقة التشغيل',
         '',
         'view',
         'care',
       ],
-      [
+      isOn('drivers') && [
         activeDrivers().length > 0 && !activeDrivers().some((d) => missingDriverInfo(d).length),
         'جوالات السواقين ووثائقهم',
         '',
@@ -26,15 +33,22 @@ export function setupChecklistHtml() {
           activeDrivers().find((d) => missingDriverInfo(d).length),
         ),
       ],
-      [
-        !activeDrivers().some((d) => !d.salary) && activeDrivers().length > 0,
-        'رواتب السواقين',
+      isOn('drivers') &&
+        isOn('profit') && [
+          !activeDrivers().some((d) => !d.salary) && activeDrivers().length > 0,
+          'رواتب السواقين',
+          '',
+          'view',
+          'drivers',
+        ],
+      isOn('profit') && [
+        !state.trucks.some((t) => !t.buy),
+        'سعر شراء الشاحنات والتأمين',
         '',
         'view',
-        'drivers',
+        'fixed',
       ],
-      [!state.trucks.some((t) => !t.buy), 'سعر شراء الشاحنات والتأمين', '', 'view', 'fixed'],
-    ],
+    ].filter(Boolean),
     n = L.filter((x) => x[0]).length;
   if (n === L.length) return '';
   return /* HTML */ `<section class="sec" id="setup">

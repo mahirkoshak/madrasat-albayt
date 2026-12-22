@@ -82,6 +82,8 @@ export function renderReceivables() {
     late = sum(all.filter(isOverdue)),
     total = sum(all),
     carriers = state.trips.filter((r) => r.ext && !r.ext.paid && isDelivered(r));
+  const deposits = sum(all.filter((r) => !isDelivered(r))),
+    later = total - late - deposits;
   return /* HTML */ `<div class="top">
       <div class="in">
         <h1>لك عند العملاء ${money(total)}</h1>
@@ -91,7 +93,13 @@ export function renderReceivables() {
                   <i style="width:${(late / total) * 100}%"></i>
                 </div>
                 <p>
-                  ${late ? `<b>${money(late)}</b> متأخرة، و${money(total - late)} لم يحن موعدها` : 'لا توجد مبالغ متأخرة'}
+                  ${[
+                    late ? `<b>${money(late)}</b> متأخرة` : 'لا توجد مبالغ متأخرة',
+                    deposits > 0 && `${money(deposits)} مقدم لم يصل`,
+                    later > 0 && `${money(later)} لم يحن موعدها`,
+                  ]
+                    .filter(Boolean)
+                    .join('، و')}
                 </p>`
             : ''
         }

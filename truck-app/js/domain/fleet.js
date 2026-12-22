@@ -1,7 +1,7 @@
 /**
  * Truck heads and trailers: lookup, coupling, state and monthly result.
  */
-import { DAY_MS } from '../config/constants.js';
+import { DAY_MS, KM_PER_DAY } from '../config/constants.js';
 import { TRAILER_PARTS } from '../config/vehicles.js';
 import { activeDrivers } from './drivers.js';
 import {
@@ -15,6 +15,9 @@ import {
   tripTotal,
 } from './trips.js';
 import { currentView, state } from '../state/store.js';
+
+/** An empty truck uses about this part of what a loaded one uses. */
+export const EMPTY_FUEL = 0.7;
 
 /** Trailer by id. */
 export const findTrailer = (id) => state.trailers.find((t) => t.id === id);
@@ -84,6 +87,23 @@ export const findTruck = (id) => state.trucks.find((t) => t.id === id);
 export const fixedMonthlyCost = (t) =>
   Math.max(0, t.buy - t.resale) / (Math.max(1, t.years) * 12) + (t.ins || 0) / 12 + t.permits / 12;
 
+/**
+ * Part of the last 30 days that a vehicle or driver has been in the ledger, 0 to 1. Without it a new user
+ * would see a whole month of costs against a few days of trips.
+ */
+export const monthShare = (x) =>
+  x.added ? Math.min(1, Math.max(1, (Date.now() - x.added) / DAY_MS) / 30) : 1;
+
+/** Fixed cost of a vehicle within the last 30 days. */
+const fixedSoFar = (t) => fixedMonthlyCost(t) * monthShare(t);
+
+/** Salaries within the last 30 days. */
+export const salariesSoFar = () => activeDrivers().reduce((s, d) => s + (d.salary || 0) * monthShare(d), 0);
+
+/** Litres a truck should use on a trip: `norm` is for the loaded way, the empty way takes less. */
+export const expectedLitres = (r, norm = findTruck(r.truck)?.norm || 40) =>
+  ((r.km + r.empty * EMPTY_FUEL) * norm) / 100;
+
 /** State of a truck, trailer or driver: trip status, shop or empty with idle days. */
 export function vehicleState(t) {
   const r = activeTrip(t.id);
@@ -99,10 +119,10 @@ export function vehicleState(t) {
   const last = state.trips
     .filter((x) => (x.truck === t.id || x.trailer === t.id || x.driver === t.id) && x.endAt)
     .sort((a, b) => b.endAt - a.endAt)[0];
-  return {
-    k: 'empty',
-    idle: last || t.since ? Math.floor((Date.now() - Math.max(last?.endAt || 0, t.since || 0)) / DAY_MS) : 0,
-  };
+  // The empty way back of the last trip is work, not idle time
+  const free = last ? last.endAt + ((last.returnedBy ? 0 : last.empty || 0) / KM_PER_DAY) * DAY_MS : 0,
+    from = Math.max(free, t.since || 0);
+  return { k: 'empty', idle: from ? Math.max(0, Math.floor((Date.now() - from) / DAY_MS)) : 0 };
 }
 
 /** Spending on a canceled trip has no trip to count with, so it counts by its date. */
@@ -132,7 +152,7 @@ export function monthStats(t) {
     fuel = sum((e) => e.kind === 'ديزل'),
     fix = sum((e) => e.kind === 'صيانة' || e.kind === 'كفرات'),
     oth = sum(() => true) - fuel - fix,
-    fixed = fixedMonthlyCost(t);
+    fixed = fixedSoFar(t);
   const km = R.reduce((s, r) => s + r.km + r.empty, 0),
     emp = R.reduce((s, r) => s + r.empty, 0),
     lit = E.reduce((s, e) => s + (e.liters || 0), 0);
@@ -149,6 +169,7 @@ export function monthStats(t) {
     km,
     emp,
     l100: km ? (lit / km) * 100 : 0,
+    norm: km && !M ? (R.reduce((s, r) => s + expectedLitres(r, t.norm), 0) / km) * 100 : 0,
     trips: R.length,
   };
 }
@@ -162,8 +183,8 @@ export const companyNet = () =>
   state.trips
     .filter((r) => r.ext && isDelivered(r) && inLast30Days(r.endAt))
     .reduce((s, r) => s + tripTotal(r) - carrierCost(r) - tripExpenses(r.id), 0) -
-  activeDrivers().reduce((s, d) => s + d.salary, 0) -
-  state.trailers.reduce((s, m) => s + fixedMonthlyCost(m), 0) -
+  salariesSoFar() -
+  state.trailers.reduce((s, m) => s + fixedSoFar(m), 0) -
   state.exps
     .filter((e) => e.truck[0] === 'm' && !e.trip && inLast30Days(e.at))
     .reduce((s, e) => s + e.amount, 0);
@@ -174,7 +195,7 @@ export const selectCalcTruck = (v) => {
   state.calc.truck = v;
   state.calc.trailer = t.trailer || state.calc.trailer;
   state.calc.l100 = t.norm;
-  state.calc.l100e = Math.round(t.norm * 0.7);
+  state.calc.l100e = Math.round(t.norm * EMPTY_FUEL);
 };
 
 /** Vehicle that the open part belongs to. */

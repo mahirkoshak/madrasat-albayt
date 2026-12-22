@@ -1,7 +1,7 @@
 /**
  * Page of one trip, with the action that its status needs.
  */
-import { APPROVAL_CHANNELS } from '../config/constants.js';
+import { APPROVAL_CHANNELS, UNKNOWN_CARGO, UNKNOWN_CUSTOMER } from '../config/constants.js';
 import { findClient } from '../domain/clients.js';
 import { estimateBreakdown, estimateCost } from '../domain/costing.js';
 import { averageSalary, driverContactHtml, findDriver } from '../domain/drivers.js';
@@ -12,12 +12,14 @@ import {
   currentStop,
   damagedStops,
   depositDue,
+  expectedEnd,
   extraWaitHours,
   isAccepted,
   isDelivered,
   isLate,
   rateText,
   stopWaits,
+  totalWaitHours,
   tripExpenses,
   tripFixedShare,
   tripTotal,
@@ -41,6 +43,8 @@ import {
   cancelFormHtml,
   changeTruckHtml,
   issuesHtml,
+  lastReportHtml,
+  officeRecordHtml,
   refundHtml,
   truckMovesHtml,
 } from '../ui/trip-changes.js';
@@ -52,6 +56,7 @@ import {
   tripProfitHtml,
   tripStepsHtml,
 } from '../ui/trip.js';
+import { isOn, isViewOn } from '../domain/features.js';
 
 /** A request that the customer sent from his page, without a price yet. */
 const requestHtml = (r) =>
@@ -68,8 +73,8 @@ function quoteActionsHtml(r) {
     phone = normalizePhone(c.phone),
     wa = c.fake
       ? /* HTML */ `<button class="go" data-act="faketel">إرسال على واتساب</button>`
-      : `<a class="btn go" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(quoteMessage(r))}">إرسال على واتساب</a>`;
-  return /* HTML */ `<h3>أرسل العرض إلى العميل</h3>
+      : `<a class="btn go" data-sent="${r.id}" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(quoteMessage(r))}">إرسال على واتساب</a>`;
+  return /* HTML */ `<h3>${r.sentAt ? `أُرسل العرض ${formatDateTime(r.sentAt)}` : 'أرسل العرض إلى العميل'}</h3>
 
     <div class="row" style="margin-top:12px">
       ${phone ? wa : ''}<button ${phone ? '' : 'class="go"'} data-act="copy" data-v="${r.id}">
@@ -108,19 +113,25 @@ const bayanFieldHtml = (r) =>
 /** While the trip runs: call the driver, or see what he sees. */
 const driverRowHtml = (r) =>
   /* HTML */ `<div class="row" style="margin-top:12px">
-    ${r.ext ? contactButtonsHtml(r.ext.phone, r.ext.driver || r.ext.name, `السلام عليكم، بخصوص الرحلة ${r.id}: `, 1) : driverContactHtml(findDriver(r.driver), r, 1)}
-    <button data-act="asdrv" data-v="${r.id}">عرضها كسواق</button>
-  </div>`;
+      ${r.ext ? contactButtonsHtml(r.ext.phone, r.ext.driver || r.ext.name, `السلام عليكم، بخصوص الرحلة ${r.id}: `, 1) : driverContactHtml(findDriver(r.driver), r, 1)}
+      <button data-act="asdrv" data-f="drivers" data-v="${r.id}">عرضها كسواق</button>
+    </div>
+    ${officeRecordHtml(r)}`;
 
 /** Below the agreement the number can be typed while the trip runs. In the review it is asked for above. */
 const needsBayanField = (r) =>
-  ['assigned', 'transit', 'arrived'].includes(r.status) || (r.status === 'delivered' && r.bayan);
+  isOn('proof') &&
+  (['assigned', 'transit', 'arrived'].includes(r.status) || (r.status === 'delivered' && r.bayan));
 
 const proofSectionHtml = (r) =>
   /* HTML */ `<section class="sec">
     <h2>الإثبات</h2>
-    ${stopsHtml(r)}
+    ${stopsHtml(r, 1)}
   </section>`;
+
+/** Name and contact of the customer; his file opens only while customers are followed. */
+const customerHtml = (r, c) =>
+  `${isViewOn('client') ? `<a class="t" href="#client" data-act="client" data-v="${escapeHtml(r.customer)}">${escapeHtml(r.customer)}</a>` : escapeHtml(r.customer)} ${contactButtonsHtml(c.phone, c.person || r.customer, `السلام عليكم، بخصوص الرحلة ${r.id}: `, 0, c.fake)}`;
 
 /** Trip page. */
 export function renderTripDetail(r) {
@@ -136,10 +147,11 @@ export function renderTripDetail(r) {
     B = damagedStops(r),
     ec = estimateCost(r),
     client = findClient(r.customer);
-  const lw = ws[ws.length - 1],
+  const total = totalWaitHours(r),
+    lw = ws[ws.length - 1],
     wl =
       lw && !lw.p
-        ? `<p class="${wo ? 'bad' : ''}">متوقفة منذ ${hoursText(lw.h)}، والمهلة ${formatInt(r.free ?? 24)} ساعة${wo ? `. تجاوزتها بـ ${hoursText(wo)}، أي ${money(waitingFee(r))} على العميل` : ''}</p>`
+        ? `<p class="${wo ? 'bad' : ''}">متوقفة هنا منذ ${hoursText(lw.h)}${total - lw.h >= 1 ? `، ومع ما قبلها ${hoursText(total)}` : ''}. المهلة ${formatInt(r.free ?? 24)} ساعة للتحميل والتنزيل معًا${wo ? `. تجاوزتها بـ ${hoursText(wo)}، أي ${money(waitingFee(r))} على العميل` : ''}</p>`
         : '';
   const act = {
     draft: r.request
@@ -200,13 +212,13 @@ export function renderTripDetail(r) {
       ${assignFormHtml(r)}${depositDue(r) ? /* HTML */ `<p class="bad" style="margin-top:10px">المقدم ${money(depositDue(r))} لم يصل بعد.</p>` : ''}
       <button style="margin-top:12px" data-act="unbook" data-v="${r.id}">إلغاء الحجز فقط</button>`,
     assigned: /* HTML */ `<h3>
-        ${r.loadAt || currentStop(r).o?.at ? 'في موقع التحميل' : 'السواق في الطريق إلى التحميل'}
+        ${r.loadAt || currentStop(r).o?.at ? 'في موقع التحميل' : 'بانتظار الوصول إلى التحميل'}
       </h3>
-      ${wl} ${driverRowHtml(r)}`,
+      ${lastReportHtml(r)}${wl} ${driverRowHtml(r)}`,
     transit: /* HTML */ `<h3>في الطريق${isLate(r) ? '، ومتأخرة عن موعدها' : ''}</h3>
-      ${driverRowHtml(r)}`,
+      ${lastReportHtml(r)}${driverRowHtml(r)}`,
     arrived: /* HTML */ `<h3>وصلت إلى ${escapeHtml(currentStop(r).city)} ولم تُسلَّم</h3>
-      ${wl} ${driverRowHtml(r)}`,
+      ${lastReportHtml(r)}${wl} ${driverRowHtml(r)}`,
     delivered: /* HTML */ `<h3>مراجعة الإثبات</h3>
       ${
         B.length
@@ -234,13 +246,10 @@ export function renderTripDetail(r) {
           : ''
       }
       ${
-        wo && r.wfee === undefined
+        wo && r.wfee === undefined && isOn('due')
           ? /* HTML */ `<div style="margin-top:14px">
               <p>
-                <b
-                  >توقفت ${hoursText(ws.reduce((a, x) => a + x.h, 0))} في المجموع، والمهلة
-                  ${formatInt(r.free ?? 24)}.</b
-                >
+                <b>توقفت ${hoursText(total)} في المجموع، والمهلة ${formatInt(r.free ?? 24)}.</b>
                 الزيادة ${hoursText(wo)}، وغرامتها ${money(waitingFee(r))}
               </p>
               <div class="row" style="margin-top:8px">
@@ -250,12 +259,12 @@ export function renderTripDetail(r) {
             </div>`
           : ''
       }
-      ${r.bayan ? '' : `<p class="bad" style="margin-top:12px">رقم بيان ناقص.</p>${bayanFieldHtml(r)}`}<button
+      ${r.bayan || !isOn('proof') ? '' : `<p class="bad" style="margin-top:12px">رقم بيان ناقص.</p>${bayanFieldHtml(r)}`}<button
         class="go"
         style="margin-top:14px"
         data-act="close"
         data-v="${r.id}"
-        ${r.bayan ? '' : ' disabled'}
+        ${r.bayan || !isOn('proof') ? '' : ' disabled'}
       >
         ${B.length ? 'موافق، أقفلها حسب قراري' : 'الإثبات سليم، إقفال الرحلة'}
       </button>`,
@@ -267,7 +276,9 @@ export function renderTripDetail(r) {
       </button>`,
     canceled: /* HTML */ `<h3>أُلغيت الرحلة${r.cancel ? '، ' + formatDate(r.cancel.at) : ''}</h3>
       ${r.cancel?.why ? `<p>السبب: ${escapeHtml(r.cancel.why)}</p>` : ''}${refundHtml(r)}
-      <div style="margin-top:12px"><button data-act="reopen" data-v="${r.id}">إعادة فتح العرض</button></div>`,
+      <div style="margin-top:12px" data-f="quotes">
+        <button data-act="reopen" data-v="${r.id}">إعادة فتح العرض</button>
+      </div>`,
   }[r.status];
   return /* HTML */ `<div class="in">
     <section class="sec">
@@ -276,13 +287,7 @@ export function renderTripDetail(r) {
         <h1>${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</h1>
         ${statusTag(r)}
       </div>
-      <p class="soft">
-        ${r.id}،
-        <a class="t" href="#client" data-act="client" data-v="${escapeHtml(r.customer)}"
-          >${escapeHtml(r.customer)}</a
-        >
-        ${contactButtonsHtml(client.phone, client.person || r.customer, `السلام عليكم، بخصوص الرحلة ${r.id}: `, 0, client.fake)}
-      </p>
+      <p class="soft">${r.id}${r.customer === UNKNOWN_CUSTOMER ? '' : '، ' + customerHtml(r, client)}</p>
       ${issuesHtml(r)}
       ${r.returnOf ? /* HTML */ `<p>حمولة عودة بعد <button data-act="trip" data-v="${r.returnOf}">رحلة ${r.returnOf}</button></p>` : ''}${r.returnedBy ? /* HTML */ `<p>عادت محمّلة <button data-act="trip" data-v="${r.returnedBy}">برحلة ${r.returnedBy}</button></p>` : ''}
       ${r.run ? /* HTML */ `<p>مضمومة إلى <button data-act="trip" data-v="${r.run}">رحلة ${r.run}</button></p>` : ''}${co.length ? /* HTML */ `<div class="row" style="margin-top:8px"><span>معها في الشاحنة نفسها:</span>${co.map((x) => `<button data-act="trip" data-v="${x.id}">${escapeHtml(x.customer)}</button>`).join('')}</div>` : ''}${['rejected', 'canceled'].includes(r.status) ? '' : tripStepsHtml(r)}
@@ -294,33 +299,34 @@ export function renderTripDetail(r) {
       <div>
         <h2>الاتفاق</h2>
         <dl>
-          <dt>البضاعة</dt>
-          <dd>${escapeHtml(r.cargo)}، ${r.weight} طن</dd>
+          ${r.cargo === UNKNOWN_CARGO ? '' : `<dt>البضاعة</dt><dd>${escapeHtml(r.cargo)}${r.weight ? `، ${r.weight} طن` : ''}</dd>`}
           <dt>المقطورة</dt>
           <dd>
-            ${r.trailer ? escapeHtml(findTrailer(r.trailer)?.name) : r.need ? 'مطلوب ' + escapeHtml(r.need) : 'أي نوع'}
+            ${r.trailer ? escapeHtml(findTrailer(r.trailer)?.name) : r.need ? 'مطلوب ' + escapeHtml(r.need) : r.direct ? 'بلا مقطورة' : 'أي نوع'}
           </dd>
           ${r.ext ? `<dt>الناقل</dt><dd>${escapeHtml(r.ext.name)}، خارجية${r.ext.phone ? `<br><span class="soft" dir="ltr">${escapeHtml(r.ext.phone)}</span>` : ''}</dd>` : `<dt>الرأس</dt><dd>${escapeHtml(findTruck(r.truck)?.name || 'لم يُحدَّد')}${truckMovesHtml(r)}</dd>`}
-          <dt>السواق</dt>
-          <dd>
+          <dt data-f="drivers">السواق</dt>
+          <dd data-f="drivers">
             ${findDriver(r.driver) ? `<a class="t" href="#dfile" data-act="dfile" data-v="${r.driver}">${escapeHtml(findDriver(r.driver).name)}</a>` : escapeHtml(r.ext?.driver || 'لم يُحدَّد')}
             ${r.ext ? contactButtonsHtml(r.ext.phone, r.ext.driver || r.ext.name, `السلام عليكم، بخصوص الرحلة ${r.id}: `) : driverContactHtml(findDriver(r.driver), r)}${(r.swaps || []).map((x) => `<br><span class="soft">استلم من ${escapeHtml(findDriver(x.a)?.name || 'بلا سواق')}، ${formatDateTime(x.at)}</span>`).join('')}
           </dd>
-          <dt>الموافقة</dt>
-          <dd>
+          <dt ${r.direct ? 'hidden' : ''}>الموافقة</dt>
+          <dd ${r.direct ? 'hidden' : ''}>
             ${r.approvedAt ? `${escapeHtml(r.approvedBy)}، ${formatDateTime(r.approvedAt)}${r.approvedVia ? `<br><span class="soft">سجّلها المكتب، عبر ${escapeHtml(r.approvedVia)}</span>` : ''}` : 'لم يوافق بعد'}
           </dd>
           ${r.loadDate ? `<dt>موعد التحميل</dt><dd>${formatDate(r.loadDate)}</dd>` : ''}${r.memo ? `<dt>ملاحظة</dt><dd>${escapeHtml(r.memo)}</dd>` : ''}
           <dt>موعد التسليم</dt>
-          <dd>${r.eta ? formatDate(r.eta) : 'لم يُحدَّد'}</dd>
+          <dd>
+            ${r.eta ? formatDate(r.eta) : 'لم يُحدَّد'}${!r.eta && ['transit', 'assigned'].includes(r.status) ? `<br><span class="soft">تقديرنا ${formatDate(expectedEnd(r))}</span>` : ''}
+          </dd>
         </dl>
         ${
           needsBayanField(r)
             ? bayanFieldHtml(r)
-            : `<p style="margin-top:8px">وثيقة بيان: ${escapeHtml(r.bayan) || 'غير مضافة'}</p>`
+            : `<p style="margin-top:8px" data-f="proof">وثيقة بيان: ${escapeHtml(r.bayan) || 'غير مضافة'}</p>`
         }
       </div>
-      <div>
+      <div data-f="profit">
         <h2>${isDelivered(r) ? 'ربحها' : 'حسابها حتى الآن'}</h2>
         <p class="soft">دون ضريبة</p>
         <dl>
@@ -343,18 +349,18 @@ export function renderTripDetail(r) {
           <dt>${isDelivered(r) ? 'الصافي' : 'الباقي'}</dt>
           <dd><b class="${p < 0 ? 'bad' : 'good'}" style="font-size:22px">${money(p)}</b></dd>
         </dl>
-        ${isDelivered(r) ? '' : ''}${tripProfitHtml(r)}
+        ${tripProfitHtml(r)}
       </div>
     </section>
     ${
-      isAccepted(r)
-        ? /* HTML */ `<section class="sec">
+      isAccepted(r) && !(r.direct && !r.price)
+        ? /* HTML */ `<section class="sec" data-f="due">
             <h2>الدفع</h2>
             <div id="payS">${paymentHtml(r)}</div>
           </section>`
         : ''
     }
     ${['assigned', 'transit', 'arrived', 'closed'].includes(r.status) ? proofSectionHtml(r) : ''}
-    ${r.request ? '' : `<section class="sec"><button class="wide" data-act="repeat" data-v="${r.id}">${iconSvg('again')}تكرار هذه الرحلة بعرض جديد</button></section>`}
+    ${r.request ? '' : `<section class="sec"><button class="wide" data-act="repeat" data-v="${r.id}">${iconSvg('again')}${isOn('quotes') ? 'تكرار هذه الرحلة بعرض جديد' : 'تكرار هذه الرحلة'}</button></section>`}
   </div>`;
 }

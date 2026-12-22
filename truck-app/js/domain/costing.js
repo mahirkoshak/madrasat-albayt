@@ -3,7 +3,7 @@
  */
 import { HEAD_PARTS, TRAILER_PARTS, TYRE_PARTS } from '../config/vehicles.js';
 import { averageSalary } from './drivers.js';
-import { findTrailer, findTruck, fixedMonthlyCost } from './fleet.js';
+import { EMPTY_FUEL, findTrailer, findTruck, fixedMonthlyCost } from './fleet.js';
 import { wearCostPerKm } from './parts.js';
 import { formatInt, moneyText } from '../lib/format.js';
 import { state } from '../state/store.js';
@@ -24,7 +24,7 @@ export function estimateBreakdown(r) {
   return [
     [
       'ديزل',
-      ((r.km * n + r.empty * n * 0.7) / 100) * state.calc.diesel,
+      ((r.km * n + r.empty * n * EMPTY_FUEL) / 100) * state.calc.diesel,
       `${formatInt(km)} كم، منها ${formatInt(r.empty)} فاضي، واللتر بـ ${moneyText(state.calc.diesel)}`,
     ],
     ['كفرات', w(ty), 'ثمنها مقسوم على عمرها بالكيلومترات'],
@@ -46,7 +46,7 @@ export const tripLitres = (t) => {
   const c = state.calc;
   return t.id === c.truck
     ? (c.km * c.l100 + c.empty * c.l100e) / 100
-    : (c.km * t.norm + c.empty * Math.round(t.norm * 0.7)) / 100;
+    : (c.km * t.norm + c.empty * Math.round(t.norm * EMPTY_FUEL)) / 100;
 };
 
 /** Full result of the price calculator. */

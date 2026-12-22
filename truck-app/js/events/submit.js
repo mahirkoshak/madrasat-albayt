@@ -5,11 +5,15 @@ import { actions } from '../actions/index.js';
 import { askController, askLedger, conversation, setAskController } from '../ai/ask.js';
 import { dictation } from '../ai/client.js';
 import { isListening } from '../ai/voice.js';
-import { DAY_MS } from '../config/constants.js';
-import { coupleTrailer, findTrailer, findVehicle, selectCalcTruck } from '../domain/fleet.js';
+
+import { findClient } from '../domain/clients.js';
+import { distanceKm, vatRateFor } from '../domain/routes.js';
+import { recordLoaded, startTrip } from '../domain/workflow.js';
+import { KM_PER_DAY, UNKNOWN_CARGO, UNKNOWN_CUSTOMER } from '../config/constants.js';
+import { coupleTrailer, findTrailer, findTruck, findVehicle, selectCalcTruck } from '../domain/fleet.js';
 import { createParts, setPartWear } from '../domain/parts.js';
 import { cleanPlate, plateProblem } from '../domain/plates.js';
-import { addQuote, findTrip, priceQuantity } from '../domain/trips.js';
+import { addQuote, driveTime, findTrip, priceQuantity } from '../domain/trips.js';
 import { $ } from '../lib/dom.js';
 import { formatDecimal, isoDate, moneyText, parseDay, parseNumber } from '../lib/format.js';
 import { commit, state } from '../state/store.js';
@@ -103,6 +107,7 @@ document.addEventListener('submit', (e) => {
       parts: P,
       unk: 1,
       shop: false,
+      added: Date.now(),
     };
     commit('أُضيف: ' + o.name, () => {
       state.part = '';
@@ -129,6 +134,52 @@ document.addEventListener('submit', (e) => {
       }
     });
     return navigate(M ? 'trailer' : 'truck');
+  }
+  if (f.id === 'tf') {
+    const value = (k) => $('#f-' + k)?.value.trim() || '',
+      t = findTruck(value('truck')),
+      choice = { truck: t.id, trailer: t.trailer, driver: value('driver'), bayan: '' },
+      from = value('from'),
+      to = value('to'),
+      km = distanceKm(from, to) || 0,
+      price = parseNumber(value('price')),
+      eta = parseDay(value('eta')) || 0;
+    if (!from || !to || from === to) return toast('اختر من أين وإلى أين');
+    commit(`بدأت رحلة ${t.name} إلى ${to}`, () => {
+      const r = findTrip(
+        addQuote({
+          direct: 1,
+          status: 'approved',
+          approvedAt: Date.now(),
+          customer: value('customer') || UNKNOWN_CUSTOMER,
+          cargo: value('cargo') || UNKNOWN_CARGO,
+          from,
+          to,
+          km,
+          empty: km,
+          days: Math.max(1, Math.ceil((2 * km) / KM_PER_DAY) + 1),
+          price,
+          rate: price,
+          vat: vatRateFor({ from, to }),
+          term: findClient(value('customer')).term ?? 30,
+          eta,
+        }),
+      );
+      t.city = from;
+      startTrip(r, choice);
+      if (value('now') === 'transit')
+        recordLoaded(r, {
+          photos: [],
+          name: '',
+          sig: '',
+          note: '',
+          bad: false,
+          via: 'office',
+          at: Date.now(),
+        });
+      state.sel = r.id;
+    });
+    return navigate('trips');
   }
   if (f.id === 'wf') {
     const o = findVehicle(f.dataset.v);
@@ -158,7 +209,7 @@ document.addEventListener('submit', (e) => {
     {
       const t = +new Date(V('date') + 'T08:00');
       o.loadDate = V('date') && t ? t : 0;
-      if (o.loadDate) o.eta = o.loadDate + Math.ceil(o.km / 700) * DAY_MS;
+      o.eta = o.loadDate ? o.loadDate + driveTime(o.km) : 0;
     }
     o.unit = V('unit');
     o.days = Math.max(1, o.days);
@@ -183,6 +234,7 @@ document.addEventListener('submit', (e) => {
     commit(status === 'draft' ? 'حُفظ العرض، وينتظر موافقتك' : 'العرض جاهز، أرسله إلى العميل', () => {
       if (r) {
         delete r.request;
+        delete r.sentAt;
         Object.assign(r, o, { status });
         state.sel = r.id;
       } else state.sel = addQuote({ ...o, status });

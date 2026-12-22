@@ -12,6 +12,7 @@ import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
 import { updateLastTrip } from '../views/quote-form.js';
 import { tripsActions } from './trips.js';
+import { KM_PER_DAY } from '../config/constants.js';
 
 const value = (id) => $('#' + id).value.trim();
 
@@ -102,7 +103,7 @@ export const clientsActions = {
         eta: 0,
         km,
         empty: km,
-        days: Math.ceil((km * 2) / 700) + 1,
+        days: Math.ceil((km * 2) / KM_PER_DAY) + 1,
         price: 0,
         rate: 0,
         vat: vatRateFor({ from, to }),

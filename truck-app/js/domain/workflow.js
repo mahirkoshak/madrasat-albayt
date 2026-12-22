@@ -2,18 +2,25 @@
  * Life of a trip after the customer accepts: booking, sending, changing the truck, canceling, return loads.
  * These functions change the state, so call them inside commit().
  */
-import { DAY_MS, RUNNING_STATUSES } from '../config/constants.js';
+import { DAY_MS, KM_PER_DAY, RUNNING_STATUSES } from '../config/constants.js';
 import { assignDriver, findDriver } from './drivers.js';
 import { coupleTrailer, findTrailer, findTruck } from './fleet.js';
 import { distanceKm } from './routes.js';
-import { activeTrip, activeTrips, findTrip, isDelivered } from './trips.js';
+import {
+  activeTrip,
+  activeTrips,
+  currentStop,
+  damagedStops,
+  waitingFee,
+  expectedEnd,
+  findTrip,
+  isDelivered,
+} from './trips.js';
 import { state } from '../state/store.js';
+import { isOn } from './features.js';
 
 /** A truck that waited longer than this after a delivery is no longer on its way back. */
 const RETURN_LOAD_DAYS = 14;
-
-/** Kilometres a truck drives in a day; also used for the days of a quote. */
-const KM_PER_DAY = 700;
 
 /** Joined trips use the truck of another trip. */
 const joinedTrips = (r) => state.trips.filter((x) => x.run === r.id && x.status !== 'canceled');
@@ -93,7 +100,7 @@ export const bookingsOf = (id) =>
 
 /** Expected time a trip holds its truck: [from, to]. */
 export function tripWindow(r) {
-  if (RUNNING_STATUSES.includes(r.status)) return [0, Math.max(r.eta || 0, Date.now())];
+  if (RUNNING_STATUSES.includes(r.status)) return [0, Math.max(expectedEnd(r), Date.now())];
   const from = Math.max(r.loadDate || 0, Date.now());
   return [from, from + r.days * DAY_MS];
 }
@@ -118,10 +125,10 @@ export function startProblem({ truck, trailer, driver }, id) {
   const t = findTruck(truck),
     m = findTrailer(trailer),
     busy = (x) => activeTrips(x).some((r) => r.id !== id);
-  if (!findDriver(driver) || findDriver(driver).gone) return 'اختر السواق أولًا';
+  if (isOn('drivers') && (!findDriver(driver) || findDriver(driver).gone)) return 'اختر السواق أولًا';
   if (!t) return 'اختر الرأس أولًا';
   if (!m) return 'اختر المقطورة أولًا';
-  if (busy(driver)) return 'السواق لديه رحلة أخرى';
+  if (driver && busy(driver)) return 'السواق لديه رحلة أخرى';
   if (busy(truck) || busy(trailer)) return 'الرأس أو المقطورة في رحلة أخرى';
   if (t.shop || m.shop) return 'الرأس أو المقطورة في الورشة';
   return '';
@@ -132,8 +139,8 @@ export function startTrip(r, { truck, trailer, driver, bayan }, asReturn) {
   const t = findTruck(truck),
     last = asReturn && returnLoadOf(r, t);
   assignDriver(findDriver(driver), t);
-  coupleTrailer(findTrailer(trailer), t);
-  Object.assign(r, { status: 'assigned', truck, trailer, driver, bayan });
+  if (trailer) coupleTrailer(findTrailer(trailer), t);
+  Object.assign(r, { status: 'assigned', assignedAt: Date.now(), truck, trailer, driver, bayan });
   if (last) linkReturnLoad(r, last);
 }
 
@@ -142,8 +149,8 @@ export function releaseTruck(r) {
   const t = findTruck(r.truck);
   if (r.returnOf) unlinkReturnLoad(r);
   if (r.run) Object.assign(r, r.q);
-  for (const k of ['run', 'q', 'loadAt', 'ext']) delete r[k];
-  for (const x of r.loads || []) delete x.at;
+  for (const k of ['run', 'q', 'loadAt', 'loadVia', 'assignedAt', 'ext']) delete r[k];
+  for (const x of r.loads || []) for (const k of ['at', 'via']) delete x[k];
   Object.assign(r, { status: 'approved', truck: '', trailer: '', driver: '' });
   if (t && !activeTrip(t.id)) assignDriver(null, t);
 }
@@ -154,6 +161,7 @@ export function releaseTruck(r) {
 export function cancelProblem(r) {
   if (!['draft', 'quote', 'approved', 'booked', 'assigned'].includes(r.status) || hasLoaded(r))
     return 'البضاعة على الشاحنة، سلّمها أو أعدها أولًا';
+  if (r.ext?.paid) return 'سجّلت دفع أجرة الناقل، غيّرها إلى غير مدفوعة أولًا';
   if (joinedTrips(r).length) return 'رحلة أخرى مضمومة إليها، ألغها أو انقلها أولًا';
   return '';
 }
@@ -174,7 +182,17 @@ export function cancelTrip(r, by, why) {
 
 /** Open a refused or canceled trip again as a quote. */
 export function reopenTrip(r) {
-  for (const k of ['cancel', 'why', 'approvedAt', 'approvedBy', 'approvedVia', 'ok', 'hadTruck', 'hadDriver'])
+  for (const k of [
+    'cancel',
+    'why',
+    'approvedAt',
+    'approvedBy',
+    'approvedVia',
+    'ok',
+    'sentAt',
+    'hadTruck',
+    'hadDriver',
+  ])
     delete r[k];
   Object.assign(r, { status: 'draft', truck: '', trailer: '', driver: '', prog: 0 });
 }
@@ -198,11 +216,95 @@ export function changeTruck(r, { truck, trailer, driver, city, km, shop, why }) 
   coupleTrailer(findTrailer(trailer), t);
   t.city = city;
   assignDriver(findDriver(driver), t);
+  const oldTrailer = findTrailer(r.trailer);
+  if (oldTrailer && oldTrailer.id !== trailer) {
+    oldTrailer.odo += km;
+    r.kmTrailerOther = (r.kmTrailerOther || 0) + km;
+  }
   for (const x of moved) {
     (x.moves ??= []).push({ a: old.id, b: truck, da: oldDriver, db: driver, city, why, at: Date.now() });
     Object.assign(x, { truck, trailer, driver });
   }
   r.kmOther = (r.kmOther || 0) + km;
+}
+
+// ---- What happens on the road. `via` says who recorded it: 'driver' on his own page, or 'office'.
+
+/** The truck reached its next stop. */
+export function recordArrival(r, via, at = Date.now()) {
+  const c = currentStop(r);
+  if (c.o) Object.assign(c.o, { at, via });
+  else Object.assign(r, c.k === 'p' ? { loadAt: at, loadVia: via } : { arrivedAt: at, arriveVia: via });
+  if (c.k === 'd') r.status = 'arrived';
+}
+
+/** The goods of this stop are on the truck. After the last loading stop the trip is on the road. */
+export function recordLoaded(r, proof) {
+  const c = currentStop(r);
+  if (c.o) c.o.pickup = proof;
+  else r.pickup = proof;
+  if (!r.loads?.some((x) => !x.pickup)) Object.assign(r, { status: 'transit', startAt: proof.at });
+}
+
+/** The goods of this stop are delivered. After the last one the truck and the driver are free. */
+export function recordDelivered(r, proof) {
+  const c = currentStop(r),
+    t = findTruck(r.truck),
+    m = findTrailer(r.trailer);
+  if (t) t.city = c.city;
+  if (c.o) {
+    c.o.drop = proof;
+    r.status = 'transit';
+    return;
+  }
+  Object.assign(r, { status: 'delivered', endAt: proof.at, drop: proof });
+  if (t) t.odo += r.km + r.empty - (r.kmOther || 0);
+  if (m) {
+    m.city = r.to;
+    m.odo += r.km + r.empty - (r.kmTrailerOther || 0);
+  }
+  if (t && !activeTrip(t.id)) assignDriver(null, t);
+  // Without the review the trip ends here, unless there is something to decide
+  const undecided = damagedStops(r).length || (isOn('due') && waitingFee(r));
+  if (!isOn('proof') && !undecided) Object.assign(r, { status: 'closed', closedAt: Date.now() });
+}
+
+/** The driver pressed "arrived" by mistake: back to where the trip was. */
+export function undoArrival(r) {
+  if (r.status === 'assigned') {
+    const at = [...(r.loads || [])].reverse().find((x) => x.at && !x.pickup);
+    for (const k of ['at', 'via']) at && delete at[k];
+    if (!at && !r.pickup) for (const k of ['loadAt', 'loadVia']) delete r[k];
+  } else if (r.status === 'arrived') {
+    const at = (r.more || []).find((x) => x.at && !x.drop);
+    for (const k of ['at', 'via']) at && delete at[k];
+    if (!at) for (const k of ['arrivedAt', 'arriveVia']) delete r[k];
+    r.status = 'transit';
+  }
+}
+
+// ---- The empty way back
+
+/**
+ * The empty return that follows the last delivery of a truck: { r, to, at }, or null.
+ * Nobody reports it, so `at` is an estimate, and the truck's city stays where it delivered until the office says so.
+ */
+export function emptyReturnOf(t) {
+  const last = state.trips
+    .filter((x) => x.truck === t.id && isDelivered(x) && !x.run && !x.ext)
+    .sort((a, b) => b.endAt - a.endAt)[0];
+  if (!last?.empty || last.returnedBy || last.to === last.from || t.city !== last.to) return null;
+  if (Date.now() - last.endAt > RETURN_LOAD_DAYS * DAY_MS) return null;
+  return { r: last, to: last.from, at: last.endAt + (last.empty / KM_PER_DAY) * DAY_MS };
+}
+
+/** The truck is back: it, its trailer and the driver of that trip are in the city it left from. */
+export function confirmReturn(t) {
+  const back = emptyReturnOf(t);
+  if (!back) return;
+  const d = findDriver(back.r.driver);
+  t.city = back.to;
+  if (d && !activeTrip(d.id) && d.city === back.r.to) d.city = back.to;
 }
 
 // ---- Problems on the road

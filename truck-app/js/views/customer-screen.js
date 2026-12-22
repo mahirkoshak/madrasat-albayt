@@ -29,7 +29,7 @@ const CUSTOMER_STATUS = {
   quote: 'ينتظر موافقتك',
   approved: 'نجهّز لك الشاحنة',
   booked: 'الشاحنة محجوزة لك',
-  assigned: 'الشاحنة متجهة إلى التحميل',
+  assigned: 'الشاحنة جاهزة للتحميل',
   transit: 'في الطريق',
   arrived: 'وصلت إلى موقع التسليم',
   delivered: 'تم التسليم',

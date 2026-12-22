@@ -79,6 +79,7 @@ export const driversActions = {
         d = {
           id: 'd' + (Math.max(0, ...state.drivers.map((q) => +q.id.slice(1))) + 1),
           since: Date.now(),
+          added: Date.now(),
         };
         state.drivers.push(d);
       }

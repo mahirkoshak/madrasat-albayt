@@ -12,7 +12,7 @@ import {
   tripKm,
   tripLitresRecorded,
 } from '../domain/drivers.js';
-import { findTruck } from '../domain/fleet.js';
+import { expectedLitres, findTruck } from '../domain/fleet.js';
 import { isDelivered, tripExpenses } from '../domain/trips.js';
 import { optionsHtml } from '../lib/dom.js';
 import {
@@ -172,7 +172,7 @@ export function driverActivityHtml(d, tab) {
                       ${L.map((r) => {
                         const l = tripLitresRecorded(r),
                           q = l && isDelivered(r) ? (l / tripKm(r)) * 100 : 0,
-                          m = findTruck(r.truck)?.norm;
+                          m = (expectedLitres(r) / tripKm(r)) * 100;
                         return /* HTML */ `<tr>
                           <td data-l="الرحلة">
                             <span

@@ -6,7 +6,7 @@ import { MAP_SHAPES } from '../config/map-shapes.js';
 import { CITIES, ROADS } from '../config/roads.js';
 import { cityCoordinates } from '../domain/cities.js';
 import { drawnWay } from '../domain/routes.js';
-import { isLate } from '../domain/trips.js';
+import { currentStop, isLate, tripProgress } from '../domain/trips.js';
 import { $ } from '../lib/dom.js';
 import { escapeHtml } from '../lib/format.js';
 
@@ -28,14 +28,15 @@ export const cityPosition = (c) => {
 /** State of a truck, with late trips apart. */
 export const mapStateOf = (s) => (s.r && isLate(s.r) ? 'late' : s.k);
 
-/** Where a truck is drawn, by trip progress. */
+/** Where a truck is drawn: a recorded stop, or an estimate between two stops. */
 export function truckPosition(t, s) {
   const r = s.r;
   if (!r || s.k === 'assigned') return cityPosition(t.city) || (r && cityPosition(r.from));
   const p = drawnWay(r.from, r.to).map(cityPosition).filter(Boolean);
-  if (p.length < 2 || s.k === 'arrived') return cityPosition(r.to) || p[0];
+  if (p.length < 2 || s.k === 'arrived')
+    return cityPosition(currentStop(r).city) || cityPosition(r.to) || p[0];
   const L = p.slice(1).map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1]));
-  let g = L.reduce((a, b) => a + b, 0) * Math.min(0.97, Math.max(0.03, r.prog));
+  let g = L.reduce((a, b) => a + b, 0) * Math.min(0.97, Math.max(0.03, tripProgress(r).share));
   for (let i = 0; i < L.length; i++) {
     if (g <= L[i])
       return [p[i][0] + ((p[i + 1][0] - p[i][0]) * g) / L[i], p[i][1] + ((p[i + 1][1] - p[i][1]) * g) / L[i]];
@@ -157,6 +158,7 @@ export function fleetMapHtml(L, forCustomer) {
     <div class="lg">
       ${forCustomer ? '' : [...new Set(L.map((x) => mapStateOf(x.s)))].map((k) => `<span><i class="st s-${k}"></i>${TRUCK_STATE_LABEL[k]}</span>`).join('')}
     </div>
+    ${L.some(({ s }) => s.r && !tripProgress(s.r).sure) ? '<p class="soft" style="margin-top:6px">المكان على الطريق تقديري، من وقت التحميل. لا يوجد تتبع مباشر.</p>' : ''}
     ${off.length ? /* HTML */ `<p class="soft" style="margin-top:6px">لا تظهر على الخريطة لأن مدينتها غير معروفة: ${escapeHtml(off.join('، '))}</p>` : ''}`;
 }
 

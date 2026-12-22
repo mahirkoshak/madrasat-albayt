@@ -1,21 +1,50 @@
 /**
- * Actions: Loading and delivery proof on the driver screen. Each key is the data-act of a button.
+ * Actions: arrival, loading and delivery, by the driver with proof or by the office. Each key is the data-act of a button.
  */
-import { assignDriver } from '../domain/drivers.js';
-import { findTrailer, findTruck } from '../domain/fleet.js';
-import { activeTrip, currentStop, findTrip } from '../domain/trips.js';
+import { currentStop, findTrip, lastReport } from '../domain/trips.js';
+import { recordArrival, recordDelivered, recordLoaded, undoArrival } from '../domain/workflow.js';
 import { DRIVER_TEXT } from '../i18n/driver-text.js';
+import { $ } from '../lib/dom.js';
+import { formatDateTime } from '../lib/format.js';
+import { ownPage } from '../lib/own-page.js';
 import { SAMPLE_PHOTO } from '../state/seed.js';
 import { commit, saveState, state } from '../state/store.js';
-import { draftOf, missingProof, render } from '../ui/render.js';
 import { ask } from '../ui/confirm.js';
+import { draftOf, missingProof, render } from '../ui/render.js';
+import { toast } from '../ui/toast.js';
+
+/** Who presses on the driver screen: the driver on his own link, or the office that opened it. */
+const recorder = () => (ownPage === 'driver' ? 'driver' : 'office');
+
+const proofOf = (r, D) => ({
+  photos: D.photos,
+  name: D.name,
+  sig: D.sig,
+  note: D.note,
+  bad: !!D.bad,
+  otp: true,
+  by: r.driver,
+  via: recorder(),
+  at: Date.now(),
+});
+
+/** Time typed by the office, or 0 after saying what is wrong with it. */
+function officeTime(r) {
+  const at = +new Date($('#o-at').value),
+    now = Date.now(),
+    before = lastReport(r);
+  if (!at) return (toast('اكتب التاريخ والوقت'), 0);
+  if (at > now + 6e4) return (toast('هذا الوقت لم يأتِ بعد'), 0);
+  if (before && at < before.at - 6e4)
+    return (toast(`الوقت قبل آخر تسجيل: ${before.text}، ${formatDateTime(before.at)}`), 0);
+  return Math.min(at, now);
+}
 
 export const proofActions = {
   arrive(v) {
     const r = findTrip(v),
       c = currentStop(r),
-      A = DRIVER_TEXT[state.lang],
-      n = Date.now();
+      A = DRIVER_TEXT[state.lang];
     ask(
       {
         title: `${c.k === 'p' && r.status === 'assigned' ? A.arrL : A.arrived}؟`,
@@ -23,22 +52,7 @@ export const proofActions = {
         yes: A.sureYes,
         no: A.sureNo,
       },
-      () =>
-        commit(null, () => {
-          if (c.k === 'p') {
-            if (c.o) c.o.at = n;
-            else r.loadAt = n;
-          } else {
-            if (c.o) {
-              c.o.at = n;
-              r.prog = (c.j / c.n) * 0.9;
-            } else {
-              r.arrivedAt = n;
-              r.prog = 1;
-            }
-            r.status = 'arrived';
-          }
-        }),
+      () => commit(null, () => recordArrival(r, recorder())),
     );
   },
   sph(v) {
@@ -57,24 +71,7 @@ export const proofActions = {
     const c = currentStop(r),
       D = draftOf(c.key);
     commit('تم الاستلام', () => {
-      const p = {
-        photos: D.photos,
-        name: D.name,
-        sig: D.sig,
-        note: D.note,
-        bad: !!D.bad,
-        otp: true,
-        by: r.driver,
-        at: Date.now(),
-      };
-      if (c.o) c.o.pickup = p;
-      else r.pickup = p;
-      if (!r.loads?.some((x) => !x.pickup))
-        Object.assign(r, {
-          status: 'transit',
-          startAt: Date.now(),
-          prog: 0.08,
-        });
+      recordLoaded(r, proofOf(r, D));
       delete state.draft[c.key];
     });
   },
@@ -82,8 +79,7 @@ export const proofActions = {
     const r = findTrip(v);
     if (missingProof(r)) return;
     const c = currentStop(r),
-      D = draftOf(c.key),
-      t = findTruck(r.truck);
+      D = draftOf(c.key);
     commit(
       D.bad
         ? 'سُجّل النقص، وظهر تنبيه للمالك'
@@ -91,36 +87,60 @@ export const proofActions = {
           ? 'تم التسليم هنا، تابع إلى الموقع التالي'
           : 'تم التسليم، وسيراجع المكتب الإثبات',
       () => {
-        const p = {
-          photos: D.photos,
-          name: D.name,
-          sig: D.sig,
-          note: D.note,
-          bad: !!D.bad,
-          otp: true,
-          by: r.driver,
-          at: Date.now(),
-        };
-        if (t) t.city = c.city;
-        if (c.o) {
-          c.o.drop = p;
-          r.status = 'transit';
-        } else {
-          Object.assign(r, {
-            status: 'delivered',
-            endAt: Date.now(),
-            drop: p,
-          });
-          if (t) t.odo += r.km + r.empty - (r.kmOther || 0);
-          const m = findTrailer(r.trailer);
-          if (m) {
-            m.city = r.to;
-            m.odo += r.km + r.empty;
-          }
-          if (t && !activeTrip(t.id)) assignDriver(null, t);
-        }
+        recordDelivered(r, proofOf(r, D));
         delete state.draft[c.key];
       },
+    );
+  },
+
+  // The office records the same steps when the driver told it by phone, or drives for another company
+
+  oarrive(v) {
+    const r = findTrip(v),
+      c = currentStop(r),
+      at = officeTime(r);
+    if (!at) return;
+    ask({ title: `وصلت الشاحنة إلى ${c.city}؟`, note: formatDateTime(at), yes: 'نعم، وصلت' }, () =>
+      commit(`سجّل المكتب الوصول إلى ${c.city}`, () => recordArrival(r, 'office', at)),
+    );
+  },
+  oproof(v) {
+    const r = findTrip(v),
+      c = currentStop(r),
+      loading = c.k === 'p',
+      at = officeTime(r),
+      name = $('#o-name').value.trim(),
+      note = $('#o-note').value.trim(),
+      bad = $('#o-bad').checked;
+    if (!at) return;
+    if (!name) return toast(loading ? 'اكتب اسم من سلّم البضاعة' : 'اكتب اسم المستلم');
+    if (bad && !note) return toast('اكتب ما النقص أو التلف');
+    ask(
+      {
+        title: loading ? `حُمّلت البضاعة في ${c.city}؟` : `سُلّمت البضاعة في ${c.city}؟`,
+        note: `${name}، ${formatDateTime(at)}. بلا صور ولا توقيع.`,
+        yes: loading ? 'نعم، حُمّلت' : 'نعم، سُلّمت',
+      },
+      () =>
+        commit(`سجّل المكتب ${loading ? 'التحميل' : 'التسليم'} في ${c.city}`, () => {
+          (loading ? recordLoaded : recordDelivered)(r, {
+            photos: [],
+            name,
+            sig: '',
+            note,
+            bad,
+            by: r.driver,
+            via: 'office',
+            at,
+          });
+          delete state.draft[c.key];
+        }),
+    );
+  },
+  undoarr(v) {
+    const r = findTrip(v);
+    ask({ title: 'إلغاء تسجيل الوصول؟', note: currentStop(r).city, yes: 'نعم، لم تصل', danger: true }, () =>
+      commit('أُلغي تسجيل الوصول', () => undoArrival(r)),
     );
   },
 };

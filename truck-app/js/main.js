@@ -13,6 +13,7 @@ import './events/window.js';
 import './showroom/showroom.js';
 import './showroom/engine-sound.js';
 import { initAi } from './ai/client.js';
+import { ownPage } from './lib/own-page.js';
 import { pictureStore } from './lib/pictures.js';
 import { connectShowroom } from './showroom/connect.js';
 import { migrate } from './state/migrate.js';
@@ -23,9 +24,6 @@ import { currentView, saveState, setCurrentView, setState, state } from './state
 import { setUpInstall } from './ui/install.js';
 import { render } from './ui/render.js';
 import { views } from './views/index.js';
-
-/** The driver's and the customer's own links show that page alone: ?as=driver&id=d1, ?as=customer&id=name. */
-const ownPage = ['driver', 'customer'].find((x) => x === new URLSearchParams(location.search).get('as'));
 
 /** Whose page this phone opens. The home screen icon has no name in its address, so it is kept here. */
 const PERSON_KEY = 'truck-own-page-' + ownPage;

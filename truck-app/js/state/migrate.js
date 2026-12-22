@@ -482,6 +482,14 @@ export function migrate(s) {
     .filter((p) => p.name);
   s.calc.trailer =
     s.calc.trailer || s.trucks.find((t) => t.id === s.calc.truck)?.trailer || s.trailers[0]?.id || '';
+  if (s.off && !Array.isArray(s.off)) delete s.off;
+  if (!s.sentKnown) {
+    // Before this version nobody recorded whether a quote was really sent, so older ones count as sent
+    s.sentKnown = 1;
+    for (const r of s.trips) if (r.ok) r.sentAt ??= r.ok;
+  }
+  for (const r of s.trips)
+    if (r.pickup && r.pickup.name === 'حُمّلت قبل بدء استخدام البرنامج') r.pickup.before = 1;
   if (s.demo && !s.demoPlates) {
     s.demoPlates = 1;
     s.trucks.forEach((t, i) => (t.plate ??= { l: 'ابح', n: String(1201 + i * 7) }));
@@ -557,6 +565,12 @@ export const NUMBER_KEYS = new Set([
   'approvedAt',
   'loadAt',
   'loadDate',
+  'assignedAt',
+  'closedAt',
+  'sentAt',
+  'added',
+  'direct',
+  'kmTrailerOther',
   'kmOther',
   'done',
   'since',

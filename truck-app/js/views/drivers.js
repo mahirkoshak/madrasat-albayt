@@ -10,7 +10,7 @@ import {
   tripLitresRecorded,
   truckOfDriver,
 } from '../domain/drivers.js';
-import { findTruck, vehicleState } from '../domain/fleet.js';
+import { expectedLitres, vehicleState } from '../domain/fleet.js';
 import { inLast30Days, isDelivered } from '../domain/trips.js';
 import { daysText, escapeHtml, formatInt } from '../lib/format.js';
 import { normalizePhone } from '../lib/phone.js';
@@ -23,7 +23,8 @@ export function renderDrivers() {
       const R = state.trips.filter((r) => r.driver === d.id && isDelivered(r) && inLast30Days(r.endAt)),
         km = R.reduce((s, r) => s + r.km + r.empty, 0),
         lit = R.reduce((s, r) => s + tripLitresRecorded(r), 0),
-        ex = R.reduce((s, r) => s + ((r.km + r.empty) * (findTruck(r.truck)?.norm || 40)) / 100, 0);
+        billed = R.filter(tripLitresRecorded),
+        ex = billed.reduce((s, r) => s + expectedLitres(r), 0);
       return {
         d,
         s: vehicleState(d),
@@ -68,7 +69,7 @@ export function renderDrivers() {
                   >${n ? `${n === 1 ? 'رحلة واحدة' : n === 2 ? 'رحلتان' : n + (n > 10 ? ' رحلة' : ' رحلات')}، ${formatInt(km)} كم` : 'لم يقد أي رحلة'}</b
                 >${tr > 1 ? `<p class="soft">على ${tr === 2 ? 'شاحنتين' : tr + ' شاحنات'}</p>` : ''}
               </div>
-              <div>
+              <div data-f="profit">
                 <span class="soft">استهلاك الديزل</span
                 ><br />${v === null ? '<span class="soft">لا توجد بيانات</span>' : `<b class="${v > 12 ? 'bad' : ''}">${v > 3 ? `أعلى من المعتاد بـ ${v}%` : v < -3 ? `أقل من المعتاد بـ ${-v}%` : 'طبيعي'}</b>`}
               </div>
@@ -84,7 +85,7 @@ export function renderDrivers() {
             </div>`,
         ).join('') || '<p class="sec">لا يوجد سواقين. أضف أول سواق.</p>'
       }
-      <details class="slim" data-more="dcmp" ${state.more?.dcmp ? 'open' : ''}>
+      <details class="slim" data-f="profit" data-more="dcmp" ${state.more?.dcmp ? 'open' : ''}>
         <summary>مقارنة الصرف بين السواقين</summary>
         <p class="soft">استهلاك الديزل مقارنةً بالمعتاد لكل شاحنة.</p>
         ${state.more?.dcmp ? driverComparisonHtml() : ''}

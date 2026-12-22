@@ -7,6 +7,7 @@ import { openIssues } from '../domain/workflow.js';
 import { state } from '../state/store.js';
 import { searchKey } from './quick-sheet.js';
 import { tripLineHtml } from './trip.js';
+import { isOn } from '../domain/features.js';
 
 const PAGE = 25;
 const isRunning = (r) => RUNNING_STATUSES.includes(r.status);
@@ -16,7 +17,7 @@ const needsOwner = (r) =>
   ['draft', 'approved', 'delivered', 'arrived'].includes(r.status) ||
   isLate(r) ||
   openIssues(r).length > 0 ||
-  (isRunning(r) && (!r.bayan || damagedStops(r).length > 0));
+  (isRunning(r) && ((isOn('proof') && !r.bayan) || damagedStops(r).length > 0));
 
 /** Filters of the list: key → [label, test]. */
 export const TRIP_FILTERS = {

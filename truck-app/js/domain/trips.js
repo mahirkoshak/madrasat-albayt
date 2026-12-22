@@ -1,7 +1,7 @@
 /**
  * Trips: stops, money and status. Prices are without VAT; what customers owe includes it.
  */
-import { DAY_MS, RUNNING_STATUSES, TRIP_STATUS_ORDER } from '../config/constants.js';
+import { DAY_MS, KM_PER_DAY, RUNNING_STATUSES, TRIP_STATUS_ORDER } from '../config/constants.js';
 import { findDriver } from './drivers.js';
 import { findTrailer, findTruck, fixedMonthlyCost } from './fleet.js';
 import { formatInt } from '../lib/format.js';
@@ -132,24 +132,28 @@ export const tripStops = (r) => [
     t: 'تحميل',
     city: r.from,
     at: r.loadAt,
+    via: r.loadVia,
     p: r.pickup,
   },
   ...(r.loads || []).map((x) => ({
     t: 'تحميل',
     city: x.city,
     at: x.at,
+    via: x.via,
     p: x.pickup,
   })),
   ...(r.more || []).map((x) => ({
     t: 'تنزيل',
     city: x.city,
     at: x.at,
+    via: x.via,
     p: x.drop,
   })),
   {
     t: 'تنزيل',
     city: r.to,
     at: r.arrivedAt,
+    via: r.arriveVia,
     p: r.drop,
   },
 ];
@@ -166,9 +170,11 @@ export const stopWaits = (r) =>
       h: ((x.p?.at || (isAccepted(r) && !isDelivered(r) ? Date.now() : x.at)) - x.at) / 36e5,
     }));
 
-/** Hours beyond the free time. */
-export const extraWaitHours = (r) =>
-  Math.floor(stopWaits(r).reduce((s, x) => s + Math.max(0, x.h - (r.free ?? 24)), 0));
+/** Hours waited at all stops together. */
+export const totalWaitHours = (r) => stopWaits(r).reduce((s, x) => s + x.h, 0);
+
+/** Hours beyond the free time. The free time is for all stops together, as the customer's terms say. */
+export const extraWaitHours = (r) => Math.max(0, Math.floor(totalWaitHours(r) - (r.free ?? 24)));
 
 /** Fee for the extra hours. */
 export const waitingFee = (r) => extraWaitHours(r) * (r.late || 0);
@@ -190,8 +196,57 @@ export const inLast30Days = (t) => t > Date.now() - 30 * DAY_MS;
 /** First running trip. */
 export const activeTrip = (id) => activeTrips(id)[0];
 
+/** Midnight after a day. A date is over only when its day is. */
+const endOfDay = (t) => new Date(t).setHours(24, 0, 0, 0);
+
 /** Past its delivery date and still running. */
-export const isLate = (r) => ['transit', 'assigned'].includes(r.status) && r.eta && r.eta < Date.now();
+export const isLate = (r) =>
+  ['transit', 'assigned'].includes(r.status) && !!r.eta && endOfDay(r.eta) < Date.now();
+
+/** It reached the customer after the agreed day. */
+export const arrivedLate = (r) => !!r.eta && r.arrivedAt > endOfDay(r.eta);
+
+/** Time to drive a distance. */
+export const driveTime = (km) => Math.ceil(km / KM_PER_DAY) * DAY_MS;
+
+/** When a running trip should end: the agreed date, else an estimate from the distance. */
+export const expectedEnd = (r) => r.eta || (r.startAt || r.loadDate || Date.now()) + driveTime(r.km);
+
+// ---- What we know about a running trip, and what we only estimate
+
+/** What was reported about a trip, oldest first: { text, at, by }. `by` is 'driver', 'office' or unknown. */
+export function tripReports(r) {
+  const L = [{ text: r.ext ? 'أُسندت إلى الناقل' : 'أُسندت إلى السواق', at: r.assignedAt, by: 'office' }];
+  for (const x of tripStops(r)) {
+    const loading = x.t === 'تحميل';
+    if (x.p?.before) L.push({ text: `حُمّلت في ${x.city} قبل البرنامج`, at: r.created, by: 'office' });
+    L.push({ text: `وصلت ${loading ? 'للتحميل في' : 'إلى'} ${x.city}`, at: x.at, by: x.via });
+    if (x.p && !x.p.before)
+      L.push({ text: `${loading ? 'حُمّلت' : 'سلّمت'} في ${x.city}`, at: x.p.at, by: x.p.via });
+  }
+  return L.filter((x) => x.at).sort((a, b) => a.at - b.at);
+}
+
+/** The newest report, or nothing. */
+export const lastReport = (r) => tripReports(r).at(-1);
+
+/**
+ * How far along the road a truck is, 0 to 1. Only a stop is known for sure; between stops nobody tells us,
+ * so it is estimated from the time since the last stop, and waits while a reported problem stops the truck.
+ */
+export function tripProgress(r) {
+  if (r.status === 'assigned') return { share: 0, sure: true };
+  const more = r.more || [],
+    left = more.filter((x) => x.drop).length;
+  if (r.status !== 'transit')
+    return { share: r.arrivedAt || isDelivered(r) ? 1 : ((left + 1) / (more.length + 1)) * 0.9, sure: true };
+  const base = left ? (left / (more.length + 1)) * 0.9 : 0,
+    since = left ? more[left - 1].drop.at : r.startAt,
+    stopped = (r.issues || []).find((x) => x.stop && !x.done);
+  if (!since || r.pickup?.before) return { share: 0.5, sure: false };
+  const days = Math.max(0, (stopped ? stopped.at : Date.now()) - since) / DAY_MS;
+  return { share: Math.min(0.95, base + (days * KM_PER_DAY) / Math.max(1, r.km)), sure: false };
+}
 
 /** Demo proof code. On the server it must be random and sent by SMS. */
 export const proofCode = (k) =>
@@ -215,18 +270,18 @@ export const addQuote = (o) => {
     more: [],
     pays: [],
     customer: 'عميل جديد',
-    from: 'جدة',
-    to: 'الرياض',
-    cargo: 'بضاعة عامة',
-    weight: 20,
-    price: 5000,
-    km: 950,
-    empty: 950,
-    days: 4,
+    from: '',
+    to: '',
+    cargo: '',
+    weight: 0,
+    price: 0,
+    km: 0,
+    empty: 0,
+    days: 1,
     status: 'draft',
     bayan: '',
     created: Date.now(),
-    eta: Date.now() + 4 * DAY_MS,
+    eta: 0,
     prog: 0,
     ...o,
   });

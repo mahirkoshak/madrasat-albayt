@@ -16,6 +16,7 @@ import {
 import { fieldHtml, optionsHtml } from '../lib/dom.js';
 import { escapeHtml, formatInt, money } from '../lib/format.js';
 import { currentView, state } from '../state/store.js';
+import { isOn } from '../domain/features.js';
 
 /** Numbered tyres seen from above, front of the truck at the top. */
 export function tyreGridHtml(x) {
@@ -128,7 +129,7 @@ export function wearFormHtml(o) {
   const K = (isTrailer(o) ? ['trail', 'tbrake'] : ['oil', 'steer', 'drive', 'brake', 'batt']).filter(
     (k) => o.parts[k].q,
   );
-  if (!o.unk || !K.length) return '';
+  if (!o.unk || !K.length || !isOn('care')) return '';
   return /* HTML */ `<section class="sec" id="wearS">
     <h2>ما حالة ${escapeHtml(o.name)} الآن؟</h2>
 
@@ -168,6 +169,7 @@ export const partListItem = (x, use, big) => {
 
 /** Priority list: urgent first, the rest folded. */
 export function partListHtml(P, km, on) {
+  if (!isOn('care')) return '';
   const U = (x) => (on ? partUse(x, km, state.calc.days) : 0),
     bad = (x) => x.c || (on && x.rem - U(x) < 0),
     A = [...P].sort((a, b) =>
@@ -202,7 +204,7 @@ export function partListHtml(P, km, on) {
 /** Panel of the part chosen on the model. */
 export function partPanelHtml(P, km, on) {
   const x = P.find((p) => p.k === state.part);
-  if (!x) return '';
+  if (!x || !isOn('care')) return '';
   const sib = P.filter((p) => PART_DEFS[p.k][3] === PART_DEFS[x.k][3]);
   return /* HTML */ `<div class="in">
     <div class="pnl">

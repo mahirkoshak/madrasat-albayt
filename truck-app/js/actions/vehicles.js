@@ -13,6 +13,7 @@ import {
   selectCalcTruck,
 } from '../domain/fleet.js';
 import { setPartWear, tyrePosition } from '../domain/parts.js';
+import { confirmReturn, emptyReturnOf } from '../domain/workflow.js';
 import { $ } from '../lib/dom.js';
 import { commit, currentView, saveState, state } from '../state/store.js';
 import { navigate, render, scrollToShowroom } from '../ui/render.js';
@@ -39,26 +40,35 @@ export const vehiclesActions = {
     if (state.trips.some((r) => r[M ? 'trailer' : 'truck'] === v))
       return toast('لا يمكن حذفها لأن لها رحلات مسجلة');
     if (!M && state.trucks.length < 2) return toast('هذه آخر شاحنة. للبدء من جديد انتقل إلى أسفل الصفحة');
-    ask({ title: `حذف ${o.name}؟`, yes: 'نعم، احذف', danger: true }, () =>
-      commit('حُذفت: ' + o.name, () => {
-        if (M) {
-          const h = headOfTrailer(o);
-          if (h) h.trailer = '';
-          state.trailers = state.trailers.filter((x) => x !== o);
-          if (state.calc.trailer === v) state.calc.trailer = '';
-        } else {
-          const d = findDriver(o.driver),
-            m = findTrailer(o.trailer);
-          if (d) d.city = o.city;
-          if (m) m.city = o.city;
-          state.trucks = state.trucks.filter((x) => x !== o);
-          state.tk = state.trucks[0].id;
-          selectCalcTruck(state.tk);
-        }
-        state.exps = state.exps.filter((e) => e.truck !== v);
-      }),
+    const spent = state.exps.filter((e) => e.truck === v).length;
+    ask(
+      {
+        title: `حذف ${o.name}؟`,
+        note: spent ? `وتُحذف معها مصاريفها المسجلة: ${spent}.` : '',
+        yes: 'نعم، احذف',
+        danger: true,
+      },
+      () => {
+        commit('حُذفت: ' + o.name, () => {
+          if (M) {
+            const h = headOfTrailer(o);
+            if (h) h.trailer = '';
+            state.trailers = state.trailers.filter((x) => x !== o);
+            if (state.calc.trailer === v) state.calc.trailer = '';
+          } else {
+            const d = findDriver(o.driver),
+              m = findTrailer(o.trailer);
+            if (d) d.city = o.city;
+            if (m) m.city = o.city;
+            state.trucks = state.trucks.filter((x) => x !== o);
+            state.tk = state.trucks[0].id;
+            selectCalcTruck(state.tk);
+          }
+          state.exps = state.exps.filter((e) => e.truck !== v);
+        });
+        navigate(M ? 'trailers' : 'fleet');
+      },
     );
-    navigate(M ? 'trailers' : 'fleet');
   },
   shop(v) {
     const t = findVehicle(v);
@@ -67,6 +77,13 @@ export const vehiclesActions = {
         ? { title: `خرجت ${t.name} من الورشة؟`, yes: 'نعم، خرجت' }
         : { title: `دخلت ${t.name} الورشة؟`, yes: 'نعم، دخلت' },
       () => commit(t.shop ? t.name + ' خرجت من الورشة' : t.name + ' دخلت الورشة', () => (t.shop = !t.shop)),
+    );
+  },
+  cameback(v) {
+    const t = findTruck(v),
+      back = emptyReturnOf(t);
+    ask({ title: `عادت ${t.name} إلى ${back.to}؟`, yes: 'نعم، عادت' }, () =>
+      commit(`${t.name} الآن في ${back.to}`, () => confirmReturn(t)),
     );
   },
   part(v) {

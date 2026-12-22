@@ -2363,7 +2363,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNo
   }
   function frame(t) {
     raf = 0;
-    if (!info || !boxEl.isConnected || !seen) return;
+    if (!info || !boxEl?.isConnected || !seen) return;
     const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
     last = t;
     resize();

@@ -5,6 +5,7 @@ import { PLACE_ROADS } from '../config/places.js';
 import { CITIES, DISTANCE_CITIES, DISTANCE_TABLE, ROADS } from '../config/roads.js';
 import { state } from '../state/store.js';
 import { cityCoordinates, isForeign, leavesKingdom } from './cities.js';
+import { KM_PER_DAY } from '../config/constants.js';
 
 /** Shortest chain of road links, for drawing only. */
 export function findWay(a, b) {
@@ -146,7 +147,7 @@ export function applyCalcRoute() {
   const c = state.calc;
   c.km = distanceKm(c.from, c.to) || 0;
   c.empty = c.ret === 'empty' ? c.km : 0;
-  c.days = Math.max(1, Math.ceil((c.km + c.empty) / 700) + 1);
+  c.days = Math.max(1, Math.ceil((c.km + c.empty) / KM_PER_DAY) + 1);
 }
 
 /** Google Maps link through the stops. Known cities go by position, because many towns share a name. */

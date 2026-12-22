@@ -6,7 +6,6 @@ import { findTrailer } from '../domain/fleet.js';
 import { vatRateFor } from '../domain/routes.js';
 import {
   activeTrips,
-  addQuote,
   damagedStops,
   extraWaitHours,
   findTrip,
@@ -24,6 +23,8 @@ import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
 import { openQuoteForm, presetFromTrip, resetRouteFields, updateTotals } from '../views/quote-form.js';
 import { normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
+import { isOn } from '../domain/features.js';
+import { openTripForm } from '../views/trip-form.js';
 
 /** Move to the trips section, for a form that opens over it. */
 function enterTrips() {
@@ -34,15 +35,24 @@ function enterTrips() {
   render();
 }
 
+/** Copying the message or opening WhatsApp is the only sign we have that a quote was sent. */
+export function markSent(id) {
+  const r = findTrip(id);
+  if (r?.status === 'quote' && !r.sentAt) commit(null, () => (r.sentAt = Date.now()));
+}
+
+/** A quote, or a trip at once when the owner does not send quotes. */
+const newTripForm = (preset) => (isOn('quotes') ? openQuoteForm(null, preset) : openTripForm(preset));
+
 export const tripsActions = {
   newq() {
     enterTrips();
-    openQuoteForm();
+    newTripForm();
   },
   repeat(v) {
     const preset = presetFromTrip(findTrip(v));
     enterTrips();
-    openQuoteForm(null, preset);
+    newTripForm(preset);
   },
   cancelq() {
     render();
@@ -105,6 +115,7 @@ export const tripsActions = {
         trailer: a.trailer,
         driver: a.driver,
         status: 'assigned',
+        assignedAt: Date.now(),
       });
     });
   },
@@ -115,17 +126,22 @@ export const tripsActions = {
     if (!n) return toast('اكتب اسم الناقل');
     if (phone && !normalizePhone(phone)) return toast(PHONE_HELP);
     if (!c) return toast('اكتب أجرة الناقل');
-    commit('أُرسلت مع ' + n, () =>
-      Object.assign(findTrip(v), {
-        status: 'assigned',
-        ext: {
-          name: n,
-          driver: $('#e-driver').value.trim(),
-          phone,
-          cost: c,
-          paid: false,
-        },
-      }),
+    const r = findTrip(v),
+      driver = $('#e-driver').value.trim();
+    ask(
+      {
+        title: `إرسالها مع ${n} بـ ${moneyText(c)}؟`,
+        note: `من ${r.from} إلى ${r.to}. ${r.price < c ? 'الأجرة أعلى من سعرك.' : `يبقى لك ${moneyText(r.price - c)}.`}`,
+        yes: 'نعم، أرسلها',
+      },
+      () =>
+        commit('أُرسلت مع ' + n, () =>
+          Object.assign(r, {
+            status: 'assigned',
+            assignedAt: Date.now(),
+            ext: { name: n, driver, phone, cost: c, paid: false },
+          }),
+        ),
     );
   },
   extpay(v) {
@@ -189,7 +205,7 @@ export const tripsActions = {
       b.setAttribute('aria-pressed', b.dataset.v === v);
   },
   copy(v) {
-    copyText(quoteMessage(findTrip(v)), 'نُسخت الرسالة');
+    copyText(quoteMessage(findTrip(v)), 'نُسخت الرسالة')?.then((copied) => copied && markSent(v));
   },
   accept(v) {
     const n = $('#k-name').value.trim();
@@ -224,30 +240,23 @@ export const tripsActions = {
 
         yes: 'نعم، أقفلها',
       },
-      () => commit('أُقفلت الرحلة', () => (r.status = 'closed')),
+      () => commit('أُقفلت الرحلة', () => Object.assign(r, { status: 'closed', closedAt: Date.now() })),
     );
   },
   toq(v) {
     const c = state.calc;
-    commit('أُنشئ عرض السعر، أكمل بيانات العميل', () => {
-      state.sel = '';
-      state.edit = addQuote({
-        rate: +v,
-        from: c.from,
-        to: c.to,
-        km: c.km,
-        empty: c.empty,
-        days: Math.max(1, c.days),
-        price: +v,
-        vat: vatRateFor(c),
-        need: findTrailer(c.trailer)?.type || '',
-      });
+    enterTrips();
+    openQuoteForm(null, {
+      unit: 'trip',
+      rate: +v,
+      price: +v,
+      from: c.from,
+      to: c.to,
+      km: c.km,
+      empty: c.empty,
+      days: Math.max(1, c.days),
+      vat: vatRateFor(c),
+      need: findTrailer(c.trailer)?.type || '',
     });
-    const id = state.edit;
-    delete state.edit;
-    saveState();
-    location.hash = 'trips';
-    setCurrentView('trips');
-    openQuoteForm(findTrip(id));
   },
 };

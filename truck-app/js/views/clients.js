@@ -57,7 +57,9 @@ const clientFormHtml = (c, isNew) =>
               ['0', 'عند التسليم'],
               ['15', '15 يومًا'],
               ['30', '30 يومًا'],
+              ['45', '45 يومًا'],
               ['60', '60 يومًا'],
+              ['90', '90 يومًا'],
             ],
             String(c.term ?? 30),
           )}
@@ -94,8 +96,8 @@ export function renderClient() {
         ${contactHtml(c, true)}
       </div>
       <div class="row" style="margin-top:14px">
-        <button class="go" data-act="quotefor" data-v="${name}">عرض سعر له</button
-        ><button data-act="custpage" data-v="${name}">عرض صفحته كما يراها</button>
+        <button class="go" data-f="quotes" data-act="quotefor" data-v="${name}">عرض سعر له</button
+        ><button data-f="quotes" data-act="custpage" data-v="${name}">عرض صفحته كما يراها</button>
       </div>
       <div class="fig">
         ${figure('رحلات منتهية', formatInt(s.trips))}${figure('دخلها دون ضريبة', money(s.income))}${figure(s.profit < 0 ? 'خسارتنا منه' : 'ربحنا منه', money(Math.abs(s.profit)), s.profit < 0 ? 'bad' : 'good')}${figure('عليه الآن', money(s.owed), s.late ? 'bad' : '')}

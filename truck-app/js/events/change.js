@@ -35,6 +35,7 @@ document.addEventListener('change', (e) => {
   const t = e.target,
     i = t.id;
   if (t.dataset.ob) {
+    if (!state.ob) return; // the wizard has just closed with this field still open
     const [w, n, k] = setOnboardingValue(t);
     if (t.tagName === 'SELECT') {
       if (w === 'R' && (k === 'd' || k === 'm') && t.value !== '')

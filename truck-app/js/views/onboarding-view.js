@@ -6,9 +6,17 @@ import { optionsHtml } from '../lib/dom.js';
 import { escapeHtml } from '../lib/format.js';
 import { state } from '../state/store.js';
 import { cityOptions } from '../ui/fields.js';
-import { driverCountText, onboardingDrivers, onboardingTrailers } from '../ui/onboarding.js';
+import {
+  driverCountText,
+  FEATURES_STEP,
+  onboardingDrivers,
+  onboardingSteps,
+  onboardingTrailers,
+} from '../ui/onboarding.js';
 import { truckPicture } from '../ui/vehicle.js';
 import { plateFieldHtml } from '../ui/plate.js';
+import { isOn } from '../domain/features.js';
+import { featureSwitchesHtml } from '../ui/features.js';
 
 export function renderOnboarding() {
   const o = state.ob,
@@ -21,21 +29,23 @@ export function renderOnboarding() {
       /></picture>
       <div class="in">
         <h1>أهلًا، هذا دفتر شاحناتك</h1>
-        <p>4 خطوات قصيرة ونبدأ.</p>
+        <p>خطوات قصيرة ونبدأ.</p>
         <div class="row">
-          <button class="go" data-act="obgo" data-v="1">ابدأ بشاحناتي</button
+          <button class="go" data-act="obgo" data-v="${FEATURES_STEP}">ابدأ بشاحناتي</button
           ><button data-act="demo">عرضه ببيانات تجريبية</button>
         </div>
       </div>
     </div>`;
-  const nav = (x, l) =>
+  const steps = onboardingSteps(),
+    at = steps.indexOf(n),
+    nav = (x, l) =>
       /* HTML */ `<div class="obn">
         <div class="in">
-          ${/* HTML */ `<button type="button" data-act="obgo" data-v="${n - 1}">رجوع</button>`}<button
+          ${/* HTML */ `<button type="button" data-act="obgo" data-v="${steps[at - 1] || 0}">رجوع</button>`}<button
             type="button"
             class="go"
             data-act="${x}"
-            data-v="${n + 1}"
+            data-v="${steps[at + 1] || ''}"
           >
             ${l}
           </button>
@@ -44,14 +54,20 @@ export function renderOnboarding() {
     head = (h, p) =>
       /* HTML */ `<div class="obh">
         <div class="in">
-          <div class="obp" role="img" aria-label="الخطوة ${n} من 4">
-            ${[1, 2, 3, 4].map((i) => `<i class="${i < n ? 'd' : i === n ? 'n' : ''}"></i>`).join('')}
+          <div class="obp" role="img" aria-label="الخطوة ${at + 1} من ${steps.length}">
+            ${steps.map((_, i) => `<i class="${i < at ? 'd' : i === at ? 'n' : ''}"></i>`).join('')}
           </div>
-          <p class="soft">الخطوة ${n} من 4</p>
+          <p class="soft">الخطوة ${at + 1} من ${steps.length}</p>
           <h1>${h}</h1>
           <p>${p}</p>
         </div>
       </div>`;
+  if (n === FEATURES_STEP)
+    return (
+      head('ماذا تريد أن تتابع؟', 'اختر ما تحتاجه الآن، ويمكنك تشغيل الباقي أو إيقافه في أي وقت.') +
+      `<div class="in obb">${featureSwitchesHtml()}</div>` +
+      nav('obnext', 'التالي: الشاحنات')
+    );
   if (n === 1)
     return (
       head('كم شاحنة لديك؟', 'الرؤوس فقط، والمقطورات بعدها.') +
@@ -114,7 +130,7 @@ export function renderOnboarding() {
             </div>`,
         )
         .join('')}</div></div>` +
-      nav('obnext', 'التالي: السواقين')
+      nav('obnext', isOn('drivers') ? 'التالي: السواقين' : 'التالي: أين كل شاحنة؟')
     );
   if (n === 3) {
     const L = onboardingDrivers();
@@ -181,7 +197,7 @@ ${escapeHtml(o.D)}</textarea>
             ${
               q.s === 'trip'
                 ? `${['from', 'to'].map((k, j) => `<label>${j ? 'إلى' : 'من'}<select data-city data-ob="R:${i}:${k}">${cityOptions(q[k])}</select></label>`).join('')}${
-                    D.length
+                    D.length && isOn('drivers')
                       ? /* HTML */ `<label
                           >السواق في هذه الرحلة<select data-ob="R:${i}:d">
                             ${optionsHtml([['', 'لم يُحدَّد'], ...D.map((d, k) => [String(k), d])], q.d)}

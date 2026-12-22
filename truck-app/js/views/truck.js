@@ -15,6 +15,7 @@ import { cityField, cityOptions, returnField } from '../ui/fields.js';
 import { plateFieldHtml, plateHtml } from '../ui/plate.js';
 import { partListHtml, partPanelHtml, wearFormHtml } from '../ui/parts.js';
 import { foldedShowroom, showroomControls, zoomResetButton } from '../ui/vehicle.js';
+import { isOn } from '../domain/features.js';
 
 /** One tap between a few trucks, a list for many. */
 const pickerHtml = (t) =>
@@ -41,10 +42,11 @@ export function renderTruck() {
         <div>
           <h1>${escapeHtml(t.name)}</h1>
           ${plateHtml(t.plate)}
-          <p>${healthText(P)}</p>
+          <p data-f="care">${healthText(P)}</p>
           <div class="row shortcuts">
             ${r ? `<button data-act="trip" data-v="${r.id}">${iconSvg('trip')}${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</button>` : `<button data-act="shop" data-v="${t.id}">${iconSvg('tool')}${t.shop ? 'خرجت من الورشة' : 'دخلت الورشة'}</button>`}<button
               data-act="newexp"
+              data-f="profit"
               data-v="${t.id}"
             >
               ${iconSvg('bill')}مصروف
@@ -66,10 +68,10 @@ export function renderTruck() {
     <div class="in">
       ${wearFormHtml(t)}${partListHtml(P, km, on)}
       <section class="sec">
-        <h2>${r ? 'السواق والمقطورة' : 'المقطورة'}</h2>
+        <h2>${r && isOn('drivers') ? 'السواق والمقطورة' : 'المقطورة'}</h2>
 
         <div class="grid" style="margin-top:12px">
-          ${!r ? '' : `<label>${t.driver ? 'تبديل السواق أثناء الرحلة' : 'سواق هذه الرحلة'}<select id="sd">${optionsHtml([...(t.driver ? [] : [['', 'اختر السواق']]), ...availableDrivers(t).map((d) => [d.id, driverLabel(d, t)])], t.driver || '')}</select></label>`}<label
+          ${!r || !isOn('drivers') ? '' : `<label>${t.driver ? 'تبديل السواق أثناء الرحلة' : 'سواق هذه الرحلة'}<select id="sd">${optionsHtml([...(t.driver ? [] : [['', 'اختر السواق']]), ...availableDrivers(t).map((d) => [d.id, driverLabel(d, t)])], t.driver || '')}</select></label>`}<label
             >${lock ? 'المقطورة (لا يمكن تبديلها قبل التسليم)' : 'تبديل المقطورة'}<select
               id="hk"
               ${lock ? ' disabled' : ''}
@@ -80,7 +82,7 @@ export function renderTruck() {
         </div>
         ${m ? /* HTML */ `<button style="margin-top:12px" data-act="openm" data-v="${m.id}">فتح صفحة ${escapeHtml(m.name)}</button>` : ''}
       </section>
-      <section class="sec">
+      <section class="sec" data-f="care">
         <h2>تجربة رحلة</h2>
         <div class="box">
           <div class="grid" style="align-items:end">

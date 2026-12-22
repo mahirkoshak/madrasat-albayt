@@ -26,6 +26,7 @@ import {
   tripsWithDebt,
 } from './trips.js';
 import { openIssues } from './workflow.js';
+import { isOn } from './features.js';
 
 /** Groups of the list: key → label. */
 export const TODO_GROUPS = {
@@ -99,6 +100,7 @@ function tripTodos(r) {
     });
   if (r.status === 'approved')
     put(6, `وافق ${r.customer}، وتحتاج إلى شاحنة`, { todo: ['تحديد الشاحنة', 'trip', r.id] });
+  if (!isOn('quotes') && ['draft', 'quote'].includes(r.status)) return L;
   if (r.status === 'draft' && r.request)
     put(7, `طلب جديد من ${r.customer}`, { note: `${route}، ${r.cargo}`, todo: ['تسعير', 'editq', r.id] });
   if (r.status === 'draft' && !r.request) {
@@ -108,18 +110,20 @@ function tripTodos(r) {
       todo: ['اعتماد', 'okq', r.id],
     });
   }
-  if (['assigned', 'transit', 'arrived'].includes(r.status) && !r.bayan)
+  if (['assigned', 'transit', 'arrived'].includes(r.status) && !r.bayan && isOn('proof'))
     put(9, `${name} بلا رقم وثيقة بيان`, { todo: ['إضافة الرقم', 'bayan', r.id] });
   if (r.status === 'delivered' && !damage)
     put(10, `${name} سلّمت في ${r.to}`, { todo: ['مراجعة وإقفال', 'trip', r.id] });
-  if (r.status === 'quote') {
-    const days = Math.floor((Date.now() - (r.ok || r.created)) / DAY_MS);
+  if (r.status === 'quote' && !r.sentAt)
+    put(8, `عرض ${r.customer} لم يُرسل بعد`, { todo: ['إرساله', 'trip', r.id] });
+  if (r.status === 'quote' && r.sentAt) {
+    const days = Math.floor((Date.now() - r.sentAt) / DAY_MS);
     if (days >= QUOTE_SILENCE_DAYS)
       put(11, `${r.customer} لم يرد على العرض منذ ${daysText(days)}`, {
         contact: customerContact(r, quoteFollowUp(r)),
       });
   }
-  if (r.status === 'canceled' && paidAmount(r) > 0)
+  if (r.status === 'canceled' && paidAmount(r) > 0 && isOn('due'))
     put(5, `إعادة ${moneyText(paidAmount(r))} إلى ${r.customer}`, {
       group: 'money',
       note: `الرحلة الملغاة ${tripNumber(r)}`,
@@ -161,7 +165,7 @@ function vehicleTodos(t) {
     trailer = isTrailer(t),
     open = [trailer ? 'openm' : 'open', t.id],
     worn = partsOf(t).filter((x) => x.c === 'x');
-  if (worn.length)
+  if (worn.length && isOn('care'))
     L.push({
       group: 'care',
       rank: worn.some((x) => x.rem < 0) ? 8 : 12,
@@ -177,7 +181,7 @@ function vehicleTodos(t) {
       open: ['openpart', `${t.id}:${worn[0].k}`],
     });
   for (const [k, label] of VEHICLE_DOCS) {
-    if (!t.docs[k]) continue;
+    if (!t.docs[k] || !isOn('care')) continue;
     const d = Math.ceil((t.docs[k] - Date.now()) / DAY_MS);
     if (d < 30)
       L.push({
@@ -192,7 +196,7 @@ function vehicleTodos(t) {
       group: 'idle',
       rank: 14,
       text: `${t.name} بلا عمل منذ ${daysText(s.idle)}`,
-      note: `في ${trailer ? trailerCity(t) : t.city}، وتكلفك ${moneyText(Math.round(fixedMonthlyCost(t) / 30))} كل يوم`,
+      note: `في ${trailer ? trailerCity(t) : t.city}${isOn('profit') && fixedMonthlyCost(t) ? `، وتكلفك ${moneyText(Math.round(fixedMonthlyCost(t) / 30))} كل يوم` : ''}`,
       open,
     });
   return L;
@@ -203,10 +207,10 @@ export function todoList() {
   const waiting = state.exps.filter((e) => e.wait),
     L = [
       ...state.trips.flatMap(tripTodos),
-      ...debtTodos(),
+      ...(isOn('due') ? debtTodos() : []),
       ...[...state.trucks, ...state.trailers].flatMap(vehicleTodos),
     ];
-  if (waiting.length)
+  if (waiting.length && isOn('profit'))
     L.push({
       group: 'money',
       rank: 9,
@@ -215,7 +219,7 @@ export function todoList() {
       open: ['view', 'costs'],
       todo: ['مراجعة', 'view', 'costs'],
     });
-  for (const d of activeDrivers())
+  for (const d of isOn('drivers') ? activeDrivers() : [])
     for (const x of driverAlerts(d))
       L.push({ group: 'docs', rank: 13, text: `${d.name}: ${x}`, open: ['dfile', d.id + ':doc'] });
   return L.sort((a, b) => a.rank - b.rank || (b.days || 0) - (a.days || 0));

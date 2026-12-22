@@ -9,6 +9,14 @@ import { $ } from '../lib/dom.js';
 import { parseNumber } from '../lib/format.js';
 import { saveState, state } from '../state/store.js';
 import { cleanPlate } from '../domain/plates.js';
+import { KM_PER_DAY } from '../config/constants.js';
+import { isOn } from '../domain/features.js';
+
+/** The choice of features comes before step 1, so that a saved wizard keeps its place. */
+export const FEATURES_STEP = 0.5;
+
+/** Steps in order; drivers are asked for only if the owner follows them. */
+export const onboardingSteps = () => [FEATURES_STEP, 1, 2, ...(isOn('drivers') ? [3] : []), 4];
 
 /** Names typed in the wizard. */
 export const onboardingDrivers = () => [
@@ -91,6 +99,7 @@ export function finishOnboarding() {
     norm: 40,
     trailer: o.R[i].m === '' ? '' : 'm' + (+o.R[i].m + 1),
     since: now,
+    added: now,
   }));
   const city = (f) => {
     const i = o.R.findIndex(f);
@@ -110,6 +119,7 @@ export function finishOnboarding() {
       unk: 1,
       shop: false,
       since: now,
+      added: now,
     })),
     drivers: D.map((n, i) => ({
       id: 'd' + (i + 1),
@@ -117,6 +127,7 @@ export function finishOnboarding() {
       salary: 0,
       city: city((q) => q.d === String(i)),
       since: now,
+      added: now,
     })),
   });
   o.R.forEach((q, i) => {
@@ -140,15 +151,15 @@ export function finishOnboarding() {
       price: p,
       km,
       empty: 0,
-      days: Math.max(1, Math.ceil(km / 700) + 1),
+      days: Math.max(1, Math.ceil(km / KM_PER_DAY) + 1),
       status: 'transit',
       bayan: '',
       created: now,
       approvedAt: now,
       approvedBy: 'قبل البرنامج',
-      startAt: now,
+      startAt: 0,
       eta: 0,
-      prog: 0.4,
+      prog: 0,
       dep: 0,
       term: 30,
       free: state.cfg.free,
@@ -163,6 +174,7 @@ export function finishOnboarding() {
         name: 'حُمّلت قبل بدء استخدام البرنامج',
         sig: '',
         note: '',
+        before: 1,
         at: now,
       },
     });

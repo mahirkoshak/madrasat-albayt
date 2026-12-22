@@ -1,7 +1,14 @@
 /**
  * Functions that Claude may call to answer questions. All numbers are computed here, and phone numbers, document numbers and pictures never leave.
  */
-import { DAY_MS, EXPENSE_KINDS, TRIP_STATUS, TRUCK_STATE_LABEL, VEHICLE_DOCS } from '../config/constants.js';
+import {
+  KM_PER_DAY,
+  DAY_MS,
+  EXPENSE_KINDS,
+  TRIP_STATUS,
+  TRUCK_STATE_LABEL,
+  VEHICLE_DOCS,
+} from '../config/constants.js';
 import { TRAILER_KINDS } from '../config/vehicles.js';
 import { allCities } from '../domain/cities.js';
 import { estimateBreakdown, estimateCost } from '../domain/costing.js';
@@ -346,7 +353,7 @@ export const createTools = () => [
         r = {
           km,
           empty: e,
-          days: Math.ceil((km + e) / 700) + 1,
+          days: Math.ceil((km + e) / KM_PER_DAY) + 1,
           need: TRAILER_KINDS[a.trailer] ? a.trailer : '',
         },
         k = estimateCost(r),

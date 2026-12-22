@@ -2,7 +2,15 @@
  * Profit of the company, and of every truck, trailer and trip.
  */
 import { activeDrivers } from '../domain/drivers.js';
-import { companyNet, findTrailer, findTruck, isTrailer, monthStats, pairName } from '../domain/fleet.js';
+import {
+  companyNet,
+  findTrailer,
+  findTruck,
+  isTrailer,
+  monthStats,
+  pairName,
+  salariesSoFar,
+} from '../domain/fleet.js';
 import {
   carrierCost,
   inLast30Days,
@@ -14,6 +22,7 @@ import {
 import { escapeHtml, formatInt, money, tripCountText } from '../lib/format.js';
 import { state } from '../state/store.js';
 import { truckThumb } from '../ui/vehicle.js';
+import { isOn } from '../domain/features.js';
 
 const TRIPS_SHOWN = 6;
 
@@ -31,7 +40,7 @@ const COSTS = [
 function vehicleHtml(m, scale) {
   const trailer = isTrailer(m.t),
     parts = COSTS.filter(([k]) => m[k] > 0),
-    overuse = m.t.norm && m.l100 > m.t.norm * 1.12;
+    overuse = m.norm && m.l100 > m.norm * 1.12;
   return /* HTML */ `<details class="tr">
     <summary>
       <div class="row">
@@ -52,7 +61,7 @@ function vehicleHtml(m, scale) {
         </div>
         <u style="inset-inline-start:${Math.min(99.5, (m.rev / scale) * 100)}%"></u>
       </div>
-      ${overuse ? /* HTML */ `<p class="bad" style="margin-top:8px">تستهلك ${m.l100.toFixed(0)} لترًا لكل 100 كم، والمعتاد لها ${m.t.norm}.</p>` : ''}
+      ${overuse ? /* HTML */ `<p class="bad" style="margin-top:8px">تستهلك ${m.l100.toFixed(0)} لترًا لكل 100 كم، والمعتاد لهذه الرحلات ${m.norm.toFixed(0)}.</p>` : ''}
     </summary>
     <table class="sums">
       <tbody>
@@ -86,7 +95,9 @@ const tripHtml = ({ r, spent, share, net }) =>
 function missingHtml() {
   const missing = [
     state.trucks.some((t) => !t.buy) && '<a class="t" href="#fixed">سعر شراء الشاحنات</a>',
-    activeDrivers().some((d) => !d.salary) && '<a class="t" href="#drivers">رواتب السواقين</a>',
+    isOn('drivers') &&
+      activeDrivers().some((d) => !d.salary) &&
+      '<a class="t" href="#drivers">رواتب السواقين</a>',
   ].filter(Boolean);
   return missing.length
     ? `<p class="note"><b>الربح هنا أعلى من الحقيقي</b> لأنه ينقص ${missing.join(' و')}.</p>`
@@ -114,7 +125,7 @@ export function renderProfit() {
     income = R.reduce((s, x) => s + tripTotal(x.r), 0),
     km = M.reduce((s, m) => s + m.km, 0),
     empty = km ? Math.round((M.reduce((s, m) => s + m.emp, 0) / km) * 100) : 0,
-    salaries = activeDrivers().reduce((s, d) => s + d.salary, 0),
+    salaries = salariesSoFar(),
     idlePay = Math.max(0, salaries - M.reduce((s, m) => s + m.pay, 0)),
     shown = TRIPS_SHOWN + (state.pmore || 0) * 20;
   return /* HTML */ `<div class="top">
@@ -160,7 +171,7 @@ export function renderProfit() {
             توقفت الشاحنة.
           </p>
           <p style="margin-top:8px">
-            مجموع الرواتب ${money(salaries)} شهريًا، منها ${money(idlePay)} عن أيام بلا رحلات.
+            مجموع الرواتب ${money(salaries)}، منها ${money(idlePay)} عن أيام بلا رحلات.
           </p>
           <label style="margin-top:10px;max-width:220px"
             >أيام العمل في الشهر<input id="cfgdays" inputmode="numeric" value="${state.cfg.days}"

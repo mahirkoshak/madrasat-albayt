@@ -43,7 +43,7 @@ export const quickActions = {
     ask(
       {
         title: `وصل المبلغ من ${r.customer}؟`,
-        note: `الرحلة ${r.id}، من ${r.from} إلى ${r.to}. `,
+        note: `الرحلة ${r.id}، من ${r.from} إلى ${r.to}.`,
         yes: 'نعم، وصل',
         amount,
       },

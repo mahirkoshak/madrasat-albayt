@@ -11,19 +11,26 @@ import { $ } from '../lib/dom.js';
 import { escapeHtml, latinDigits, moneyExact } from '../lib/format.js';
 import { formatPhone, iconSvg } from '../lib/phone.js';
 import { state } from '../state/store.js';
+import { isOn, isViewOn } from '../domain/features.js';
 
 const RESULT_LIMIT = 9;
 
 /** The jobs done most often: [icon, label, action, argument]. */
 const JOBS = [
-  ['trip', 'عرض سعر', 'newq', ''],
-  ['bill', 'مصروف', 'newexp', ''],
-  ['cash', 'دفعة وصلت', 'quickpay', ''],
-  ['calc', 'حساب سعر', 'view', 'price'],
-  ['client', 'عميل', 'addclient', ''],
-  ['driver', 'سواق', 'dwedit', ':1'],
+  ['trip', 'عرض سعر', 'newq', '', ['quotes']],
+  ['bill', 'مصروف', 'newexp', '', ['profit']],
+  ['cash', 'دفعة وصلت', 'quickpay', '', ['due']],
+  ['calc', 'حساب سعر', 'view', 'price', ['quotes']],
+  ['client', 'عميل', 'addclient', '', ['quotes', 'due']],
+  ['driver', 'سواق', 'dwedit', ':1', ['drivers']],
   ['truck', 'رأس', 'addt', ''],
   ['trailer', 'مقطورة', 'addm', ''],
+];
+
+/** The jobs of the features that are on. Without quotes the first job is a trip. */
+const jobs = () => [
+  ...(isOn('quotes') ? [] : [['trip', 'رحلة', 'newq', '']]),
+  ...JOBS.filter(([, , , , needs]) => !needs || needs.some(isOn)),
 ];
 
 /** Same letters whatever way a word was typed: أ/ا, ة/ه, ى/ي, and Arabic digits. */
@@ -38,7 +45,9 @@ export const searchKey = (text) =>
 /** Everything that can be found: [kind, title, note, action, argument, extra words]. */
 function searchIndex() {
   const pages = NAV_SECTIONS.flatMap(([section, tabs]) =>
-      tabs.map(([view, label]) => ['صفحة', label || section, '', 'view', view]),
+      tabs
+        .filter(([view]) => isViewOn(view))
+        .map(([view, label]) => ['صفحة', label || section, '', 'view', view]),
     ),
     newest = [...state.trips].sort((a, b) => b.created - a.created);
   return [
@@ -51,8 +60,15 @@ function searchIndex() {
       m.id,
       `${m.type} ${plateSearchText(m.plate)}`,
     ]),
-    ...activeDrivers().map((d) => ['سواق', d.name, driverCity(d), 'dfile', d.id, formatPhone(d.phone)]),
-    ...clientNames().map((n) => [
+    ...(isOn('drivers') ? activeDrivers() : []).map((d) => [
+      'سواق',
+      d.name,
+      driverCity(d),
+      'dfile',
+      d.id,
+      formatPhone(d.phone),
+    ]),
+    ...(isViewOn('client') ? clientNames() : []).map((n) => [
       'عميل',
       n,
       findClient(n).person || '',
@@ -69,6 +85,7 @@ function searchIndex() {
       `${r.cargo} ${r.bayan} ${tripTruckName(r)}`,
     ]),
     ...pages,
+    ['صفحة', 'المميزات', 'تشغيل وإيقاف', 'view', 'features', ''],
   ];
 }
 
@@ -78,7 +95,8 @@ export function searchLedger(query) {
   if (!words.length) return [];
   return searchIndex()
     .filter((x) => {
-      const text = searchKey([x[0], x[1], x[2], x[5]].join(' ')) + ' ' + searchKey(x[5]).replace(/\s/g, '');
+      const text =
+        searchKey([x[0], x[1], x[2], x[5] || ''].join(' ')) + ' ' + searchKey(x[5] || '').replace(/\s/g, '');
       return words.every((w) => text.includes(w));
     })
     .slice(0, RESULT_LIMIT);
@@ -97,10 +115,12 @@ const resultsHtml = (query) =>
     .join('') || '<p class="soft" style="padding:12px 4px">لا توجد نتائج.</p>';
 
 const jobsHtml = () =>
-  `<div class="jobs">${JOBS.map(
-    ([icon, label, action, value]) =>
-      `<button type="button" data-act="${action}" data-v="${value}"><i>${iconSvg(icon)}</i>${label}</button>`,
-  ).join('')}</div>`;
+  `<div class="jobs">${jobs()
+    .map(
+      ([icon, label, action, value]) =>
+        `<button type="button" data-act="${action}" data-v="${value}"><i>${iconSvg(icon)}</i>${label}</button>`,
+    )
+    .join('')}</div>`;
 
 /** Show the results, or the jobs again when the search is empty. */
 export function updateSearch() {
@@ -139,8 +159,8 @@ export function openQuickSheet(searching) {
       </div>
       <div id="found" ${searching ? '' : 'autofocus tabindex="-1"'}>${jobsHtml()}</div>
       <div class="row peek">
-        <span class="soft">ما يراه:</span><button type="button" data-act="view" data-v="driver">السواق</button
-        ><button type="button" data-act="view" data-v="customer">العميل</button>
+        <button type="button" data-act="view" data-v="features">المميزات</button
+        >${isOn('drivers') ? '<button type="button" data-act="view" data-v="driver">شاشة السواق</button>' : ''}${isOn('quotes') ? '<button type="button" data-act="view" data-v="customer">شاشة العميل</button>' : ''}
       </div>`,
     'بحث وإضافة',
   );

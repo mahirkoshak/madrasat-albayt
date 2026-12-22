@@ -21,6 +21,7 @@ import { commit, state } from '../state/store.js';
 import { ask } from '../ui/confirm.js';
 import { assignChoice } from '../ui/trip-assign.js';
 import { toast } from '../ui/toast.js';
+import { isOn } from '../domain/features.js';
 
 export const workflowActions = {
   assign(v) {
@@ -31,15 +32,17 @@ export const workflowActions = {
     const r = findTrip(v);
     ask(
       {
-        title: `إرسال الرحلة إلى ${findDriver(choice.driver)?.name || 'السواق'}؟`,
-        note: `${findTruck(choice.truck).name}، من ${r.from} إلى ${r.to}.${choice.bayan ? '' : ' رقم وثيقة بيان ناقص.'}`,
+        title: isOn('drivers') ? `إرسال الرحلة إلى ${findDriver(choice.driver).name}؟` : 'بدء الرحلة؟',
+        note: `${findTruck(choice.truck).name}، من ${r.from} إلى ${r.to}.${choice.bayan || !isOn('proof') ? '' : ' رقم وثيقة بيان ناقص.'}`,
         yes: 'نعم، أرسلها',
       },
       () =>
         commit(
-          choice.bayan
-            ? `أُرسلت الرحلة إلى السواق${asReturn ? '، وحُسبت حمولة عودة' : ''}`
-            : 'أُرسلت إلى السواق، لكن رقم بيان ناقص',
+          !isOn('drivers')
+            ? 'بدأت الرحلة'
+            : choice.bayan || !isOn('proof')
+              ? `أُرسلت الرحلة إلى السواق${asReturn ? '، وحُسبت حمولة عودة' : ''}`
+              : 'أُرسلت إلى السواق، لكن رقم بيان ناقص',
           () => startTrip(r, choice, !!asReturn),
         ),
     );
@@ -87,7 +90,7 @@ export const workflowActions = {
     ask(
       {
         title: 'إلغاء هذا العرض؟',
-        note: `${r.customer}، من ${r.from} إلى ${r.to}. `,
+        note: `${r.customer}، من ${r.from} إلى ${r.to}.`,
         yes: 'نعم، ألغِ العرض',
         danger: true,
       },
@@ -132,7 +135,7 @@ export const workflowActions = {
       km = parseNumber($('#s-km')?.value || 0);
     if (km > r.km + r.empty) return toast('المسافة أكبر من مسافة الرحلة');
     const trailer = $('#s-trailer').value,
-      driver = $('#s-driver').value,
+      driver = isOn('drivers') ? $('#s-driver').value : r.driver,
       city = $('#s-city').value || old.city,
       shop = $('#s-shop').checked,
       why = $('#s-why').value.trim();

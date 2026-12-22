@@ -57,13 +57,13 @@ export function renderTrailers() {
                 ${s.r ? escapeHtml(s.r.from) + ' ← ' + escapeHtml(s.r.to) : s.idle ? 'بلا عمل منذ ' + daysText(s.idle) : 'جاهزة للتحميل'}
               </p>
             </div>
-            <div>
+            <div data-f="care">
               <p class="soft">الكفرات: ${remainingLabel(x)}</p>
               <div class="gauge">
                 <i class="${x.c}" style="width:${Math.max(0, Math.min(100, x.f * 100))}%"></i>
               </div>
             </div>
-            <div>
+            <div data-f="profit">
               <span class="soft">آخر 30 يومًا</span> <br /><b class="${M.net < 0 ? 'bad' : 'good'}"
                 >${M.net < 0 ? 'خسارة' : 'ربح'} ${money(Math.abs(M.net))}</b
               >
