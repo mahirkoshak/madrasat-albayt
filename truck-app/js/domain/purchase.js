@@ -173,12 +173,11 @@ export function purchaseWarnings(p, study) {
     workDays = v.trips * v.days,
     madeIn = parseNumber(p.made),
     yearsLeft = madeIn ? madeIn + HEAD_AGE_LIMIT - new Date().getFullYear() : null;
-  if (study.net <= 0) W.push([1, 'بهذه الأرقام لا يغطي الدخل مصاريف التشغيل، فلن يرجع رأس المال.']);
-  else if (study.months > Math.max(1, v.years) * 12)
-    W.push([1, 'يحتاج رأس المال إلى مدة أطول من سنوات الاستخدام حتى يرجع.']);
+  if (study.net <= 0) W.push([1, 'الدخل لا يغطي المصاريف، فلن يرجع رأس المال.']);
+  else if (study.months > Math.max(1, v.years) * 12) W.push([1, 'رأس المال لا يرجع خلال سنوات الاستخدام.']);
   if (study.afterInstalment !== null && study.net > 0 && study.afterInstalment < 0)
-    W.push([1, 'القسط أكبر من الصافي الشهري، فستدفع الفرق من جيبك كل شهر حتى تنتهي الأقساط.']);
-  if (study.unpaid > 1) W.push([1, 'مجموع الدفعات أقل من السعر. راجع القسط وعدد الأشهر.']);
+    W.push([1, 'القسط أكبر من الصافي الشهري.']);
+  if (study.unpaid > 1) W.push([1, 'مجموع الدفعات أقل من السعر.']);
   if (workDays > state.cfg.days)
     W.push([1, `هذه الرحلات تحتاج إلى ${Math.round(workDays)} يوم عمل في الشهر، والمتاح ${state.cfg.days}.`]);
   if (hasHead(p) && yearsLeft !== null && yearsLeft < v.years)
@@ -189,11 +188,10 @@ export function purchaseWarnings(p, study) {
         : `موديل ${madeIn} يبلغ الحد النظامي (${HEAD_AGE_LIMIT} سنة) عام ${madeIn + HEAD_AGE_LIMIT}، فاجعل سنوات الاستخدام ${yearsLeft} أو أقل.`,
     ]);
   if (p.kind === 'head' && !freeTrailers.length)
-    W.push([1, 'لا توجد لديك مقطورة بلا رأس، فستحتاج إلى مقطورة معه. احسبهما معًا باختيار «رأس مع مقطورة».']);
-  if (hasHead(p) && idleHeads > 1)
-    W.push([0, `لديك الآن ${idleHeads} رؤوس فاضية. تأكد أن الذي ينقصك شاحنة، وليس الرحلات.`]);
+    W.push([1, 'لا توجد لديك مقطورة بلا رأس، فاختر «رأس مع مقطورة».']);
+  if (hasHead(p) && idleHeads > 1) W.push([0, `لديك ${idleHeads} رؤوس فاضية الآن.`]);
   if (p.kind === 'trailer') {
-    W.push([0, 'المقطورة لا تعمل وحدها. اكتب الرحلات الزائدة التي ستأتي بسببها فقط، لا كل رحلات الرأس.']);
+    W.push([0, 'اكتب الرحلات الزائدة بسبب المقطورة فقط.']);
     const free = freeTrailers.filter((m) => m.type === p.type).length;
     if (free)
       W.push([
@@ -202,11 +200,7 @@ export function purchaseWarnings(p, study) {
       ]);
   }
   if (pace && hasHead(p) && v.trips > pace.trips * 1.25)
-    W.push([
-      0,
-      `توقعت رحلات أكثر من المعتاد لديك، فمتوسط الشاحنة الواحدة ${Math.round(pace.trips * 10) / 10} في الشهر.`,
-    ]);
-  if (pace && v.rate > pace.rate * 1.25)
-    W.push([0, 'سعر الرحلة الذي توقعته أعلى من متوسط رحلاتك بأكثر من الربع.']);
+    W.push([0, `الرحلات أكثر من المعتاد لديك: ${Math.round(pace.trips * 10) / 10} في الشهر.`]);
+  if (pace && v.rate > pace.rate * 1.25) W.push([0, 'سعر الرحلة أعلى من متوسطك بأكثر من الربع.']);
   return W;
 }

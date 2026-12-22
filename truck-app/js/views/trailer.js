@@ -12,6 +12,7 @@ import { cityOptions } from '../ui/fields.js';
 import { partListHtml, partPanelHtml, wearFormHtml } from '../ui/parts.js';
 import { foldedShowroom, showroomControls, zoomResetButton } from '../ui/vehicle.js';
 import { views } from './index.js';
+import { plateFieldHtml, plateHtml } from '../ui/plate.js';
 
 export function renderTrailer() {
   const m = findTrailer(state.tm) || state.trailers[0];
@@ -25,6 +26,7 @@ export function renderTrailer() {
       <div class="in row">
         <div>
           <h1>${escapeHtml(m.name)}</h1>
+          ${plateHtml(m.plate)}
           <p>${healthText(P)}</p>
         </div>
         <div class="row">
@@ -56,12 +58,13 @@ export function renderTrailer() {
       ${wearFormHtml(m)}${partListHtml(P, 0, 0)}
       <section class="sec">
         <h2>بيانات المقطورة</h2>
+        <div style="margin-top:12px">${plateFieldHtml(m.id, m.plate)}</div>
         <div class="grid" style="margin-top:12px">
-          <label>الاسم أو رقم اللوحة<input id="nm" data-nm="${m.id}" value="${escapeHtml(m.name)}" /></label
+          <label>الاسم<input id="nm" data-nm="${m.id}" value="${escapeHtml(m.name)}" /></label
           ><label
             >كيلومترات المقطورة حتى الآن<input id="odo" inputmode="numeric" value="${m.odo}" /><span
               class="soft"
-              >ليس فيها عداد، لذلك تُضاف كيلومترات كل رحلة بعد تسليمها تلقائيًا.</span
+              >تُضاف كيلومترات كل رحلة تلقائيًا.</span
             ></label
           >
         </div>

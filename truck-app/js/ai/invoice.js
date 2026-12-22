@@ -52,7 +52,7 @@ export async function readInvoice(file) {
       pl = cleanText(v.plate, 20).replace(/\D/g, ''),
       W = [];
     if (pl.length > 2) {
-      const T = state.trucks.filter((x) => x.name.replace(/\D/g, '') === pl);
+      const T = state.trucks.filter((x) => (x.plate?.n || x.name.replace(/\D/g, '')) === pl);
       if (T.length === 1) D.truck = T[0].id;
     }
     if (EXPENSE_KINDS.includes(v.kind)) D.kind = v.kind;

@@ -24,19 +24,14 @@ import {
   money,
   tripCountText,
 } from '../lib/format.js';
-import { normalizePhone } from '../lib/phone.js';
+import { normalizePhone, PHONE_HELP } from '../lib/phone.js';
 import { pictureThumbHtml } from '../lib/pictures.js';
 import { state } from '../state/store.js';
 
 /** Help under a wizard field. */
 export function wizardHint(k, v) {
   if (k.endsWith('.exp') || k === 'start' || k === 'end') return v ? hijriText(v) : '';
-  if (k === 'phone' || k === 'sos')
-    return !v
-      ? ''
-      : normalizePhone(v)
-        ? ''
-        : 'الرقم غير مكتمل. مثال: 0512345678، أو برمز الدولة لغير السعودي';
+  if (k === 'phone' || k === 'sos') return !v ? '' : normalizePhone(v) ? '' : PHONE_HELP;
   if (k === 'docs.iqama.no')
     return !v || /^[12]\d{9}$/.test(latinDigits(v)) ? '' : 'الرقم عادةً 10 خانات تبدأ بـ 2، أو بـ 1 للسعودي';
   return '';
@@ -159,7 +154,7 @@ export function driverActivityHtml(d, tab) {
         ? ''
         : /* HTML */ `<section class="sec">
             <h2>كل رحلاته</h2>
-            <p class="soft">المقارنة بمتوسط صرف السواقين الآخرين لكل كيلومتر على الطريق نفسه.</p>
+
             ${
               L.length
                 ? /* HTML */ `<table class="stack" style="margin-top:12px">
@@ -214,7 +209,7 @@ export function driverActivityHtml(d, tab) {
               <h2>كل مصاريفه</h2>
               <button data-act="dexp" data-v="${d.id}">تسجيل مصروف عليه</button>
             </div>
-            <p class="soft">مصاريف رحلاته، وما سُجّل عليه دون رحلة مثل الغرامات.</p>
+
             ${
               X.length
                 ? /* HTML */ `<div style="margin-top:12px">
@@ -309,10 +304,7 @@ export function driverComparisonHtml() {
       <h2>من يصرف أكثر؟</h2>
       ${periodField()}
     </div>
-    <p class="soft">
-      صرف الرحلات المسلّمة لكل 100 كم، دون الرسوم والجمارك لأن الطريق يفرضها لا السواق. المتوسط ${money(av)}،
-      والبرتقالي أعلى منه بأكثر من 10%. ثقل الحمولة ونوع الشاحنة يؤثران أيضًا، فراجع رحلاته قبل الحكم.
-    </p>
+    <p class="soft">لكل 100 كم، دون الرسوم. المتوسط ${money(av)}.</p>
     <div style="margin-top:14px">
       ${A.map(
         (x) =>
@@ -329,8 +321,8 @@ export function driverComparisonHtml() {
     </div>
     ${
       W.length
-        ? /* HTML */ `<h2 style="margin-top:28px">الفرق على الطريق نفسه</h2>
-            <p class="soft">متوسط صرف الرحلة الواحدة لكل سواق.</p>
+        ? /* HTML */ `<h2 style="margin-top:28px">متوسط الرحلة على الطريق نفسه</h2>
+
             ${W.map(([w, L]) => {
               const m = Math.max(1, ...L.map((x) => x.c));
               return /* HTML */ `<h3 style="margin-top:18px">${escapeHtml(w)}</h3>
@@ -347,9 +339,7 @@ export function driverComparisonHtml() {
                       >
                     </div>`,
                 ).join('')}
-                <p class="soft" style="margin-top:4px">
-                  الفرق بين الأعلى والأقل ${money(L[0].c - L[L.length - 1].c)} في الرحلة.
-                </p>`;
+                <p class="soft" style="margin-top:4px">الفرق ${money(L[0].c - L[L.length - 1].c)}</p>`;
             }).join('')}`
         : ''
     }

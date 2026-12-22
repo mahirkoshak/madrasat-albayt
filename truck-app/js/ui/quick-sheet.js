@@ -5,6 +5,7 @@ import { NAV_SECTIONS } from '../config/constants.js';
 import { clientNames, findClient } from '../domain/clients.js';
 import { activeDrivers, driverCity } from '../domain/drivers.js';
 import { trailerCity } from '../domain/fleet.js';
+import { plateSearchText } from '../domain/plates.js';
 import { amountOwed, isDelivered, isOverdue, tripsWithDebt, tripTruckName } from '../domain/trips.js';
 import { $ } from '../lib/dom.js';
 import { escapeHtml, latinDigits, moneyExact } from '../lib/format.js';
@@ -41,8 +42,15 @@ function searchIndex() {
     ),
     newest = [...state.trips].sort((a, b) => b.created - a.created);
   return [
-    ...state.trucks.map((t) => ['شاحنة', t.name, t.city, 'open', t.id]),
-    ...state.trailers.map((m) => ['مقطورة', m.name, trailerCity(m), 'openm', m.id, m.type]),
+    ...state.trucks.map((t) => ['شاحنة', t.name, t.city, 'open', t.id, plateSearchText(t.plate)]),
+    ...state.trailers.map((m) => [
+      'مقطورة',
+      m.name,
+      trailerCity(m),
+      'openm',
+      m.id,
+      `${m.type} ${plateSearchText(m.plate)}`,
+    ]),
     ...activeDrivers().map((d) => ['سواق', d.name, driverCity(d), 'dfile', d.id, formatPhone(d.phone)]),
     ...clientNames().map((n) => [
       'عميل',
@@ -162,7 +170,7 @@ export function openPaymentSheet(customer) {
             </button>
           </div>`,
       ).join('') || '<p style="padding-block:12px">لا توجد مبالغ مستحقة.</p>') +
-      '<p class="soft" style="margin-top:12px">إذا وصل جزء من المبلغ فافتح الرحلة وسجّله.</p>',
+      '',
     'تسجيل دفعة',
   );
 }

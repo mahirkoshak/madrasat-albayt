@@ -2,11 +2,12 @@
  * Actions: Shortcuts that save taps: the + sheet, one-tap payments, repeating a trip. Each key is the data-act of a button.
  */
 import { actions } from './index.js';
-import { amountOwed, findTrip, isDelivered } from '../domain/trips.js';
+import { amountOwed, findTrip, isDelivered, tripBalance } from '../domain/trips.js';
 import { $ } from '../lib/dom.js';
 import { moneyText } from '../lib/format.js';
 import { commit, saveState, state } from '../state/store.js';
 import { newExpenseDraft } from '../ui/expense-draft.js';
+import { ask } from '../ui/confirm.js';
 import { addCity, pickCity } from '../ui/city-picker.js';
 import { closeSheet, openPaymentSheet, openQuickSheet } from '../ui/quick-sheet.js';
 import { draftOf, navigate, render } from '../ui/render.js';
@@ -39,6 +40,22 @@ export const quickActions = {
     const r = findTrip(v),
       amount = amountOwed(r);
     if (!amount) return toast('هذه الرحلة مدفوعة');
+    ask(
+      {
+        title: `وصل المبلغ من ${r.customer}؟`,
+        note: `الرحلة ${r.id}، من ${r.from} إلى ${r.to}. `,
+        yes: 'نعم، وصل',
+        amount,
+      },
+      (paid) => actions.addpay(v, paid),
+    );
+  },
+  /** Record a payment, checked against what is left. */
+  addpay(v, amount) {
+    const r = findTrip(v);
+    if (!amount) return toast('اكتب المبلغ أولًا');
+    if (amount > tripBalance(r) + 0.5)
+      return toast('المبلغ أكبر من الباقي، الباقي ' + moneyText(tripBalance(r)));
     commit(`وصل ${moneyText(amount)} من ${r.customer}`, () =>
       (r.pays ??= []).push({
         id: 'p' + Date.now(),

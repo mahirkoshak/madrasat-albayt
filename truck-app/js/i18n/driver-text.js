@@ -5,6 +5,8 @@
 /** Language → texts. */
 export const DRIVER_TEXT = {
   ar: {
+    sureYes: 'نعم',
+    sureNo: 'رجوع',
     many: 'لديك أكثر من حمولة، اختر واحدة:',
     goload: 'في الطريق إلى التحميل',
     arrL: 'وصلت إلى موقع التحميل',
@@ -92,6 +94,8 @@ export const DRIVER_TEXT = {
     },
   },
   en: {
+    sureYes: 'Yes',
+    sureNo: 'Back',
     many: 'You have more than one load, pick one:',
     goload: 'On the way to load',
     arrL: 'I have arrived at the loading site',
@@ -179,6 +183,8 @@ export const DRIVER_TEXT = {
     },
   },
   ur: {
+    sureYes: 'ہاں',
+    sureNo: 'واپس',
     many: 'آپ کے پاس ایک سے زیادہ سامان ہیں، ایک منتخب کریں:',
     goload: 'لوڈنگ کے لیے روانہ',
     arrL: 'میں لوڈنگ کی جگہ پہنچ گیا ہوں',
@@ -266,6 +272,8 @@ export const DRIVER_TEXT = {
     },
   },
   hi: {
+    sureYes: 'हाँ',
+    sureNo: 'वापस',
     many: 'आपके पास एक से ज़्यादा माल हैं, एक चुनें:',
     goload: 'लोडिंग के लिए जा रहे हैं',
     arrL: 'मैं लोडिंग की जगह पहुँच गया हूँ',

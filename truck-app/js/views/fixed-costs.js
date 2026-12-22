@@ -18,11 +18,7 @@ export function renderFixedCosts() {
   return /* HTML */ `<div class="in">
     <section class="sec">
       <h1>التكلفة الثابتة</h1>
-      <p class="soft">
-        تدخل هذه الأرقام في حساب الربح. الاستهلاك هو سعر الشراء ناقص سعر البيع المتوقع، مقسومًا على سنوات
-        الاستخدام. التأمين على الرأس فقط، ورواتب السواقين في <a class="t" href="#drivers">صفحة السواقين</a>.
-        لا تضف إليه قسط التمويل حتى لا يُحسب مرتين.
-      </p>
+      <p class="soft">لا تضف قسط التمويل، حتى لا يُحسب مرتين.</p>
       <div class="scroll" style="overflow-x:auto;margin-top:12px">
         <table class="stack fixed">
           <thead>

@@ -8,6 +8,7 @@ import { formatInt } from '../lib/format.js';
 import { commit, saveState, state } from '../state/store.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
+import { ask } from '../ui/confirm.js';
 
 export const purchaseActions = {
   buyset(v) {
@@ -44,10 +45,19 @@ export const purchaseActions = {
     scrollTo(0, 0);
   },
   buydel(v) {
-    commit('حُذف العرض', () => {
-      state.buys = state.buys.filter((x) => x.id !== v);
-      if (state.buy?.id === v) delete state.buy;
-    });
+    ask(
+      {
+        title: 'حذف هذا العرض؟',
+        note: state.buys.find((x) => x.id === v)?.name,
+        yes: 'نعم، احذف',
+        danger: true,
+      },
+      () =>
+        commit('حُذف العرض', () => {
+          state.buys = state.buys.filter((x) => x.id !== v);
+          if (state.buy?.id === v) delete state.buy;
+        }),
+    );
   },
   /** Bought: open the form of a new vehicle with what is known already. */
   bought(v) {

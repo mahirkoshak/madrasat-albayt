@@ -7,6 +7,7 @@ import { daysText, escapeHtml, money } from '../lib/format.js';
 import { state } from '../state/store.js';
 import { statusTag } from '../ui/trip.js';
 import { truckThumb } from '../ui/vehicle.js';
+import { plateHtml } from '../ui/plate.js';
 
 export function renderTrailers() {
   const L = state.trailers.map((m) => ({
@@ -43,7 +44,8 @@ export function renderTrailers() {
             >
             <div>
               <h3>
-                <a class="t" href="#trailer" data-act="openm" data-v="${m.id}">${escapeHtml(m.name)}</a>
+                <a class="t" href="#trailer" data-act="openm" data-v="${m.id}">${escapeHtml(m.name)}</a
+                >${plateHtml(m.plate)}
               </h3>
               <p class="soft">
                 ${m.name.startsWith(m.type) ? '' : escapeHtml(m.type) + '، '}${h ? 'مع ' + escapeHtml(h.name) + (s.r ? '' : ' في ' + escapeHtml(h.city)) : 'متوقفة في ' + escapeHtml(m.city)}
@@ -69,9 +71,5 @@ export function renderTrailers() {
           </div>`;
         }).join('') || '<p class="sec">لا توجد مقطورات. أضف أول مقطورة.</p>'
       }
-      <p class="soft" style="padding-block:18px 30px">
-        ربح المقطورة هو دخل رحلاتها بعد خصم مصاريف الرحلات ونصيب الرأس والسواق واستهلاك المقطورة ورسومها. لا
-        تأمين عليها.
-      </p>
     </div>`;
 }

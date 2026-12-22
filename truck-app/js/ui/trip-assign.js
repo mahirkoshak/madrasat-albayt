@@ -40,7 +40,7 @@ export function assignFooterHtml(r, t, m, d) {
     saving = last && returnLoadSaving(r, last),
     button = (act, text, main) =>
       `<button ${main ? 'class="go"' : ''} data-act="${act}" data-v="${r.id}">${text}</button>`,
-    bookText = r.status === 'booked' ? 'حفظ الحجز' : 'حجز الشاحنة لهذه الرحلة',
+    bookText = r.status === 'booked' ? 'حفظ الحجز' : 'حجز الشاحنة',
     send = problem ? '' : button('assign', 'إرسال الرحلة إلى السواق', !later);
   return /* HTML */ `<p class="bad">${assignmentWarnings(r, t, m, d)}</p>
     ${
@@ -53,14 +53,13 @@ export function assignFooterHtml(r, t, m, d) {
               ><input type="checkbox" id="a-ret" checked />هذه حمولة عودة للرحلة ${last.id}</label
             >
             <p class="soft">
-              ${escapeHtml(t.name)} في ${escapeHtml(t.city)} بعد تسليم ${last.id}. نحذف من الرحلتين
+              ${escapeHtml(t.name)} في ${escapeHtml(t.city)} بعد تسليم ${last.id}. نوفّر
               ${formatInt(saving.km)} كم
-              فاضي${last.days + r.days - saving.lastDays - saving.days > 0 ? ` و${daysText(last.days + r.days - saving.lastDays - saving.days)}` : ''}،
-              ليظهر ربحهما الصحيح.
+              فاضي${last.days + r.days - saving.lastDays - saving.days > 0 ? ` و${daysText(last.days + r.days - saving.lastDays - saving.days)}` : ''}.
             </p>`
         : ''
     }
-    ${problem ? `<p>${problem}. يمكنك حجزها، ثم ترسلها عندما تصبح متاحة.</p>` : later ? `<p>موعد التحميل ${formatDate(r.loadDate)}. بالحجز تبقى الشاحنة متاحة لرحلات أخرى قبله.</p>` : ''}
+    ${problem ? `<p>${problem}.</p>` : later ? `<p>التحميل ${formatDate(r.loadDate)}</p>` : ''}
     <div class="row" style="margin-top:12px">
       ${later || problem ? button('book', bookText, true) + send : send + button('book', bookText)}
     </div>`;
@@ -77,9 +76,7 @@ export function assignFormHtml(r) {
     d = findDriver(r.driver) || suggestDriver(t);
   if (!m) return '<p class="bad">لا توجد مقطورة متاحة الآن.</p>';
   if (!d) return '<p class="bad">لا يوجد سواق متاح الآن.</p>';
-  return /* HTML */ `<p style="margin-top:4px">
-      ${r.need ? `يحتاج العميل إلى ${escapeHtml(r.need)}.` : 'لم يحدد العميل نوع المقطورة.'}
-    </p>
+  return /* HTML */ `<p style="margin-top:4px">${r.need ? `المطلوب: ${escapeHtml(r.need)}` : ''}</p>
     <div class="grid" style="margin-top:10px">
       <label
         >الرأس<select id="a-truck" data-r="${r.id}">

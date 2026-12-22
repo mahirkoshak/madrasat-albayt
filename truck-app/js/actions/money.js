@@ -13,24 +13,41 @@ import {
   tripTotal,
 } from '../domain/trips.js';
 import { copyText } from '../lib/dom.js';
-import { formatDecimal, isoDate } from '../lib/format.js';
+import { formatDecimal, isoDate, moneyText } from '../lib/format.js';
 import { commit, state } from '../state/store.js';
+
+import { ask } from '../ui/confirm.js';
 
 export const moneyActions = {
   delx(v) {
     const x = state.exps.find((e) => e.id === v);
     if (!x) return;
-    commit(
-      `حُذف المصروف: ${x.kind} ${formatDecimal(x.amount)} ريال، ${findVehicle(x.truck)?.name || ''}`,
-      () => (state.exps = state.exps.filter((e) => e.id !== v)),
+    ask(
+      {
+        title: `حذف ${x.kind} بـ ${moneyText(x.amount)}؟`,
+        note: findVehicle(x.truck)?.name,
+        yes: 'نعم، احذف',
+        danger: true,
+      },
+      () =>
+        commit(
+          `حُذف المصروف: ${x.kind} ${formatDecimal(x.amount)} ريال، ${findVehicle(x.truck)?.name || ''}`,
+          () => (state.exps = state.exps.filter((e) => e.id !== v)),
+        ),
     );
   },
   delpay(v) {
-    const [id, x] = v.split(':');
-    commit('حُذفت الدفعة', () => {
-      const r = findTrip(id);
-      r.pays = r.pays.filter((q) => q.id !== x);
-    });
+    const [id, x] = v.split(':'),
+      r = findTrip(id);
+    ask(
+      {
+        title: `حذف دفعة ${moneyText(r.pays.find((q) => q.id === x).amount)}؟`,
+        note: `سيعود المبلغ إلى المستحق على ${r.customer}.`,
+        yes: 'نعم، احذف',
+        danger: true,
+      },
+      () => commit('حُذفت الدفعة', () => (r.pays = r.pays.filter((q) => q.id !== x))),
+    );
   },
   remind(v) {
     copyText(reminderMessage(v), 'نُسخت رسالة التذكير');

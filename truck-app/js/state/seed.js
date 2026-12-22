@@ -41,6 +41,8 @@ export const DEFAULT_CALC = {
 export const createDemo = () => {
   const s = migrate(demoData());
   s.demo = 1;
+  s.trucks.forEach((t, i) => (t.plate = { l: 'ابح', n: String(1201 + i * 7) }));
+  s.trailers.forEach((m, i) => (m.plate = { l: 'ردس', n: String(3105 + i * 9) }));
   return s;
 };
 

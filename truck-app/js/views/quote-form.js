@@ -80,17 +80,17 @@ export function updateRouteFields(src) {
     unknown = R.findIndex((x) => x.km === null),
     from = (source) => R.some((x) => x.source === source),
     origin = from('near')
-      ? `هذه مسافة تقريبية، محسوبة من الطرق إلى أقرب المدن الكبيرة. راجعها في ${link} وعدّلها إن لزم.`
+      ? `المسافة تقريبية، راجعها في ${link}.`
       : from('trip')
-        ? `المسافة من رحلة سابقة لك على هذا الطريق. قارنها مع ${link}.`
-        : `المسافة من خريطة الطرق <a class="t" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> بين وسط المدن، وقد يطول طريق الشاحنات. قارنها مع ${link}.`;
+        ? `المسافة من رحلة سابقة. ${link}`
+        : `المسافة من خريطة الطرق <a class="t" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> . ${link}`;
   N.innerHTML =
     !a || !b
-      ? 'اختر المدينتين لتُحسب المسافة والأيام تلقائيًا.'
+      ? ''
       : unknown >= 0
-        ? `لا نعرف المسافة بين ${escapeHtml(P[unknown])} و${escapeHtml(P[unknown + 1])}. خذها من ${link} واكتبها هنا مرة واحدة، وستُحسب تلقائيًا في رحلاتك القادمة على هذا الطريق.`
+        ? `المسافة بين ${escapeHtml(P[unknown])} و${escapeHtml(P[unknown + 1])} غير معروفة، اكتبها من ${link}.`
         : !sum
-          ? 'الموقعان في المدينة نفسها، فاكتب المسافة بينهما.'
+          ? 'اكتب المسافة بينهما.'
           : `${escapeHtml(P.filter((x, i) => x !== P[i - 1]).join(' ← '))}: ${formatInt(sum)} كم${L.length > 1 ? ` (${L.map(formatInt).join(' + ')})` : ''}. ${origin}${hand(K) || hand(E) || hand(D) ? ' <button type="button" data-act="autokm" style="min-height:36px;padding:2px 12px">إعادة الحساب التلقائي</button>' : ''}`;
 }
 
@@ -266,7 +266,7 @@ export function openQuoteForm(trip, preset) {
           rows="3"
           maxlength="4000"
           aria-label="رسالة العميل"
-          placeholder="ألصق رسالة الواتساب هنا. مثال: أبغى سطحة من جدة للرياض، حديد 24 طن، الخميس"
+          placeholder="مثال: أبغى سطحة من جدة للرياض، حديد 24 طن، الخميس"
         ></textarea>
         <div class="row" style="margin-top:10px">
           <button type="button" class="go" data-act="aiq">املأ الخانات</button
@@ -377,7 +377,7 @@ export function openQuoteForm(trip, preset) {
                 >
               </div>
               <p class="soft" id="q-vatn" style="margin-top:8px" hidden>
-                للنقل الدولي نسبة صفر بشروط من هيئة الزكاة والضريبة والجمارك، فأكّدها مع المحاسب.
+                نسبة الصفر لها شروط، أكّدها مع المحاسب.
               </p>`,
           )}${fold(
             'wait',

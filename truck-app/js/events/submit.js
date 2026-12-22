@@ -1,16 +1,19 @@
 /**
  * Form submissions, by form id.
  */
+import { actions } from '../actions/index.js';
 import { askController, askLedger, conversation, setAskController } from '../ai/ask.js';
 import { dictation } from '../ai/client.js';
 import { isListening } from '../ai/voice.js';
 import { DAY_MS } from '../config/constants.js';
 import { coupleTrailer, findTrailer, findVehicle, selectCalcTruck } from '../domain/fleet.js';
 import { createParts, setPartWear } from '../domain/parts.js';
-import { addQuote, findTrip, isDelivered, priceQuantity, tripBalance } from '../domain/trips.js';
+import { cleanPlate, plateProblem } from '../domain/plates.js';
+import { addQuote, findTrip, priceQuantity } from '../domain/trips.js';
 import { $ } from '../lib/dom.js';
 import { formatDecimal, isoDate, moneyText, parseDay, parseNumber } from '../lib/format.js';
 import { commit, state } from '../state/store.js';
+import { ask } from '../ui/confirm.js';
 import { newExpenseDraft } from '../ui/expense-draft.js';
 import { draftOf, navigate } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
@@ -60,16 +63,11 @@ document.addEventListener('submit', (e) => {
   }
   if (f.matches('.payf')) {
     const r = findTrip(f.dataset.v),
-      a = parseNumber(f.elements.a.value);
-    if (!a) return toast('اكتب المبلغ أولًا');
-    if (a > tripBalance(r) + 0.5) return toast('المبلغ أكبر من الباقي، الباقي ' + moneyText(tripBalance(r)));
-    commit(`سُجّلت دفعة ${moneyText(a)} من ${r.customer}`, () =>
-      (r.pays ??= []).push({
-        id: 'p' + Date.now(),
-        amount: a,
-        at: Date.now(),
-        note: isDelivered(r) ? '' : 'مقدم',
-      }),
+      amount = parseNumber(f.elements.a.value);
+    if (!amount) return toast('اكتب المبلغ أولًا');
+    ask(
+      { title: `وصل ${moneyText(amount)} من ${r.customer}؟`, note: `الرحلة ${r.id}.`, yes: 'نعم، وصل' },
+      () => actions.addpay(r.id, amount),
     );
     return;
   }
@@ -77,7 +75,9 @@ document.addEventListener('submit', (e) => {
     const n = state.nt,
       M = n.mode === 'm',
       L = M ? state.trailers : state.trucks;
-    if (!n.name.trim()) return toast('اكتب الاسم أو رقم اللوحة');
+    if (!n.name.trim()) return toast('اكتب الاسم');
+    const problem = plateProblem(n.plate);
+    if (problem) return toast(problem);
     const id = (M ? 'm' : 't') + (Math.max(0, ...L.map((t) => +t.id.slice(1))) + 1),
       at = (v) => {
         const d = new Date(v + 'T12:00');
@@ -88,6 +88,7 @@ document.addEventListener('submit', (e) => {
     const o = {
       id,
       name: n.name.trim(),
+      plate: cleanPlate(n.plate),
       paint: n.paint,
       city: n.city.trim() || 'جدة',
       odo,

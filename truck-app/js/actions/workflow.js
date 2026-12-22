@@ -1,6 +1,7 @@
 /**
  * Actions: Booking, sending, canceling and changing the truck of a trip. Each key is the data-act of a button.
  */
+import { findDriver } from '../domain/drivers.js';
 import { findTruck } from '../domain/fleet.js';
 import { findTrip, paidAmount } from '../domain/trips.js';
 import {
@@ -15,8 +16,9 @@ import {
   startTrip,
 } from '../domain/workflow.js';
 import { $ } from '../lib/dom.js';
-import { parseNumber } from '../lib/format.js';
+import { moneyText, parseNumber } from '../lib/format.js';
 import { commit, state } from '../state/store.js';
+import { ask } from '../ui/confirm.js';
 import { assignChoice } from '../ui/trip-assign.js';
 import { toast } from '../ui/toast.js';
 
@@ -26,11 +28,20 @@ export const workflowActions = {
       problem = startProblem(choice, v),
       asReturn = !!$('#a-ret')?.checked && returnLoadOf(findTrip(v), findTruck(choice.truck));
     if (problem) return toast(problem);
-    commit(
-      choice.bayan
-        ? `أُرسلت الرحلة إلى السواق${asReturn ? '، وحُسبت حمولة عودة' : ''}`
-        : 'أُرسلت إلى السواق، لكن رقم بيان ناقص',
-      () => startTrip(findTrip(v), choice, !!asReturn),
+    const r = findTrip(v);
+    ask(
+      {
+        title: `إرسال الرحلة إلى ${findDriver(choice.driver)?.name || 'السواق'}؟`,
+        note: `${findTruck(choice.truck).name}، من ${r.from} إلى ${r.to}.${choice.bayan ? '' : ' رقم وثيقة بيان ناقص.'}`,
+        yes: 'نعم، أرسلها',
+      },
+      () =>
+        commit(
+          choice.bayan
+            ? `أُرسلت الرحلة إلى السواق${asReturn ? '، وحُسبت حمولة عودة' : ''}`
+            : 'أُرسلت إلى السواق، لكن رقم بيان ناقص',
+          () => startTrip(r, choice, !!asReturn),
+        ),
     );
   },
   book(v) {
@@ -38,40 +49,80 @@ export const workflowActions = {
     commit(`حُجزت ${findTruck(choice.truck).name} للرحلة ${v}`, () => bookTrip(findTrip(v), choice));
   },
   unbook(v) {
-    commit('أُلغي الحجز، وتحتاج الرحلة إلى شاحنة', () => releaseTruck(findTrip(v)));
+    ask(
+      {
+        title: 'إلغاء حجز الشاحنة؟',
+
+        yes: 'نعم، ألغِ الحجز',
+        danger: true,
+      },
+      () => commit('أُلغي الحجز، وتحتاج الرحلة إلى شاحنة', () => releaseTruck(findTrip(v))),
+    );
   },
   phoneok(v) {
     const name = $('#v-name').value.trim();
     if (!name) return toast('اكتب اسم من وافق أولًا');
     const via = $('#v-via').value;
-    commit('سُجّلت موافقة العميل', () =>
-      Object.assign(findTrip(v), {
-        status: 'approved',
-        approvedBy: name,
-        approvedVia: via,
-        approvedAt: Date.now(),
-      }),
+    const r = findTrip(v);
+    ask(
+      {
+        title: 'تسجيل موافقة العميل؟',
+        note: `${name}، ${via}، على ${moneyText(r.price)} دون ضريبة.`,
+        yes: 'نعم، وافق العميل',
+      },
+      () =>
+        commit('سُجّلت موافقة العميل', () =>
+          Object.assign(r, {
+            status: 'approved',
+            approvedBy: name,
+            approvedVia: via,
+            approvedAt: Date.now(),
+          }),
+        ),
     );
   },
   dropq(v) {
     const r = findTrip(v),
       why = r.request ? 'اعتذرنا عن الطلب' : 'لم نوافق على السعر';
-    commit('أُلغي العرض، ولم يُرسل إلى العميل', () => cancelTrip(r, 'office', why));
+    ask(
+      {
+        title: 'إلغاء هذا العرض؟',
+        note: `${r.customer}، من ${r.from} إلى ${r.to}. `,
+        yes: 'نعم، ألغِ العرض',
+        danger: true,
+      },
+      () => commit('أُلغي العرض، ولم يُرسل إلى العميل', () => cancelTrip(r, 'office', why)),
+    );
   },
   cancel(v) {
     const r = findTrip(v),
       problem = cancelProblem(r),
       why = [$('#k-why').value, $('#k-note').value.trim()].filter(Boolean).join('، ');
     if (problem) return toast(problem);
-    commit('أُلغيت الرحلة ' + v, () => cancelTrip(r, 'office', why));
+    ask(
+      {
+        title: `إلغاء الرحلة ${v}؟`,
+        note: `${r.customer}، من ${r.from} إلى ${r.to}.`,
+        yes: 'نعم، ألغِ الرحلة',
+        danger: true,
+      },
+      () => commit('أُلغيت الرحلة ' + v, () => cancelTrip(r, 'office', why)),
+    );
   },
   reopen(v) {
     commit('أُعيد فتح العرض، راجعه ثم أرسله', () => reopenTrip(findTrip(v)));
   },
   refund(v) {
     const r = findTrip(v);
-    commit('سُجّلت إعادة المبلغ إلى العميل', () =>
-      r.pays.push({ id: 'p' + Date.now(), amount: -paidAmount(r), at: Date.now(), note: 'أُعيد إلى العميل' }),
+    ask({ title: `أعدت ${moneyText(paidAmount(r))} إلى ${r.customer}؟`, yes: 'نعم، أُعيد المبلغ' }, () =>
+      commit('سُجّلت إعادة المبلغ إلى العميل', () =>
+        r.pays.push({
+          id: 'p' + Date.now(),
+          amount: -paidAmount(r),
+          at: Date.now(),
+          note: 'أُعيد إلى العميل',
+        }),
+      ),
     );
   },
   swap(v) {
@@ -80,16 +131,29 @@ export const workflowActions = {
       old = findTruck(r.truck),
       km = parseNumber($('#s-km')?.value || 0);
     if (km > r.km + r.empty) return toast('المسافة أكبر من مسافة الرحلة');
-    commit(`انتقلت الرحلة من ${old.name} إلى ${findTruck(truck).name}`, () =>
-      changeTruck(r, {
-        truck,
-        trailer: $('#s-trailer').value,
-        driver: $('#s-driver').value,
-        city: $('#s-city').value || old.city,
-        km,
-        shop: $('#s-shop').checked,
-        why: $('#s-why').value.trim(),
-      }),
+    const trailer = $('#s-trailer').value,
+      driver = $('#s-driver').value,
+      city = $('#s-city').value || old.city,
+      shop = $('#s-shop').checked,
+      why = $('#s-why').value.trim();
+    ask(
+      {
+        title: `نقل الرحلة إلى ${findTruck(truck).name}؟`,
+        note: `بدلًا من ${old.name}، في ${city}.${shop ? ` وتدخل ${old.name} الورشة.` : ''}`,
+        yes: 'نعم، بدّل الشاحنة',
+      },
+      () =>
+        commit(`انتقلت الرحلة من ${old.name} إلى ${findTruck(truck).name}`, () =>
+          changeTruck(r, {
+            truck,
+            trailer,
+            driver,
+            city,
+            km,
+            shop,
+            why,
+          }),
+        ),
     );
   },
   issuedone(v) {
@@ -97,6 +161,9 @@ export const workflowActions = {
     commit('أُغلقت المشكلة', () => (findTrip(id).issues.find((i) => i.id === x).done = Date.now()));
   },
   okexp(v) {
-    commit('اعتُمد المصروف', () => delete state.exps.find((e) => e.id === v).wait);
+    const x = state.exps.find((e) => e.id === v);
+    ask({ title: `اعتماد ${x.kind} بـ ${moneyText(x.amount)}؟`, note: x.note, yes: 'نعم، اعتمده' }, () =>
+      commit('اعتُمد المصروف', () => delete x.wait),
+    );
   },
 };

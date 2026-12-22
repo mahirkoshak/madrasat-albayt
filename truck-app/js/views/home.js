@@ -14,6 +14,7 @@ import { fleetMapHtml, mapStateOf } from '../ui/map.js';
 import { setupChecklistHtml } from '../ui/setup.js';
 import { todoHtml } from '../ui/todo.js';
 import { truckPicture } from '../ui/vehicle.js';
+import { plateHtml } from '../ui/plate.js';
 
 /** Filters of the trucks: key → [label, test]. */
 const FILTERS = {
@@ -60,7 +61,7 @@ function truckCardHtml({ t, s }) {
         <h3>
           <a href="#${r ? 'trips' : 'truck'}" data-act="${r ? 'trip' : 'open'}" data-v="${r ? r.id : t.id}"
             >${escapeHtml(t.name)}</a
-          >
+          >${plateHtml(t.plate)}
         </h3>
         <span class="tag"
           ><i class="st"></i

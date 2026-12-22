@@ -5,7 +5,7 @@ import { findDriver, truckOfDriver } from '../domain/drivers.js';
 import { activeTrip } from '../domain/trips.js';
 import { $, fieldHtml } from '../lib/dom.js';
 import { parseNumber } from '../lib/format.js';
-import { normalizePhone } from '../lib/phone.js';
+import { normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
 import { pictureStore } from '../lib/pictures.js';
 import { commit, currentView, saveState, setCurrentView, state } from '../state/store.js';
 import { rememberTestPhone, withTestPhone } from '../state/test-phone.js';
@@ -13,6 +13,7 @@ import { openDriverWizard, rejectInvalidWizard } from '../ui/driver-wizard.js';
 import { openPicture } from '../ui/picture-dialog.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
+import { ask } from '../ui/confirm.js';
 
 export const driversActions = {
   dmore(v) {
@@ -84,9 +85,9 @@ export const driversActions = {
       if (d.phone !== x.phone) d.fake = 0;
       Object.assign(d, {
         name: x.name.trim(),
-        phone: x.phone.trim(),
+        phone: tidyPhone(x.phone),
         lang: x.lang,
-        sos: x.sos.trim(),
+        sos: tidyPhone(x.sos),
         salary: parseNumber(x.salary),
         start: at(x.start),
         end: at(x.end),
@@ -137,7 +138,7 @@ export const driversActions = {
   testphone() {
     const v = $('#tp').value;
     if (!normalizePhone(v)) {
-      $('#tp-err').textContent = 'راجع رقم الجوال، مثال: 05xxxxxxxx';
+      $('#tp-err').textContent = PHONE_HELP;
       return $('#tp').focus();
     }
     rememberTestPhone(v);
@@ -150,12 +151,21 @@ export const driversActions = {
   leave(v) {
     const d = findDriver(v);
     if (activeTrip(v)) return toast('لديه رحلة الآن');
-    commit(d.name + ' أُزيل من القائمة، ورحلاته السابقة محفوظة', () => {
-      const h = truckOfDriver(d);
-      if (h) h.driver = '';
-      d.gone = true;
-      setCurrentView('drivers');
-      history.replaceState(null, '', '#drivers');
-    });
+    ask(
+      {
+        title: `إزالة ${d.name} من القائمة؟`,
+        note: 'تبقى رحلاته السابقة محفوظة.',
+        yes: 'نعم، أزله',
+        danger: true,
+      },
+      () =>
+        commit(d.name + ' أُزيل من القائمة، ورحلاته السابقة محفوظة', () => {
+          const h = truckOfDriver(d);
+          if (h) h.driver = '';
+          d.gone = true;
+          setCurrentView('drivers');
+          history.replaceState(null, '', '#drivers');
+        }),
+    );
   },
 };

@@ -76,10 +76,7 @@ function resultsHtml(text) {
     (exact || name.length < 2
       ? ''
       : /* HTML */ `<div class="add-city">
-          <p>
-            <b>${found.length ? 'ليست بينها؟' : 'ليست في القائمة.'}</b> أضف «${escapeHtml(name)}» وستبقى في
-            قائمتك:
-          </p>
+          <p>إضافة «${escapeHtml(name)}»:</p>
           <div class="row">
             <button
               type="button"

@@ -25,9 +25,9 @@ const DETAILS = [
 
 /** Where the distance comes from, by roadBetween().source. */
 const SOURCE_TEXT = {
-  map: 'المسافة من خريطة الطرق OpenStreetMap بين وسط المدينتين، ويمكنك تعديلها.',
-  trip: 'المسافة من رحلة سابقة لك على هذا الطريق، ويمكنك تعديلها.',
-  near: 'هذه مسافة تقريبية، محسوبة من الطرق إلى أقرب المدن الكبيرة. راجعها وعدّلها إن لزم.',
+  map: 'المسافة من OpenStreetMap.',
+  trip: 'المسافة من رحلة سابقة.',
+  near: 'المسافة تقريبية، راجعها.',
 };
 
 const number = ([k, label]) => fieldHtml('c-' + k, label, state.calc[k], 'inputmode="decimal"');
@@ -61,11 +61,7 @@ export function renderPriceCalculator() {
             >${returnField()}${number(['price', 'السعر الذي تأخذه الآن'])}
           </div>
           ${
-            unknown
-              ? /* HTML */ `<p class="bad" style="margin-top:12px">
-                  لا نعرف المسافة بين ${escapeHtml(c.from)} و${escapeHtml(c.to)}، فاكتبها في الخانة التالية.
-                </p>`
-              : ''
+            unknown ? /* HTML */ `<p class="bad" style="margin-top:12px">المسافة غير معروفة، اكتبها.</p>` : ''
           }
           <details class="slim" data-more="calc" ${state.more?.calc || unknown ? 'open' : ''}>
             <summary>المسافة والديزل والمصاريف</summary>
@@ -90,7 +86,7 @@ export function renderPriceCalculator() {
     </section>
     <section class="sec">
       <h2>تأثير الرحلة على ${escapeHtml(pairName(t, m))}</h2>
-      <p class="soft">الجزء المخطط هو ما تستهلكه هذه الرحلة من عمر القطعة.</p>
+
       <div class="parts" id="ci">${tripImpactHtml()}</div>
       <button style="margin-top:16px" data-act="open" data-v="${t.id}">فتح حالة الشاحنة</button>
     </section>

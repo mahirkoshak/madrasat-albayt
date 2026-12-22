@@ -95,11 +95,10 @@ export function renderReceivables() {
                 </p>`
             : ''
         }
-        <p class="soft">المبالغ شاملة الضريبة، وتصدر الفاتورة من رواء.</p>
       </div>
     </div>
     <div class="in">
-      ${customers.map(customerHtml).join('') || '<p class="sec">لا توجد مستحقات، وكل الرحلات مدفوعة.</p>'}
+      ${customers.map(customerHtml).join('') || '<p class="sec">لا توجد مستحقات</p>'}
       ${
         carriers.length
           ? /* HTML */ `<section class="sec">
@@ -120,9 +119,7 @@ export function renderReceivables() {
       }
       <section class="sec">
         <h2>للمحاسب</h2>
-        <p class="soft">
-          رحلات آخر 30 يومًا بأسعارها ومدفوعاتها. انسخها والصقها في الإكسل، لتُصدَر منها الفواتير في رواء.
-        </p>
+        <p class="soft">آخر 30 يومًا، للصق في الإكسل.</p>
         <button style="margin-top:12px" data-act="sheet">نسخ جدول الرحلات</button>
       </section>
     </div>`;

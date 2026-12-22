@@ -8,6 +8,7 @@ import { distanceKm, vatRateFor } from '../domain/routes.js';
 import { $ } from '../lib/dom.js';
 import { parseNumber } from '../lib/format.js';
 import { saveState, state } from '../state/store.js';
+import { cleanPlate } from '../domain/plates.js';
 
 /** Names typed in the wizard. */
 export const onboardingDrivers = () => [
@@ -22,7 +23,7 @@ export const onboardingDrivers = () => [
 export const driverCountText = (n) =>
   n
     ? `${n === 1 ? 'سواق واحد' : n === 2 ? 'سواقين' : n + (n < 11 ? ' سواقين' : ' سواق')}`
-    : 'لم تكتب أي اسم بعد. يمكنك المتابعة وإضافتهم لاحقًا.';
+    : 'يمكنك إضافتهم لاحقًا.';
 
 /** Trailers chosen in the wizard. */
 export const onboardingTrailers = () =>
@@ -78,6 +79,7 @@ export function finishOnboarding() {
     id: 't' + (i + 1),
     name: t.name.trim() || 'شاحنة ' + (i + 1),
     paint: t.paint,
+    plate: cleanPlate(t.plate),
     city: o.R[i].city,
     odo: parseNumber(t.odo),
     ...base,

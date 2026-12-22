@@ -11,6 +11,7 @@ import {
   TRAILER_KINDS,
 } from '../config/vehicles.js';
 import { cleanCityName } from '../domain/cities.js';
+import { cleanPlate } from '../domain/plates.js';
 import { cleanPurchase } from '../domain/purchase.js';
 import { vatRateFor } from '../domain/routes.js';
 import { parseNumber } from '../lib/format.js';
@@ -67,6 +68,7 @@ export function migrate(s) {
     ...s.calc,
   };
   s.tk = s.tk || 't1';
+  for (const v of [...s.trucks, ...(s.trailers || [])]) if (v.plate) v.plate = cleanPlate(v.plate);
   s.trucks.forEach((t, i) => {
     t.paint = t.paint || PAINT_COLORS[i % PAINT_COLORS.length];
     if (!t.parts) {

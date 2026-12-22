@@ -12,6 +12,7 @@ import { escapeHtml, formatInt, money } from '../lib/format.js';
 import { iconSvg } from '../lib/phone.js';
 import { state } from '../state/store.js';
 import { cityField, cityOptions, returnField } from '../ui/fields.js';
+import { plateFieldHtml, plateHtml } from '../ui/plate.js';
 import { partListHtml, partPanelHtml, wearFormHtml } from '../ui/parts.js';
 import { foldedShowroom, showroomControls, zoomResetButton } from '../ui/vehicle.js';
 
@@ -39,6 +40,7 @@ export function renderTruck() {
       <div class="in row">
         <div>
           <h1>${escapeHtml(t.name)}</h1>
+          ${plateHtml(t.plate)}
           <p>${healthText(P)}</p>
           <div class="row shortcuts">
             ${r ? `<button data-act="trip" data-v="${r.id}">${iconSvg('trip')}${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</button>` : `<button data-act="shop" data-v="${t.id}">${iconSvg('tool')}${t.shop ? 'خرجت من الورشة' : 'دخلت الورشة'}</button>`}<button
@@ -65,7 +67,7 @@ export function renderTruck() {
       ${wearFormHtml(t)}${partListHtml(P, km, on)}
       <section class="sec">
         <h2>${r ? 'السواق والمقطورة' : 'المقطورة'}</h2>
-        ${r ? '' : '<p class="soft">يُحدَّد السواق عند إرسال الرحلة، ولا يرتبط بالشاحنة وهي فاضية.</p>'}
+
         <div class="grid" style="margin-top:12px">
           ${!r ? '' : `<label>${t.driver ? 'تبديل السواق أثناء الرحلة' : 'سواق هذه الرحلة'}<select id="sd">${optionsHtml([...(t.driver ? [] : [['', 'اختر السواق']]), ...availableDrivers(t).map((d) => [d.id, driverLabel(d, t)])], t.driver || '')}</select></label>`}<label
             >${lock ? 'المقطورة (لا يمكن تبديلها قبل التسليم)' : 'تبديل المقطورة'}<select
@@ -79,7 +81,7 @@ export function renderTruck() {
         ${m ? /* HTML */ `<button style="margin-top:12px" data-act="openm" data-v="${m.id}">فتح صفحة ${escapeHtml(m.name)}</button>` : ''}
       </section>
       <section class="sec">
-        <h2>جرّب رحلة لمعرفة أثرها على القطع</h2>
+        <h2>تجربة رحلة</h2>
         <div class="box">
           <div class="grid" style="align-items:end">
             ${cityField('c-from', 'جرّب رحلة من', c.from)}${cityField('c-to', 'إلى', c.to)}${returnField()}<button
@@ -94,16 +96,15 @@ export function renderTruck() {
       </section>
       <section class="sec">
         <h2>بيانات الرأس</h2>
+        <div style="margin-top:12px">${plateFieldHtml(t.id, t.plate)}</div>
         <div class="grid" style="margin-top:12px">
-          <label>الاسم أو رقم اللوحة<input id="nm" data-nm="${t.id}" value="${escapeHtml(t.name)}" /></label
+          <label>الاسم<input id="nm" data-nm="${t.id}" value="${escapeHtml(t.name)}" /></label
           ><label>قراءة العداد (كم)<input id="odo" inputmode="numeric" value="${t.odo}" /></label
           >${r ? '' : `<label>المدينة الآن<select data-city data-ct="${t.id}">${cityOptions(t.city)}</select></label>`}
         </div>
         <button class="no" style="margin-top:14px" data-act="delu" data-v="${t.id}">حذف الرأس</button>
         <p class="soft" style="margin-top:16px">
-          أعمار القطع قيم أولية لشاحنة على خطوط طويلة في جو حار، والتكاليف أمثلة. عدّلها حسب كتيب الشاحنة
-          وخبرتك. يتأثر الكفر بالحمولة والضغط والحرارة، فالحكم الأخير لقياس عمق المداس وتاريخ الصنع، لا
-          للكيلومترات وحدها.
+          الأعمار تقديرية، عدّلها حسب كتيب الشاحنة. والحكم في الكفر لعمق المداس وتاريخ الصنع.
         </p>
         <p class="soft" style="margin-top:8px">
           مجسم الرأس:

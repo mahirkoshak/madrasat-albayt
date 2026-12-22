@@ -9,7 +9,8 @@ import { commit, saveState, setState, state } from '../state/store.js';
 import { hideInstallOffer, install } from '../ui/install.js';
 import { finishOnboarding, syncOnboardingRows } from '../ui/onboarding.js';
 import { navigate, render } from '../ui/render.js';
-import { confirmToast, hasOwnData, toast } from '../ui/toast.js';
+import { ask } from '../ui/confirm.js';
+import { hasOwnData, toast } from '../ui/toast.js';
 
 export const setupActions = {
   install() {
@@ -20,7 +21,15 @@ export const setupActions = {
   },
   reset(v) {
     if (hasOwnData() && v !== 'sure')
-      return confirmToast('ستمسح البيانات التجريبية شاحناتك ورحلاتك. هل أنت متأكد؟', 'reset');
+      return ask(
+        {
+          title: 'عرض البيانات التجريبية؟',
+          note: 'ستُمسح كل شاحناتك ورحلاتك.',
+          yes: 'نعم، امسح',
+          danger: true,
+        },
+        () => actions.reset('sure'),
+      );
     commit(null, () => {
       setState(withTestPhone(createDemo()));
     });
@@ -31,7 +40,10 @@ export const setupActions = {
   },
   fresh(v) {
     if (hasOwnData() && v !== 'sure')
-      return confirmToast('ستُمسح كل شاحناتك ورحلاتك ونبدأ من جديد. هل أنت متأكد؟', 'fresh');
+      return ask(
+        { title: 'البدء من جديد؟', note: 'ستُمسح كل شاحناتك ورحلاتك.', yes: 'نعم، امسح', danger: true },
+        () => actions.fresh('sure'),
+      );
     commit('بدأنا من الصفر', () => {
       setState(createEmpty());
     });

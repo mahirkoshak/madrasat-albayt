@@ -73,8 +73,7 @@ function chartHtml({ total, net, months, v }) {
 export function purchaseResultHtml() {
   const p = current(),
     s = studyPurchase(p);
-  if (!s)
-    return `<div class="verdict"><span>اكتب السعر وعدد الرحلات وسعر الرحلة، ويظهر لك هنا متى يرجع رأس المال وكم تربح.</span></div>`;
+  if (!s) return `<div class="verdict"><span>اكتب السعر</span></div>`;
   const { v } = s,
     line = ([label, amount, plus]) =>
       `<div class="sumline"><span>${label}</span><b class="${plus ? 'good' : ''}">${plus ? '' : '− '}${money(amount)}</b></div>`;
@@ -212,7 +211,7 @@ export function renderPurchase() {
         <h1>هل أشتريها؟</h1>
         ${p.id || p.price ? '<button data-act="buynew">دراسة جديدة</button>' : ''}
       </div>
-      <p class="soft">اكتب السعر وما تتوقعه من العمل، وترى متى يرجع رأس المال وكم تربح.</p>
+
       <div class="two" style="margin-top:18px">
         <form id="byf">
           ${chips('kind', Object.entries(PURCHASE_KINDS), p.kind)}
@@ -233,8 +232,8 @@ export function renderPurchase() {
           <p class="soft" style="margin-top:8px">
             ${
               pace
-                ? `في رحلاتك: ${Math.round(pace.trips * 10) / 10} في الشهر للشاحنة الواحدة، ومتوسط الرحلة ${money(pace.rate)}.`
-                : 'لا توجد رحلات كافية لحساب المعتاد لديك، فاكتب ما تتوقعه.'
+                ? `المعتاد لديك: ${Math.round(pace.trips * 10) / 10} في الشهر، بـ ${money(pace.rate)} للرحلة`
+                : ''
             }
           </p>
           <h3>الدفع</h3>
@@ -253,11 +252,11 @@ export function renderPurchase() {
           }
           <details class="slim" data-more="buy" ${state.more?.buy ? 'open' : ''}>
             <summary>المسافات والمصاريف وسنوات الاستخدام</summary>
-            <p class="soft">عبأناها من متوسطات شاحناتك ورحلاتك، فعدّل ما يختلف.</p>
+            <p class="soft">من متوسطات شاحناتك.</p>
             <div class="grid pair" style="margin-top:10px">
               ${f('km', 'كيلومترات الرحلة بالحمولة')}${f('empty', 'كيلومترات الرجوع فاضي')}${f('days', 'أيام الرحلة كاملة')}${f('l100', 'لتر لكل 100 كم')}${f('diesel', 'سعر لتر الديزل')}${f('wear', 'كفرات وصيانة لكل كم')}${f('fees', 'رسوم ومصروف السواق للرحلة')}${f('salary', trailerOnly ? 'راتب سواق إضافي إن لزم' : 'راتب السواق')}${f('ins', 'التأمين السنوي')}${f('permits', 'الرسوم السنوية')}${f('reserve', 'احتياطي أعطال شهري')}${f('setup', 'فحص ونقل ملكية وتجهيز')}${f('years', 'سنوات الاستخدام')}${f('resale', 'سعر بيعها بعد ذلك')}${trailerOnly ? '' : f('made', 'سنة الصنع (للمستعمل)')}${f('goal', 'تريد رأس مالك خلال كم سنة؟')}
             </div>
-            <p class="soft" style="margin-top:10px">المستعملة تتعطل أكثر، فضع لها احتياطيًا شهريًا.</p>
+            <p class="soft" style="margin-top:10px">ضع احتياطيًا شهريًا للأعطال.</p>
           </details>
         </form>
         <div id="byo" aria-live="polite">${purchaseResultHtml()}</div>

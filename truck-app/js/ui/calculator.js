@@ -36,7 +36,7 @@ export function calculatorResultHtml() {
           </div>`,
       ).join('')}
     </div>
-    ${emp > 0 ? /* HTML */ `<p style="margin-top:16px">الرجوع فاضي يكلفك وحده ${money(emp)} من الديزل والكفرات والزيوت. أي حمولة عودة تزيد على هذا المبلغ ومصاريفها تحسّن الرحلة.</p>` : ''}<button
+    ${emp > 0 ? /* HTML */ `<p style="margin-top:16px">تكلفة الرجوع فاضي: ${money(emp)}</p>` : ''}<button
       class="go"
       style="margin-top:16px"
       data-act="toq"

@@ -6,6 +6,7 @@ import { pictureStore } from '../lib/pictures.js';
 import { migrate } from '../state/migrate.js';
 import { commit, setState, state } from '../state/store.js';
 import { navigate } from '../ui/render.js';
+import { ask } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
 
 const FORMAT = 'truck-ledger-backup';
@@ -43,6 +44,16 @@ export async function restoreBackup(file) {
   for (const [key, picture] of Object.entries(data.pictures || {}))
     if (/^pic\w+$/.test(key) && /^data:image\//.test(picture))
       await pictureStore.put(key, picture).catch(() => {});
-  commit('استُعيدت النسخة الاحتياطية', () => setState(migrate(ledger)));
-  navigate('fleet');
+  ask(
+    {
+      title: 'استعادة هذه النسخة؟',
+      note: `فيها ${ledger.trucks.length} شاحنات و${ledger.trips.length} رحلة، وتحل محل البيانات الحالية.`,
+      yes: 'نعم، استعدها',
+      danger: true,
+    },
+    () => {
+      commit('استُعيدت النسخة الاحتياطية', () => setState(migrate(ledger)));
+      navigate('fleet');
+    },
+  );
 }

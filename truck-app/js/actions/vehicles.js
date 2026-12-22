@@ -17,6 +17,7 @@ import { $ } from '../lib/dom.js';
 import { commit, currentView, saveState, state } from '../state/store.js';
 import { navigate, render, scrollToShowroom } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
+import { ask } from '../ui/confirm.js';
 
 export const vehiclesActions = {
   wear(v) {
@@ -38,28 +39,35 @@ export const vehiclesActions = {
     if (state.trips.some((r) => r[M ? 'trailer' : 'truck'] === v))
       return toast('لا يمكن حذفها لأن لها رحلات مسجلة');
     if (!M && state.trucks.length < 2) return toast('هذه آخر شاحنة. للبدء من جديد انتقل إلى أسفل الصفحة');
-    commit('حُذفت: ' + o.name, () => {
-      if (M) {
-        const h = headOfTrailer(o);
-        if (h) h.trailer = '';
-        state.trailers = state.trailers.filter((x) => x !== o);
-        if (state.calc.trailer === v) state.calc.trailer = '';
-      } else {
-        const d = findDriver(o.driver),
-          m = findTrailer(o.trailer);
-        if (d) d.city = o.city;
-        if (m) m.city = o.city;
-        state.trucks = state.trucks.filter((x) => x !== o);
-        state.tk = state.trucks[0].id;
-        selectCalcTruck(state.tk);
-      }
-      state.exps = state.exps.filter((e) => e.truck !== v);
-    });
+    ask({ title: `حذف ${o.name}؟`, yes: 'نعم، احذف', danger: true }, () =>
+      commit('حُذفت: ' + o.name, () => {
+        if (M) {
+          const h = headOfTrailer(o);
+          if (h) h.trailer = '';
+          state.trailers = state.trailers.filter((x) => x !== o);
+          if (state.calc.trailer === v) state.calc.trailer = '';
+        } else {
+          const d = findDriver(o.driver),
+            m = findTrailer(o.trailer);
+          if (d) d.city = o.city;
+          if (m) m.city = o.city;
+          state.trucks = state.trucks.filter((x) => x !== o);
+          state.tk = state.trucks[0].id;
+          selectCalcTruck(state.tk);
+        }
+        state.exps = state.exps.filter((e) => e.truck !== v);
+      }),
+    );
     navigate(M ? 'trailers' : 'fleet');
   },
   shop(v) {
     const t = findVehicle(v);
-    commit(t.shop ? t.name + ' خرجت من الورشة' : t.name + ' دخلت الورشة', () => (t.shop = !t.shop));
+    ask(
+      t.shop
+        ? { title: `خرجت ${t.name} من الورشة؟`, yes: 'نعم، خرجت' }
+        : { title: `دخلت ${t.name} الورشة؟`, yes: 'نعم، دخلت' },
+      () => commit(t.shop ? t.name + ' خرجت من الورشة' : t.name + ' دخلت الورشة', () => (t.shop = !t.shop)),
+    );
   },
   part(v) {
     if (currentView === 'price') {
@@ -89,6 +97,7 @@ export const vehiclesActions = {
       mode: 't',
       trailer: '',
       name: 'شاحنة ' + (state.trucks.length + 1),
+      plate: undefined,
       type: 'سطحة',
       paint: DEFAULT_LIVERY['سطحة'],
       driver: '',
@@ -139,47 +148,65 @@ export const vehiclesActions = {
       t = partOwner(k),
       p = t.parts[k],
       c = Math.round(p.cost / p.ty.length);
-    commit('سُجّل الكفر الجديد، اكتب رقمه. فاتورته جاهزة في المصاريف', () => {
-      if (p.q) {
-        delete p.q;
-        t.parts[k].ty.forEach((y) => (y.last = p.last));
-      }
-      p.ty[i] = {
-        no: '',
-        last: t.odo,
-      };
-      state.draft.exp = {
-        truck: t.id,
-        trip: '',
-        kind: 'كفرات',
-        amount: c,
-        liters: '',
-        note: 'كفر ' + tyrePosition(k, +i),
-        photo: '',
-      };
-    });
-    $('#ty-no')?.focus();
+    ask(
+      {
+        title: 'ركّبت كفرًا جديدًا هنا؟',
+        note: `كفر ${tyrePosition(k, +i)}`,
+        yes: 'نعم، جديد',
+      },
+      () => {
+        commit('سُجّل الكفر الجديد، اكتب رقمه', () => {
+          if (p.q) {
+            delete p.q;
+            t.parts[k].ty.forEach((y) => (y.last = p.last));
+          }
+          p.ty[i] = {
+            no: '',
+            last: t.odo,
+          };
+          state.draft.exp = {
+            truck: t.id,
+            trip: '',
+            kind: 'كفرات',
+            amount: c,
+            liters: '',
+            note: 'كفر ' + tyrePosition(k, +i),
+            photo: '',
+          };
+        });
+        $('#ty-no')?.focus();
+      },
+    );
   },
   fixed(v) {
     const t = partOwner(v);
-    commit('سُجّل التغيير، وفاتورته جاهزة في المصاريف', () => {
-      const p = t.parts[v];
-      delete p.q;
-      p.last = v === 'batt' ? Date.now() : t.odo;
-      if (p.ty)
-        p.ty = p.ty.map(() => ({
-          no: '',
-          last: t.odo,
-        }));
-      state.draft.exp = {
-        truck: t.id,
-        trip: '',
-        kind: TYRE_PARTS.includes(v) ? 'كفرات' : 'صيانة',
-        amount: t.parts[v].cost,
-        liters: '',
-        note: PART_DEFS[v][0],
-        photo: '',
-      };
-    });
+    ask(
+      {
+        title: `تم تغيير ${PART_DEFS[v][0]}؟`,
+        note: `${t.name}`,
+        yes: 'نعم، تم التغيير',
+      },
+      () => {
+        commit('سُجّل التغيير، وفاتورته جاهزة في المصاريف', () => {
+          const p = t.parts[v];
+          delete p.q;
+          p.last = v === 'batt' ? Date.now() : t.odo;
+          if (p.ty)
+            p.ty = p.ty.map(() => ({
+              no: '',
+              last: t.odo,
+            }));
+          state.draft.exp = {
+            truck: t.id,
+            trip: '',
+            kind: TYRE_PARTS.includes(v) ? 'كفرات' : 'صيانة',
+            amount: t.parts[v].cost,
+            liters: '',
+            note: PART_DEFS[v][0],
+            photo: '',
+          };
+        });
+      },
+    );
   },
 };

@@ -70,14 +70,14 @@ function quoteActionsHtml(r) {
       ? /* HTML */ `<button class="go" data-act="faketel">إرسال على واتساب</button>`
       : `<a class="btn go" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(quoteMessage(r))}">إرسال على واتساب</a>`;
   return /* HTML */ `<h3>أرسل العرض إلى العميل</h3>
-    <p>يفتح العميل الرابط ويوافق باسمه، فيُحفظ الاتفاق بدلًا من الواتساب.</p>
+
     <div class="row" style="margin-top:12px">
       ${phone ? wa : ''}<button ${phone ? '' : 'class="go"'} data-act="copy" data-v="${r.id}">
         نسخ الرسالة</button
       ><button data-act="ascust" data-v="${r.id}">عرضه كعميل</button
       ><button data-act="editq" data-v="${r.id}">تعديل العرض</button>
     </div>
-    ${phone ? '' : '<p class="soft" style="margin-top:8px">أضف جوال العميل في ملفه لترسل إليه مباشرة.</p>'}
+    ${phone ? '' : '<p class="soft" style="margin-top:8px">جوال العميل غير مسجّل.</p>'}
     <details class="chg">
       <summary>ردّ العميل بالجوال أو الواتساب</summary>
       <div class="grid" style="margin-top:8px;align-items:end">
@@ -144,7 +144,7 @@ export function renderTripDetail(r) {
   const act = {
     draft: r.request
       ? requestHtml(r)
-      : /* HTML */ `<h3>وافق على السعر قبل إرساله إلى العميل</h3>
+      : /* HTML */ `<h3>اعتماد السعر</h3>
           <dl>
             <dt>السعر</dt>
             <dd>
@@ -159,21 +159,21 @@ export function renderTripDetail(r) {
               >
             </dd>
           </dl>
-          <p class="soft">تقدير من متوسط أسطولك، دون رسوم الطريق والجمارك ومصروف السواق.</p>
-          ${breakdownHtml('كيف حُسب؟', [['السعر دون ضريبة', r.price, '', 1], ...estimateBreakdown(r)], r.price - ec)}${!averageSalary() || state.trucks.some((t) => !t.buy) ? /* HTML */ `<p class="bad" style="margin-top:8px">الربح هنا أعلى من الحقيقي، لأنه ينقص ${[!averageSalary() && '<a class="t" href="#drivers">رواتب السواقين</a>', state.trucks.some((t) => !t.buy) && '<a class="t" href="#fixed">سعر شراء الشاحنات</a>'].filter(Boolean).join(' و')}.</p>` : ''}
+          <p class="soft">تقديري، دون الرسوم ومصروف السواق.</p>
+          ${breakdownHtml('كيف حُسب؟', [['السعر دون ضريبة', r.price, '', 1], ...estimateBreakdown(r)], r.price - ec)}${!averageSalary() || state.trucks.some((t) => !t.buy) ? /* HTML */ `<p class="bad" style="margin-top:8px">الربح أعلى من الحقيقي، ينقصه ${[!averageSalary() && '<a class="t" href="#drivers">رواتب السواقين</a>', state.trucks.some((t) => !t.buy) && '<a class="t" href="#fixed">سعر شراء الشاحنات</a>'].filter(Boolean).join(' و')}.</p>` : ''}
           <div class="row" style="margin-top:12px">
             <button class="go" data-act="okq" data-v="${r.id}">موافق، أرسله إلى العميل</button
             ><button data-act="editq" data-v="${r.id}">تعديل العرض</button
             ><button class="no" data-act="dropq" data-v="${r.id}">لا أوافق على السعر</button>
           </div>`,
     quote: quoteActionsHtml(r),
-    approved: /* HTML */ `<h3>حدد الرأس والمقطورة والسواق ورقم بيان</h3>
+    approved: /* HTML */ `<h3>تحديد الشاحنة والسواق</h3>
       ${assignFormHtml(r)}${depositDue(r) ? /* HTML */ `<p class="bad" style="margin-top:10px">المقدم ${money(depositDue(r))} لم يصل بعد.</p>` : ''}
       ${
         jn.length
           ? /* HTML */ `<details>
               <summary>أو ضمّها إلى رحلة جارية</summary>
-              <p class="soft">الشاحنة والسواق نفسهما، ولكل عميل إثباته وحسابه.</p>
+
               <div class="grid" style="margin-top:8px">
                 <label
                   >الرحلة<select id="j-run">
@@ -191,27 +191,23 @@ export function renderTripDetail(r) {
       <details>
         <summary>أو أرسلها مع شاحنة خارجية</summary>
         <div class="grid" style="margin-top:8px">
-          ${fieldHtml('e-name', 'اسم الناقل', '')}${fieldHtml('e-driver', 'اسم السواق', '')}${fieldHtml('e-phone', 'جواله', '', 'inputmode="tel"')}${fieldHtml('e-cost', 'أجرته', '', 'inputmode="decimal"')}
+          ${fieldHtml('e-name', 'اسم الناقل', '')}${fieldHtml('e-driver', 'اسم السواق', '')}${fieldHtml('e-phone', 'جواله', '', 'inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"')}${fieldHtml('e-cost', 'أجرته', '', 'inputmode="decimal"')}
         </div>
         <button style="margin-top:12px" data-act="ext" data-v="${r.id}">إرسالها معه</button>
       </details>`,
     booked: /* HTML */ `<h3>محجوزة${r.loadDate ? ' ليوم ' + formatDate(r.loadDate) : ''}</h3>
-      <p>لم تُرسل إلى السواق بعد، والشاحنة متاحة لرحلات أخرى قبلها.</p>
+      <p>لم تُرسل إلى السواق بعد.</p>
       ${assignFormHtml(r)}${depositDue(r) ? /* HTML */ `<p class="bad" style="margin-top:10px">المقدم ${money(depositDue(r))} لم يصل بعد.</p>` : ''}
       <button style="margin-top:12px" data-act="unbook" data-v="${r.id}">إلغاء الحجز فقط</button>`,
     assigned: /* HTML */ `<h3>
         ${r.loadAt || currentStop(r).o?.at ? 'في موقع التحميل' : 'السواق في الطريق إلى التحميل'}
       </h3>
-      ${wl}
-      <p>لا تبدأ الرحلة إلا بعد تصوير البضاعة وأخذ توقيع المسلِّم.</p>
-      ${driverRowHtml(r)}`,
+      ${wl} ${driverRowHtml(r)}`,
     transit: /* HTML */ `<h3>في الطريق${isLate(r) ? '، ومتأخرة عن موعدها' : ''}</h3>
       ${driverRowHtml(r)}`,
     arrived: /* HTML */ `<h3>وصلت إلى ${escapeHtml(currentStop(r).city)} ولم تُسلَّم</h3>
-      ${wl}
-      <p>تنقصها صور التسليم وتوقيع المستلم ورمزه.</p>
-      ${driverRowHtml(r)}`,
-    delivered: /* HTML */ `<h3>راجع الإثبات ثم أقفل الرحلة</h3>
+      ${wl} ${driverRowHtml(r)}`,
+    delivered: /* HTML */ `<h3>مراجعة الإثبات</h3>
       ${
         B.length
           ? /* HTML */ `<p class="bad">
@@ -254,7 +250,7 @@ export function renderTripDetail(r) {
             </div>`
           : ''
       }
-      ${r.bayan ? '' : `<p class="bad" style="margin-top:12px">لا تُقفل الرحلة دون رقم بيان.</p>${bayanFieldHtml(r)}`}<button
+      ${r.bayan ? '' : `<p class="bad" style="margin-top:12px">رقم بيان ناقص.</p>${bayanFieldHtml(r)}`}<button
         class="go"
         style="margin-top:14px"
         data-act="close"
@@ -347,7 +343,7 @@ export function renderTripDetail(r) {
           <dt>${isDelivered(r) ? 'الصافي' : 'الباقي'}</dt>
           <dd><b class="${p < 0 ? 'bad' : 'good'}" style="font-size:22px">${money(p)}</b></dd>
         </dl>
-        ${isDelivered(r) ? '' : '<p class="soft">ينخفض الرقم كلما أُضيفت مصاريف.</p>'}${tripProfitHtml(r)}
+        ${isDelivered(r) ? '' : ''}${tripProfitHtml(r)}
       </div>
     </section>
     ${

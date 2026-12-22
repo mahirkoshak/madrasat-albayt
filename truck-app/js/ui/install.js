@@ -144,7 +144,7 @@ export async function install(page) {
     <ol>
       ${steps.map((x, i) => `<li>${x}${isIos() && !i ? iconSvg('share') : ''}</li>`).join('')}
     </ol>
-    ${own ? '<p class="soft">ما سجّلته في المتصفح لا ينتقل إلى الأيقونة. احفظ نسخة احتياطية من أسفل الصفحة، ثم استعدها بعد فتح الأيقونة.</p>' : ''}
+    ${own ? '<p class="soft">بياناتك لا تنتقل إلى الأيقونة. احفظ نسخة احتياطية أولًا ثم استعدها هناك.</p>' : ''}
     <button class="go" data-act="closedialog">
       ${{ en: 'OK', ur: 'ٹھیک ہے', hi: 'ठीक है' }[lang] || 'فهمت'}
     </button>`;

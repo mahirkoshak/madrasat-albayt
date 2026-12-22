@@ -118,11 +118,11 @@ export const setPartWear = (o, k, f) => {
 
 /** One-line condition of a vehicle. */
 export const healthText = (P) => {
-  if (P.some((x) => x.q) && !P.some((x) => x.c === 'x')) return 'أكمل حالة القطع أدناه لنحدد موعد تغييرها';
+  if (P.some((x) => x.q) && !P.some((x) => x.c === 'x')) return 'أكمل حالة القطع';
   const bad = P.filter((x) => x.c === 'x').length;
   return bad
     ? `${bad === 1 ? 'قطعة واحدة تحتاج إلى' : bad === 2 ? 'قطعتان تحتاجان إلى' : bad + ' قطع تحتاج إلى'} تغيير قريب`
     : P.some((x) => x.c)
-      ? 'لا شيء عاجل، لكن بعض القطع اقترب موعد تغييرها'
+      ? 'لا شيء عاجل'
       : 'كل القطع بحالة جيدة';
 };

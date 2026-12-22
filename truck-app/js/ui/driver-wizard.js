@@ -5,7 +5,7 @@ import { DRIVER_DOCS } from '../config/constants.js';
 import { findDriver } from '../domain/drivers.js';
 import { $ } from '../lib/dom.js';
 import { isoDateOrEmpty } from '../lib/format.js';
-import { normalizePhone } from '../lib/phone.js';
+import { normalizePhone, PHONE_HELP } from '../lib/phone.js';
 import { saveState, state } from '../state/store.js';
 import { wizardHint } from './driver.js';
 import { navigate, render } from './render.js';
@@ -59,9 +59,9 @@ export function rejectInvalidWizard() {
     x = !d.name.trim()
       ? ['name', 'اكتب اسم السواق']
       : d.phone.trim() && !normalizePhone(d.phone)
-        ? ['phone', 'رقم الجوال غير مكتمل']
+        ? ['phone', PHONE_HELP]
         : d.sos.trim() && !normalizePhone(d.sos)
-          ? ['sos', 'رقم الطوارئ غير مكتمل']
+          ? ['sos', PHONE_HELP]
           : 0;
   if (!x) return 0;
   if (state.dw.step !== 1) {

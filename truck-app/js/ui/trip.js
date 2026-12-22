@@ -86,7 +86,7 @@ export function tripProfitHtml(r) {
   return (
     breakdownHtml('كيف حُسب؟', L, tripTotal(r) - tripExpenses(r.id) - carrierCost(r) - tripFixedShare(r)) +
     (isDelivered(r) && !Object.keys(by).length && !r.ext
-      ? '<p class="bad">لم تُسجَّل مصاريف لهذه الرحلة، فالربح أعلى من الحقيقي.</p>'
+      ? '<p class="bad">لا مصاريف مسجّلة، فالربح أعلى من الحقيقي.</p>'
       : '')
   );
 }

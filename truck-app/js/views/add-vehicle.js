@@ -6,6 +6,7 @@ import { availableTrailers, trailerLabel } from '../domain/fleet.js';
 import { fieldHtml, optionsHtml } from '../lib/dom.js';
 import { state } from '../state/store.js';
 import { cityField } from '../ui/fields.js';
+import { plateFieldHtml } from '../ui/plate.js';
 import { showroomControls, zoomResetButton } from '../ui/vehicle.js';
 
 export function renderAddVehicle() {
@@ -17,8 +18,9 @@ export function renderAddVehicle() {
         <div>
           <h1>${M ? 'إضافة مقطورة' : 'إضافة رأس'}</h1>
           <p>
-            اختر وشاهد الشكل أمامك قبل الحفظ. لم تشترِ بعد؟
-            <a class="t" href="#buy" data-act="view" data-v="buy" style="color:inherit">ادرس الشراء أولًا</a>
+            <a class="t" href="#buy" data-act="view" data-v="buy" style="color:inherit"
+              >لم تشترِ بعد؟ ادرس الشراء</a
+            >
           </p>
         </div>
         <div class="row">
@@ -52,13 +54,14 @@ export function renderAddVehicle() {
     <div class="in">
       <form id="nf" class="sec">
         <h2>${M ? 'بيانات المقطورة' : 'بيانات الرأس'}</h2>
+        <div style="margin-top:12px">${plateFieldHtml('new', n.plate)}</div>
         <div class="grid" style="margin-top:12px">
-          ${f('name', M ? 'اسم المقطورة أو رقم اللوحة' : 'اسم الرأس أو رقم اللوحة', 'required')}${M ? cityField('n-city', 'مكانها الآن', n.city) + f('odo', 'ما قطعته تقريبًا بالكيلومترات (إن كنت تعرف)') : (n.trailer ? '' : cityField('n-city', 'مدينته الآن', n.city)) + f('odo', 'قراءة العداد الآن (كم)') + f('norm', 'استهلاكه المعتاد: لتر لكل 100 كم')}
+          ${f('name', M ? 'اسم المقطورة' : 'اسم الرأس', 'required')}${M ? cityField('n-city', 'مكانها الآن', n.city) + f('odo', 'ما قطعته بالكيلومترات (اختياري)') : (n.trailer ? '' : cityField('n-city', 'مدينته الآن', n.city)) + f('odo', 'قراءة العداد الآن (كم)') + f('norm', 'استهلاكه المعتاد: لتر لكل 100 كم')}
         </div>
         <details style="margin-top:18px">
           <summary>التكلفة والوثائق (يمكنك إكمالها لاحقًا)</summary>
           <h2 style="margin-top:26px">تكلفتها الثابتة</h2>
-          <p class="soft">لحساب ربحها الحقيقي. يمكنك تعديلها لاحقًا من صفحة التكلفة الثابتة.</p>
+
           <div class="grid" style="margin-top:12px">
             ${f('buy', 'سعر الشراء')}${f('resale', 'سعر البيع المتوقع')}${f('years', 'سنوات الاستخدام')}${M ? '' : f('ins', 'التأمين السنوي')}${f('permits', 'الرسوم السنوية')}
           </div>
@@ -67,7 +70,7 @@ export function renderAddVehicle() {
             ${M ? '' : f('card', 'بطاقة التشغيل', 'type="date"') + f('insd', 'التأمين', 'type="date"')}${f('insp', 'الفحص', 'type="date"')}
           </div>
         </details>
-        <p class="soft" style="margin-top:16px">بعد الحفظ نسألك أسئلة سريعة عن حالة القطع.</p>
+
         <div class="row" style="margin-top:14px">
           <button class="go">حفظ</button
           ><button type="button" data-act="view" data-v="${M ? 'trailers' : 'fleet'}">إلغاء</button>

@@ -85,9 +85,7 @@ export function tyreGridHtml(x) {
           </div>
           <button data-act="tynew" data-v="${x.k}:${sel}">تم تركيب كفر جديد هنا</button>
         </div>`
-      : /* HTML */ `<p class="soft">
-          اضغط على أي كفر لمعرفة رقمه وما بقي من عمره. الأحمر اقترب موعد تغييره.
-        </p>`
+      : /* HTML */ ``
   }</div>`;
 }
 
@@ -110,7 +108,7 @@ export function partDetailHtml(x, use, mode) {
     </div>
     ${
       x.q && !mode
-        ? /* HTML */ `<p style="margin-top:8px">لم يُسجَّل آخر تغيير. ما حالتها الآن تقريبًا؟</p>
+        ? /* HTML */ `<p style="margin-top:8px">حالتها الآن؟</p>
             <div class="row" style="margin:8px 0">
               ${WEAR_LEVELS.slice(1)
                 .map(([v, l]) => `<button type="button" data-act="wear" data-v="${x.k}:${v}">${l}</button>`)
@@ -119,9 +117,9 @@ export function partDetailHtml(x, use, mode) {
         : ''
     }
     <p class="soft">
-      ${x.q ? 'إلى أن تسجّلها نعدّها جديدة، ولن يصلك تنبيه عنها.' : use > 0 ? `${after < 0 ? `<b class="bad">${bad ? 'ينتهي أثناء الرحلة، غيّره قبل الانطلاق' : 'بعد الرحلة: ' + remainingText(x, after)}</b>` : 'يبقى بعد الرحلة ' + remainingText(x, after)}${mode ? `، ونصيبها منه ${money((x.cost * use) / x.life)}` : ''}` : x.time || !mk ? `العمر الكامل ${x.time ? Math.round(x.life / 30) + ' شهر' : formatInt(x.life) + ' كم'}` : x.rem > 0 ? `يكفي بمعدل السير الحالي ${timeUntilText(x)}` : 'انتهى عمره، غيّره الآن'}
+      ${x.q ? 'لا تنبيه عنها حتى تسجّلها.' : use > 0 ? `${after < 0 ? `<b class="bad">${bad ? 'ينتهي أثناء الرحلة، غيّره قبل الانطلاق' : 'بعد الرحلة: ' + remainingText(x, after)}</b>` : 'يبقى بعد الرحلة ' + remainingText(x, after)}${mode ? `، ونصيبها منه ${money((x.cost * use) / x.life)}` : ''}` : x.time || !mk ? `العمر الكامل ${x.time ? Math.round(x.life / 30) + ' شهر' : formatInt(x.life) + ' كم'}` : x.rem > 0 ? `يكفي بمعدل السير الحالي ${timeUntilText(x)}` : 'انتهى عمره، غيّره الآن'}
     </p>
-    ${mode || !x.ty ? '' : tyreGridHtml(x)}${mode ? '' : /* HTML */ `<details${state.part === x.k ? ' open' : ''}><summary>${x.ty ? 'عمرها وتكلفتها، أو تسجيل تغييرها كلها' : 'تعديل أو تسجيل تغيير'}</summary><div class="grid" style="margin-top:6px">${x.time || x.ty ? '' : fieldHtml(`p-${x.k}-last`, M ? 'كيلومترات المقطورة عند آخر تغيير' : 'قراءة العداد عند آخر تغيير', t.parts[x.k].last, `data-p="${x.k}" data-k="last" inputmode="numeric"`)}${fieldHtml(`p-${x.k}-life`, x.time ? 'العمر بالشهور' : 'العمر بالكيلومترات', t.parts[x.k].life, `data-p="${x.k}" data-k="life" inputmode="numeric"`)}${fieldHtml(`p-${x.k}-cost`, 'تكلفة التغيير', t.parts[x.k].cost, `data-p="${x.k}" data-k="cost" inputmode="numeric"`)}</div><button style="margin-top:10px" data-act="fixed" data-v="${x.k}">${x.ty ? 'تم تغييرها كلها اليوم' : 'تم التغيير اليوم'}</button></details>`}
+    ${mode || !x.ty ? '' : tyreGridHtml(x)}${mode ? '' : /* HTML */ `<details${state.part === x.k ? ' open' : ''}><summary>${x.ty ? 'العمر والتكلفة' : 'تعديل'}</summary><div class="grid" style="margin-top:6px">${x.time || x.ty ? '' : fieldHtml(`p-${x.k}-last`, M ? 'كيلومترات المقطورة عند آخر تغيير' : 'قراءة العداد عند آخر تغيير', t.parts[x.k].last, `data-p="${x.k}" data-k="last" inputmode="numeric"`)}${fieldHtml(`p-${x.k}-life`, x.time ? 'العمر بالشهور' : 'العمر بالكيلومترات', t.parts[x.k].life, `data-p="${x.k}" data-k="life" inputmode="numeric"`)}${fieldHtml(`p-${x.k}-cost`, 'تكلفة التغيير', t.parts[x.k].cost, `data-p="${x.k}" data-k="cost" inputmode="numeric"`)}</div><button style="margin-top:10px" data-act="fixed" data-v="${x.k}">${x.ty ? 'تم تغييرها كلها اليوم' : 'تم التغيير اليوم'}</button></details>`}
   </div>`;
 }
 
@@ -133,7 +131,7 @@ export function wearFormHtml(o) {
   if (!o.unk || !K.length) return '';
   return /* HTML */ `<section class="sec" id="wearS">
     <h2>ما حالة ${escapeHtml(o.name)} الآن؟</h2>
-    <p class="soft">أجب بما تعرفه، لنحسب موعد تغيير كل قطعة وننبهك إليه.</p>
+
     <form id="wf" data-v="${o.id}">
       <div class="grid" style="margin-top:14px">
         ${K.map((k) => (k === 'oil' ? /* HTML */ `<label>قراءة العداد عند آخر تغيير للزيت<input name="oil" inputmode="numeric" placeholder="مكتوبة على ملصق الزيت" /></label>` : `<label>${PART_DEFS[k][0].replace(/ \(\d+\)/, '')}<select name="${k}">${optionsHtml(WEAR_LEVELS, '')}</select></label>`)).join('')}
@@ -182,7 +180,7 @@ export function partListHtml(P, km, on) {
     open = state.rest || R.some((x) => x.k === state.part);
   return /* HTML */ `<section class="sec" id="plist">
     <h2>${any ? 'ابدأ بتغيير هذه' : P.every((x) => x.q) ? 'القطع' : 'لا شيء عاجل، وهذه الأقرب'}</h2>
-    <p class="soft">مرتبة حسب الأقرب موعدًا، بمعدل سير الشاحنة الحالي.</p>
+
     <ul class="prs big">
       ${N.map((x) => partListItem(x, U(x), 1)).join('')}
     </ul>

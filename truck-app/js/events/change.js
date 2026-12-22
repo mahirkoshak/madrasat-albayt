@@ -28,6 +28,8 @@ import { draftOf, render } from '../ui/render.js';
 import { paymentHtml } from '../ui/trip.js';
 import { updateAssignForm } from '../ui/trip-assign.js';
 import { resetRouteFields, updateLastTrip, updateRouteFields, updateTotals } from '../views/quote-form.js';
+import { normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
+import { toast } from '../ui/toast.js';
 
 document.addEventListener('change', (e) => {
   const t = e.target,
@@ -102,7 +104,9 @@ document.addEventListener('change', (e) => {
     return;
   }
   if (i === 'office') {
-    commit('حُفظ رقم المكتب', () => Object.assign(state.cfg, { phone: t.value.trim(), fake: 0 }));
+    const phone = tidyPhone(t.value);
+    if (phone && !normalizePhone(phone)) return toast(PHONE_HELP);
+    commit('حُفظ رقم المكتب', () => Object.assign(state.cfg, { phone, fake: 0 }));
     return;
   }
   if (t.dataset.ck) {

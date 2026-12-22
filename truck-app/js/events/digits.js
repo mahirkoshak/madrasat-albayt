@@ -28,3 +28,15 @@ document.addEventListener(
   true,
 );
 document.addEventListener('change', (e) => useLatinDigits(e.target), true);
+
+/** A Saudi mobile number has 10 digits: a finger that slips cannot add an eleventh. */
+document.addEventListener(
+  'input',
+  (e) => {
+    const field = e.target;
+    if (field.inputMode !== 'tel' || e.isComposing) return;
+    const digits = field.value.replace(/\D/g, '');
+    if (/^\s*05/.test(field.value) && digits.length > 10) field.value = digits.slice(0, 10);
+  },
+  true,
+);

@@ -17,11 +17,13 @@ import { quoteMessage } from '../domain/messages.js';
 import { $, copyText } from '../lib/dom.js';
 import { moneyText, parseNumber } from '../lib/format.js';
 import { commit, currentView, saveState, setCurrentView, state } from '../state/store.js';
+import { ask } from '../ui/confirm.js';
 import { openCityPicker } from '../ui/city-picker.js';
 import { stopField } from '../ui/fields.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
 import { openQuoteForm, presetFromTrip, resetRouteFields, updateTotals } from '../views/quote-form.js';
+import { normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
 
 /** Move to the trips section, for a form that opens over it. */
 function enterTrips() {
@@ -66,11 +68,17 @@ export const tripsActions = {
   },
   okq(v) {
     if (!findTrip(v).price) return toast('اكتب السعر أولًا');
-    commit('تمت الموافقة على السعر، أرسله إلى العميل', () =>
-      Object.assign(findTrip(v), {
-        status: 'quote',
-        ok: Date.now(),
-      }),
+    const r = findTrip(v);
+    ask(
+      {
+        title: `اعتماد السعر ${moneyText(r.price)}؟`,
+        note: `${r.customer}، من ${r.from} إلى ${r.to}.`,
+        yes: 'نعم، اعتمده',
+      },
+      () =>
+        commit('تمت الموافقة على السعر، أرسله إلى العميل', () =>
+          Object.assign(r, { status: 'quote', ok: Date.now() }),
+        ),
     );
   },
   editq(v) {
@@ -102,8 +110,10 @@ export const tripsActions = {
   },
   ext(v) {
     const n = $('#e-name').value.trim(),
+      phone = tidyPhone($('#e-phone').value),
       c = parseNumber($('#e-cost').value);
     if (!n) return toast('اكتب اسم الناقل');
+    if (phone && !normalizePhone(phone)) return toast(PHONE_HELP);
     if (!c) return toast('اكتب أجرة الناقل');
     commit('أُرسلت مع ' + n, () =>
       Object.assign(findTrip(v), {
@@ -111,7 +121,7 @@ export const tripsActions = {
         ext: {
           name: n,
           driver: $('#e-driver').value.trim(),
-          phone: $('#e-phone').value.trim(),
+          phone,
           cost: c,
           paid: false,
         },
@@ -120,13 +130,36 @@ export const tripsActions = {
   },
   extpay(v) {
     const x = findTrip(v).ext;
-    commit(x.paid ? 'أُعيدت إلى غير مدفوعة' : 'سُجّل الدفع إلى ' + x.name, () => (x.paid = !x.paid));
+    ask(
+      x.paid
+        ? {
+            title: `لم تدفع إلى ${x.name}؟`,
+
+            yes: 'نعم، لم أدفع',
+            danger: true,
+          }
+        : { title: `دفعت ${moneyText(x.cost)} إلى ${x.name}؟`, yes: 'نعم، دفعت' },
+      () => commit(x.paid ? 'أُعيدت إلى غير مدفوعة' : 'سُجّل الدفع إلى ' + x.name, () => (x.paid = !x.paid)),
+    );
   },
   wfee(v) {
     const [id, y] = v.split(':'),
       r = findTrip(id),
       f = +y ? waitingFee(r) : 0;
-    commit(f ? `أُضيف: ${moneyText(f)} على العميل` : 'تم إعفاء العميل', () => (r.wfee = f));
+    ask(
+      f
+        ? {
+            title: `إضافة ${moneyText(f)} على ${r.customer}؟`,
+            note: 'غرامة التأخير، دون ضريبة.',
+            yes: 'نعم، أضفها',
+          }
+        : {
+            title: `إعفاء ${r.customer} من غرامة التأخير؟`,
+            note: `قيمتها ${moneyText(waitingFee(r))}.`,
+            yes: 'نعم، أعفِه',
+          },
+      () => commit(f ? `أُضيف: ${moneyText(f)} على العميل` : 'تم إعفاء العميل', () => (r.wfee = f)),
+    );
   },
   addpt(v) {
     const b = $('#pts-' + v),
@@ -161,24 +194,38 @@ export const tripsActions = {
   accept(v) {
     const n = $('#k-name').value.trim();
     if (!n) return toast('اكتب اسم الموافق وصفته أولًا');
-    commit('سُجّلت موافقة العميل', () =>
-      Object.assign(findTrip(v), {
-        status: 'approved',
-        approvedBy: n,
-        approvedAt: Date.now(),
-      }),
+    const r = findTrip(v);
+    ask(
+      {
+        title: `الموافقة على ${moneyText(r.price)} دون ضريبة؟`,
+        note: `${r.cargo} من ${r.from} إلى ${r.to}، باسم ${n}.`,
+        yes: 'نعم، أوافق',
+      },
+      () =>
+        commit('سُجّلت موافقة العميل', () =>
+          Object.assign(r, { status: 'approved', approvedBy: n, approvedAt: Date.now() }),
+        ),
     );
   },
   reject(v) {
     const why = ($('#v-why') || $('#k-no'))?.value.trim() || '';
-    commit('سُجّل رفض العميل', () => Object.assign(findTrip(v), { status: 'rejected', why }));
+    ask({ title: 'رفض هذا العرض؟', note: why, yes: 'نعم، ارفضه', danger: true }, () =>
+      commit('سُجّل رفض العميل', () => Object.assign(findTrip(v), { status: 'rejected', why })),
+    );
   },
   close(v) {
     const r = findTrip(v);
     if (damagedStops(r).length && !r.dec?.trim()) return toast('اكتب قرارك في النقص أو التلف أولًا');
     if (extraWaitHours(r) && waitingFee(r) && r.wfee === undefined)
       return toast('اتخذ قرارك في غرامة التأخير أولًا');
-    commit('أُقفلت الرحلة', () => (r.status = 'closed'));
+    ask(
+      {
+        title: `إقفال الرحلة ${v}؟`,
+
+        yes: 'نعم، أقفلها',
+      },
+      () => commit('أُقفلت الرحلة', () => (r.status = 'closed')),
+    );
   },
   toq(v) {
     const c = state.calc;

@@ -42,7 +42,7 @@ export function renderClients() {
               ${contactHtml(c) || '<span class="soft">لا يوجد جوال</span>'}
             </div>
           </div>`,
-      ).join('') || '<p class="sec">لا يوجد عملاء بعد. يُضاف العميل تلقائيًا مع أول عرض سعر.</p>'
+      ).join('') || '<p class="sec">لا يوجد عملاء. يُضافون مع أول عرض سعر.</p>'
     }
   </div>`;
 }

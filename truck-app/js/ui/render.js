@@ -110,6 +110,7 @@ export function showroomInfo() {
     T = (m) => ({
       kind: m ? TRAILER_KINDS[m.type] || 'flat' : 'none',
       tpaint: m?.paint || '#f2f3f5',
+      tplate: m?.plate,
     });
   if (currentView === 'add') {
     const n = state.nt;
@@ -138,6 +139,7 @@ export function showroomInfo() {
     ...b,
     ...T(findTrailer(t.trailer)),
     paint: t.paint,
+    plate: t.plate,
   };
 }
 

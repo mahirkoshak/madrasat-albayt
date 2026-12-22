@@ -9,25 +9,19 @@ export function setupChecklistHtml() {
   if (state.demo || state.hideSet) return '';
   const u = state.trucks.find((t) => t.unk),
     L = [
-      [
-        state.trips.some((r) => +r.id.slice(2) >= (state.next0 || 1001)),
-        'أنشئ أول عرض سعر',
-        'ترسله إلى العميل ويوافق عبر رابط، بدلًا من الواتساب',
-        'newq',
-        '',
-      ],
-      [!u, 'حالة قطع الشاحنات', 'ننبهك قبل انتهاء الزيت والكفرات', 'open', u?.id],
+      [state.trips.some((r) => +r.id.slice(2) >= (state.next0 || 1001)), 'أنشئ أول عرض سعر', '', 'newq', ''],
+      [!u, 'حالة قطع الشاحنات', '', 'open', u?.id],
       [
         !state.trucks.some((t) => !t.docs.ins || !t.docs.card || !t.docs.insp),
         'تواريخ التأمين والفحص وبطاقة التشغيل',
-        'ننبهك قبل انتهائها بشهر',
+        '',
         'view',
         'care',
       ],
       [
         activeDrivers().length > 0 && !activeDrivers().some((d) => missingDriverInfo(d).length),
         'جوالات السواقين ووثائقهم',
-        'تتصل بهم بضغطة، وننبهك قبل انتهاء الإقامة والرخصة',
+        '',
         ...((d) => (d ? ['dfile', d.id + ':doc'] : ['dwedit', ':1']))(
           activeDrivers().find((d) => missingDriverInfo(d).length),
         ),
@@ -35,17 +29,11 @@ export function setupChecklistHtml() {
       [
         !activeDrivers().some((d) => !d.salary) && activeDrivers().length > 0,
         'رواتب السواقين',
-        'يدخل الراتب في تكلفة كل رحلة',
+        '',
         'view',
         'drivers',
       ],
-      [
-        !state.trucks.some((t) => !t.buy),
-        'سعر شراء الشاحنات والتأمين',
-        'تعرف ربحك الحقيقي من كل شاحنة',
-        'view',
-        'fixed',
-      ],
+      [!state.trucks.some((t) => !t.buy), 'سعر شراء الشاحنات والتأمين', '', 'view', 'fixed'],
     ],
     n = L.filter((x) => x[0]).length;
   if (n === L.length) return '';

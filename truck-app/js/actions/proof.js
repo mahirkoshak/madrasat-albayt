@@ -4,30 +4,42 @@
 import { assignDriver } from '../domain/drivers.js';
 import { findTrailer, findTruck } from '../domain/fleet.js';
 import { activeTrip, currentStop, findTrip } from '../domain/trips.js';
+import { DRIVER_TEXT } from '../i18n/driver-text.js';
 import { SAMPLE_PHOTO } from '../state/seed.js';
 import { commit, saveState, state } from '../state/store.js';
 import { draftOf, missingProof, render } from '../ui/render.js';
+import { ask } from '../ui/confirm.js';
 
 export const proofActions = {
   arrive(v) {
     const r = findTrip(v),
       c = currentStop(r),
+      A = DRIVER_TEXT[state.lang],
       n = Date.now();
-    commit(null, () => {
-      if (c.k === 'p') {
-        if (c.o) c.o.at = n;
-        else r.loadAt = n;
-      } else {
-        if (c.o) {
-          c.o.at = n;
-          r.prog = (c.j / c.n) * 0.9;
-        } else {
-          r.arrivedAt = n;
-          r.prog = 1;
-        }
-        r.status = 'arrived';
-      }
-    });
+    ask(
+      {
+        title: `${c.k === 'p' && r.status === 'assigned' ? A.arrL : A.arrived}؟`,
+        note: c.city,
+        yes: A.sureYes,
+        no: A.sureNo,
+      },
+      () =>
+        commit(null, () => {
+          if (c.k === 'p') {
+            if (c.o) c.o.at = n;
+            else r.loadAt = n;
+          } else {
+            if (c.o) {
+              c.o.at = n;
+              r.prog = (c.j / c.n) * 0.9;
+            } else {
+              r.arrivedAt = n;
+              r.prog = 1;
+            }
+            r.status = 'arrived';
+          }
+        }),
+    );
   },
   sph(v) {
     draftOf(v).photos.push(SAMPLE_PHOTO);

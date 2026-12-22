@@ -8,6 +8,7 @@ import { state } from '../state/store.js';
 import { cityOptions } from '../ui/fields.js';
 import { driverCountText, onboardingDrivers, onboardingTrailers } from '../ui/onboarding.js';
 import { truckPicture } from '../ui/vehicle.js';
+import { plateFieldHtml } from '../ui/plate.js';
 
 export function renderOnboarding() {
   const o = state.ob,
@@ -20,9 +21,7 @@ export function renderOnboarding() {
       /></picture>
       <div class="in">
         <h1>أهلًا، هذا دفتر شاحناتك</h1>
-        <p>
-          تعرف منه أين كل شاحنة، ومن سلّم حمولته، وكم لك عند العملاء. نبدأ بإدخال شاحناتك في 4 خطوات قصيرة.
-        </p>
+        <p>4 خطوات قصيرة ونبدأ.</p>
         <div class="row">
           <button class="go" data-act="obgo" data-v="1">ابدأ بشاحناتي</button
           ><button data-act="demo">عرضه ببيانات تجريبية</button>
@@ -55,10 +54,7 @@ export function renderOnboarding() {
       </div>`;
   if (n === 1)
     return (
-      head(
-        'كم شاحنة لديك؟',
-        'احسب رؤوس الشاحنات فقط، ثم المقطورات في الخطوة التالية. يمكن أن يكون الاسم رقم اللوحة.',
-      ) +
+      head('كم شاحنة لديك؟', 'الرؤوس فقط، والمقطورات بعدها.') +
       /* HTML */ `<div class="in obb">
         <div class="cnt">
           <button type="button" data-act="obt" data-v="-1" aria-label="أقل">−</button
@@ -70,8 +66,9 @@ export function renderOnboarding() {
             /* HTML */ `<div class="obt">
               ${truckPicture(t, 0)}
               <div class="grid">
+                ${plateFieldHtml('ob:' + i, t.plate)}
                 <label
-                  >الاسم أو اللوحة<input
+                  >الاسم<input
                     data-ob="T:${i}:name"
                     value="${escapeHtml(t.name)}"
                     autocomplete="off" /></label
@@ -93,7 +90,7 @@ export function renderOnboarding() {
     );
   if (n === 2)
     return (
-      head('ما المقطورات التي لديك؟', 'حدد العدد لكل نوع. يمكنك كتابة أرقام لوحاتها لاحقًا.') +
+      head('ما المقطورات التي لديك؟', '') +
       `<div class="in obb"><div class="obm">${Object.keys(TRAILER_KINDS)
         .map(
           (k) =>
@@ -122,7 +119,7 @@ export function renderOnboarding() {
   if (n === 3) {
     const L = onboardingDrivers();
     return (
-      head('من السواقين لديك؟', 'اكتب كل اسم في سطر، أو الصق الأسماء من الواتساب.') +
+      head('من السواقين لديك؟', 'كل اسم في سطر') +
       /* HTML */ `<div class="in obb">
         <label
           >أسماء السواقين<textarea
@@ -142,10 +139,7 @@ ${escapeHtml(o.D)}</textarea>
   const D = onboardingDrivers(),
     Ms = onboardingTrailers();
   return (
-    head(
-      'أين كل شاحنة الآن؟',
-      'إذا كانت الشاحنة في الطريق فاكتب رحلتها، لتظهر على الخريطة من اليوم الأول. السواق يُحدَّد مع كل رحلة، لا مع الشاحنة.',
-    ) +
+    head('أين كل شاحنة الآن؟', '') +
     `<div class="in obb">${o.T.map((t, i) => {
       const q = o.R[i],
         mm = Ms[q.m];

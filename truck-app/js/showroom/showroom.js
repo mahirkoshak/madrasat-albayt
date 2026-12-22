@@ -1,15 +1,22 @@
 /**
  * 3D showroom (window.Rig). Loads three.js and the truck model only when a truck page opens.
  */
+import { buildTrailer, TRAILER_PLATES, TRAILER_SPOTS } from './trailers.js';
+import { plateMesh } from './plates.js';
+
+/** Over the plate of the model. */
+const FRONT_PLATE = { x: 8.146, y: 0.498, z: 0.013, width: 0.63, height: 0.14, facing: 1 };
+
 window.Rig = (() => {
   const SRC = 'vendor/three.min.js';
   const EMBLEM = 'img/logo.svg',
     WORD =
       'data:image/png;base64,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';
   let slow = 0,
+    sharp = 1,
+    seen = true,
     shiftX = 0,
     soloW = 0,
-    paintT,
     skirts = [],
     spin = false,
     zoom = 1,
@@ -174,13 +181,19 @@ window.Rig = (() => {
     boxEl.setAttribute('role', 'img');
     boxEl.setAttribute('aria-label', 'شاحنة ثلاثية الأبعاد، اسحب لتدويرها');
     ren = new T.WebGLRenderer({ canvas: boxEl, antialias: true, alpha: true });
-    ren.setPixelRatio(Math.min(2, devicePixelRatio));
+    sharp = Math.min(matchMedia('(pointer: coarse)').matches ? 1.75 : 2, devicePixelRatio);
+    ren.setPixelRatio(sharp);
+    new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      if (seen) wake();
+    }).observe(boxEl);
     ren.outputEncoding = T.sRGBEncoding;
     ren.toneMapping = T.ACESFilmicToneMapping;
     ren.toneMappingExposure = 0.86;
     ren.shadowMap.enabled = true;
     ren.shadowMap.type = T.PCFSoftShadowMap;
     RU.tInv.value = new T.Matrix4();
+    RU.tNoise.value = noiseTexture();
     scene = new T.Scene();
     cam = new T.PerspectiveCamera(28, 1, 0.5, 260);
     focus = new T.Vector3(0, 1.5, 0);
@@ -214,7 +227,8 @@ window.Rig = (() => {
     sun = new T.DirectionalLight(0xfff1de, 1.05);
     sun.position.set(4, 20, 11);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(1536, 1536);
+    sun.shadow.autoUpdate = false; // the light stands still: see shadowKey in frame()
     Object.assign(sun.shadow.camera, { left: -19, right: 19, top: 17, bottom: -15, near: 2, far: 46 });
     sun.shadow.bias = -0.0007;
     sun.shadow.normalBias = 0.035;
@@ -280,8 +294,8 @@ window.Rig = (() => {
           bevelSize: e,
           bevelThickness: e,
           bevelOffset: -e,
-          bevelSegments: 4,
-          curveSegments: 8,
+          bevelSegments: 2,
+          curveSegments: 5,
         });
       g.rotateX(-Math.PI / 2);
       g.translate(0, -h / 2 + e, 0);
@@ -417,7 +431,9 @@ window.Rig = (() => {
       };
 
     // الأرضية: ترافرتين فاتح ببلاط كبير وانعكاس ناعم
-    const mf = cv(2048, 2048, (x, w, h) => {
+    const mf = cv(1024, 1024, (x, w, h) => {
+      x.scale(0.5, 0.5); // drawn in units of 2048
+      w = h = 2048;
       const S = 1024;
       for (let a = 0; a < 2; a++)
         for (let b = 0; b < 2; b++) {
@@ -458,9 +474,9 @@ window.Rig = (() => {
     mf.repeat.set(18, 18);
     mf.offset.set(0.25, 0.25);
     refl = new T.WebGLRenderTarget(512, 512, {
-      minFilter: T.LinearFilter,
+      minFilter: T.LinearMipmapLinearFilter,
       magFilter: T.LinearFilter,
-      generateMipmaps: false,
+      generateMipmaps: true,
     });
     refl.texture.encoding = T.sRGBEncoding;
     floorU = { tR: { value: refl.texture }, rs: { value: new T.Vector2(1, 1) }, zm: { value: 1 } };
@@ -471,7 +487,7 @@ window.Rig = (() => {
           'uniform sampler2D tR;uniform vec2 rs;uniform float zm;\n' +
           q.fragmentShader.replace(
             '#include <encodings_fragment>',
-            `{vec2 u=gl_FragCoord.xy/rs;vec3 a=vec3(0.);float w=0.;float z=clamp(30./length(vViewPosition),.5,1.6);for(int i=0;i<28;i++){float f=float(i);float g=f*2.39996;float d=sqrt((f+.5)/28.);vec2 o=vec2(cos(g),sin(g)*1.25)*d*${rad}*z*zm;o.x*=rs.y/rs.x;vec3 c=texture2D(tR,u+o).rgb;a+=pow(c,vec3(2.2));w+=1.;}float fr=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),2.2);gl_FragColor.rgb+=a/w*mix(${k0},${k1},fr);}\n#include <encodings_fragment>`,
+            `{vec2 u=gl_FragCoord.xy/rs;vec3 a=vec3(0.);float w=0.;float z=clamp(30./length(vViewPosition),.5,1.6);for(int i=0;i<10;i++){float f=float(i);float g=f*2.39996;float d=sqrt((f+.5)/10.);vec2 o=vec2(cos(g),sin(g)*1.25)*d*${rad}*z*zm;o.x*=rs.y/rs.x;vec3 c=texture2D(tR,u+o,1.6).rgb;a+=pow(c,vec3(2.2));w+=1.;}float fr=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),2.2);gl_FragColor.rgb+=a/w*mix(${k0},${k1},fr);}\n#include <encodings_fragment>`,
           );
       };
       m.customProgramCacheKey = () => k0 + '|' + k1 + '|' + rad;
@@ -1033,6 +1049,7 @@ window.Rig = (() => {
         k.position.set(x, 0.026, z);
         p.add(k);
       };
+    bm.keep = 1;
     world.sh = sh;
     const G3 = (x, z, r = 0, k = 1) => {
       const g = new T.Group();
@@ -1052,8 +1069,8 @@ window.Rig = (() => {
         bevelSize: bv,
         bevelThickness: bv,
         bevelOffset: -bv,
-        bevelSegments: 4,
-        curveSegments: 40,
+        bevelSegments: 2,
+        curveSegments: Math.max(8, Math.round((Math.abs(a1 - a0) * r1) ** 0.5 * 10)),
       });
       g.rotateX(-Math.PI / 2);
       return put(g, m, 0, y + bv, 0, p);
@@ -1281,7 +1298,6 @@ window.Rig = (() => {
         const f = put(g, fm, 0.28, H - 0.02, 0, P);
         f.rotation.y = a;
         f.castShadow = false;
-        f.userData.keep = 1;
       }
     };
     const g1 = st(0x5c7742, 0.7),
@@ -1647,9 +1663,32 @@ window.Rig = (() => {
       };
     })());
   // خامة واقعية لكل أجزاء الشاحنة: ظل ناعم في الزوايا، غبار طريق من تحت، وتموج بسيط في الصاج
-  const RU = { tInv: { value: null }, dirt: { value: 0.42 } };
-  const NOISE = `float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+  const RU = { tInv: { value: null }, dirt: { value: 0.42 }, tNoise: { value: null } };
+  /**
+   * Smooth noise in space. The random values come from a small picture instead of being worked out for every
+   * pixel: its second channel is the first one moved by (37, 17), so one read gives two layers of the cube.
+   */
+  const NOISE = `uniform sampler2D tNoise;
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNoise,(i.xy+vec2(37.,17.)*i.z+f.xy+.5)/256.).yx;return mix(q.x,q.y,f.z);}`;
+  function noiseTexture() {
+    const N = 256,
+      random = new Uint8Array(N * N),
+      data = new Uint8Array(N * N * 4);
+    let seed = 11;
+    for (let i = 0; i < random.length; i++) random[i] = (seed = (seed * 16807) % 2147483647) & 255;
+    for (let y = 0; y < N; y++)
+      for (let x = 0; x < N; x++) {
+        const i = (y * N + x) * 4;
+        data[i] = random[y * N + x];
+        data[i + 1] = random[((y - 17) & 255) * N + ((x - 37) & 255)];
+        data[i + 3] = 255;
+      }
+    const t = new T.DataTexture(data, N, N, T.RGBAFormat);
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.minFilter = t.magFilter = T.LinearFilter;
+    t.needsUpdate = true;
+    return t;
+  }
   function real(m, o = {}) {
     const k =
       'real' +
@@ -1658,6 +1697,8 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
         o.tr || 0,
         o.dust ?? 1,
         o.deck || 0,
+        o.un ?? 0.8,
+        m.vertexColors ? 1 : 0,
         m.isMeshPhysicalMaterial ? 1 : 0,
         o.wheel || 0,
         o.br || 0,
@@ -1665,11 +1706,12 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
     m.onBeforeCompile = (q) => {
       q.uniforms.tInv = RU.tInv;
       q.uniforms.dirt = RU.dirt;
+      q.uniforms.tNoise = RU.tNoise;
       q.vertexShader =
         'attribute float occ;varying vec3 vT;varying float vO;uniform mat4 tInv;\n' +
         q.vertexShader.replace(
           '#include <begin_vertex>',
-          '#include <begin_vertex>\nvO=occ;vT=(tInv*(modelMatrix*vec4(position,1.))).xyz;',
+          '#include <begin_vertex>\nvO=occ;vT=(tInv*(modelMatrix*\n#ifdef USE_INSTANCING\ninstanceMatrix*\n#endif\nvec4(position,1.))).xyz;',
         );
       q.fragmentShader =
         'varying vec3 vT;varying float vO;uniform float dirt;float gD=0.,gA=1.,gN=.5;\n' +
@@ -1680,7 +1722,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
             '#include <color_fragment>',
             `#include <color_fragment>
  {float y=abs(vT.y);gN=n3(vT*vec3(2.1,3.1,2.1))*.6+n3(vT*9.)*.4;float st=n3(vec3(vT.x*7.,y*.9,vT.z*7.));
- ${o.tr ? `float un=smoothstep(1.34,.75,abs(vT.z))*smoothstep(${(o.deck || 1.5).toFixed(2)},${((o.deck || 1.5) - 0.45).toFixed(2)},y)*.8;` : 'float un=0.;'}
+ ${o.tr ? `float un=smoothstep(1.34,.75,abs(vT.z))*smoothstep(${(o.deck || 1.5).toFixed(2)},${((o.deck || 1.5) - 0.45).toFixed(2)},y)*${(o.un ?? 0.8).toFixed(2)};` : 'float un=0.;'}
  float oc=clamp(max(vO,un)+smoothstep(.45,0.,y)*.25*(1.-vO),0.,1.);gA=pow(1.-oc,${o.wheel ? '1.1' : '1.35'});
  float low=smoothstep(1.75,.25,y);gD=clamp(${(o.dust ?? 1).toFixed(2)}*dirt*(low*low*(.25+.95*gN)+low*.35*smoothstep(.5,.8,st)+oc*.35*smoothstep(.35,.75,gN)),0.,.8);
  diffuseColor.rgb=mix(diffuseColor.rgb*(.96+.08*gN),vec3(.175,.135,.098),gD);}`,
@@ -1693,7 +1735,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
             '#include <normal_fragment_maps>',
             '#include <normal_fragment_maps>' +
               (o.wave
-                ? `\n{vec3 p=vT*vec3(1.7,2.3,1.7);vec3 g=vec3(n3(p+vec3(.2,0,0))-n3(p-vec3(.2,0,0)),n3(p+vec3(0,.2,0))-n3(p-vec3(0,.2,0)),n3(p+vec3(0,0,.2))-n3(p-vec3(0,0,.2)));normal=normalize(normal+(viewMatrix*vec4(g,0.)).xyz*${o.wave.toFixed(3)});}`
+                ? `\n{vec3 p=vT*vec3(1.7,2.3,1.7);float c=n3(p);vec3 g=2.*vec3(n3(p+vec3(.2,0,0))-c,n3(p+vec3(0,.2,0))-c,n3(p+vec3(0,0,.2))-c);normal=normalize(normal+(viewMatrix*vec4(g,0.)).xyz*${o.wave.toFixed(3)});}`
                 : '') +
               (o.br
                 ? `\nroughnessFactor=clamp(roughnessFactor+(n3(vec3(vT.x*${o.br.toFixed(1)},vT.y*38.,vT.z*38.))-.5)*.1,.05,1.);`
@@ -1742,12 +1784,71 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
       }
     return g;
   }
+  /** The part of the cab's skin under a sign, on both sides, lifted 4 mm. The text reads correctly from each side. */
+  function signGeometry(body, { x, y, w, h }, X, Y) {
+    const pos = [],
+      nor = [],
+      uv = [];
+    for (const geo of body) {
+      const P = geo.attributes.position,
+        N = geo.attributes.normal,
+        count = geo.index ? geo.index.count : P.count;
+      for (let t = 0; t < count; t += 3) {
+        const v = [0, 1, 2].map((k) => (geo.index ? geo.index.getX(t + k) : t + k)),
+          px = v.map((k) => P.getX(k)),
+          py = v.map((k) => P.getY(k)),
+          side = Math.sign(P.getZ(v[0]));
+        if (Math.max(...px) < x - w / 2 || Math.min(...px) > x + w / 2) continue;
+        if (Math.max(...py) < y - h / 2 || Math.min(...py) > y + h / 2) continue;
+        if (v.some((k) => P.getZ(k) * side < 0.9 || N.getZ(k) * side < 0.25)) continue;
+        v.forEach((k, n) => {
+          pos.push(
+            px[n] - X + N.getX(k) * 0.004,
+            py[n] - Y + N.getY(k) * 0.004,
+            P.getZ(k) + N.getZ(k) * 0.004,
+          );
+          nor.push(N.getX(k), N.getY(k), N.getZ(k));
+          uv.push(0.5 + (side * (px[n] - x)) / w, 0.5 + (py[n] - y) / h);
+        });
+      }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    return g;
+  }
   const wheelMesh = (k, R, side) => {
     const g = kitGroup(k);
     g.scale.setScalar(R);
     if (side < 0) g.rotation.y = Math.PI;
     return g;
   };
+  /** All wheels of one kind: one draw call for each of its materials. */
+  function wheelSet(kindName, list) {
+    const set = new T.Group(),
+      m = new T.Matrix4(),
+      q = new T.Quaternion(),
+      up = new T.Vector3(0, 1, 0);
+    for (const part of kitGroup(kindName).children) {
+      const mesh = new T.InstancedMesh(part.geometry, part.material, list.length);
+      list.forEach((w, i) =>
+        mesh.setMatrixAt(
+          i,
+          m.compose(
+            new T.Vector3(w.x, w.y, w.z),
+            q.setFromAxisAngle(up, w.side < 0 ? Math.PI : 0),
+            new T.Vector3(w.R, w.R, w.R),
+          ),
+        ),
+      );
+      mesh.frustumCulled = false;
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.userData.keep = 1;
+      set.add(mesh);
+    }
+    return set;
+  }
   // ندمج القطع المتشابهة عشان تمشي بسلاسة على الجوال
   function merge(root) {
     root.updateMatrixWorld(true);
@@ -1757,11 +1858,9 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
     (function go(o) {
       for (const c of o.children) {
         if ((c === cab && root !== cab) || (c === engine && root !== engine) || c.userData.keep) continue;
-        if (c.isMesh && !c.material.map && !skirts.includes(c)) {
-          {
-            const K2 = c.material.uuid + (c.castShadow ? 1 : 0);
-            (by.get(K2) || by.set(K2, []).get(K2)).push(c);
-          }
+        if (c.isMesh && !c.material.transparent && !skirts.includes(c)) {
+          const K2 = c.material.uuid + (c.castShadow ? 1 : 0);
+          (by.get(K2) || by.set(K2, []).get(K2)).push(c);
           gone.push(c);
         }
         go(c);
@@ -1771,13 +1870,15 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
       const m = L[0].material,
         cs = L[0].castShadow,
         P = [],
-        N = [];
+        N = [],
+        U = [];
       for (const c of L) {
         const g = (c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone()).applyMatrix4(
           inv.clone().multiply(c.matrixWorld),
         );
         P.push(g.attributes.position.array);
         N.push(g.attributes.normal.array);
+        if (m.map) U.push(g.attributes.uv.array);
       }
       const cat = (A) => {
           const o = new Float32Array(A.reduce((s, a) => s + a.length, 0));
@@ -1791,6 +1892,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
         g = new T.BufferGeometry();
       g.setAttribute('position', new T.BufferAttribute(cat(P), 3));
       g.setAttribute('normal', new T.BufferAttribute(cat(N), 3));
+      if (m.map) g.setAttribute('uv', new T.BufferAttribute(cat(U), 2));
       const k = new T.Mesh(g, m);
       k.castShadow = cs ? true : false;
       k.receiveShadow = true;
@@ -1804,9 +1906,14 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
   function build(o) {
     if (truck) {
       world.remove(truck);
+      const shared = new Set(Object.values(K()));
       truck.traverse((m) => {
         if (m.geometry && !m.geometry.keep) m.geometry.dispose();
+        if (!m.material || shared.has(m.material) || m.material.keep) return;
+        if (m.material.map && ![tex3.fl, tex3.po].includes(m.material.map)) m.material.map.dispose();
+        m.material.dispose();
       });
+      shadowKey = '';
     }
     wheels = [];
     rings = {};
@@ -1815,18 +1922,9 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
     world.add(truck);
     engine = new T.Group();
     truck.add(engine);
-    const DK = { low: 0.98, cars: 1.1 }[o.kind] || 1.5;
-    let inT = 0;
     const M = (c, r = 0.6, m = 0, x = {}) => {
       const q = new T.MeshStandardMaterial({ color: C(c), roughness: r, metalness: m, ...x });
-      return x.emissive
-        ? q
-        : real(
-            q,
-            inT
-              ? { tr: 1, deck: DK, wave: m < 0.3 && r < 0.6 ? 0.05 : 0, br: m > 0.6 ? 2.5 : 0 }
-              : { br: m > 0.6 ? 2.5 : 0 },
-          );
+      return x.emissive ? q : real(q, { br: m > 0.6 ? 2.5 : 0 });
     };
     // دهان سيارات: لون معدني تحت طبقة شفافة لامعة
     const coat = (c, x) =>
@@ -1843,22 +1941,11 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
         x,
       );
     paintM = coat(o.paint, { wave: 0.028 });
-    paintT = coat(o.tpaint, { wave: 0.04, tr: 1, deck: DK });
     const dark = M(0x1b1e23, 0.7, 0.2),
       frame = M(0x2c3138, 0.55, 0.5),
       chrome = M(0xe6eaef, 0.16, 1),
       steel = M(0x9aa3ad, 0.4, 0.85),
-      glass = new T.MeshPhysicalMaterial({
-        color: C(0x0d1a26),
-        roughness: 0.05,
-        metalness: 0.2,
-        clearcoat: 1,
-      }),
-      rub = M(0x17181a, 0.92),
-      wood = M(0x9b7448, 0.85),
       red = M(0xc3161c, 0.4, 0, { emissive: 0x7a0508, emissiveIntensity: 0.6 }),
-      white = M(0xf4f4f2, 0.5),
-      lamp = M(0xffffff, 0.15, 0, { emissive: 0xfff4d8, emissiveIntensity: 1.1 }),
       amber = M(0xff9a1f, 0.3, 0, { emissive: 0xff8a00, emissiveIntensity: 0.7 });
     let root = truck;
     const put = (g, m, x, y, z, p = root) => {
@@ -1875,55 +1962,18 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
       if (ax === 'x') k.rotation.z = Math.PI / 2;
       return k;
     };
-    const ext = (pts, w, m, p, b = 0.07, ox = 0, oy = 0) => {
-      const s = new T.Shape(),
-        n = pts.length,
-        q = pts.map((a) => new T.Vector2(a[0] - ox, a[1] - oy));
-      for (let i = 0; i < n; i++) {
-        const a = q[(i + n - 1) % n],
-          c = q[i],
-          d = q[(i + 1) % n],
-          u = a.clone().sub(c),
-          v = d.clone().sub(c),
-          k = Math.min(0.16, u.length() / 2.2, v.length() / 2.2),
-          s1 = c.clone().add(u.setLength(k)),
-          s2 = c.clone().add(v.setLength(k));
-        i ? s.lineTo(s1.x, s1.y) : s.moveTo(s1.x, s1.y);
-        s.quadraticCurveTo(c.x, c.y, s2.x, s2.y);
-      }
-      const g = new T.ExtrudeGeometry(s, {
-        depth: w - 2 * b,
-        bevelEnabled: true,
-        bevelSize: b,
-        bevelThickness: b,
-        bevelSegments: 7,
-        curveSegments: 8,
-      });
-      g.translate(0, 0, -w / 2 + b);
-      return put(g, m, 0, 0, 0, p);
-    };
     const both = (f) => {
       f(1);
       f(-1);
     };
 
-    // الكفرات من المجسم الحقيقي
-    function wheel(x, z, R, side, front) {
-      const g = new T.Group();
-      g.position.set(x, R, z);
-      root.add(g);
-      g.add(wheelMesh(front ? 'front' : 'dual', R, side));
-      return g;
-    }
-    function axle(x, R, spot, dual) {
-      if (dual) cyl(x, R, 0, 0.09, 1.7, frame);
-      both((s) => {
-        wheel(x, s * (dual ? 0.93 : 1.02), R, s, !dual);
-      });
-    }
-    axle(6.7, 0.54, 'steer');
-    axle(3.16, 0.54, 'drive', 1);
-
+    // الكفرات من المجسم الحقيقي: كل نوع يُرسم مرة واحدة في كل أماكنه
+    const hubs = { front: [], dual: [] };
+    both((side) => {
+      hubs.front.push({ x: 6.7, y: 0.54, z: side * 1.02, R: 0.54, side });
+      hubs.dual.push({ x: 3.16, y: 0.54, z: side * 0.93, R: 0.54, side });
+    });
+    cyl(3.16, 0.54, 0, 0.09, 1.7, frame);
     truck.add(kitGroup('base', paintM));
     {
       const k = kitGroup('skirt', paintM);
@@ -2012,69 +2062,60 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
     const light = o.paint === '#f2f3f5' || o.paint === '#e3b02b',
       ratio = 1.22 + imgs[1].width / imgs[0].width;
     const full = (tone) => tex(Math.round(480 * ratio + 48), 520, (x) => mark(x, 24, 20, 480, tone));
-    const decal = (t, x, y, z, h, w, p) =>
-      both((s) => {
-        const m = new T.Mesh(
-          new T.PlaneGeometry(w, h),
+    // The company sign, large on both sides: the emblem behind the door and the name on the door, above the handle.
+    // It is laid on the triangles of the cab itself, so it follows the body and never floats.
+    {
+      const name = imgs[1],
+        margin = 1.06, // free edge around the pictures, so that nothing is smeared past them
+        wide = 0.93,
+        signs = [
+          {
+            x: 6.4,
+            y: 1.92,
+            w: 0.84 * margin,
+            h: 0.84 * margin,
+            map: tex(768, 768, (c, w) => {
+              c.fillStyle = '#fff';
+              c.beginPath();
+              c.arc(w / 2, w / 2, w / 2 / margin, 0, 7);
+              c.fill();
+              const size = w / margin / 1.06;
+              c.drawImage(imgs[0], (w - size) / 2, (w - size) / 2, size, size);
+            }),
+          },
+          {
+            x: 7.385,
+            y: 1.945,
+            w: wide * margin,
+            h: ((wide * name.height) / name.width) * margin * 1.1,
+            map: tex(1280, Math.round((1280 * name.height * 1.1) / name.width), (c, w, h) => {
+              const iw = w / margin,
+                ih = (iw * name.height) / name.width;
+              c.drawImage(name, (w - iw) / 2, (h - ih) / 2, iw, ih);
+              c.globalCompositeOperation = 'source-in';
+              c.fillStyle = light ? '#262626' : '#ffffff';
+              c.fillRect(0, 0, w, h);
+            }),
+          },
+        ],
+        body = kit.filter((part) => part.g === 'cab' && part.m === 'Grey').map((part) => part.geo);
+      for (const sign of signs) {
+        const mesh = new T.Mesh(
+          signGeometry(body, sign, X, Y),
           new T.MeshStandardMaterial({
-            map: t,
+            map: sign.map,
             transparent: true,
-            roughness: 0.45,
+            depthWrite: false,
+            roughness: 0.4,
             polygonOffset: true,
-            polygonOffsetFactor: -2,
+            polygonOffsetFactor: -4,
+            polygonOffsetUnits: -4,
           }),
         );
-        m.position.set(x, y, s * z);
-        if (s < 0) m.rotation.y = Math.PI;
-        p.add(m);
-      });
-    // الشعار على لوح الباب فوق المقبض: مقاسات سطح الباب نفسه بالملي عشان يلصق عليه
-    const DW = 0.62,
-      DH = (DW * 260) / (240 * ratio + 24),
-      DT = [
-        [1146, 1146, 1146, 1146, 1146, 1146, 1146, 1145, 1143, 1142, 1142, 1141, 1141, 1140, 1140, 1140],
-        [1143, 1143, 1143, 1143, 1143, 1142, 1142, 1142, 1142, 1141, 1141, 1141, 1141, 1140, 1140, 1140],
-        [1142, 1142, 1142, 1142, 1141, 1141, 1141, 1141, 1141, 1140, 1140, 1140, 1140, 1140, 1140, 1140],
-        [1142, 1141, 1141, 1141, 1140, 1140, 1140, 1140, 1139, 1139, 1137, 1134, 1133, 1133, 1134, 1134],
-        [1141, 1140, 1140, 1140, 1139, 1139, 1139, 1139, 1139, 1139, 1136, 1133, 1130, 1128, 1125, 1122],
-        [1139, 1139, 1139, 1139, 1138, 1138, 1138, 1138, 1138, 1139, 1136, 1133, 1130, 1127, 1124, 1121],
-        [1138, 1138, 1138, 1137, 1137, 1137, 1137, 1137, 1138, 1139, 1136, 1133, 1130, 1127, 1124, 1121],
-      ],
-      dz = (x, y) => {
-        const u = Math.max(0, Math.min(14.999, (x - 7.05) / 0.045)),
-          v = Math.max(0, Math.min(5.999, (2.06 - y) / 0.045)),
-          i = u | 0,
-          j = v | 0,
-          a = u - i,
-          b = v - j;
-        return (
-          ((DT[j][i] * (1 - a) + DT[j][i + 1] * a) * (1 - b) +
-            (DT[j + 1][i] * (1 - a) + DT[j + 1][i + 1] * a) * b) /
-          1000
-        );
-      };
-    {
-      const dm = new T.MeshStandardMaterial({
-        map: full(light ? '#262626' : '#ffffff'),
-        transparent: true,
-        roughness: 0.45,
-        polygonOffset: true,
-        polygonOffsetFactor: -2,
-      });
-      both((s) => {
-        const g = new T.PlaneGeometry(DW, DH, 28, 8),
-          p = g.attributes.position;
-        if (s < 0) g.rotateY(Math.PI);
-        for (let i = 0; i < p.count; i++) {
-          const x = 7.37 + p.getX(i),
-            y = 1.93 + p.getY(i);
-          p.setXYZ(i, x - X, y - Y, s * (dz(x, y) + (s > 0 ? 0.003 : -0.002)));
-        }
-        g.computeVertexNormals();
-        cab.add(new T.Mesh(g, dm));
-      });
+        mesh.receiveShadow = true;
+        cab.add(mesh);
+      }
     }
-    const big = (x, y, z, w) => decal(full(), x, y, z, (w * 260) / (240 * ratio + 24), w, trailer);
 
     lamps = [
       [K().White_Light, 0.7, 5],
@@ -2084,405 +2125,31 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
       [amber, 0.5, 1.8],
     ];
     // المقطورة
-    const trailer = new T.Group();
-    truck.add(trailer);
-    root = trailer;
-    const D1 = [dark, frame, chrome, steel, wood, white];
-    inT = 1;
-    {
-      const c = D1.map((m) => {
-        const q = m.clone();
-        return real(q, { tr: 1, deck: DK, br: m.metalness > 0.6 ? 2.5 : 0, wave: m === white ? 0.05 : 0 });
-      });
-      var dkT = c[0],
-        frT = c[1],
-        chT = c[2],
-        stT = c[3],
-        wdT = c[4],
-        whT = c[5];
-    }
-    const TR = o.kind === 'low' || o.kind === 'cars' ? 0.42 : 0.52;
-    [-4.6, -5.9, -7.2].forEach((x) => axle(x, TR, 'trail', 1));
-    const kind = o.kind,
-      low = kind === 'low',
-      deck = kind === 'flat',
-      D = low ? 0.98 : kind === 'cars' ? 1.1 : 1.5;
-    if (!low && !deck && kind !== 'cars') {
-      both((s) => box(-2.2, 1.22, s * 0.5, 12.4, 0.24, 0.14, frT));
-      both((s) => {
-        for (let i = 0; i < 3; i++) box(-1.6, 0.62 + i * 0.2, s * 1.2, 4.6, 0.05, 0.04, M(0xe3b02b, 0.5));
-        for (const x of [-3.7, -1.6, 0.5]) box(x, 0.85, s * 1.2, 0.06, 0.75, 0.05, M(0xe3b02b, 0.5));
-      });
-    }
-    if (kind === 'tank') {
-      const sh = new T.Shape(),
-        w = 1.22,
-        h = 0.95;
-      for (let i = 0; i <= 48; i++) {
-        const a = (i / 48) * Math.PI * 2,
-          c = Math.cos(a),
-          q = Math.sin(a),
-          x = Math.sign(c) * Math.abs(c) ** 0.72 * w,
-          y = Math.sign(q) * Math.abs(q) ** 0.72 * h;
-        i ? sh.lineTo(x, y) : sh.moveTo(x, y);
-      }
-      const body = (len, x, m, k = 1) => {
-        const g = new T.ExtrudeGeometry(sh, { depth: len, bevelEnabled: false, curveSegments: 24 });
-        g.translate(0, 0, -len / 2);
-        g.scale(k, k, 1);
-        const q = put(g, m, x, 2.36, 0);
-        q.rotation.y = Math.PI / 2;
-        return q;
-      };
-      // جسم التانك بدهان الموقع: أبيض، ومقدمته وأسفله أحمر، والشعار في النص
-      const se = (a, k = 1) => {
-          const c = Math.cos(a),
-            q = Math.sin(a);
-          return [Math.sign(q) * Math.abs(q) ** 0.72 * h * k, Math.sign(c) * Math.abs(c) ** 0.72 * w * k];
-        },
-        L0 = -8.2,
-        L1 = 3.9;
-      const skin = tex(2048, 1024, (x, W, H) => {
-        x.fillStyle = '#f5f6f7';
-        x.fillRect(0, 0, W, H);
-        const side = () => {
-          const g = x.createLinearGradient(0, 0, 0, H / 2);
-          g.addColorStop(0, '#c9202c');
-          g.addColorStop(1, '#a5121d');
-          x.fillStyle = g;
-          x.beginPath();
-          x.moveTo(W, H * 0.03);
-          x.lineTo(W * 0.9, H * 0.03);
-          x.bezierCurveTo(W * 0.8, H * 0.2, W * 0.74, H * 0.3, W * 0.62, H * 0.36);
-          x.lineTo(0, H * 0.4);
-          x.lineTo(0, H * 0.5);
-          x.lineTo(W, H * 0.5);
-          x.fill();
-          x.strokeStyle = '#ffffff';
-          x.lineWidth = 7;
-          x.beginPath();
-          x.moveTo(W * 0.885, H * 0.03);
-          x.bezierCurveTo(W * 0.785, H * 0.195, W * 0.73, H * 0.285, W * 0.61, H * 0.345);
-          x.lineTo(0, H * 0.385);
-          x.stroke();
-        };
-        side();
-        x.save();
-        x.translate(0, H);
-        x.scale(1, -1);
-        side();
-        x.restore();
-        const S = 190;
-        mark(x, W * 0.3, H * 0.235 - S / 2, S);
-        x.save();
-        x.translate(W * 0.3 + S * ratio, H * 0.765 + S / 2);
-        x.rotate(Math.PI);
-        mark(x, 0, 0, S);
-        x.restore();
-      });
-      {
-        const N = 64,
-          P = [],
-          UV = [],
-          I = [];
-        for (const [x, k, u] of [
-          [L0 - 0.2, 0.9, 0],
-          [L0, 1, 0.01],
-          [L1, 1, 0.99],
-          [L1 + 0.2, 0.9, 1],
-        ])
-          for (let i = 0; i <= N; i++) {
-            const a = Math.PI / 2 - (i / N) * Math.PI * 2,
-              [y, z] = se(a, k);
-            P.push(x, 2.36 + y, z);
-            UV.push(u, 1 - i / N);
-          }
-        for (let r = 0; r < 3; r++)
-          for (let i = 0; i < N; i++) {
-            const a = r * (N + 1) + i,
-              b = a + N + 1;
-            I.push(a, a + 1, b, b, a + 1, b + 1);
-          }
-        const g = new T.BufferGeometry();
-        g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
-        g.setAttribute('uv', new T.Float32BufferAttribute(UV, 2));
-        g.setIndex(I);
-        g.computeVertexNormals();
-        put(
-          g,
-          real(
-            new T.MeshPhysicalMaterial({
-              map: skin,
-              roughness: 0.4,
-              metalness: 0.12,
-              clearcoat: 1,
-              clearcoatRoughness: 0.05,
-              side: T.DoubleSide,
-            }),
-            { wave: 0.03, tr: 1, deck: 1.3 },
-          ),
-          0,
-          0,
-          0,
-        );
-      }
-      const cap = new T.ShapeGeometry(sh, 24);
-      cap.scale(0.9, 0.9, 1);
-      const c1 = put(cap, M(0xb5161f, 0.35), L1 + 0.2, 2.36, 0);
-      c1.rotation.y = Math.PI / 2;
-      const c2 = put(cap, M(0xf1f2f4, 0.35), L0 - 0.2, 2.36, 0);
-      c2.rotation.y = -Math.PI / 2;
-      for (const x of [L1, L0]) body(0.07, x, stT, 1.012);
-      box(-2.1, 3.38, 0, 10.6, 0.05, 0.7, stT);
-      for (const x of [2, -0.6, -3.2, -5.8]) {
-        cyl(x, 3.45, 0, 0.27, 0.12, dkT, 'y');
-        cyl(x, 3.53, 0, 0.2, 0.05, stT, 'y');
-      }
-      both((s) => {
-        box(-2.1, 3.85, s * 0.42, 10.6, 0.04, 0.04, chT);
-        for (let i = 0; i < 7; i++) box(3.1 - i * 1.73, 3.62, s * 0.42, 0.04, 0.5, 0.04, chT);
-      });
-      both((s) => box(-8.5, 2.2, s * 0.28, 0.05, 2.4, 0.05, stT));
-      for (let i = 0; i < 7; i++) box(-8.5, 1.2 + i * 0.33, 0, 0.05, 0.04, 0.56, stT);
-      box(-1.2, 1.0, 1.1, 1.5, 0.5, 0.3, paintT);
-      for (let i = 0; i < 3; i++) cyl(-1.7 + i * 0.5, 0.72, 1.2, 0.09, 0.18, chT, 'z');
-      box(1.1, 2.3, 1.25, 0.5, 0.5, 0.02, M(0xff7a1a, 0.5)).rotation.z = Math.PI / 4;
-    }
-    if (kind === 'reefer') {
-      box(-2.15, 2.82, 0, 12.7, 2.6, 2.5, whT);
-      big(-2.6, 2.9, 1.257, 6.2);
-      both((s) => {
-        box(-2.15, 1.56, s * 1.26, 12.74, 0.12, 0.04, chT);
-        box(-2.15, 4.1, s * 1.26, 12.74, 0.08, 0.04, chT);
-      });
-      box(4.45, 3.2, 0, 0.45, 1.7, 1.9, M(0xdfe3e7, 0.4));
-      box(4.69, 3.35, 0, 0.02, 0.8, 1.3, dkT);
-      for (let i = 0; i < 6; i++) box(4.71, 3.05 + i * 0.12, 0, 0.02, 0.03, 1.25, stT);
-      both((s) => {
-        box(-8.52, 2.82, s * 0.62, 0.04, 2.45, 1.2, M(0xe9ebee, 0.45));
-        cyl(-8.57, 2.82, s * 0.3, 0.025, 2.4, chT, 'y');
-        cyl(-8.57, 2.82, s * 0.85, 0.025, 2.4, chT, 'y');
-      });
-    }
-    if (kind === 'tipper') {
-      const b = M(0xeef0f2, 0.4, 0.1);
-      box(-2.4, 1.52, 0, 11.6, 0.14, 2.4, b);
-      both((s) => {
-        const w = box(-2.4, 2.3, s * 1.22, 11.6, 1.55, 0.08, b);
-        w.rotation.x = s * 0.05;
-        for (let i = 0; i < 11; i++) if (i < 3 || i > 7) box(2.9 - i * 1.06, 2.3, s * 1.3, 0.1, 1.5, 0.08, b);
-        box(-2.4, 2.3, s * 1.29, 5.1, 1.2, 0.05, b);
-        box(-2.4, 3.1, s * 1.28, 11.8, 0.13, 0.16, paintT);
-      });
-      big(-2.4, 2.3, 1.32, 4.5);
-      box(3.42, 2.4, 0, 0.1, 1.8, 2.4, b);
-      box(3.62, 2.6, 0, 0.4, 0.1, 2.4, b);
-      const tg = box(-8.25, 2.3, 0, 0.09, 1.55, 2.4, b);
-      cyl(3.75, 2.0, 0, 0.16, 2.1, stT, 'y');
-      if (o.loaded) {
-        const g = new T.PlaneGeometry(11.3, 2.36, 60, 12);
-        g.rotateX(-Math.PI / 2);
-        const p = g.attributes.position;
-        for (let i = 0; i < p.count; i++) {
-          const x = p.getX(i),
-            z = p.getZ(i);
-          p.setY(
-            i,
-            (0.62 + 0.12 * Math.sin(x * 1.25)) *
-              (1 - (z / 1.2) ** 2) *
-              Math.min(1, (5.65 - Math.abs(x)) * 0.9) +
-              0.05 * Math.sin(x * 9 + z * 7) * Math.sin(z * 11),
-          );
-        }
-        g.computeVertexNormals();
-        put(g, M(0xc79a5c, 1), -2.4, 2.86, 0);
-      }
-    }
-    if (low) {
-      both((s) => {
-        box(3.0, 1.42, s * 0.5, 3.2, 0.26, 0.14, frT);
-        const l = box(1.2, 1.2, s * 0.5, 0.9, 0.24, 0.14, frT);
-        l.rotation.z = 0.6;
-        box(-3.8, D - 0.16, s * 0.5, 9.6, 0.22, 0.14, frT);
-      });
-      box(3.0, 1.58, 0, 3.3, 0.08, 2.3, stT);
-      const rp = box(1.18, 1.3, 0, 0.85, 0.06, 2.3, stT);
-      rp.rotation.z = 0.6;
-      box(-3.9, D, 0, 9.5, 0.1, 2.6, stT);
-      both((s) => {
-        const k = box(-8.9, 1.35, s * 0.75, 0.12, 1.5, 0.8, frT);
-        k.rotation.z = 0.28;
-        for (let i = 0; i < 5; i++) {
-          const q = box(-8.97 + i * -0.0, 0.85 + i * 0.25, s * 0.75, 0.16, 0.05, 0.8, stT);
-          q.position.x = -8.78 - i * 0.07;
-        }
-      });
-    } else if (deck) {
-      both((s) => box(-2.2, D - 0.24, s * 0.5, 12.6, 0.26, 0.14, frT));
-      for (let i = 0; i < 32; i++) box(4.1 - i * 0.398, D, 0, 0.385, 0.07, 2.44, wdT);
-      both((s) => box(-2.15, D - 0.02, s * 1.26, 12.75, 0.16, 0.08, paintT));
-      if (!o.loaded) {
-        box(4.28, D + 0.55, 0, 0.09, 1.15, 2.5, paintT);
-        for (let i = 0; i < 3; i++) box(4.335, D + 0.3 + i * 0.28, 0, 0.03, 0.07, 2.3, stT);
-      }
-    }
-    for (let i = 0; i < (low ? 12 : kind === 'cars' ? 14 : 20); i++)
-      both((s) =>
-        box(
-          (low || kind === 'cars' ? 0.4 : 3.6) - i * 0.62,
-          D - (low ? 0.02 : 0.03),
-          s * (low ? 1.31 : 1.305),
-          0.3,
-          0.07,
-          0.012,
-          i % 2 ? white : red,
+    const built =
+        o.kind !== 'none' &&
+        buildTrailer(
+          {
+            T,
+            real,
+            texture: tex,
+            mark,
+            logo: { ratio, aspect: (480 * ratio + 48) / 520, texture: () => full() },
+          },
+          { kind: o.kind, paint: o.tpaint, alone: !o.head },
         ),
-      );
-    both((s) => {
-      box(0.3, low ? 0.6 : 0.85, s * 0.8, 0.16, low ? 0.5 : 0.85, 0.16, stT);
-      box(0.3, low ? 0.34 : 0.4, s * 0.8, 0.36, 0.05, 0.36, stT);
-      box(low ? -8.66 : -8.56, D - 0.2, s * 0.95, 0.06, 0.17, 0.5, red);
-      box(low ? -8.67 : -8.57, D - 0.2, s * 0.62, 0.06, 0.17, 0.14, amber);
-    });
-    both((s) => {
-      const m = (x) => box(x, TR * 2 + 0.06, s * 0.98, 1.12, 0.04, 0.62, dkT);
-      if (!low) [-4.6, -5.9, -7.2].forEach(m);
-      cyl(-3.3, D - 0.5, s * 0.45, 0.14, 0.7, stT, 'x');
-    });
-    if (o.loaded && (low || deck)) {
-      const y = D + 0.05;
-      if (low) {
-        const g = M(0xe9b41f, 0.45, 0.1);
-        box(-3.2, y + 1.2, 0, 4.6, 2.1, 2.1, g);
-        box(-3.2, y + 0.1, 0, 4.9, 0.2, 2.2, dkT);
-        both((s) => {
-          for (let i = 0; i < 9; i++) box(-4.9 + i * 0.2, y + 1.3, s * 1.06, 0.1, 1.2, 0.03, dkT);
-          box(-1.9, y + 1.3, s * 1.06, 1.1, 1.5, 0.03, M(0xf6cc4c, 0.4, 0.1));
-        });
-        cyl(-4.6, y + 2.5, 0.5, 0.1, 0.6, stT, 'y');
-        box(-0.88, y + 1.4, 0, 0.04, 1.3, 1.5, dkT);
-        both((s) => {
-          for (const x of [-5.9, -0.4]) {
-            const c = cyl(x, y + 0.45, s * 1.05, 0.025, 1.2, stT, 'x');
-            c.rotation.z = x < -3 ? 0.75 : -0.75 + Math.PI;
-          }
-        });
-      } else {
-        const c = M(0x39424c, 0.55, 0.35),
-          f = M(0x2b323a, 0.5, 0.4);
-        box(-2.05, y + 1.3, 0, 12.05, 2.5, 2.34, c);
-        both((s) => {
-          for (let i = 0; i < 40; i++) box(3.75 - i * 0.297, y + 1.3, s * 1.185, 0.15, 2.36, 0.05, c);
-          for (const q of [0.07, 2.56]) box(-2.05, y + q, s * 1.19, 12.19, 0.14, 0.08, f);
-          for (const x of [4.0, -8.1]) box(x, y + 1.3, s * 1.17, 0.14, 2.62, 0.12, f);
-          cyl(-8.18, y + 1.3, s * 0.28, 0.025, 2.4, chT, 'y');
-          cyl(-8.18, y + 1.3, s * 0.8, 0.025, 2.4, chT, 'y');
-        });
-        for (let i = 0; i < 7; i++) box(4.0, y + 1.3, -0.96 + i * 0.32, 0.05, 2.36, 0.15, c);
-        for (const x of [4.0, -8.1]) for (const q of [0.07, 2.56]) box(x, y + q, 0, 0.14, 0.14, 2.4, f);
-      }
+      trailer = built ? built.group : new T.Group();
+    truck.add(trailer);
+    if (built) {
+      lamps.push(...built.lamps);
+      hubs.dual.push(...built.wheels.map((w) => ({ ...w, trailer: 1 })));
+      SPOT.trail[0] = TRAILER_SPOTS.trail;
+      SPOT.tbrake[0] = TRAILER_SPOTS.tbrake;
     }
-    if (kind === 'cars') {
-      const g = M(0x3a4048, 0.5, 0.5),
-        U = 2.78;
-      both((s) => {
-        box(-3.3, 0.95, s * 1.0, 9.2, 0.1, 0.5, g);
-        box(-2.5, U, s * 1.0, 12.8, 0.1, 0.5, g);
-        box(-3.3, 0.86, s * 1.28, 9.2, 0.2, 0.07, g);
-        box(-2.5, U - 0.08, s * 1.28, 12.8, 0.2, 0.07, g);
-        for (const x of [3.7, 1.35, -3.3, -8.7]) {
-          const b = x > 1.4 ? 1.35 : 0.9;
-          box(x, (b + U) / 2, s * 1.28, 0.14, U - b, 0.1, g);
-        }
-        box(2.5, 1.4, s * 0.5, 2.9, 0.2, 0.14, frT);
-        const d = box(1.5, 1.18, s * 0.5, 0.8, 0.2, 0.14, frT);
-        d.rotation.z = 0.6;
-        const t = box(-6, 1.85, s * 1.28, 5.2, 0.07, 0.06, stT);
-        t.rotation.z = 0.33;
-        cyl(-0.9, 1.75, s * 1.28, 0.05, 1.7, chT, 'y').rotation.z = 0.5;
-      });
-      for (const x of [3.6, -8.6]) box(x, U - 0.08, 0, 0.1, 0.16, 2.5, g);
-      box(-8.6, 0.86, 0, 0.1, 0.16, 2.5, g);
-      const rp = box(-9.15, 0.62, 0, 1.2, 0.05, 2.0, g);
-      rp.rotation.z = 0.5;
-      if (o.loaded) {
-        const car = (x, y, c) => {
-          const G = new T.Group();
-          G.position.set(x, y, 0);
-          truck.add(G);
-          const pm = new T.MeshPhysicalMaterial({
-            color: C(c),
-            roughness: 0.3,
-            metalness: 0.3,
-            clearcoat: 1,
-          });
-          ext(
-            [
-              [-2.1, 0.28],
-              [2.1, 0.28],
-              [2.16, 0.62],
-              [1.95, 0.8],
-              [1.1, 0.92],
-              [-1.95, 0.98],
-              [-2.14, 0.75],
-            ],
-            1.78,
-            pm,
-            G,
-            0.07,
-          );
-          ext(
-            [
-              [-1.75, 0.95],
-              [1.05, 0.93],
-              [0.35, 1.42],
-              [-1.35, 1.46],
-            ],
-            1.5,
-            glass,
-            G,
-            0.06,
-          );
-          box(-0.5, 1.5, 0, 1.5, 0.05, 1.3, pm, G);
-          both((s) => {
-            for (const a of [-1.3, 1.32]) {
-              cyl(a, 0.31, s * 0.82, 0.31, 0.2, rub, 'z', G);
-              cyl(a, 0.31, s * 0.93, 0.2, 0.03, stT, 'z', G);
-            }
-            box(2.17, 0.66, s * 0.62, 0.04, 0.13, 0.36, lamp, G);
-            box(-2.18, 0.78, s * 0.62, 0.04, 0.12, 0.34, red, G);
-          });
-        };
-        [
-          [1.4, U + 0.05, 0xf2f3f5],
-          [-3.1, U + 0.05, 0xb9bec5],
-          [-7.0, U + 0.05, 0x8f1620],
-          [-1.55, 1.0, 0x2c333c],
-          [-6.1, 1.0, 0xf2f3f5],
-        ].forEach((a) => car(...a));
-      }
-    }
-    // تفاصيل الربط والخلفية: خراطيم الهواء، ستائر الطين، وخطوط صاج الثلاجة
-    for (const x of [-8.35])
-      both((q) => {
-        box(x, TR + 0.12, q * 0.93, 0.03, 0.62, 0.6, M(0x141414, 0.95));
-        box(x - 0.018, TR + 0.02, q * 0.93, 0.006, 0.1, 0.4, white);
-      });
-    if (kind === 'reefer')
-      both((q) => {
-        const sm = M(0xc9ccd0, 0.45, 0.2);
-        for (let i = 0; i < 11; i++) box(4.05 - i * 1.24, 2.82, q * 1.2515, 0.012, 2.48, 0.008, sm);
-        for (const y of [1.66, 3.98])
-          for (let i = 0; i < 62; i++)
-            cyl(4.1 - i * 0.203, y, q * 1.253, 0.011, 0.012, steel, 'z', trailer, 8);
-      });
-    // نقرّب المقطورة من الراس: المسافة الطبيعية خلف الكبينة
-    {
-      const sh = 5.0 - new T.Box3().setFromObject(trailer).max.x;
-      trailer.position.x = sh;
-      SPOT.trail[0] = -5.9 + sh;
-      SPOT.tbrake[0] = -7.3 + sh;
-    }
+    const plates = { T, texture: tex, redraw: () => wake() },
+      back = built && plateMesh(plates, o.tplate, TRAILER_PLATES[o.kind === 'low' ? 'low' : 'normal']),
+      front = o.head && plateMesh(plates, o.plate, FRONT_PLATE);
+    if (back) trailer.add(back);
+    if (front) truck.add(front);
     // الأنوار: توهج حول اللمبات وضوء على الأرض قدام الشاحنة
     flares = [];
     pool = null;
@@ -2578,34 +2245,17 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
         ],
         py = 1.72;
       const base = Math.max(0.75, Math.min(1.35, sh(px, 1.6, 0.36, 0, -1, truck)?.y ?? 1));
-      for (const z of [-0.3, 0.3]) box(px, (base - 0.1 + py) / 2, z, 0.06, py - base + 0.2, 0.06, dkT);
-      box(px, base - 0.04, 0, 0.1, 0.08, 0.95, dkT);
-      box(px, py, 0, 0.07, 0.24, 0.74, dkT);
+      for (const z of [-0.3, 0.3]) box(px, (base - 0.1 + py) / 2, z, 0.06, py - base + 0.2, 0.06, dark);
+      box(px, base - 0.04, 0, 0.1, 0.08, 0.95, dark);
+      box(px, py, 0, 0.07, 0.24, 0.74, dark);
       const plug = (x, y, z, c, d) => {
-        const a = cyl(x + d * 0.06, y, z, 0.042, 0.09, stT, 'x');
-        const b = cyl(x + d * 0.12, y, z, 0.033, 0.07, M(c, 0.4), 'x');
+        const a = cyl(x + d * 0.06, y, z, 0.042, 0.09, steel, 'x', undefined, 12);
+        const b = cyl(x + d * 0.12, y, z, 0.033, 0.07, hose[c], 'x', undefined, 12);
         a.castShadow = b.castShadow = false;
       };
-      if (o.kind !== 'none') {
-        let ty = 0,
-          tx = 0;
-        let best = -9;
-        for (let y = 1.16; y < 1.8; y += 0.04) {
-          const h = [-0.22, 0, 0.22].map((z) => sh(px - 0.15, y, z, -1, 0, trailer)?.x);
-          if (h.some((v) => v === undefined)) continue;
-          const m = Math.max(...h),
-            sc = m - Math.abs(y - 1.5) * 0.25;
-          if (Math.max(...h) - Math.min(...h) < 0.1 && m > px - 2.6 && sc > best) {
-            best = sc;
-            ty = y;
-            tx = m;
-          }
-        }
-        if (!ty) {
-          ty = 1.35;
-          tx = sh(px - 0.15, ty, 0, -1, 0, trailer)?.x ?? px - 1;
-        }
-        box(tx + 0.02, ty, 0, 0.05, 0.2, 0.62, dkT);
+      const hose = Object.fromEntries(HZ.map(([, c]) => [c, M(c, 0.45)]));
+      if (built) {
+        const { x: tx, y: ty } = built.plug;
         const X0 = px - 0.15,
           X1 = tx + 0.19;
         for (const [z, c] of HZ) {
@@ -2614,8 +2264,8 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
           const P = [],
             gap = Math.max(0.2, X0 - X1),
             sag = Math.min(0.42, 0.16 + gap * 0.22);
-          for (let i = 0; i <= 170; i++) {
-            const u = i / 170,
+          for (let i = 0; i <= 120; i++) {
+            const u = i / 120,
               e = Math.max(0, Math.min(1, (Math.min(u, 1 - u) - 0.07) * 9)),
               a = u * Math.PI * 2 * 12;
             P.push(
@@ -2626,7 +2276,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
               ),
             );
           }
-          put(new T.TubeGeometry(new T.CatmullRomCurve3(P), 340, 0.011, 6), M(c, 0.5), 0, 0, 0, truck);
+          put(new T.TubeGeometry(new T.CatmullRomCurve3(P), 180, 0.012, 5), hose[c], 0, 0, 0, truck);
         }
       } else for (const [z, c] of HZ) plug(px - 0.03, py, z, c, -1);
       truck.rotation.y = ry0;
@@ -2635,23 +2285,32 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
     // راس لحاله أو مقطورة لحالها: نشيل الثاني ونوسّط الباقي
     shiftX = 0;
     soloW = 0;
-    if (o.kind === 'none') {
-      truck.remove(trailer);
+    if (o.only === 'trailer') {
+      for (const c of [...truck.children]) if (c !== trailer) truck.remove(c);
+      hubs.front = [];
+      hubs.dual = hubs.dual.filter((w) => w.trailer);
+    } else if (o.kind === 'none' && !o.only) {
       shiftX = -5.35;
       soloW = 12;
     } else if (!o.head) {
       for (const c of [...truck.children]) if (c !== trailer) truck.remove(c);
-      shiftX = 2.1;
+      hubs.front = [];
+      hubs.dual = hubs.dual.filter((w) => w.trailer);
+      shiftX = 1.8;
       soloW = 16;
     }
+    for (const k of Object.keys(hubs)) if (hubs[k].length) truck.add(wheelSet(k, hubs[k]));
     for (const c of truck.children) c.position.x += shiftX;
     merge(engine);
     merge(truck);
-    soloW === 12
-      ? world.sh(0, 0, 6.4, 2.7, truck)
-      : soloW
-        ? world.sh(0, 0, 13.6, 2.7, truck)
-        : world.sh(0.2, 0, 17.6, 2.7, truck);
+    // only: a layer for tools/pictures, 'head' or 'trailer', in its place in the whole truck
+    o.only
+      ? world.sh(...(o.only === 'head' ? [5.35, 0, 6.4] : [-1.8, 0, 13.6]), 2.7, truck)
+      : soloW === 12
+        ? world.sh(0, 0, 6.4, 2.7, truck)
+        : soloW
+          ? world.sh(0, 0, 13.6, 2.7, truck)
+          : world.sh(0.2, 0, 17.6, 2.7, truck);
     truck.children[truck.children.length - 1].userData.keep = 1;
   }
   function resize() {
@@ -2665,12 +2324,15 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
       cam.fov = w / h < 1.4 ? 52 : 38;
       if (!camP && w / h < 1.4) yaw = -1.08;
       cam.updateProjectionMatrix();
-      const k = Math.min(1, 900 / Math.max(w, h));
+      const k = Math.min(1, 560 / Math.max(w, h));
       refl.setSize(Math.round(w * k), Math.round(h * k));
     }
   }
   // وقت اللف المسافة ثابتة تكفي كل الزوايا، والكاميرا واقفة مكانها والشاحنة هي اللي تدور
-  let lookAt = null,
+  let shadowKey = '',
+    turn = true,
+    fresh = 0, // width the reflection was last drawn at
+    lookAt = null,
     spinV = 0,
     orbit = 0,
     oC = {};
@@ -2698,15 +2360,15 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
   }
   function frame(t) {
     raf = 0;
-    if (!info || !boxEl.isConnected) return;
+    if (!info || !boxEl.isConnected || !seen) return;
     const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
     last = t;
     resize();
     // لو الجوال ثقيل عليه نخفف الدقة لحالها
     if (dirty > 0 && (drag || spin || pinch)) {
-      slow = dt > 0.045 ? slow + 1 : Math.max(0, slow - 1);
+      slow = dt > 0.03 ? slow + 1 : Math.max(0, slow - 1);
       const pr = ren.getPixelRatio();
-      if (slow > 12 && pr > 1) {
+      if (slow > 8 && pr > 1) {
         slow = 0;
         ren.setPixelRatio(Math.max(1, pr * 0.75));
         boxEl._w = 0;
@@ -2853,15 +2515,26 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
     truck.updateMatrixWorld(true);
     RU.tInv.value.copy(truck.matrixWorld).invert();
     ren.getDrawingBufferSize(floorU.rs.value);
-    floor.visible = false;
-    world.scale.y = -1;
-    ren.shadowMap.autoUpdate = false;
-    ren.setRenderTarget(refl);
-    ren.clear();
-    ren.render(scene, cam);
-    ren.setRenderTarget(null);
-    world.scale.y = 1;
-    floor.visible = true;
+    // While something moves, the shadow and the reflection take turns: a delay of one frame does not show
+    turn = dirty > 1 ? !turn : true;
+    const still = dirty <= 1,
+      key = yaw.toFixed(4) + tilt.toFixed(3) + (jq ? cab.rotation.x.toFixed(4) : '');
+    if (key !== shadowKey && (still || turn || !shadowKey)) {
+      shadowKey = key;
+      sun.shadow.needsUpdate = true;
+    }
+    if (still || !turn || fresh !== refl.width) {
+      fresh = refl.width;
+      floor.visible = false;
+      world.scale.y = -1;
+      ren.shadowMap.autoUpdate = false;
+      ren.setRenderTarget(refl);
+      ren.clear();
+      ren.render(scene, cam);
+      ren.setRenderTarget(null);
+      world.scale.y = 1;
+      floor.visible = true;
+    }
     ren.shadowMap.autoUpdate = true;
     ren.render(scene, cam);
     const mv =
@@ -2872,6 +2545,13 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
       Math.abs(focus.z - was[4]);
     if (spin || spinV || drag || vel || mv > 0.002) dirty = 3;
     if (dirty-- > 0) raf = requestAnimationFrame(frame);
+    else if (ren.getPixelRatio() < sharp) {
+      // at rest again: one sharp picture
+      ren.setPixelRatio(sharp);
+      boxEl._w = 0;
+      dirty = 0;
+      raf = requestAnimationFrame(frame);
+    }
   }
   function show() {
     if (!info) return;
@@ -2883,7 +2563,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
     }
     h.querySelector('.load')?.remove();
     h.prepend(boxEl);
-    const k = [i.kind, i.loaded, i.paint, i.tpaint, i.head].join();
+    const k = JSON.stringify([i.kind, i.loaded, i.paint, i.tpaint, i.head, i.plate, i.tplate]);
     if (k !== sig) {
       if (sig) setZ(1);
       sig = k;
@@ -2962,6 +2642,27 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
           .applyAxisAngle(new T.Vector3(0, 1, 0), yaw)
           .project(cam);
       return [((v.x + 1) / 2) * boxEl._w, ((1 - v.y) / 2) * boxEl._h];
+    },
+    /** For tools/pictures: the parts of the scene. */
+    _parts: () => ({
+      T,
+      ren,
+      scene,
+      world,
+      truck,
+      floor,
+      cam,
+      refl,
+      floorU,
+      RU,
+      sun,
+      build,
+      drop: () => (truck = null),
+    }),
+    _free() {
+      lookAt = null;
+      camP = null;
+      wake();
     },
     _st() {
       return {

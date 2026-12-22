@@ -8,6 +8,7 @@ import './events/click.js';
 import './events/submit.js';
 import './events/input.js';
 import './events/change.js';
+import './events/plate.js';
 import './events/window.js';
 import './showroom/showroom.js';
 import './showroom/engine-sound.js';

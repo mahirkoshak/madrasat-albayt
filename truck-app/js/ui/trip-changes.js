@@ -78,7 +78,7 @@ export function changeTruckHtml(r) {
               ><input type="checkbox" id="s-shop" checked />${escapeHtml(old.name)} تدخل الورشة</label
             >
             <button style="margin-top:10px" data-act="swap" data-v="${r.id}">تبديل الشاحنة</button>`
-        : '<p class="bad" style="margin-top:8px">لا يوجد رأس آخر متاح. يمكنك إرسالها مع شاحنة خارجية بعد إلغائها.</p>'
+        : '<p class="bad" style="margin-top:8px">لا يوجد رأس آخر متاح.</p>'
     }
   </details>`;
 }

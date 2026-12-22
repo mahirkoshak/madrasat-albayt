@@ -39,9 +39,7 @@ export function renderDrivers() {
       <div class="in row" style="justify-content:space-between">
         <div>
           <h1>من المتاح من السواقين؟</h1>
-          <p style="font-size:17px">
-            ${w} في رحلات، و${L.length - w} بلا رحلة. يُحدَّد السواق مع كل رحلة، ولا يرتبط بشاحنة معينة.
-          </p>
+          <p style="font-size:17px">${w} في رحلات، و${L.length - w} بلا رحلة</p>
         </div>
         <button data-act="dwedit" data-v=":1">إضافة سواق</button>
       </div>
@@ -88,10 +86,7 @@ export function renderDrivers() {
       }
       <details class="slim" data-more="dcmp" ${state.more?.dcmp ? 'open' : ''}>
         <summary>مقارنة الصرف بين السواقين</summary>
-        <p class="soft">
-          يُقارن استهلاك الديزل بالمعتاد لكل شاحنة قادها. قد يكون الفرق بسبب الحمولة أو الشاحنة، فقارنه بسواق
-          آخر على الشاحنة نفسها.
-        </p>
+        <p class="soft">استهلاك الديزل مقارنةً بالمعتاد لكل شاحنة.</p>
         ${state.more?.dcmp ? driverComparisonHtml() : ''}
       </details>
     </div>`;

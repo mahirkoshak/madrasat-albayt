@@ -35,8 +35,7 @@ export function todoHtml() {
       /* HTML */ `<button data-act="todog" data-v="${g}" aria-pressed="${g === chosen}">
         ${label} <b>${n}</b>
       </button>`;
-  if (!all.length)
-    return /* HTML */ `<p class="calm">${iconSvg('done')}كل شيء على ما يرام، ولا شيء ينتظرك.</p>`;
+  if (!all.length) return /* HTML */ `<p class="calm">${iconSvg('done')}لا شيء ينتظرك</p>`;
   return /* HTML */ `${
       groups.length > 1
         ? `<div class="tabs-row" role="group" aria-label="نوع الإجراء">${chip('', 'الكل', all.length)}${groups.map((g) => chip(g, TODO_GROUPS[g], all.filter((x) => x.group === g).length)).join('')}</div>`

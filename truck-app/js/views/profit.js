@@ -135,7 +135,8 @@ export function renderProfit() {
       ${missingHtml()}
       <section class="sec">
         <h2>كل شاحنة: دخلها مقابل تكلفتها</h2>
-        <p class="soft">الخط هو الدخل. إذا تجاوزه الشريط فالشاحنة تخسر. اضغط الشاحنة لترى الأرقام.</p>
+        <p class="soft">الخط: الدخل</p>
+
         <div class="bars">${M.map((m) => vehicleHtml(m, scale)).join('')}</div>
       </section>
       <section class="sec">
@@ -149,19 +150,17 @@ export function renderProfit() {
       <section class="sec">
         <details class="slim" data-more="ptrl" ${state.more?.ptrl ? 'open' : ''}>
           <summary>المقطورات: دخل رحلاتها مقابل تكلفتها</summary>
-          <p class="soft">هذا دخل الشاحنات نفسه من زاوية المقطورة، فلا تجمع القسمين.</p>
+          <p class="soft">دخل الشاحنات نفسه، فلا تجمع القسمين.</p>
           <div class="bars">${TM.map((m) => vehicleHtml(m, scale)).join('')}</div>
         </details>
         <details class="slim" data-more="phow" ${state.more?.phow ? 'open' : ''}>
           <summary>كيف نحسب الربح؟</summary>
           <p>
-            السعر دون ضريبة، ناقص مصاريف الرحلة المسجلة، ناقص نصيب أيامها من راتب السواق وتكلفة الرأس
-            والمقطورة. ربح الشاحنة في الشهر هو مجموع رحلاتها ناقص كل مصاريفها، ومنها الصيانة والكفرات،
-            وتكلفتها الثابتة للشهر كاملًا ولو كانت متوقفة.
+            السعر − المصاريف − الراتب والتكلفة الثابتة لأيام الرحلة. وفي الشهر تُحسب التكلفة الثابتة كاملة ولو
+            توقفت الشاحنة.
           </p>
           <p style="margin-top:8px">
-            مجموع الرواتب ${money(salaries)} شهريًا، منها ${money(idlePay)} عن أيام بلا رحلات، وهي محسوبة في
-            الصافي دون أن تُحمَّل على شاحنة معينة.
+            مجموع الرواتب ${money(salaries)} شهريًا، منها ${money(idlePay)} عن أيام بلا رحلات.
           </p>
           <label style="margin-top:10px;max-width:220px"
             >أيام العمل في الشهر<input id="cfgdays" inputmode="numeric" value="${state.cfg.days}"

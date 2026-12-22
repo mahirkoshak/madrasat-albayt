@@ -6,7 +6,7 @@ import { distanceKm, vatRateFor } from '../domain/routes.js';
 import { addQuote } from '../domain/trips.js';
 import { $, setFieldValue } from '../lib/dom.js';
 import { parseNumber } from '../lib/format.js';
-import { normalizePhone } from '../lib/phone.js';
+import { normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
 import { commit, saveState, state } from '../state/store.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
@@ -29,11 +29,11 @@ export const clientsActions = {
   },
   saveclient(v) {
     const name = value('cl-name'),
-      phone = value('cl-phone');
+      phone = tidyPhone(value('cl-phone'));
     if (!name) return toast('اكتب اسم العميل أولًا');
     if (name !== v && (state.clients || []).some((c) => c.name === name))
       return toast('يوجد عميل آخر بهذا الاسم');
-    if (phone && !normalizePhone(phone)) return toast('راجع رقم الجوال، مثال: 05xxxxxxxx');
+    if (phone && !normalizePhone(phone)) return toast(PHONE_HELP);
     commit('حُفظ ملف ' + name, () => {
       const fields = {
         name,

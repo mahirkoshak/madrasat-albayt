@@ -373,3 +373,33 @@ select[data-city] {
 .add-city button {
   flex: 1;
 }
+
+/* The question before a step that matters */
+#sure {
+  width: min(92vw, 420px);
+  padding: 22px;
+  border-radius: 18px;
+}
+#sure p {
+  margin-top: 8px;
+  color: var(--soft);
+}
+#sure label {
+  margin-top: 14px;
+}
+#sure .row {
+  margin-top: 20px;
+  flex-wrap: nowrap;
+}
+#sure button {
+  flex: 1;
+  min-height: 50px;
+}
+#sure .danger {
+  border-color: var(--bad);
+  background: var(--bad);
+  color: var(--bg);
+}
+#sure button:disabled {
+  opacity: 0.6;
+}

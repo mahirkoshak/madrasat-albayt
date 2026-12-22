@@ -143,9 +143,7 @@ export function renderExpenses() {
         <div class="row" style="justify-content:space-between">
           <div>
             <b>صوّر الفاتورة ونملأ الخانات</b>
-            <p class="soft">
-              نقرأ المبلغ واللترات والتاريخ، وأنت تراجع قبل الحفظ. تُرسل الصورة إلى Claude لقراءتها.
-            </p>
+            <p class="soft">تُرسل الصورة إلى Claude لقراءتها.</p>
           </div>
           <label class="file">اختيار صورة الفاتورة<input type="file" id="x-scan" accept="image/*" /></label>
         </div>
