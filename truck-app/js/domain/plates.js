@@ -36,6 +36,27 @@ const reversed = (text) => [...text].reverse().join('');
 
 export const latinLetters = (letters) => reversed([...letters].map((x) => PLATE_LETTERS[x]).join(''));
 
+/** Widths of the Arabic letters in the plate font, in font sizes; the others are about 0.6. */
+const WIDTHS = {
+  س: 1.03,
+  ص: 1.11,
+  ب: 0.79,
+  ط: 0.78,
+  ح: 0.65,
+  ق: 0.65,
+  ا: 0.3,
+  د: 0.45,
+  ر: 0.45,
+  و: 0.5,
+  م: 0.5,
+};
+
+/** How much three letters must shrink to stay inside their part of the plate: 1 for most plates. */
+export function letterFit(letters) {
+  const width = [...letters].reduce((sum, x) => sum + (WIDTHS[x] ?? 0.6), 0);
+  return width > 2.05 ? +(2.05 / width).toFixed(2) : 1;
+}
+
 /** ٧٦٥٣ for the upper row. */
 export const arabicDigits = (digits) => digits.replace(/\d/g, (d) => String.fromCharCode(0x660 + +d));
 

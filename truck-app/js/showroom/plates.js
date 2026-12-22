@@ -1,52 +1,56 @@
 /**
- * The vehicle's own number plate on the 3D truck and trailer: long shape, digits, strip, letters.
+ * The vehicle's own number plate on the 3D truck and trailer: real size and proportions.
  */
-import { arabicDigits, isPlate, latinLetters } from '../domain/plates.js';
+import { arabicDigits, isPlate, latinLetters, letterFit } from '../domain/plates.js';
 
-const WIDTH = 1040,
-  HEIGHT = 220,
-  STRIP = 130,
+/** The standard plate is 335 x 155 mm. The drawing has 3 dots for each of them. */
+export const PLATE_SIZE = { width: 0.335, height: 0.155 };
+const WIDTH = 1005,
+  HEIGHT = 465,
+  EDGE = 14,
+  DIGITS = 480,
+  LETTERS = 343,
+  LINE = 8,
   FONT = 'Plate, Arial, sans-serif';
 
 function drawPlate(c, { l, n }) {
-  const side = (WIDTH - STRIP) / 2,
-    middle = HEIGHT / 2;
+  const cell = (HEIGHT - 2 * EDGE - LINE) / 2,
+    lettersAt = EDGE + DIGITS + LINE,
+    stripAt = lettersAt + LETTERS + LINE,
+    strip = WIDTH - EDGE - stripAt,
+    rows = [EDGE, EDGE + cell + LINE];
   c.fillStyle = '#14110e';
   c.fillRect(0, 0, WIDTH, HEIGHT);
   c.fillStyle = '#f7f6f2';
-  c.fillRect(6, 6, WIDTH - 12, HEIGHT - 12);
+  for (const y of rows) {
+    c.fillRect(EDGE, y, DIGITS, cell);
+    c.fillRect(lettersAt, y, LETTERS, cell);
+  }
   c.fillStyle = '#fdc614';
-  c.fillRect(side, 6, STRIP, HEIGHT - 12);
+  c.fillRect(stripAt, EDGE, strip, HEIGHT - 2 * EDGE);
   c.fillStyle = '#14110e';
-  c.fillRect(side - 4, 6, 4, HEIGHT - 12);
-  c.fillRect(side + STRIP, 6, 4, HEIGHT - 12);
-  c.fillRect(6, middle - 2, side - 10, 4);
-  c.fillRect(side + STRIP, middle - 2, side - 6, 4);
   c.textAlign = 'center';
-  c.textBaseline = 'alphabetic';
   // One place for every sign, so that each Latin letter stands under its Arabic letter.
   // `rise` is the middle of the signs above the baseline, from tools/plate-fonts.py
-  const row = (signs, size, rise, left, y) => {
+  const write = (signs, size, rise, left, width, y) => {
     c.font = `400 ${size}px ${FONT}`;
     [...signs].forEach((sign, i) =>
-      c.fillText(sign, left + ((i + 0.5) * (side - 70)) / signs.length + 35, y + rise * size),
+      c.fillText(sign, left + 16 + ((i + 0.5) * (width - 32)) / signs.length, y + cell / 2 + rise * size),
     );
   };
-  const upper = middle / 2 + 2,
-    lower = middle * 1.5 - 1;
-  row(arabicDigits(n), 112, 0.299, 0, upper);
-  row([...l].reverse().join(''), 90, 0.237, side + STRIP, upper);
-  row(n, 100, 0.345, 0, lower);
-  row(latinLetters(l), 92, 0.345, side + STRIP, lower);
-  c.textBaseline = 'middle';
-  c.font = '700 26px Arial, sans-serif';
-  c.fillText('السعودية', side + STRIP / 2, middle - 52);
-  c.font = '700 48px Arial, sans-serif';
-  c.fillText('KSA', side + STRIP / 2, middle - 8);
+  write(arabicDigits(n), 232, 0.299, EDGE, DIGITS, rows[0]);
+  write([...l].reverse().join(''), 150 * letterFit(l), 0.237, lettersAt, LETTERS, rows[0]);
+  write(n, 208, 0.345, EDGE, DIGITS, rows[1]);
+  write(latinLetters(l), 150, 0.345, lettersAt, LETTERS, rows[1]);
+  const middle = stripAt + strip / 2;
+  c.font = '700 32px Arial, sans-serif';
+  c.fillText('السعودية', middle, 70);
+  c.font = '700 84px Arial, sans-serif';
+  [...'KSA'].forEach((sign, i) => c.fillText(sign, middle, 162 + i * 88));
   c.beginPath();
-  c.moveTo(side + STRIP / 2, middle + 28);
-  c.lineTo(side + STRIP / 2 + 26, middle + 74);
-  c.lineTo(side + STRIP / 2 - 26, middle + 74);
+  c.moveTo(middle, 366);
+  c.lineTo(middle + 38, 434);
+  c.lineTo(middle - 38, 434);
   c.fill();
 }
 
@@ -54,10 +58,10 @@ function drawPlate(c, { l, n }) {
  * A plate that faces along x (`facing` 1 forward, -1 back), or nothing when the vehicle has none on record.
  * `texture(w, h, draw)` comes from the showroom.
  */
-export function plateMesh({ T, texture, redraw }, plate, { x, y, z = 0, width, height, facing }) {
+export function plateMesh({ T, texture, redraw }, plate, { x, y, z = 0, facing }) {
   if (!isPlate(plate)) return null;
   const mesh = new T.Mesh(
-    new T.PlaneGeometry(width, height),
+    new T.PlaneGeometry(PLATE_SIZE.width, PLATE_SIZE.height),
     new T.MeshStandardMaterial({ map: texture(WIDTH, HEIGHT, (c) => drawPlate(c, plate)), roughness: 0.45 }),
   );
   document.fonts?.load(`90px ${FONT}`, 'A1ا١').then(() => {

@@ -36,7 +36,7 @@ const WOOD = [0x9b7448, 0x8e6a42, 0xa57d50, 0x937049];
 export const TRAILER_SPOTS = { trail: AXLES[1], tbrake: AXLES[2] };
 
 /** Where the number plate goes, on the white plate of the tail frame. */
-const tailPlate = (y) => ({ x: TAIL - 0.013, y, width: 0.54, height: 0.13, facing: -1 });
+const tailPlate = (y) => ({ x: TAIL - 0.013, y, facing: -1 });
 export const TRAILER_PLATES = { normal: tailPlate(1.31), low: tailPlate(0.79) };
 
 /** Tyre radius: small wheels under the two low decks. */
@@ -332,7 +332,7 @@ export function buildTrailer(kit, { kind, paint, alone }) {
       );
       bar([TAIL + 0.22, low + 0.05, s * 0.56], [TAIL + 0.7, beamBottom + 0.02, s * BEAM_Z], 0.025, INK.frame);
     });
-    box(TAIL - 0.004, y, 0, 0.012, 0.13, 0.54, INK.tapeWhite);
+    box(TAIL - 0.004, y, 0, 0.012, 0.165, 0.345, INK.tapeWhite);
     box(TAIL + 0.16, low, 0, 0.1, 0.12, 2.42, INK.frame);
     for (let i = 0; i < 8; i++)
       box(TAIL + 0.108, low, -1.05 + i * 0.3, 0.008, 0.07, 0.29, i % 2 ? INK.tapeWhite : INK.tapeRed);

@@ -4,8 +4,8 @@
 import { buildTrailer, TRAILER_PLATES, TRAILER_SPOTS } from './trailers.js';
 import { plateMesh } from './plates.js';
 
-/** Over the plate of the model. */
-const FRONT_PLATE = { x: 8.146, y: 0.498, z: 0.013, width: 0.63, height: 0.14, facing: 1 };
+/** On the plate holder of the bumper. */
+const FRONT_PLATE = { x: 8.152, y: 0.498, z: 0.013, facing: 1 };
 
 window.Rig = (() => {
   const SRC = 'vendor/three.min.js';
@@ -2149,7 +2149,10 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNo
       back = built && plateMesh(plates, o.tplate, TRAILER_PLATES[o.kind === 'low' ? 'low' : 'normal']),
       front = o.head && plateMesh(plates, o.plate, FRONT_PLATE);
     if (back) trailer.add(back);
-    if (front) truck.add(front);
+    if (front) {
+      truck.add(front);
+      box(8.142, 0.498, 0.013, 0.012, 0.162, 0.645, dark); // covers the lettering of the model
+    }
     // الأنوار: توهج حول اللمبات وضوء على الأرض قدام الشاحنة
     flares = [];
     pool = null;

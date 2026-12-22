@@ -482,6 +482,11 @@ export function migrate(s) {
     .filter((p) => p.name);
   s.calc.trailer =
     s.calc.trailer || s.trucks.find((t) => t.id === s.calc.truck)?.trailer || s.trailers[0]?.id || '';
+  if (s.demo && !s.demoPlates) {
+    s.demoPlates = 1;
+    s.trucks.forEach((t, i) => (t.plate ??= { l: 'ابح', n: String(1201 + i * 7) }));
+    s.trailers.forEach((m, i) => (m.plate ??= { l: 'ردس', n: String(3105 + i * 9) }));
+  }
   return s;
 }
 

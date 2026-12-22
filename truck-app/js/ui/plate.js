@@ -1,7 +1,7 @@
 /**
  * The number plate as it looks on the truck: Arabic above, Latin below. Shown on pages, and filled in forms.
  */
-import { arabicDigits, cleanPlate, latinLetters, plateText, readPlate } from '../domain/plates.js';
+import { arabicDigits, cleanPlate, latinLetters, letterFit, plateText, readPlate } from '../domain/plates.js';
 import { escapeHtml } from '../lib/format.js';
 
 const spaced = (letters) => [...letters].join(' ');
@@ -18,7 +18,8 @@ export function plateHtml(stored) {
   if (!plate) return '';
   const { l, n } = plate;
   return /* HTML */ `<span class="plate" dir="ltr" role="img" aria-label="لوحة ${plateText(plate)}"
-    ><span class="ar-n">${signs(arabicDigits(n))}</span><span class="ar-l" dir="rtl">${signs(l)}</span
+    ><span class="ar-n">${signs(arabicDigits(n))}</span
+    ><span class="ar-l" dir="rtl" style="--fit:${letterFit(l)}">${signs(l)}</span
     ><span class="en-n">${signs(n)}</span><span class="en-l">${signs(latinLetters(l))}</span>${STRIP}</span
   >`;
 }
@@ -36,6 +37,7 @@ export function plateFieldHtml(target, plate) {
       <output class="ar-n" aria-hidden="true">${signs(arabicDigits(n))}</output
       ><input
         class="ar-l"
+        style="--fit:${letterFit(l)}"
         data-row="arabic"
         dir="rtl"
         ${text}
@@ -77,6 +79,7 @@ export function syncPlateField(field, typed, rewriteTyped) {
     const input = box(row);
     if ((input !== typed || rewriteTyped) && input.value !== value) input.value = value;
   }
+  box('arabic').style.setProperty('--fit', letterFit(l));
   field.querySelector('output').innerHTML = signs(arabicDigits(n)); // digits only, see readPlate
   return { l, n };
 }
