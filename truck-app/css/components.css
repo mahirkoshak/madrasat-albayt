@@ -1834,15 +1834,6 @@ canvas {
 .life .m i.x {
   background: #e0621f;
 }
-#cf .grid {
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  align-items: end;
-}
-@media (max-width: 760px) {
-  #co {
-    order: -1;
-  }
-}
 footer {
   border-top: 1px solid var(--line);
   padding-block: 18px 80px;

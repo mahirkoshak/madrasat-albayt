@@ -6,15 +6,22 @@ import { $ } from '../lib/dom.js';
 import { createDemo, createEmpty } from '../state/seed.js';
 import { withTestPhone } from '../state/test-phone.js';
 import { commit, saveState, setState, state } from '../state/store.js';
+import { hideInstallOffer, install } from '../ui/install.js';
 import { finishOnboarding, syncOnboardingRows } from '../ui/onboarding.js';
 import { navigate, render } from '../ui/render.js';
 import { confirmToast, hasOwnData, toast } from '../ui/toast.js';
 
 export const setupActions = {
+  install() {
+    install(new URLSearchParams(location.search).get('as') || '');
+  },
+  noinstall() {
+    hideInstallOffer();
+  },
   reset(v) {
     if (hasOwnData() && v !== 'sure')
       return confirmToast('ستمسح البيانات التجريبية شاحناتك ورحلاتك. هل أنت متأكد؟', 'reset');
-    commit('هذه بيانات تجريبية', () => {
+    commit(null, () => {
       setState(withTestPhone(createDemo()));
     });
     navigate('fleet');

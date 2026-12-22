@@ -14,8 +14,26 @@ export const findTrip = (id) => state.trips.find((t) => t.id === id);
 export const tripDriverPay = (r) =>
   ((findDriver(r.driver)?.salary || 0) / Math.max(1, state.cfg.days)) * r.days;
 
-/** Recorded expenses of a trip. */
-export const tripExpenses = (id) => state.exps.filter((e) => e.trip === id).reduce((s, e) => s + e.amount, 0);
+/** Expenses grouped by trip. Rebuilt when an expense is added or removed; amounts never change in place. */
+let grouped = { list: null, length: 0, byTrip: new Map() };
+
+/** Expenses recorded for a trip. */
+export function expensesOf(id) {
+  const list = state.exps;
+  if (grouped.list !== list || grouped.length !== list.length) {
+    grouped = { list, length: list.length, byTrip: new Map() };
+    for (const e of list) {
+      if (!e.trip) continue;
+      const own = grouped.byTrip.get(e.trip);
+      if (own) own.push(e);
+      else grouped.byTrip.set(e.trip, [e]);
+    }
+  }
+  return grouped.byTrip.get(id) || [];
+}
+
+/** Sum of the recorded expenses of a trip. */
+export const tripExpenses = (id) => expensesOf(id).reduce((s, e) => s + e.amount, 0);
 
 /** Share of fixed monthly costs for the days of a trip. */
 export const tripFixedShare = (r) =>

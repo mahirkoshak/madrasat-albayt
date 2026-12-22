@@ -1,27 +1,41 @@
 /**
  * Trip list.
  */
-import { TRIP_STATUS, TRIP_STATUS_ORDER } from '../config/constants.js';
 import { findTrip } from '../domain/trips.js';
-import { fieldHtml, optionsHtml } from '../lib/dom.js';
 import { state } from '../state/store.js';
-import { tripListHtml } from '../ui/trip.js';
+import { TRIP_FILTERS, tripListHtml } from '../ui/trip-list.js';
+import { iconSvg } from '../lib/phone.js';
+import { escapeHtml } from '../lib/format.js';
 import { renderTripDetail } from './trip-detail.js';
 
 export function renderTrips() {
   if (state.sel && findTrip(state.sel)) return renderTripDetail(findTrip(state.sel));
+  const chosen = TRIP_FILTERS[state.tf] ? state.tf : 'open';
   return /* HTML */ `<div class="in">
-    <section class="sec">
+    <section class="sec list-head">
       <div class="row" style="justify-content:space-between">
         <h1>الرحلات</h1>
         <button class="go" data-act="newq">عرض سعر جديد</button>
       </div>
-      <div class="grid" style="margin-top:16px">
-        <label
-          >الحالة<select id="tf">
-            ${optionsHtml([['open', 'المفتوحة'], ['closed', 'المقفلة'], ['all', 'الكل'], ...TRIP_STATUS_ORDER.slice(0, 7).map((k) => [k, TRIP_STATUS[k]])], state.tf)}
-          </select></label
-        >${fieldHtml('q', 'بحث بالعميل أو المدينة أو الرقم', state.q, 'type="search"')}
+      <div class="find-in">
+        ${iconSvg('search')}<input
+          id="q"
+          type="search"
+          autocomplete="off"
+          aria-label="بحث في الرحلات"
+          placeholder="العميل أو المدينة أو الرقم"
+          value="${escapeHtml(state.q)}"
+        />
+      </div>
+      <div class="tabs-row" role="group" aria-label="حالة الرحلات">
+        ${Object.entries(TRIP_FILTERS)
+          .map(
+            ([k, [label, test]]) =>
+              /* HTML */ `<button data-act="tfilt" data-v="${k}" aria-pressed="${k === chosen}">
+                ${label} <b>${state.trips.filter(test).length}</b>
+              </button>`,
+          )
+          .join('')}
       </div>
     </section>
     <div id="tl">${tripListHtml()}</div>

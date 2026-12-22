@@ -31,8 +31,8 @@ export function truckPosition(t, s) {
   return p[p.length - 1];
 }
 
-/** The map. */
-export function fleetMapHtml(L) {
+/** The map. The customer's copy says where his truck is, without the office words such as "late". */
+export function fleetMapHtml(L, forCustomer) {
   const C = {
       late: '#ff7d4d',
       arrived: '#ff7d4d',
@@ -45,7 +45,7 @@ export function fleetMapHtml(L) {
   let R = '',
     Dn = '';
   for (const { t, s } of L) {
-    const k = mapStateOf(s),
+    const k = forCustomer ? s.k : mapStateOf(s),
       r = s.r,
       q = truckPosition(t, s);
     if (r && C[k]) {
@@ -59,7 +59,7 @@ export function fleetMapHtml(L) {
             stroke="${C[k]}"
             stroke-width="3.500"
             ${s.k === 'assigned' ? ' stroke-dasharray="2 10"' : ''}
-          />`;
+          /><path class="flow" d="${d}" stroke="#fff" stroke-width="3.500" pathLength="100" />`;
       }
     } else used.add(t.city);
     if (!q) {
@@ -111,7 +111,7 @@ export function fleetMapHtml(L) {
         <g stroke="#f6f1e8" stroke-opacity=".09" stroke-width="1.500">
           ${ROADS.map(([a, b]) => (cityPosition(a) && cityPosition(b) ? `<path d="M${cityPosition(a).join(' ')}L${cityPosition(b).join(' ')}"/>` : '')).join('')}
         </g>
-        ${R}${Dn}${G.map((g) => /* HTML */ `<circle cx="${g.q[0]}" cy="${g.q[1]}" r="11" fill="#14110e" stroke="#fff" stroke-width="4" />`).join('')}
+        ${R}${Dn}${G.map((g) => `<circle class="ring${g.a.some(([, k]) => k === 'late' || k === 'arrived') ? ' hot' : ''}" cx="${g.q[0]}" cy="${g.q[1]}" r="13" stroke="${C[g.a[0][1]] || '#d9ae66'}" stroke-width="3"/>`).join('')}${G.map((g) => /* HTML */ `<circle cx="${g.q[0]}" cy="${g.q[1]}" r="11" fill="#14110e" stroke="#fff" stroke-width="4" />`).join('')}
       </svg>
       ${[...used]
         .filter(cityPosition)
@@ -129,7 +129,7 @@ export function fleetMapHtml(L) {
                 /* HTML */ `<button
                   data-act="${r ? 'trip' : 'open'}"
                   data-v="${r ? r.id : t.id}"
-                  title="${TRUCK_STATE_LABEL[k]}"
+                  ${forCustomer ? 'disabled' : `title="${TRUCK_STATE_LABEL[k]}"`}
                   aria-label="${escapeHtml(t.name)}، ${TRUCK_STATE_LABEL[k]}"
                 >
                   <i class="st s-${k}"></i><span>${escapeHtml(t.name)}</span>
@@ -141,7 +141,7 @@ export function fleetMapHtml(L) {
       ).join('')}
     </div>
     <div class="lg">
-      ${[...new Set(L.map((x) => mapStateOf(x.s)))].map((k) => `<span><i class="st s-${k}"></i>${TRUCK_STATE_LABEL[k]}</span>`).join('')}
+      ${forCustomer ? '' : [...new Set(L.map((x) => mapStateOf(x.s)))].map((k) => `<span><i class="st s-${k}"></i>${TRUCK_STATE_LABEL[k]}</span>`).join('')}
     </div>
     ${off.length ? /* HTML */ `<p class="soft" style="margin-top:6px">لا تظهر على الخريطة لأن مدينتها غير معروفة: ${escapeHtml(off.join('، '))}</p>` : ''}`;
 }

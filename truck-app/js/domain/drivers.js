@@ -7,7 +7,7 @@ import { findTruck } from './fleet.js';
 import {
   activeTrip,
   damagedStops,
-  findTrip,
+  expensesOf,
   inLast30Days,
   isDelivered,
   tripExpenses,
@@ -137,15 +137,16 @@ export const driverTrips = (d) =>
   state.trips.filter((r) => r.driver === d.id && !r.ext && !['rejected', 'canceled'].includes(r.status));
 
 /** Expenses of his trips and those booked on him. */
-export const driverExpenses = (d) =>
-  state.exps.filter((e) => (e.trip ? findTrip(e.trip)?.driver === d.id : e.driver === d.id));
+export const driverExpenses = (d) => [
+  ...state.trips.filter((r) => r.driver === d.id).flatMap((r) => expensesOf(r.id)),
+  ...state.exps.filter((e) => !e.trip && e.driver === d.id),
+];
 
 /** Loaded and empty km. */
 export const tripKm = (r) => r.km + r.empty;
 
 /** Litres on the recorded invoices. */
-export const tripLitresRecorded = (r) =>
-  state.exps.reduce((s, e) => s + (e.trip === r.id ? e.liters || 0 : 0), 0);
+export const tripLitresRecorded = (r) => expensesOf(r.id).reduce((s, e) => s + (e.liters || 0), 0);
 
 /** Totals of a driver in the chosen period. */
 export function driverStats(d) {

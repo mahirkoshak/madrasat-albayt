@@ -17,11 +17,31 @@ import { createDemo, createEmpty } from './state/seed.js';
 import { loadLedger } from './state/storage.js';
 import { takeTestPhone, withTestPhone } from './state/test-phone.js';
 import { currentView, saveState, setCurrentView, setState, state } from './state/store.js';
+import { setUpInstall } from './ui/install.js';
 import { render } from './ui/render.js';
 import { views } from './views/index.js';
 
 /** The driver's and the customer's own links show that page alone: ?as=driver&id=d1, ?as=customer&id=name. */
 const ownPage = ['driver', 'customer'].find((x) => x === new URLSearchParams(location.search).get('as'));
+
+/** Whose page this phone opens. The home screen icon has no name in its address, so it is kept here. */
+const PERSON_KEY = 'truck-own-page-' + ownPage;
+
+function rememberedPerson() {
+  try {
+    return localStorage.getItem(PERSON_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function rememberPerson(who) {
+  try {
+    localStorage.setItem(PERSON_KEY, who);
+  } catch {
+    // the link itself still names him
+  }
+}
 
 /** The ledger to open: what the page held before an update, else the saved one, else a new one. */
 function openLedger(previous) {
@@ -47,13 +67,18 @@ function start(previous) {
   if (state.demo) saveState();
   connectShowroom();
   if (ownPage) {
-    const who = new URLSearchParams(location.search).get('id');
-    if (who) state[ownPage === 'driver' ? 'drv' : 'kc'] = who;
+    const field = ownPage === 'driver' ? 'drv' : 'kc',
+      who = new URLSearchParams(location.search).get('id') || rememberedPerson();
+    if (who) {
+      state[field] = who;
+      rememberPerson(who);
+    }
   }
   setCurrentView(openingView(previous));
   pictureStore.clean().catch(() => {});
   initAi();
   render();
+  setUpInstall(ownPage);
 }
 
 // claude.hot keeps the unsaved screen state when a new version of the page loads

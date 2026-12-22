@@ -556,6 +556,9 @@ export const NUMBER_KEYS = new Set([
   'next0',
 ]);
 
+/** A picture is a data URL, or the key of a stored picture. */
+const isPicture = (v) => typeof v === 'string' && /^(data:image\/|pic\w+$)/.test(v);
+
 /** Reject markup in ids, text in numbers and non-image pictures. */
 export function sanitize(o, d = 0) {
   if (!o || typeof o !== 'object' || d > 12) return;
@@ -572,13 +575,12 @@ export function sanitize(o, d = 0) {
     if (typeof v === 'string') {
       if (ID_KEYS.has(k) && /[<>"'`&]/.test(v)) o[k] = v.replace(/[<>"'`&]/g, '').slice(0, 80);
       else if (NUMBER_KEYS.has(k) && v !== '' && d < 5 && !/^[\d.]+$/.test(v)) o[k] = parseNumber(v);
-      else if (/^(photo|sig)$/.test(k) && v && !/^data:image\//.test(v)) o[k] = '';
+      else if (/^(photo|sig)$/.test(k) && v && !isPicture(v)) o[k] = '';
       else if (k === 'status' && !TRIP_STATUS[v]) o[k] = 'draft';
       else if (k === 'lang' && !/^(ar|en|ur|hi)$/.test(v)) o[k] = 'ar';
       else if (/^paint$/.test(k) && !/^#[0-9a-f]{3,8}$/i.test(v)) o[k] = PAINT_COLORS[0];
       else if (k === 'unit' && !/^(trip|ton|day)$/.test(v)) o[k] = 'trip';
     }
   }
-  if (Array.isArray(o.photos))
-    o.photos = o.photos.filter((x) => typeof x === 'string' && /^data:image\//.test(x));
+  if (Array.isArray(o.photos)) o.photos = o.photos.filter(isPicture);
 }

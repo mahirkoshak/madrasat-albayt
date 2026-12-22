@@ -10,6 +10,7 @@ import { pictureStore } from '../lib/pictures.js';
 import { commit, currentView, saveState, setCurrentView, state } from '../state/store.js';
 import { rememberTestPhone, withTestPhone } from '../state/test-phone.js';
 import { openDriverWizard, rejectInvalidWizard } from '../ui/driver-wizard.js';
+import { openPicture } from '../ui/picture-dialog.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
 
@@ -144,16 +145,7 @@ export const driversActions = {
     commit('أزرار الاتصال والواتساب تستخدم رقمك الآن', () => withTestPhone(state));
   },
   zoom(k) {
-    pictureStore.get(k).then((v) => {
-      if (!v) return;
-      const d = document.createElement('dialog');
-      d.innerHTML = '<img alt="صورة الوثيقة"><button type="button">إغلاق</button>';
-      d.firstChild.src = v;
-      d.onclick = () => d.close();
-      d.onclose = () => d.remove();
-      document.body.append(d);
-      d.showModal();
-    });
+    pictureStore.get(k).then((v) => v && openPicture(v, 'صورة الوثيقة'));
   },
   leave(v) {
     const d = findDriver(v);

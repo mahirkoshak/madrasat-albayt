@@ -10,6 +10,7 @@ import { normalizePhone } from '../lib/phone.js';
 import { commit, saveState, state } from '../state/store.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
+import { updateLastTrip } from '../views/quote-form.js';
 import { tripsActions } from './trips.js';
 
 const value = (id) => $('#' + id).value.trim();
@@ -52,6 +53,7 @@ export const clientsActions = {
     setFieldValue('q-customer', v);
     const term = findClient(v).term;
     if (term !== undefined) $('#q-term').value = String(term);
+    updateLastTrip();
   },
   custpage(v) {
     state.kc = v;

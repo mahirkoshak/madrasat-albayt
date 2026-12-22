@@ -11,6 +11,9 @@ import { findTrailer } from '../domain/fleet.js';
 import { escapeHtml } from '../lib/format.js';
 import { paintIndex } from './vehicle.js';
 
+/** Trucks that fit in the picture. */
+export const HERO_SIZE = 5;
+
 /** Number of trucks → places, first truck on the right. Places are numbered from the left. */
 const PLACES = [[], [2], [3, 1], [3, 2, 1], [4, 3, 1, 0], [4, 3, 2, 1, 0]];
 
@@ -19,7 +22,7 @@ const PAINTED_KINDS = ['flat', 'tipper'];
 
 /** The first five trucks with their places, the farthest first, so that nearer trucks cover them. */
 export function heroTrucks(trucks) {
-  const shown = trucks.slice(0, 5),
+  const shown = trucks.slice(0, HERO_SIZE),
     depth = (place) => Math.abs(place - 2);
   return shown
     .map((truck, i) => ({ truck, place: PLACES[shown.length][i] }))
@@ -44,12 +47,15 @@ export function fleetHeroHtml(trucks) {
       ><source media="(max-width:720px)" srcset="img/fleet-s.webp" />
       <img src="img/fleet.webp" width="2880" height="1200" alt="معرض الشاحنات"
     /></picture>`;
-  const truckHtml = ({ truck, place }) => {
+  const truckHtml = ({ truck, place }, order) => {
     const { box, tap } = HERO_LAYERS[place],
       at = ([left, top, width, height]) => `left:${left}%;top:${top}%;width:${width}%;height:${height}%`;
     return (
       heroLayers(truck, place)
-        .map((name) => `<img src="img/hero/${name}.webp" style="${at(box)}" decoding="sync" alt="" />`)
+        .map(
+          (name) =>
+            `<img src="img/hero/${name}.webp" style="${at(box)};--i:${order}" decoding="sync" alt="" />`,
+        )
         .join('') +
       `<button data-act="open" data-v="${truck.id}" style="${at(tap)}" aria-label="${escapeHtml(truck.name)}" title="${escapeHtml(truck.name)}"></button>`
     );

@@ -71,6 +71,7 @@ document.addEventListener(
     t.closest('label')?.append(m);
     if (!f._iv) {
       f._iv = 1;
+      for (let d = t.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
       (oth || t).focus();
       t.scrollIntoView({
         block: 'center',

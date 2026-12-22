@@ -105,7 +105,7 @@ function trackingHtml(r) {
           : r.pickup
             ? `<div class="box"><h3>تم التحميل</h3>${proofHtml(r.pickup)}</div>`
             : '';
-  return `${tripStepsHtml(r, true)}${onMap ? `<div style="margin-top:16px">${fleetMapHtml([{ t, s: { k: r.status, r } }])}</div>` : ''}${proof}`;
+  return `${tripStepsHtml(r, true)}${onMap ? `<div style="margin-top:16px">${fleetMapHtml([{ t, s: { k: r.status, r } }], true)}</div>` : ''}${proof}`;
 }
 
 function shipmentHtml(r) {

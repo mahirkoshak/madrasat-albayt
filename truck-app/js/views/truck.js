@@ -9,10 +9,22 @@ import { healthText, partsOf, wearCostPerKm } from '../domain/parts.js';
 import { activeTrip } from '../domain/trips.js';
 import { optionsHtml } from '../lib/dom.js';
 import { escapeHtml, formatInt, money } from '../lib/format.js';
+import { iconSvg } from '../lib/phone.js';
 import { state } from '../state/store.js';
 import { cityField, cityOptions, returnField } from '../ui/fields.js';
 import { partListHtml, partPanelHtml, wearFormHtml } from '../ui/parts.js';
 import { foldedShowroom, showroomControls, zoomResetButton } from '../ui/vehicle.js';
+
+/** One tap between a few trucks, a list for many. */
+const pickerHtml = (t) =>
+  state.trucks.length > 8
+    ? `<label>الشاحنة<select id="tk" style="min-width:190px">${optionsHtml(
+        state.trucks.map((x) => [x.id, x.name + (activeTrip(x.id) ? '، ' + driverNameOf(x) : '')]),
+        t.id,
+      )}</select></label>`
+    : state.trucks.length > 1
+      ? `<div class="strip" role="group" aria-label="الشاحنة">${state.trucks.map((x) => `<button data-act="open" data-v="${x.id}" aria-pressed="${x === t}">${escapeHtml(x.name)}</button>`).join('')}</div>`
+      : '';
 
 export function renderTruck() {
   const t = findTruck(state.tk) || state.trucks[0],
@@ -28,17 +40,16 @@ export function renderTruck() {
         <div>
           <h1>${escapeHtml(t.name)}</h1>
           <p>${healthText(P)}</p>
+          <div class="row shortcuts">
+            ${r ? `<button data-act="trip" data-v="${r.id}">${iconSvg('trip')}${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</button>` : `<button data-act="shop" data-v="${t.id}">${iconSvg('tool')}${t.shop ? 'خرجت من الورشة' : 'دخلت الورشة'}</button>`}<button
+              data-act="newexp"
+              data-v="${t.id}"
+            >
+              ${iconSvg('bill')}مصروف
+            </button>
+          </div>
         </div>
-        <div class="row">
-          <label
-            >الشاحنة<select id="tk" style="min-width:190px">
-              ${optionsHtml(
-                state.trucks.map((x) => [x.id, x.name + (activeTrip(x.id) ? '، ' + driverNameOf(x) : '')]),
-                t.id,
-              )}
-            </select></label
-          ><button data-act="addt">إضافة رأس</button>
-        </div>
+        <div class="row">${pickerHtml(t)}<button data-act="addt">إضافة رأس</button></div>
       </div>
     </div>
     ${

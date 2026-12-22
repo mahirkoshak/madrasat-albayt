@@ -34,7 +34,7 @@ import {
   hoursText,
   money,
 } from '../lib/format.js';
-import { contactButtonsHtml, normalizePhone } from '../lib/phone.js';
+import { contactButtonsHtml, iconSvg, normalizePhone } from '../lib/phone.js';
 import { state } from '../state/store.js';
 import { assignFormHtml } from '../ui/trip-assign.js';
 import {
@@ -101,6 +101,26 @@ function quoteActionsHtml(r) {
       </div>
     </details>`;
 }
+
+const bayanFieldHtml = (r) =>
+  `<div style="margin-top:12px">${fieldHtml('b-bayan', 'رقم وثيقة بيان', r.bayan, `data-b="${r.id}" autocomplete="off" placeholder="من المنصة الرسمية"`)}</div>`;
+
+/** While the trip runs: call the driver, or see what he sees. */
+const driverRowHtml = (r) =>
+  /* HTML */ `<div class="row" style="margin-top:12px">
+    ${r.ext ? contactButtonsHtml(r.ext.phone, r.ext.driver || r.ext.name, `السلام عليكم، بخصوص الرحلة ${r.id}: `, 1) : driverContactHtml(findDriver(r.driver), r, 1)}
+    <button data-act="asdrv" data-v="${r.id}">عرضها كسواق</button>
+  </div>`;
+
+/** Below the agreement the number can be typed while the trip runs. In the review it is asked for above. */
+const needsBayanField = (r) =>
+  ['assigned', 'transit', 'arrived'].includes(r.status) || (r.status === 'delivered' && r.bayan);
+
+const proofSectionHtml = (r) =>
+  /* HTML */ `<section class="sec">
+    <h2>الإثبات</h2>
+    ${stopsHtml(r)}
+  </section>`;
 
 /** Trip page. */
 export function renderTripDetail(r) {
@@ -184,13 +204,13 @@ export function renderTripDetail(r) {
       </h3>
       ${wl}
       <p>لا تبدأ الرحلة إلا بعد تصوير البضاعة وأخذ توقيع المسلِّم.</p>
-      <button style="margin-top:12px" data-act="asdrv" data-v="${r.id}">عرضها كسواق</button>`,
+      ${driverRowHtml(r)}`,
     transit: /* HTML */ `<h3>في الطريق${isLate(r) ? '، ومتأخرة عن موعدها' : ''}</h3>
-      <button style="margin-top:12px" data-act="asdrv" data-v="${r.id}">عرضها كسواق</button>`,
+      ${driverRowHtml(r)}`,
     arrived: /* HTML */ `<h3>وصلت إلى ${escapeHtml(currentStop(r).city)} ولم تُسلَّم</h3>
       ${wl}
       <p>تنقصها صور التسليم وتوقيع المستلم ورمزه.</p>
-      <button style="margin-top:12px" data-act="asdrv" data-v="${r.id}">عرضها كسواق</button>`,
+      ${driverRowHtml(r)}`,
     delivered: /* HTML */ `<h3>راجع الإثبات ثم أقفل الرحلة</h3>
       ${
         B.length
@@ -234,7 +254,7 @@ export function renderTripDetail(r) {
             </div>`
           : ''
       }
-      ${r.bayan ? '' : '<p class="bad">لا تُقفل الرحلة دون رقم بيان. أضفه أدناه.</p>'}<button
+      ${r.bayan ? '' : `<p class="bad" style="margin-top:12px">لا تُقفل الرحلة دون رقم بيان.</p>${bayanFieldHtml(r)}`}<button
         class="go"
         style="margin-top:14px"
         data-act="close"
@@ -255,7 +275,7 @@ export function renderTripDetail(r) {
   }[r.status];
   return /* HTML */ `<div class="in">
     <section class="sec">
-      <button data-act="back">العودة إلى الرحلات</button>
+      <button class="back" data-act="back">${iconSvg('back')}الرحلات</button>
       <div class="row" style="justify-content:space-between;margin-top:14px">
         <h1>${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</h1>
         ${statusTag(r)}
@@ -273,6 +293,7 @@ export function renderTripDetail(r) {
       <div class="box">${act}</div>
       ${['assigned', 'transit', 'arrived'].includes(r.status) ? changeTruckHtml(r) : ''}${r.status === 'draft' ? '' : cancelFormHtml(r)}
     </section>
+    ${r.status === 'delivered' ? proofSectionHtml(r) : ''}
     <section class="sec two">
       <div>
         <h2>الاتفاق</h2>
@@ -297,7 +318,11 @@ export function renderTripDetail(r) {
           <dt>موعد التسليم</dt>
           <dd>${r.eta ? formatDate(r.eta) : 'لم يُحدَّد'}</dd>
         </dl>
-        ${['assigned', 'transit', 'arrived', 'delivered'].includes(r.status) ? `<div style="margin-top:12px">${fieldHtml('b-bayan', 'رقم وثيقة بيان', r.bayan, `data-b="${r.id}" placeholder="من المنصة الرسمية"`)}</div>` : `<p style="margin-top:8px">وثيقة بيان: ${escapeHtml(r.bayan) || 'غير مضافة'}</p>`}
+        ${
+          needsBayanField(r)
+            ? bayanFieldHtml(r)
+            : `<p style="margin-top:8px">وثيقة بيان: ${escapeHtml(r.bayan) || 'غير مضافة'}</p>`
+        }
       </div>
       <div>
         <h2>${isDelivered(r) ? 'ربحها' : 'حسابها حتى الآن'}</h2>
@@ -333,9 +358,7 @@ export function renderTripDetail(r) {
           </section>`
         : ''
     }
-    <section class="sec">
-      <h2>الإثبات</h2>
-      ${stopsHtml(r)}
-    </section>
+    ${['assigned', 'transit', 'arrived', 'closed'].includes(r.status) ? proofSectionHtml(r) : ''}
+    ${r.request ? '' : `<section class="sec"><button class="wide" data-act="repeat" data-v="${r.id}">${iconSvg('again')}تكرار هذه الرحلة بعرض جديد</button></section>`}
   </div>`;
 }

@@ -1,0 +1,171 @@
+/**
+ * The sheet behind the + and search buttons: start anything, find anything, from any page.
+ */
+import { NAV_SECTIONS } from '../config/constants.js';
+import { clientNames, findClient } from '../domain/clients.js';
+import { activeDrivers, driverCity } from '../domain/drivers.js';
+import { trailerCity } from '../domain/fleet.js';
+import { amountOwed, isDelivered, isOverdue, tripsWithDebt, tripTruckName } from '../domain/trips.js';
+import { $ } from '../lib/dom.js';
+import { escapeHtml, moneyExact } from '../lib/format.js';
+import { formatPhone, iconSvg } from '../lib/phone.js';
+import { state } from '../state/store.js';
+
+const RESULT_LIMIT = 9;
+
+/** The jobs done most often: [icon, label, action, argument]. */
+const JOBS = [
+  ['trip', 'عرض سعر', 'newq', ''],
+  ['bill', 'مصروف', 'newexp', ''],
+  ['cash', 'دفعة وصلت', 'quickpay', ''],
+  ['calc', 'حساب سعر', 'view', 'price'],
+  ['client', 'عميل', 'addclient', ''],
+  ['driver', 'سواق', 'dwedit', ':1'],
+  ['truck', 'رأس', 'addt', ''],
+  ['trailer', 'مقطورة', 'addm', ''],
+];
+
+/** Same letters whatever way a word was typed: أ/ا, ة/ه, ى/ي, and Arabic digits. */
+export const searchKey = (text) =>
+  String(text ?? '')
+    .toLowerCase()
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/[\u064b-\u0652]/g, '')
+    .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+
+/** Everything that can be found: [kind, title, note, action, argument, extra words]. */
+function searchIndex() {
+  const pages = NAV_SECTIONS.flatMap(([section, tabs]) =>
+      tabs.map(([view, label]) => ['صفحة', label || section, '', 'view', view]),
+    ),
+    newest = [...state.trips].sort((a, b) => b.created - a.created);
+  return [
+    ...state.trucks.map((t) => ['شاحنة', t.name, t.city, 'open', t.id]),
+    ...state.trailers.map((m) => ['مقطورة', m.name, trailerCity(m), 'openm', m.id, m.type]),
+    ...activeDrivers().map((d) => ['سواق', d.name, driverCity(d), 'dfile', d.id, formatPhone(d.phone)]),
+    ...clientNames().map((n) => [
+      'عميل',
+      n,
+      findClient(n).person || '',
+      'client',
+      n,
+      formatPhone(findClient(n).phone),
+    ]),
+    ...newest.map((r) => [
+      'رحلة',
+      `${r.from} ← ${r.to}`,
+      `${r.id}، ${r.customer}`,
+      'trip',
+      r.id,
+      `${r.cargo} ${r.bayan} ${tripTruckName(r)}`,
+    ]),
+    ...pages,
+  ];
+}
+
+/** Results of a search, every typed word must match. */
+export function searchLedger(query) {
+  const words = searchKey(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return searchIndex()
+    .filter((x) => {
+      const text = searchKey([x[0], x[1], x[2], x[5]].join(' ')) + ' ' + searchKey(x[5]).replace(/\s/g, '');
+      return words.every((w) => text.includes(w));
+    })
+    .slice(0, RESULT_LIMIT);
+}
+
+const resultsHtml = (query) =>
+  searchLedger(query)
+    .map(
+      ([kind, title, note, action, value]) =>
+        /* HTML */ `<button type="button" class="hit" data-act="${action}" data-v="${escapeHtml(value)}">
+          <span
+            ><b>${escapeHtml(title)}</b>${note ? ` <span class="soft">${escapeHtml(note)}</span>` : ''}</span
+          ><span class="tag">${kind}</span>
+        </button>`,
+    )
+    .join('') || '<p class="soft" style="padding:12px 4px">لا توجد نتائج.</p>';
+
+const jobsHtml = () =>
+  `<div class="jobs">${JOBS.map(
+    ([icon, label, action, value]) =>
+      `<button type="button" data-act="${action}" data-v="${value}"><i>${iconSvg(icon)}</i>${label}</button>`,
+  ).join('')}</div>`;
+
+/** Show the results, or the jobs again when the search is empty. */
+export function updateSearch() {
+  const query = $('#find').value;
+  $('#found').innerHTML = query.trim() ? resultsHtml(query) : jobsHtml();
+}
+
+function show(html, label) {
+  const sheet = $('#sheet');
+  sheet.setAttribute('aria-label', label);
+  sheet.innerHTML = html;
+  if (!sheet.open) sheet.showModal();
+}
+
+const sheetHead = (title) =>
+  /* HTML */ `<div class="row sheet-head">
+    <h2>${title}</h2>
+    <button type="button" data-act="closesheet" aria-label="إغلاق">${iconSvg('close')}</button>
+  </div>`;
+
+/** Open the sheet: with the keyboard for a search, or with the jobs to start. */
+export function openQuickSheet(searching) {
+  show(
+    /* HTML */ `<div class="sheet-head find">
+        ${iconSvg('search')}<input
+          id="find"
+          type="search"
+          autocomplete="off"
+          enterkeyhint="search"
+          aria-label="بحث"
+          placeholder="شاحنة، سواق، عميل، مدينة، رقم رحلة"
+          ${searching ? 'autofocus' : ''}
+        /><button type="button" data-act="closesheet" aria-label="إغلاق">${iconSvg('close')}</button>
+      </div>
+      <div id="found" ${searching ? '' : 'autofocus tabindex="-1"'}>${jobsHtml()}</div>
+      <div class="row peek">
+        <span class="soft">ما يراه:</span><button type="button" data-act="view" data-v="driver">السواق</button
+        ><button type="button" data-act="view" data-v="customer">العميل</button>
+      </div>`,
+    'بحث وإضافة',
+  );
+  if (searching) $('#find').focus();
+}
+
+/** Money that is expected, of everyone or of one customer. Each line is recorded in one tap. */
+export function openPaymentSheet(customer) {
+  const L = tripsWithDebt()
+    .filter((r) => !customer || r.customer === customer)
+    .sort((a, b) => isOverdue(b) - isOverdue(a) || (a.endAt || 9e15) - (b.endAt || 9e15));
+  show(
+    sheetHead('أي دفعة وصلت؟') +
+      (L.map(
+        (r) =>
+          /* HTML */ `<div class="line">
+            <button type="button" class="hit" data-act="trip" data-v="${r.id}">
+              <span
+                ><b>${escapeHtml(r.customer)}</b><br /><span class="${isOverdue(r) ? 'bad' : 'soft'}"
+                  >${escapeHtml(r.from)} ←
+                  ${escapeHtml(r.to)}${isDelivered(r) ? (isOverdue(r) ? '، متأخرة' : '') : '، المقدم'}</span
+                ></span
+              >
+            </button>
+            <button type="button" class="go" data-act="payfull" data-v="${r.id}">
+              وصل ${moneyExact(amountOwed(r))}
+            </button>
+          </div>`,
+      ).join('') || '<p style="padding-block:12px">لا توجد مبالغ مستحقة.</p>') +
+      '<p class="soft" style="margin-top:12px">إذا وصل جزء من المبلغ فافتح الرحلة وسجّله.</p>',
+    'تسجيل دفعة',
+  );
+}
+
+export function closeSheet() {
+  $('#sheet')?.close();
+}

@@ -1,0 +1,30 @@
+{
+  "name": "شحناتي، بن يعقوب للنقليات",
+  "short_name": "شحناتي",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "./?app=customer",
+  "start_url": "./?as=customer",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14110e",
+  "theme_color": "#14110e",
+  "icons": [
+    {
+      "src": "img/icons/192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "img/icons/512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "img/icons/maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

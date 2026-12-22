@@ -11,6 +11,7 @@ import { addQuote, findTrip, isDelivered, priceQuantity, tripBalance } from '../
 import { $ } from '../lib/dom.js';
 import { formatDecimal, isoDate, moneyText, parseDay, parseNumber } from '../lib/format.js';
 import { commit, state } from '../state/store.js';
+import { newExpenseDraft } from '../ui/expense-draft.js';
 import { draftOf, navigate } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
 
@@ -54,15 +55,7 @@ document.addEventListener('submit', (e) => {
         no: D.no || '',
         at: !D.date || D.date === isoDate(Date.now()) ? Date.now() : Math.min(Date.now(), parseDay(D.date)),
       });
-      state.draft.exp = {
-        truck: D.truck,
-        trip: D.trip,
-        kind: D.kind,
-        amount: '',
-        liters: '',
-        note: '',
-        photo: '',
-      };
+      state.draft.exp = { ...newExpenseDraft(D.truck), trip: D.trip, kind: D.kind };
     });
   }
   if (f.matches('.payf')) {
@@ -183,14 +176,15 @@ document.addEventListener('submit', (e) => {
     if (!o.km) return (toast('اكتب مسافة الرحلة بالكيلومترات'), $('#q-km').focus());
     if (o.dep > o.price * (1 + o.vat / 100) + 0.01)
       return (toast('المقدم أكبر من الإجمالي'), $('#q-dep').focus());
-    commit('حُفظ العرض، وينتظر موافقتك', () => {
+    // The owner approves and sends in one step; "draft" keeps the quote for a later look
+    const status = e.submitter?.value === 'draft' ? 'draft' : 'quote';
+    if (status === 'quote') o.ok = Date.now();
+    commit(status === 'draft' ? 'حُفظ العرض، وينتظر موافقتك' : 'العرض جاهز، أرسله إلى العميل', () => {
       if (r) {
         delete r.request;
-        Object.assign(r, o, {
-          status: 'draft',
-        });
+        Object.assign(r, o, { status });
         state.sel = r.id;
-      } else state.sel = addQuote(o);
+      } else state.sel = addQuote({ ...o, status });
     });
     navigate('trips');
   }

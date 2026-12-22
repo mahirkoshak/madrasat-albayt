@@ -1,21 +1,19 @@
 /**
  * Actions: Payments, reminders and expenses. Each key is the data-act of a button.
  */
+import { reminderMessage } from '../domain/messages.js';
 import { findVehicle } from '../domain/fleet.js';
 import {
-  amountOwed,
   findTrip,
   inLast30Days,
   isDelivered,
   paidAmount,
-  paymentDueAt,
   tripBalance,
   tripGross,
   tripTotal,
-  tripsWithDebt,
 } from '../domain/trips.js';
 import { copyText } from '../lib/dom.js';
-import { formatDate, formatDecimal, isoDate } from '../lib/format.js';
+import { formatDecimal, isoDate } from '../lib/format.js';
 import { commit, state } from '../state/store.js';
 
 export const moneyActions = {
@@ -35,9 +33,7 @@ export const moneyActions = {
     });
   },
   remind(v) {
-    const L = tripsWithDebt().filter((r) => r.customer === v),
-      m = `السلام عليكم،\nنذكّركم بالمبالغ المستحقة:\n${L.map((r) => `- رحلة ${r.id}، ${r.from} إلى ${r.to}: ${formatDecimal(amountOwed(r))} ريال${isDelivered(r) ? '، موعدها ' + formatDate(paymentDueAt(r)) : ' (الدفعة المقدمة)'}`).join('\n')}\nالمجموع: ${formatDecimal(L.reduce((s, r) => s + amountOwed(r), 0))} ريال${L.some((r) => r.vat === undefined) ? '' : ' شامل الضريبة'}\nشاكرين لكم تعاونكم`;
-    copyText(m, 'نُسخت رسالة التذكير');
+    copyText(reminderMessage(v), 'نُسخت رسالة التذكير');
   },
   sheet() {
     const R = state.trips

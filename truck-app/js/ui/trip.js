@@ -33,6 +33,7 @@ import {
   vatLabel,
 } from '../domain/trips.js';
 import { optionsHtml } from '../lib/dom.js';
+import { pictureHtml } from '../lib/pictures.js';
 import {
   daysText,
   escapeHtml,
@@ -111,22 +112,6 @@ export const tripLineHtml = (r) =>
     >
   </button>`;
 
-/** Filtered trip list. */
-export function tripListHtml() {
-  const q = state.q.trim(),
-    R = state.trips
-      .filter(
-        (r) =>
-          (state.tf === 'all' ||
-            (state.tf === 'open'
-              ? !['closed', 'rejected', 'canceled'].includes(r.status)
-              : r.status === state.tf)) &&
-          (!q || [r.id, r.customer, r.from, r.to, r.cargo, r.bayan].join(' ').includes(q)),
-      )
-      .sort((a, b) => b.created - a.created);
-  return R.map(tripLineHtml).join('') || '<p class="soft">لا توجد رحلات مطابقة للبحث.</p>';
-}
-
 /** Progress steps. The customer does not see the closing step. */
 export function tripStepsHtml(r, forCustomer) {
   const L = [
@@ -155,7 +140,7 @@ export const stopsHtml = (r) =>
 
 /** Photos, signature and note. */
 export const proofHtml = (p) =>
-  `<div class="ph">${p.photos.map((x) => `<img src="${escapeHtml(x)}" alt="صورة البضاعة">`).join('')}${p.sig ? `<img class="s" src="${escapeHtml(p.sig)}" alt="التوقيع">` : ''}</div><p>${escapeHtml(p.name)}، ${formatDateTime(p.at)}${p.otp ? '، رمز الجوال صحيح' : ''}${findDriver(p.by) ? '، السواق ' + escapeHtml(findDriver(p.by).name) : ''}</p>${p.note ? `<p${p.bad ? ' class="bad"' : ''}>${p.bad ? 'نقص أو تلف' : 'الملاحظة'}: ${escapeHtml(p.note)}</p>` : ''}`;
+  `<div class="ph">${p.photos.map((x) => pictureHtml(x, 'صورة البضاعة')).join('')}${p.sig ? pictureHtml(p.sig, 'التوقيع', 's') : ''}</div><p>${escapeHtml(p.name)}، ${formatDateTime(p.at)}${p.otp ? '، رمز الجوال صحيح' : ''}${findDriver(p.by) ? '، السواق ' + escapeHtml(findDriver(p.by).name) : ''}</p>${p.note ? `<p${p.bad ? ' class="bad"' : ''}>${p.bad ? 'نقص أو تلف' : 'الملاحظة'}: ${escapeHtml(p.note)}</p>` : ''}`;
 
 /** Part that must be changed first. */
 export const failingPartText = (w) => (w.length ? '، تحتاج قبلها ' + w[0].n : '');

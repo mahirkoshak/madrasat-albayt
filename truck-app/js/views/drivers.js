@@ -7,6 +7,7 @@ import {
   driverCity,
   driverContactHtml,
   missingDriverInfo,
+  tripLitresRecorded,
   truckOfDriver,
 } from '../domain/drivers.js';
 import { findTruck, vehicleState } from '../domain/fleet.js';
@@ -21,8 +22,7 @@ export function renderDrivers() {
   const L = activeDrivers().map((d) => {
       const R = state.trips.filter((r) => r.driver === d.id && isDelivered(r) && inLast30Days(r.endAt)),
         km = R.reduce((s, r) => s + r.km + r.empty, 0),
-        ids = new Set(R.map((r) => r.id)),
-        lit = state.exps.filter((e) => ids.has(e.trip)).reduce((s, e) => s + (e.liters || 0), 0),
+        lit = R.reduce((s, r) => s + tripLitresRecorded(r), 0),
         ex = R.reduce((s, r) => s + ((r.km + r.empty) * (findTruck(r.truck)?.norm || 40)) / 100, 0);
       return {
         d,
@@ -86,10 +86,13 @@ export function renderDrivers() {
             </div>`,
         ).join('') || '<p class="sec">لا يوجد سواقين. أضف أول سواق.</p>'
       }
-      <p class="soft" style="padding-top:18px">
-        يُقارن استهلاك الديزل بالمعتاد لكل شاحنة قادها. قد يكون الفرق بسبب الحمولة أو الشاحنة، فقارنه بسواق آخر
-        على الشاحنة نفسها.
-      </p>
-      ${driverComparisonHtml()}
+      <details class="slim" data-more="dcmp" ${state.more?.dcmp ? 'open' : ''}>
+        <summary>مقارنة الصرف بين السواقين</summary>
+        <p class="soft">
+          يُقارن استهلاك الديزل بالمعتاد لكل شاحنة قادها. قد يكون الفرق بسبب الحمولة أو الشاحنة، فقارنه بسواق
+          آخر على الشاحنة نفسها.
+        </p>
+        ${state.more?.dcmp ? driverComparisonHtml() : ''}
+      </details>
     </div>`;
 }

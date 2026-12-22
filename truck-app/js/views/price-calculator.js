@@ -10,6 +10,21 @@ import { calculatorResultHtml } from '../ui/calculator.js';
 import { cityField, returnField } from '../ui/fields.js';
 import { tripImpactHtml } from '../ui/parts.js';
 
+/** Values that are ready filled and rarely changed. */
+const DETAILS = [
+  ['km', 'كيلومترات الذهاب'],
+  ['empty', 'كيلومترات الرجوع فاضي'],
+  ['days', 'أيام الرحلة كاملة'],
+  ['diesel', 'سعر لتر الديزل'],
+  ['l100', 'لتر لكل 100 كم محمّلًا'],
+  ['l100e', 'لتر لكل 100 كم فاضي'],
+  ['fees', 'رسوم طريق وجمارك'],
+  ['allow', 'مصروف السواق'],
+  ['margin', 'الربح المطلوب %'],
+];
+
+const number = ([k, label]) => fieldHtml('c-' + k, label, state.calc[k], 'inputmode="decimal"');
+
 export function renderPriceCalculator() {
   const c = state.calc,
     t = findTruck(c.truck) || state.trucks[0],
@@ -19,7 +34,7 @@ export function renderPriceCalculator() {
       <h1>كم تكلفني الرحلة؟</h1>
       <div class="two" style="margin-top:18px">
         <form id="cf">
-          <div class="grid">
+          <div class="grid pair">
             ${cityField('c-from', 'من', c.from, '', 0)}${cityField('c-to', 'إلى', c.to, '', 0)}<label
               >الشاحنة<select id="c-truck">
                 ${optionsHtml(
@@ -34,29 +49,20 @@ export function renderPriceCalculator() {
                   c.trailer,
                 )}
               </select></label
-            >${returnField()}${[
-              ['km', 'كيلومترات الذهاب'],
-              ['empty', 'كيلومترات الرجوع فاضي'],
-              ['days', 'أيام الرحلة كاملة'],
-              ['diesel', 'سعر لتر الديزل'],
-              ['l100', 'لتر لكل 100 كم محمّلًا'],
-              ['l100e', 'لتر لكل 100 كم فاضي'],
-              ['fees', 'رسوم طريق وجمارك'],
-              ['allow', 'مصروف السواق'],
-              ['margin', 'الربح المطلوب %'],
-              ['price', 'السعر الذي تأخذه الآن'],
-            ]
-              .map(([k, l]) => fieldHtml('c-' + k, l, c[k], 'inputmode="decimal"'))
-              .join('')}
+            >${returnField()}${number(['price', 'السعر الذي تأخذه الآن'])}
           </div>
-          <p class="soft" style="margin-top:12px">
-            المسافة من خريطة الطرق OpenStreetMap بين وسط المدينتين، ويمكنك تعديلها.
-            <a class="t" id="gm" target="_blank" rel="noopener" href="${googleMapsUrl()}"
-              >قارنها بخرائط قوقل</a
-            >، وقد يكون طريق الشاحنات أطول. حُسبت الأيام على 700 كم في اليوم مع يوم للتحميل والتنزيل. سعر لتر
-            الديزل ${moneyText(1.79)} داخل المملكة لعام 2026، ويُراجَع مع بداية كل سنة. الأسعار دون ضريبة.
-            الراتب هنا متوسط رواتب السواقين، لأن السواق يُحدَّد عند الرحلة.
-          </p>
+          <details class="slim" data-more="calc" ${state.more?.calc ? 'open' : ''}>
+            <summary>المسافة والديزل والمصاريف</summary>
+            <div class="grid pair" style="margin-top:6px">${DETAILS.map(number).join('')}</div>
+            <p class="soft" style="margin-top:12px">
+              المسافة من خريطة الطرق OpenStreetMap بين وسط المدينتين، ويمكنك تعديلها.
+              <a class="t" id="gm" target="_blank" rel="noopener" href="${googleMapsUrl()}"
+                >قارنها بخرائط قوقل</a
+              >، وقد يكون طريق الشاحنات أطول. حُسبت الأيام على 700 كم في اليوم مع يوم للتحميل والتنزيل. سعر لتر
+              الديزل ${moneyText(1.79)} داخل المملكة لعام 2026، ويُراجَع مع بداية كل سنة. الأسعار دون ضريبة.
+              الراتب هنا متوسط رواتب السواقين، لأن السواق يُحدَّد عند الرحلة.
+            </p>
+          </details>
         </form>
         <div id="co">${calculatorResultHtml()}</div>
       </div>

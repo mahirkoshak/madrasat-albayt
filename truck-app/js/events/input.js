@@ -11,8 +11,9 @@ import { calculatorResultHtml } from '../ui/calculator.js';
 import { setWizardValue } from '../ui/driver-wizard.js';
 import { setOnboardingValue } from '../ui/onboarding.js';
 import { tripImpactHtml } from '../ui/parts.js';
+import { searchKey, updateSearch } from '../ui/quick-sheet.js';
 import { draftOf } from '../ui/render.js';
-import { tripListHtml } from '../ui/trip.js';
+import { tripListHtml } from '../ui/trip-list.js';
 import { updateRouteFields, updateTotals } from '../views/quote-form.js';
 
 document.addEventListener('input', (e) => {
@@ -47,10 +48,15 @@ document.addEventListener('input', (e) => {
     saveState();
     return;
   }
+  if (i === 'find') return updateSearch();
   if (i === 'q') {
     state.q = t.value;
     saveState();
     $('#tl').innerHTML = tripListHtml();
+  } else if (i === 'tq') {
+    const words = searchKey(t.value);
+    for (const card of document.querySelectorAll('.cards .card'))
+      card.hidden = !searchKey(card.innerText).includes(words);
   } else if (i.startsWith('c-') && t.tagName === 'INPUT') {
     const c = state.calc,
       k = i.slice(2);

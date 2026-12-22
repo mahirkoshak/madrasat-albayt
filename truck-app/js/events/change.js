@@ -1,6 +1,7 @@
 /**
  * Lists, dates, files and checkboxes, by input id or data attribute.
  */
+import { restoreBackup } from '../actions/backup.js';
 import { readInvoice } from '../ai/invoice.js';
 import { DEFAULT_LIVERY } from '../config/vehicles.js';
 import { assignDriver, findDriver } from '../domain/drivers.js';
@@ -17,15 +18,15 @@ import { applyCalcRoute } from '../domain/routes.js';
 import { activeTrip, activeTrips, findTrip } from '../domain/trips.js';
 import { $, shrinkImage } from '../lib/dom.js';
 import { parseNumber } from '../lib/format.js';
-import { pictureStore } from '../lib/pictures.js';
+import { keepPicture } from '../lib/pictures.js';
 import { commit, saveState, state } from '../state/store.js';
 import { setWizardValue } from '../ui/driver-wizard.js';
 import { setOnboardingValue } from '../ui/onboarding.js';
+import { likelyTrip } from '../ui/expense-draft.js';
 import { draftOf, render } from '../ui/render.js';
-import { toast } from '../ui/toast.js';
 import { paymentHtml } from '../ui/trip.js';
 import { updateAssignForm } from '../ui/trip-assign.js';
-import { resetRouteFields, updateRouteFields, updateTotals } from '../views/quote-form.js';
+import { resetRouteFields, updateLastTrip, updateRouteFields, updateTotals } from '../views/quote-form.js';
 
 document.addEventListener('change', (e) => {
   const t = e.target,
@@ -49,6 +50,10 @@ document.addEventListener('change', (e) => {
     if (t.files[0]) readInvoice(t.files[0]);
     return;
   }
+  if (i === 'restore') {
+    if (t.files[0]) restoreBackup(t.files[0]);
+    return;
+  }
   if (i === 'q-img') {
     $('#q-imgn').textContent = t.files[0] ? 'اختيرت الصورة' : 'أو صورة الرسالة';
     return;
@@ -60,18 +65,13 @@ document.addEventListener('change', (e) => {
     if (t.files[0])
       shrinkImage(
         t.files[0],
-        (u) => {
-          const id = 'pic' + Date.now() + Math.random().toString(36).slice(2, 7);
-          pictureStore.put(id, u).then(
-            () => {
-              if (!state.dw) return;
-              state.dw.d.docs[k].pic = id;
-              saveState();
-              render();
-            },
-            () => toast('تعذّر حفظ الصورة في هذا المتصفح'),
-          );
-        },
+        (u) =>
+          keepPicture(u).then((kept) => {
+            if (!state.dw) return;
+            state.dw.d.docs[k].pic = kept;
+            saveState();
+            render();
+          }),
         1300,
         0.72,
       );
@@ -89,6 +89,7 @@ document.addEventListener('change', (e) => {
     return;
   }
   if (t.closest('#qf')) {
+    if (i === 'q-customer') updateLastTrip();
     if (i === 'q-vat') t.dataset.hand = 1;
     if (i === 'q-ret') delete $('#q-empty').dataset.hand;
     if (i === 'q-ret') delete $('#q-days').dataset.hand;
@@ -237,7 +238,7 @@ document.addEventListener('change', (e) => {
     const D = draftOf('exp');
     D[i.slice(2)] = t.value;
     if (i === 'x-truck') {
-      D.trip = '';
+      D.trip = likelyTrip(t.value);
       if (t.value[0] === 'm' && D.kind === 'ديزل') D.kind = 'كفرات';
     }
     saveState();
@@ -252,11 +253,17 @@ document.addEventListener('change', (e) => {
   } else if (t.dataset.b) render();
   else if (t.dataset.up && t.files[0]) {
     const k = t.dataset.up;
-    shrinkImage(t.files[0], (u) => {
-      const D = draftOf(k);
-      k === 'exp' ? (D.photo = u) : D.photos.push(u);
-      saveState();
-      render();
-    });
+    shrinkImage(
+      t.files[0],
+      (u) =>
+        keepPicture(u).then((kept) => {
+          const D = draftOf(k);
+          k === 'exp' ? (D.photo = kept) : D.photos.push(kept);
+          saveState();
+          render();
+        }),
+      1100,
+      0.7,
+    );
   }
 });

@@ -2,6 +2,7 @@
  * Actions: Moving between pages, filters and undo. Each key is the data-act of a button.
  */
 import { selectCalcTruck } from '../domain/fleet.js';
+import { $ } from '../lib/dom.js';
 import {
   addLogEntry,
   currentView,
@@ -20,6 +21,8 @@ export const navigationActions = {
     state.filt = v;
     saveState();
     render();
+    if ($('#trucks').getBoundingClientRect().top > innerHeight * 0.6)
+      $('#trucks').scrollIntoView({ block: 'start' });
   },
   trip(v) {
     state.sel = v;

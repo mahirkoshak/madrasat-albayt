@@ -1,15 +1,17 @@
 /**
  * Draws the current view and connects it to the 3D showroom.
  */
-import { NAV_SECTIONS } from '../config/constants.js';
+import { NAV_SECTIONS, PARENT_VIEW } from '../config/constants.js';
 import { PART_DEFS, TRAILER_KINDS } from '../config/vehicles.js';
 import { findTrailer, findTruck } from '../domain/fleet.js';
 import { currentStop, proofCode } from '../domain/trips.js';
 import { DRIVER_TEXT } from '../i18n/driver-text.js';
 import { $ } from '../lib/dom.js';
+import { iconSvg } from '../lib/phone.js';
 import { loadThumbnails } from '../lib/pictures.js';
 import { emptyOnboarding } from '../state/seed.js';
 import { currentView, saveState, setCurrentView, state } from '../state/store.js';
+import { newExpenseDraft } from './expense-draft.js';
 import { placeMapLabels } from './map.js';
 import { toast } from './toast.js';
 import { views } from '../views/index.js';
@@ -21,6 +23,36 @@ export function navigate(v) {
     render();
   } else location.hash = v;
   scrollTo(0, 0);
+}
+
+/** Main menu and the tabs of its open section. */
+function renderMenus() {
+  const at =
+      currentView === 'add'
+        ? state.nt.mode === 'm'
+          ? 'trailers'
+          : 'truck'
+        : PARENT_VIEW[currentView] || currentView,
+    open = NAV_SECTIONS.findIndex((x) => x[1].some((v) => v[0] === at)),
+    links = NAV_SECTIONS.filter((x) => x[2]).map(
+      ([l, v, d], i) =>
+        /* HTML */ `<a href="#${v[0][0]}" ${i === open ? ' aria-current="page"' : ''}
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" /></svg>${l}</a
+        >`,
+    );
+  links.splice(
+    2,
+    0,
+    `<button type="button" class="plus" data-act="quick" aria-label="إضافة وبحث">${iconSvg('plus')}<span>جديد</span></button>`,
+  );
+  $('#nav').innerHTML = links.join('');
+  $('#pask').toggleAttribute('aria-current', currentView === 'ask');
+  $('.pv[href="#driver"]').toggleAttribute('aria-current', open === 4);
+  const tabs = NAV_SECTIONS[open]?.[1] || [];
+  $('#sub').innerHTML =
+    tabs.length > 1
+      ? `<div class="in">${tabs.map(([k, l]) => `<a href="#${k}"${k === at ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div>`
+      : '';
 }
 
 /** Draw the page from the state. */
@@ -38,39 +70,14 @@ export function render() {
       : '';
   $('#hs').innerHTML = state.demo ? 'نموذج تجريبي<span>، الأرقام وهمية</span>' : 'بن يعقوب للنقليات';
   $('#ftb').innerHTML =
-    '<button data-act="view" data-v="log">سجل التغييرات</button>' +
+    '<button data-act="view" data-v="log">النسخ الاحتياطي والسجل</button>' +
     (state.demo
       ? '<button data-act="reset">إعادة البيانات التجريبية</button>'
       : '<button data-act="reset">عرض البيانات التجريبية</button><button class="no" data-act="fresh">مسح الكل والبدء من جديد</button>');
-  const at =
-      currentView === 'start'
-        ? 'fleet'
-        : currentView === 'add'
-          ? state.nt.mode === 'm'
-            ? 'trailers'
-            : 'truck'
-          : currentView === 'trailer'
-            ? 'trailers'
-            : currentView === 'dw' || currentView === 'dfile'
-              ? 'drivers'
-              : currentView === 'client'
-                ? 'clients'
-                : currentView,
-    sc = NAV_SECTIONS.findIndex((x) => x[1].some((v) => v[0] === at));
-  $('#nav').innerHTML = NAV_SECTIONS.slice(0, 5)
-    .map(
-      ([l, v, d], i) =>
-        /* HTML */ `<a href="#${v[0][0]}" ${i === sc ? ' aria-current="page"' : ''}
-          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" /></svg>${l}</a
-        >`,
-    )
-    .join('');
-  $('#pask').toggleAttribute('aria-current', currentView === 'ask');
-  $('.pv[href="#driver"]').toggleAttribute('aria-current', sc === 5);
-  $('#sub').innerHTML =
-    NAV_SECTIONS[sc]?.[1].length > 1
-      ? `<div class="in">${NAV_SECTIONS[sc][1].map(([k, l]) => `<a href="#${k}"${k === at ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div>`
-      : '';
+  renderMenus();
+  const page = [currentView, currentView === 'trips' ? state.sel : ''].join();
+  $('#app').classList.toggle('enter', page !== render.page); // animate a new page, not every change on it
+  render.page = page;
   $('#app').innerHTML = views[currentView]();
   {
     const on = !!$('#stage'),
@@ -134,24 +141,7 @@ export function showroomInfo() {
 
 /** Unsaved form values, kept across renders. */
 export const draftOf = (k) =>
-  (state.draft[k] ??=
-    k === 'exp'
-      ? {
-          truck: 't1',
-          trip: '',
-          kind: 'ديزل',
-          amount: '',
-          liters: '',
-          note: '',
-          photo: '',
-        }
-      : {
-          photos: [],
-          name: '',
-          note: '',
-          sig: '',
-          otp: '',
-        });
+  (state.draft[k] ??= k === 'exp' ? newExpenseDraft() : { photos: [], name: '', note: '', sig: '', otp: '' });
 
 /** Drawing area for a signature. */
 export function setupSignaturePad(c) {

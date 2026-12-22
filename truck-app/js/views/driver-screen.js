@@ -19,6 +19,7 @@ import { DRIVER_TEXT } from '../i18n/driver-text.js';
 import { fieldHtml, optionsHtml } from '../lib/dom.js';
 import { escapeHtml, formatDate, moneyExact } from '../lib/format.js';
 import { contactButtonsHtml } from '../lib/phone.js';
+import { pictureHtml } from '../lib/pictures.js';
 import { state } from '../state/store.js';
 import { draftOf } from '../ui/render.js';
 import { officeBarHtml } from '../ui/phone-frame.js';
@@ -124,7 +125,7 @@ ${escapeHtml(D.note)}</textarea>
 /** Camera button with the pictures taken so far. */
 const photoFieldHtml = (key, D, label, A) =>
   /* HTML */ `<p style="margin-top:18px;font-weight:600">${label}</p>
-    <div class="ph">${D.photos.map((p) => `<img src="${escapeHtml(p)}" alt="">`).join('')}</div>
+    <div class="ph">${D.photos.map((p) => pictureHtml(p, '')).join('')}</div>
     <div class="row">
       <label class="file"
         >${A.take}<input type="file" accept="image/*" capture="environment" data-up="${key}" /></label

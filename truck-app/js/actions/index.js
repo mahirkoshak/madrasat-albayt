@@ -13,6 +13,8 @@ import { aiActions } from './ai.js';
 import { clientsActions } from './clients.js';
 import { roadActions } from './road.js';
 import { workflowActions } from './workflow.js';
+import { quickActions } from './quick.js';
+import { backupActions } from './backup.js';
 export const actions = {
   ...navigationActions,
   ...setupActions,
@@ -26,4 +28,6 @@ export const actions = {
   ...proofActions,
   ...moneyActions,
   ...aiActions,
+  ...quickActions,
+  ...backupActions,
 };

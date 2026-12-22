@@ -1,6 +1,7 @@
 /**
  * When a trip does not go as planned: cancel, change the truck, problems on the road.
  */
+import { pictureHtml } from '../lib/pictures.js';
 import { ISSUE_KINDS } from '../config/constants.js';
 import { availableDrivers, driverContactHtml, driverLabel, findDriver } from '../domain/drivers.js';
 import { availableTrailers, findTruck, trailerLabel } from '../domain/fleet.js';
@@ -98,7 +99,7 @@ export const issuesHtml = (r) =>
       (x) =>
         /* HTML */ `<div class="box${x.done ? '' : ' warnbox'}">
           <h3>${ISSUE_KINDS[x.kind] || ISSUE_KINDS.other}${x.stop && !x.done ? '، والشاحنة متوقفة' : ''}</h3>
-          ${x.note ? `<p>${escapeHtml(x.note)}</p>` : ''}${x.photo ? `<div class="ph"><img src="${escapeHtml(x.photo)}" alt="صورة المشكلة"></div>` : ''}
+          ${x.note ? `<p>${escapeHtml(x.note)}</p>` : ''}${x.photo ? `<div class="ph">${pictureHtml(x.photo, 'صورة المشكلة')}</div>` : ''}
           <p class="soft">
             ${escapeHtml(findDriver(x.by)?.name || r.ext?.driver || '')}،
             ${formatDateTime(x.at)}${x.done ? '، انتهت ' + formatDateTime(x.done) : ''}

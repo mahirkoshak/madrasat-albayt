@@ -5,6 +5,15 @@ import { fixedMonthlyCost, isTrailer } from '../domain/fleet.js';
 import { escapeHtml, money } from '../lib/format.js';
 import { state } from '../state/store.js';
 
+/** Columns of the table. */
+const FIELDS = {
+  buy: 'سعر الشراء',
+  resale: 'سعر البيع المتوقع',
+  years: 'سنوات الاستخدام',
+  ins: 'التأمين السنوي',
+  permits: 'الرسوم السنوية',
+};
+
 export function renderFixedCosts() {
   return /* HTML */ `<div class="in">
     <section class="sec">
@@ -15,20 +24,40 @@ export function renderFixedCosts() {
         لا تضف إليه قسط التمويل حتى لا يُحسب مرتين.
       </p>
       <div class="scroll" style="overflow-x:auto;margin-top:12px">
-        <table style="min-width:860px">
+        <table class="stack fixed">
           <thead>
             <tr>
               <th>الشاحنة</th>
-              <th>سعر الشراء</th>
-              <th>سعر البيع المتوقع</th>
-              <th>سنوات الاستخدام</th>
-              <th>التأمين السنوي</th>
-              <th>الرسوم السنوية</th>
+              ${Object.values(FIELDS)
+                .map((label) => `<th>${label}</th>`)
+                .join('')}
               <th>الثابت شهريًا</th>
             </tr>
           </thead>
           <tbody>
-            ${[...state.trucks, ...state.trailers].map((t) => `<tr><td>${escapeHtml(t.name)}</td>${['buy', 'resale', 'years', 'ins', 'permits'].map((k) => (isTrailer(t) && k === 'ins' ? '<td class="soft">لا ينطبق</td>' : /* HTML */ `<td><input id="f-${t.id}-${k}" data-fix="${t.id}" data-k="${k}" inputmode="decimal" value="${t[k]}" aria-label="${k}" /></td>`)).join('')}<td><b id="fx-${t.id}">${money(fixedMonthlyCost(t))}</b></td></tr>`).join('')}
+            ${[...state.trucks, ...state.trailers]
+              .map(
+                (t) =>
+                  `<tr><td><b>${escapeHtml(t.name)}</b></td>${Object.entries(FIELDS)
+                    .map(([k, label]) =>
+                      isTrailer(t) && k === 'ins'
+                        ? `<td data-l="${label}" class="soft">لا ينطبق</td>`
+                        : /* HTML */ `<td data-l="${label}">
+                            <input
+                              id="f-${t.id}-${k}"
+                              data-fix="${t.id}"
+                              data-k="${k}"
+                              inputmode="decimal"
+                              value="${t[k]}"
+                              aria-label="${label}، ${escapeHtml(t.name)}"
+                            />
+                          </td>`,
+                    )
+                    .join(
+                      '',
+                    )}<td data-l="الثابت شهريًا"><b id="fx-${t.id}">${money(fixedMonthlyCost(t))}</b></td></tr>`,
+              )
+              .join('')}
           </tbody>
         </table>
       </div>

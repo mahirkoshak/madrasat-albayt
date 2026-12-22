@@ -1,7 +1,9 @@
 /**
- * Document pictures. Kept in IndexedDB because they are larger than localStorage allows; the ledger stores only their keys.
+ * Pictures of documents, cargo and invoices. Kept in IndexedDB because they are larger than localStorage allows;
+ * the ledger stores only their keys. Drawn samples and signatures stay in the ledger as small data URLs.
  */
 import { state } from '../state/store.js';
+import { escapeHtml } from './format.js';
 
 /** put / get / clean. */
 export const pictureStore = (() => {
@@ -40,6 +42,23 @@ export const pictureStore = (() => {
   };
 })();
 
+/** Store a picture and return what the ledger keeps for it: the key, or the picture itself when storage is blocked. */
+export function keepPicture(dataUrl) {
+  const key = 'pic' + Date.now() + Math.random().toString(36).slice(2, 7);
+  return pictureStore.put(key, dataUrl).then(
+    () => key,
+    () => dataUrl,
+  );
+}
+
+/** A picture by its key or data URL. Pressing it opens it in full. */
+export const pictureHtml = (value, alt, cls = '') =>
+  /* HTML */ `<img
+    class="${cls}"
+    alt="${escapeHtml(alt)}"
+    ${/^pic\w+$/.test(value) ? `data-pic="${value}"` : `src="${escapeHtml(value)}"`}
+  />`;
+
 /** Thumbnail that opens the full picture. */
 export const pictureThumbHtml = (k, l) =>
   k
@@ -54,14 +73,10 @@ export const pictureThumbHtml = (k, l) =>
       </button>`
     : '';
 
-/** Load pictures after a render. */
+/** Load pictures after a render. A picture that is missing on this device is hidden. */
 export const loadThumbnails = () => {
-  for (const i of document.querySelectorAll('img[data-pic]:not([src])'))
-    pictureStore.get(i.dataset.pic).then(
-      (v) => {
-        if (v) i.src = v;
-        else i.closest('button').hidden = true;
-      },
-      () => (i.closest('button').hidden = true),
-    );
+  for (const i of document.querySelectorAll('img[data-pic]:not([src])')) {
+    const hide = () => ((i.closest('button') || i).hidden = true);
+    pictureStore.get(i.dataset.pic).then((v) => (v ? (i.src = v) : hide()), hide);
+  }
 };

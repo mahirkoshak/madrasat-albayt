@@ -20,18 +20,26 @@ import { commit, currentView, saveState, setCurrentView, state } from '../state/
 import { stopField } from '../ui/fields.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
-import { openQuoteForm, resetRouteFields, updateTotals } from '../views/quote-form.js';
+import { openQuoteForm, presetFromTrip, resetRouteFields, updateTotals } from '../views/quote-form.js';
+
+/** Move to the trips section, for a form that opens over it. */
+function enterTrips() {
+  if (currentView === 'trips') return;
+  state.sel = '';
+  setCurrentView('trips');
+  history.pushState(null, '', '#trips');
+  render();
+}
 
 export const tripsActions = {
   newq() {
-    if (currentView !== 'trips') {
-      state.sel = '';
-      setCurrentView('trips');
-      history.pushState(null, '', '#trips');
-      render();
-    }
+    enterTrips();
     openQuoteForm();
-    scrollTo(0, 0);
+  },
+  repeat(v) {
+    const preset = presetFromTrip(findTrip(v));
+    enterTrips();
+    openQuoteForm(null, preset);
   },
   cancelq() {
     render();
@@ -65,6 +73,7 @@ export const tripsActions = {
     );
   },
   editq(v) {
+    enterTrips();
     openQuoteForm(findTrip(v));
   },
   join(v) {

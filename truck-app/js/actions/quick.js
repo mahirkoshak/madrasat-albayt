@@ -1,0 +1,107 @@
+/**
+ * Actions: Shortcuts that save taps: the + sheet, one-tap payments, repeating a trip. Each key is the data-act of a button.
+ */
+import { actions } from './index.js';
+import { amountOwed, findTrip, isDelivered } from '../domain/trips.js';
+import { $ } from '../lib/dom.js';
+import { moneyText } from '../lib/format.js';
+import { commit, saveState, state } from '../state/store.js';
+import { newExpenseDraft } from '../ui/expense-draft.js';
+import { closeSheet, openPaymentSheet, openQuickSheet } from '../ui/quick-sheet.js';
+import { draftOf, navigate, render } from '../ui/render.js';
+import { toast } from '../ui/toast.js';
+import { applyQuotePreset, presetFromTrip, updateTotals } from '../views/quote-form.js';
+
+/** Actions that keep the sheet open. Any other button in the sheet closes it first. */
+export const SHEET_ACTIONS = ['quickpay', 'closesheet'];
+
+export const quickActions = {
+  quick() {
+    openQuickSheet(false);
+  },
+  search() {
+    openQuickSheet(true);
+  },
+  closesheet() {
+    closeSheet();
+  },
+  quickpay(v) {
+    openPaymentSheet(v);
+  },
+  payfull(v) {
+    const r = findTrip(v),
+      amount = amountOwed(r);
+    if (!amount) return toast('هذه الرحلة مدفوعة');
+    commit(`وصل ${moneyText(amount)} من ${r.customer}`, () =>
+      (r.pays ??= []).push({
+        id: 'p' + Date.now(),
+        amount,
+        at: Date.now(),
+        note: isDelivered(r) ? '' : 'مقدم',
+      }),
+    );
+  },
+  newexp(v) {
+    state.draft.exp = newExpenseDraft(v);
+    saveState();
+    navigate('costs');
+    $('#x-amount')?.focus();
+  },
+  likelast(v) {
+    applyQuotePreset(presetFromTrip(findTrip(v)));
+  },
+  useprice(v) {
+    $('#q-rate').value = v;
+    updateTotals();
+  },
+  bayan(v) {
+    actions.trip(v);
+    const field = $('#b-bayan');
+    field?.scrollIntoView({ block: 'center' });
+    field?.focus();
+  },
+  openpart(v) {
+    const [id, part] = v.split(':');
+    actions[id[0] === 'm' ? 'openm' : 'open'](id);
+    state.part = part;
+    saveState();
+    render();
+  },
+  care(v) {
+    state.carefor = v;
+    saveState();
+    navigate('care');
+    $('#care-' + v)?.scrollIntoView({ block: 'center' });
+  },
+  todog(v) {
+    state.tg = v;
+    saveState();
+    render();
+  },
+  xopen(v) {
+    state.xopen = state.xopen === v ? '' : v;
+    saveState();
+    render();
+  },
+  xmiss() {
+    state.xmiss = state.xmiss ? 0 : 1;
+    saveState();
+    render();
+  },
+  xkind(v) {
+    draftOf('exp').kind = v;
+    saveState();
+    render();
+  },
+  tfilt(v) {
+    state.tf = v;
+    state.tmore = 0;
+    saveState();
+    render();
+  },
+  more(v) {
+    state[v] = (state[v] || 0) + 1;
+    saveState();
+    render();
+  },
+};
