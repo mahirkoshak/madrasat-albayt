@@ -78,7 +78,7 @@ export function renderTrailer() {
                 : h
                   ? 'مع ' + escapeHtml(h.name) + ' في ' + escapeHtml(h.city)
                   : /* HTML */ `<label style="max-width:240px"
-                      >متوقفة في<select id="mcity">
+                      >متوقفة في<select id="mcity" data-city>
                         ${cityOptions(m.city)}
                       </select></label
                     >`

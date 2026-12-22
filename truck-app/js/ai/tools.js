@@ -2,8 +2,8 @@
  * Functions that Claude may call to answer questions. All numbers are computed here, and phone numbers, document numbers and pictures never leave.
  */
 import { DAY_MS, EXPENSE_KINDS, TRIP_STATUS, TRUCK_STATE_LABEL, VEHICLE_DOCS } from '../config/constants.js';
-import { CITIES } from '../config/roads.js';
 import { TRAILER_KINDS } from '../config/vehicles.js';
+import { allCities } from '../domain/cities.js';
 import { estimateBreakdown, estimateCost } from '../domain/costing.js';
 import {
   activeDrivers,
@@ -337,7 +337,7 @@ export const createTools = () => [
       },
     },
     (a) => {
-      const c = (x) => CITIES.find((q) => normalizeText(q) === normalizeText(x)),
+      const c = (x) => allCities().find((q) => normalizeText(q) === normalizeText(x)),
         f = c(a.from),
         t = c(a.to),
         km = f && t ? distanceKm(f, t) : 0;

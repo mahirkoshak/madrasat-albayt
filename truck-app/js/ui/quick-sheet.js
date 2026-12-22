@@ -101,14 +101,16 @@ export function updateSearch() {
   $('#found').innerHTML = query.trim() ? resultsHtml(query) : jobsHtml();
 }
 
-function show(html, label) {
+/** Fill the sheet and open it. */
+export function showSheet(html, label) {
   const sheet = $('#sheet');
   sheet.setAttribute('aria-label', label);
   sheet.innerHTML = html;
   if (!sheet.open) sheet.showModal();
 }
 
-const sheetHead = (title) =>
+/** Title and close button of the sheet. */
+export const sheetHead = (title) =>
   /* HTML */ `<div class="row sheet-head">
     <h2>${title}</h2>
     <button type="button" data-act="closesheet" aria-label="إغلاق">${iconSvg('close')}</button>
@@ -116,7 +118,7 @@ const sheetHead = (title) =>
 
 /** Open the sheet: with the keyboard for a search, or with the jobs to start. */
 export function openQuickSheet(searching) {
-  show(
+  showSheet(
     /* HTML */ `<div class="sheet-head find">
         ${iconSvg('search')}<input
           id="find"
@@ -143,7 +145,7 @@ export function openPaymentSheet(customer) {
   const L = tripsWithDebt()
     .filter((r) => !customer || r.customer === customer)
     .sort((a, b) => isOverdue(b) - isOverdue(a) || (a.endAt || 9e15) - (b.endAt || 9e15));
-  show(
+  showSheet(
     sheetHead('أي دفعة وصلت؟') +
       (L.map(
         (r) =>

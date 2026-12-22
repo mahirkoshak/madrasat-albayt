@@ -78,6 +78,29 @@ export const formatDate = (t) =>
 export const daysText = (n) =>
   n <= 0 ? 'اليوم' : n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n <= 10 ? n + ' أيام' : n + ' يومًا';
 
+const count = (n, one, two, few, many) =>
+  n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+
+/** Months as years and months in words. */
+export const monthsText = (n) => {
+  const years = Math.floor(n / 12),
+    months = n % 12;
+  return [
+    years && count(years, 'سنة', 'سنتين', 'سنوات', 'سنة'),
+    months && count(months, years ? 'شهر' : 'شهر واحد', 'شهرين', 'أشهر', 'شهرًا'),
+  ]
+    .filter(Boolean)
+    .join(' و');
+};
+
+/** Name of the month that comes after n months. */
+export const formatMonth = (n) => {
+  const now = new Date();
+  return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { month: 'long', year: 'numeric' }).format(
+    new Date(now.getFullYear(), now.getMonth() + n, 1),
+  );
+};
+
 /** SVG text → data URL. */
 export const svgDataUrl = (s) => 'data:image/svg+xml,' + encodeURIComponent(s);
 

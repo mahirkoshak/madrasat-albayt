@@ -19,6 +19,7 @@ import { renderProfit } from './profit.js';
 import { renderExpenses } from './expenses.js';
 import { renderFixedCosts } from './fixed-costs.js';
 import { renderPriceCalculator } from './price-calculator.js';
+import { renderPurchase } from './purchase.js';
 import { renderDriverScreen } from './driver-screen.js';
 import { renderCustomerScreen } from './customer-screen.js';
 import { renderOnboarding } from './onboarding-view.js';
@@ -42,6 +43,7 @@ export const views = {
   costs: renderExpenses,
   fixed: renderFixedCosts,
   price: renderPriceCalculator,
+  buy: renderPurchase,
   driver: renderDriverScreen,
   customer: renderCustomerScreen,
   start: renderOnboarding,

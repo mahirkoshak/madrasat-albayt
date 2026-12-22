@@ -17,6 +17,7 @@ import { quoteMessage } from '../domain/messages.js';
 import { $, copyText } from '../lib/dom.js';
 import { moneyText, parseNumber } from '../lib/format.js';
 import { commit, currentView, saveState, setCurrentView, state } from '../state/store.js';
+import { openCityPicker } from '../ui/city-picker.js';
 import { stopField } from '../ui/fields.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
@@ -131,7 +132,7 @@ export const tripsActions = {
     const b = $('#pts-' + v),
       i = Date.now();
     b.insertAdjacentHTML('beforeend', stopField(v, '', i));
-    $('#pc-' + i).focus();
+    openCityPicker($('#pc-' + i));
   },
   rmpt(v) {
     $('#' + v)?.remove();

@@ -1,10 +1,9 @@
 /**
  * New quote form. Distance, days and VAT fill themselves; what the user types stays until the route changes.
  */
-import { DISTANCE_CITIES } from '../config/roads.js';
 import { TRAILER_KINDS } from '../config/vehicles.js';
 import { estimateCost } from '../domain/costing.js';
-import { distanceKm, vatRateFor } from '../domain/routes.js';
+import { distanceKm, googleMapsUrl, roadBetween, vatRateFor } from '../domain/routes.js';
 import { clientTrips, PLACEHOLDER_CUSTOMERS } from '../domain/clients.js';
 import { priceQuantity } from '../domain/trips.js';
 import { $, clearFieldError, fieldHtml, optionsHtml, setFieldValue } from '../lib/dom.js';
@@ -54,7 +53,8 @@ export function updateRouteFields(src) {
     V = $('#q-vat'),
     N = $('#q-kmn'),
     load = $('#q-ret').value === 'load',
-    L = P.slice(1).map((x, i) => distanceKm(P[i], x)),
+    R = P.slice(1).map((x, i) => roadBetween(P[i], x)),
+    L = R.map((x) => x.km),
     sum = a && b && !L.includes(null) ? L.reduce((s, x) => s + x, 0) : 0,
     hand = (e) => !!e.dataset.hand;
   if (!hand(K) && src !== 'q-km') K.value = sum || '';
@@ -73,25 +73,25 @@ export function updateRouteFields(src) {
       }),
     );
   for (const e of [K, D]) if (e.value) clearFieldError(e);
-  const bad = [...new Set(P.filter((c) => c && !DISTANCE_CITIES.includes(c)))],
-    g =
+  const link =
       a && b
-        ? /* HTML */ `<a
-            class="t"
-            target="_blank"
-            rel="noopener"
-            href="${escapeHtml('https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + encodeURIComponent(a) + '&destination=' + encodeURIComponent(b) + (P.length > 2 ? '&waypoints=' + encodeURIComponent(P.slice(1, -1).join('|')) : ''))}"
-            >خرائط قوقل</a
-          >`
-        : '';
+        ? `<a class="t" target="_blank" rel="noopener" href="${escapeHtml(googleMapsUrl(P.filter(Boolean)))}">خرائط قوقل</a>`
+        : '',
+    unknown = R.findIndex((x) => x.km === null),
+    from = (source) => R.some((x) => x.source === source),
+    origin = from('near')
+      ? `هذه مسافة تقريبية، محسوبة من الطرق إلى أقرب المدن الكبيرة. راجعها في ${link} وعدّلها إن لزم.`
+      : from('trip')
+        ? `المسافة من رحلة سابقة لك على هذا الطريق. قارنها مع ${link}.`
+        : `المسافة من خريطة الطرق <a class="t" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> بين وسط المدن، وقد يطول طريق الشاحنات. قارنها مع ${link}.`;
   N.innerHTML =
     !a || !b
       ? 'اختر المدينتين لتُحسب المسافة والأيام تلقائيًا.'
-      : bad.length
-        ? `لا نعرف المسافة إلى ${escapeHtml(bad.join(' و'))}. خذها من ${g} واكتبها هنا.`
+      : unknown >= 0
+        ? `لا نعرف المسافة بين ${escapeHtml(P[unknown])} و${escapeHtml(P[unknown + 1])}. خذها من ${link} واكتبها هنا مرة واحدة، وستُحسب تلقائيًا في رحلاتك القادمة على هذا الطريق.`
         : !sum
           ? 'الموقعان في المدينة نفسها، فاكتب المسافة بينهما.'
-          : `${escapeHtml(P.filter((x, i) => x !== P[i - 1]).join(' ← '))}: ${formatInt(sum)} كم${L.length > 1 ? ` (${L.map(formatInt).join(' + ')})` : ''}. المسافة من خريطة الطرق <a class="t" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> بين وسط المدن، وقد يطول طريق الشاحنات. قارنها مع ${g}.${hand(K) || hand(E) || hand(D) ? ' <button type="button" data-act="autokm" style="min-height:36px;padding:2px 12px">إعادة الحساب التلقائي</button>' : ''}`;
+          : `${escapeHtml(P.filter((x, i) => x !== P[i - 1]).join(' ← '))}: ${formatInt(sum)} كم${L.length > 1 ? ` (${L.map(formatInt).join(' + ')})` : ''}. ${origin}${hand(K) || hand(E) || hand(D) ? ' <button type="button" data-act="autokm" style="min-height:36px;padding:2px 12px">إعادة الحساب التلقائي</button>' : ''}`;
 }
 
 /** Expected cost and profit, for the owner. */

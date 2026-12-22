@@ -4,13 +4,26 @@
 import { TRUCK_STATE_LABEL } from '../config/constants.js';
 import { MAP_SHAPES } from '../config/map-shapes.js';
 import { CITIES, ROADS } from '../config/roads.js';
-import { findWay } from '../domain/routes.js';
+import { cityCoordinates } from '../domain/cities.js';
+import { drawnWay } from '../domain/routes.js';
 import { isLate } from '../domain/trips.js';
 import { $ } from '../lib/dom.js';
 import { escapeHtml } from '../lib/format.js';
 
-/** Map position of a city. */
-export const cityPosition = (c) => MAP_SHAPES.xy[c];
+/** Edges of the drawing in degrees, Mercator. */
+const EDGE = { west: 33.6, east: 60.2, south: 15.2, north: 32.9 },
+  mercator = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+
+/** Map position of a city, undefined if we do not know where it is or it is outside the drawing. */
+export const cityPosition = (c) => {
+  if (Object.hasOwn(MAP_SHAPES.xy, c)) return MAP_SHAPES.xy[c];
+  const at = cityCoordinates(c);
+  if (!at) return;
+  const [north, south] = [mercator(EDGE.north), mercator(EDGE.south)],
+    x = ((at[0] - EDGE.west) / (EDGE.east - EDGE.west)) * MAP_SHAPES.W,
+    y = ((north - mercator(at[1])) / (north - south)) * MAP_SHAPES.H;
+  if (x > 0 && x < MAP_SHAPES.W && y > 0 && y < MAP_SHAPES.H) return [Math.round(x), Math.round(y)];
+};
 
 /** State of a truck, with late trips apart. */
 export const mapStateOf = (s) => (s.r && isLate(s.r) ? 'late' : s.k);
@@ -19,7 +32,7 @@ export const mapStateOf = (s) => (s.r && isLate(s.r) ? 'late' : s.k);
 export function truckPosition(t, s) {
   const r = s.r;
   if (!r || s.k === 'assigned') return cityPosition(t.city) || (r && cityPosition(r.from));
-  const p = findWay(r.from, r.to).p.map(cityPosition).filter(Boolean);
+  const p = drawnWay(r.from, r.to).map(cityPosition).filter(Boolean);
   if (p.length < 2 || s.k === 'arrived') return cityPosition(r.to) || p[0];
   const L = p.slice(1).map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1]));
   let g = L.reduce((a, b) => a + b, 0) * Math.min(0.97, Math.max(0.03, r.prog));
@@ -39,7 +52,7 @@ export function fleetMapHtml(L, forCustomer) {
       transit: '#e3ba74',
       assigned: '#7fb0e6',
     },
-    used = new Set(['الرياض', 'جدة', 'الدمام']),
+    used = new Set(),
     G = [],
     off = [];
   let R = '',
@@ -49,7 +62,7 @@ export function fleetMapHtml(L, forCustomer) {
       r = s.r,
       q = truckPosition(t, s);
     if (r && C[k]) {
-      const p = findWay(r.from, r.to).p.map(cityPosition).filter(Boolean);
+      const p = drawnWay(r.from, r.to).map(cityPosition).filter(Boolean);
       used.add(r.from);
       used.add(r.to);
       if (p.length > 1) {
@@ -74,7 +87,8 @@ export function fleetMapHtml(L, forCustomer) {
           a: [[t, k, r]],
         });
   }
-  for (const c of CITIES) {
+  for (const c of ['الرياض', 'جدة', 'الدمام']) used.add(c); // last, their names give way to the cities of the trips
+  for (const c of new Set([...CITIES, ...used])) {
     const p = cityPosition(c);
     if (p)
       Dn += `<circle cx="${p[0]}" cy="${p[1]}" r="${used.has(c) ? 5 : 2.6}" fill="${used.has(c) ? '#f6f1e8' : '#8f8472'}"/>`;
@@ -154,11 +168,15 @@ export function placeMapLabels() {
   const W = m.clientWidth,
     H = m.clientHeight,
     bx = m.getBoundingClientRect(),
-    B = [...m.querySelectorAll('.c')].map((c) => {
-      const b = c.getBoundingClientRect();
-      return [b.left - bx.left, b.top - bx.top, b.width, b.height, 0.6];
-    }),
+    B = [],
     E = [...m.querySelectorAll('.m')];
+  for (const c of m.querySelectorAll('.c')) {
+    const b = c.getBoundingClientRect(),
+      [x, y, w, h] = [b.left - bx.left, b.top - bx.top, b.width, b.height],
+      covered = B.some((q) => x < q[0] + q[2] && q[0] < x + w && y < q[1] + q[3] - 3 && q[1] < y + h - 3);
+    c.style.visibility = covered ? 'hidden' : '';
+    if (!covered) B.push([x, y, w, h, 0.6]);
+  }
   for (const e of E) B.push([e.dataset.x * W - 9, e.dataset.y * H - 9, 18, 18, 1]);
   for (const e of E) {
     const x = e.dataset.x * W,

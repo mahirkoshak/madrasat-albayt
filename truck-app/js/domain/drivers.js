@@ -2,7 +2,7 @@
  * Drivers: availability, documents and spending. A driver belongs to a trip, not to a truck.
  */
 import { DAY_MS, DRIVER_DOCS } from '../config/constants.js';
-import { FOREIGN_CITIES } from '../config/roads.js';
+import { leavesKingdom } from './cities.js';
 import { findTruck } from './fleet.js';
 import {
   activeTrip,
@@ -111,7 +111,7 @@ export const missingDriverInfo = (d) => [
 export function driverDocWarning(r, m, d) {
   const w = [],
     end = Math.max(r.days || 1, (r.eta - Date.now()) / DAY_MS || 0),
-    out = [r.from, r.to, ...(r.loads || []), ...(r.more || [])].some((x) => FOREIGN_CITIES[x?.city || x]);
+    out = leavesKingdom(r);
   for (const k of [
     'iqama',
     'lic',

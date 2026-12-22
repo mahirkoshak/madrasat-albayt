@@ -72,7 +72,7 @@ export function changeTruckHtml(r) {
                     r.driver,
                   )}
                 </select></label
-              >${cityField('s-city', 'مكان التبديل', old.city, '', 0)}${loaded ? fieldHtml('s-km', `كم قطعت ${escapeHtml(old.name)} في هذه الرحلة؟`, '', 'inputmode="numeric" placeholder="كم"') : ''}${fieldHtml('s-why', 'السبب', '', 'maxlength="160" autocomplete="off"')}
+              >${cityField('s-city', 'مكان التبديل', old.city)}${loaded ? fieldHtml('s-km', `كم قطعت ${escapeHtml(old.name)} في هذه الرحلة؟`, '', 'inputmode="numeric" placeholder="كم"') : ''}${fieldHtml('s-why', 'السبب', '', 'maxlength="160" autocomplete="off"')}
             </div>
             <label class="ck"
               ><input type="checkbox" id="s-shop" checked />${escapeHtml(old.name)} تدخل الورشة</label

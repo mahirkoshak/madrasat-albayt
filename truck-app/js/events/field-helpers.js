@@ -1,5 +1,5 @@
 /**
- * "Other city" and "new customer" inputs, and Arabic messages for incomplete fields.
+ * "New customer" and "new goods" inputs, and Arabic messages for incomplete fields.
  */
 import { clearFieldError } from '../lib/dom.js';
 import { toast } from '../ui/toast.js';
@@ -39,9 +39,7 @@ document.addEventListener(
         const n = document.createElement('input');
         n.className = 'oth';
         n.autocomplete = 'off';
-        n.placeholder = n.ariaLabel = t.dataset.nw
-          ? 'اسم ' + (t.dataset.nw === 'عميل جديد' ? 'العميل' : 'البضاعة')
-          : 'اسم المدينة';
+        n.placeholder = n.ariaLabel = 'اسم ' + (t.dataset.nw === 'عميل جديد' ? 'العميل' : 'البضاعة');
         t.after(n);
       } else old.value = '';
       L.querySelector('.oth').focus();

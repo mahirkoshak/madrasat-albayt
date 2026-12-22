@@ -1,6 +1,7 @@
 /**
  * Lists, dates, files and checkboxes, by input id or data attribute.
  */
+import { actions } from '../actions/index.js';
 import { restoreBackup } from '../actions/backup.js';
 import { readInvoice } from '../ai/invoice.js';
 import { DEFAULT_LIVERY } from '../config/vehicles.js';
@@ -88,6 +89,8 @@ document.addEventListener('change', (e) => {
     if (n) commit('حُفظت المدينة', () => (findVehicle(t.dataset.ct).city = n));
     return;
   }
+  if (i === 'by-type') return actions.buyset('type:' + t.value);
+  if (i.startsWith('by-')) return; // saved while typing
   if (t.closest('#qf')) {
     if (i === 'q-customer') updateLastTrip();
     if (i === 'q-vat') t.dataset.hand = 1;

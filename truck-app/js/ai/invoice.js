@@ -3,7 +3,7 @@
  */
 import { UNTRUSTED_INPUT_RULES, aiClient, aiErrorText, aiTask, setAiTask } from './client.js';
 import { CURRENCY_NAMES, DAY_MS, EXPENSE_KINDS } from '../config/constants.js';
-import { FOREIGN_CITIES } from '../config/roads.js';
+import { leavesKingdom } from '../domain/cities.js';
 import { findTrip } from '../domain/trips.js';
 import { $, imageToBlob, shrinkImage } from '../lib/dom.js';
 import {
@@ -116,7 +116,7 @@ export function expenseWarnings(D) {
     l = parseNumber(D.liters),
     t = parseDay(D.date) || Date.now(),
     r = findTrip(D.trip),
-    out = r && [r.from, r.to].some((c) => FOREIGN_CITIES[c]);
+    out = r && leavesKingdom(r);
   if (a && D.kind === 'ديزل' && l && !out) {
     const p = a / l,
       q = state.calc.diesel;

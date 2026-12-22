@@ -3,6 +3,7 @@
  */
 import { expenseWarningsHtml } from '../ai/invoice.js';
 import { findVehicle, fixedMonthlyCost } from '../domain/fleet.js';
+import { newPurchase } from '../domain/purchase.js';
 import { findTrip } from '../domain/trips.js';
 import { $, clearFieldError, customOption } from '../lib/dom.js';
 import { money, parseNumber } from '../lib/format.js';
@@ -14,6 +15,7 @@ import { tripImpactHtml } from '../ui/parts.js';
 import { searchKey, updateSearch } from '../ui/quick-sheet.js';
 import { draftOf } from '../ui/render.js';
 import { tripListHtml } from '../ui/trip-list.js';
+import { updatePurchase } from '../views/purchase.js';
 import { updateRouteFields, updateTotals } from '../views/quote-form.js';
 
 document.addEventListener('input', (e) => {
@@ -47,6 +49,11 @@ document.addEventListener('input', (e) => {
     findTrip(t.dataset.tr)[t.dataset.k] = t.dataset.k === 'ded' ? parseNumber(t.value) : t.value;
     saveState();
     return;
+  }
+  if (i.startsWith('by-') && t.tagName === 'INPUT') {
+    state.buy = { ...(state.buy || newPurchase()), [i.slice(3)]: t.value.trim() };
+    saveState();
+    return updatePurchase();
   }
   if (i === 'find') return updateSearch();
   if (i === 'q') {

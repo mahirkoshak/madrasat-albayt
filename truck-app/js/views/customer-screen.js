@@ -157,7 +157,7 @@ function accountHtml(L) {
 const requestFormHtml = (name) =>
   /* HTML */ `<button data-act="cback">رجوع</button>
     <h2 style="margin-top:14px">طلب نقل جديد</h2>
-    ${cityField('r-from', 'من', '', '', 0)}${cityField('r-to', 'إلى', '', '', 0)}${fieldHtml('r-cargo', 'البضاعة', '', 'autocomplete="off" maxlength="80"')}${fieldHtml('r-weight', 'الوزن بالطن', '', 'inputmode="decimal" autocomplete="off"')}<label
+    ${cityField('r-from', 'من', '')}${cityField('r-to', 'إلى', '')}${fieldHtml('r-cargo', 'البضاعة', '', 'autocomplete="off" maxlength="80"')}${fieldHtml('r-weight', 'الوزن بالطن', '', 'inputmode="decimal" autocomplete="off"')}<label
       >نوع الشاحنة<select id="r-need">
         ${optionsHtml([['', 'لا أعرف'], ...Object.keys(TRAILER_KINDS).map((k) => [k, k])], '')}
       </select></label

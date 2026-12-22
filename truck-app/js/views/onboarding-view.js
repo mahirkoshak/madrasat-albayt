@@ -186,7 +186,7 @@ ${escapeHtml(o.D)}</textarea>
           <div class="grid">
             ${
               q.s === 'trip'
-                ? `${['from', 'to'].map((k, j) => `<label>${j ? 'إلى' : 'من'}<select data-ob="R:${i}:${k}">${cityOptions(q[k])}</select></label>`).join('')}${
+                ? `${['from', 'to'].map((k, j) => `<label>${j ? 'إلى' : 'من'}<select data-city data-ob="R:${i}:${k}">${cityOptions(q[k])}</select></label>`).join('')}${
                     D.length
                       ? /* HTML */ `<label
                           >السواق في هذه الرحلة<select data-ob="R:${i}:d">
@@ -196,7 +196,7 @@ ${escapeHtml(o.D)}</textarea>
                       : ''
                   }<label>العميل<input data-ob="R:${i}:c" value="${escapeHtml(q.c)}" autocomplete="off"></label><label>سعر الرحلة دون ضريبة (إن كنت تعرفه)<input data-ob="R:${i}:p" inputmode="decimal" value="${escapeHtml(q.p)}"></label>`
                 : /* HTML */ `<label
-                    >في أي مدينة؟<select data-ob="R:${i}:city">
+                    >في أي مدينة؟<select data-city data-ob="R:${i}:city">
                       ${cityOptions(q.city)}
                     </select></label
                   >`

@@ -7,6 +7,7 @@ import { $ } from '../lib/dom.js';
 import { moneyText } from '../lib/format.js';
 import { commit, saveState, state } from '../state/store.js';
 import { newExpenseDraft } from '../ui/expense-draft.js';
+import { addCity, pickCity } from '../ui/city-picker.js';
 import { closeSheet, openPaymentSheet, openQuickSheet } from '../ui/quick-sheet.js';
 import { draftOf, navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
@@ -24,6 +25,12 @@ export const quickActions = {
   },
   closesheet() {
     closeSheet();
+  },
+  pickcity(v) {
+    pickCity(v);
+  },
+  addcity(v) {
+    addCity(v.slice(2), v[0] === '1');
   },
   quickpay(v) {
     openPaymentSheet(v);

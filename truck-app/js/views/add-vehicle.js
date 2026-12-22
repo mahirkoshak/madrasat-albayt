@@ -16,7 +16,10 @@ export function renderAddVehicle() {
       <div class="in row">
         <div>
           <h1>${M ? 'إضافة مقطورة' : 'إضافة رأس'}</h1>
-          <p>اختر وشاهد الشكل أمامك قبل الحفظ.</p>
+          <p>
+            اختر وشاهد الشكل أمامك قبل الحفظ. لم تشترِ بعد؟
+            <a class="t" href="#buy" data-act="view" data-v="buy" style="color:inherit">ادرس الشراء أولًا</a>
+          </p>
         </div>
         <div class="row">
           ${

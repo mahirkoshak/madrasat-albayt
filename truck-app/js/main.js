@@ -1,6 +1,7 @@
 /**
  * Entry point: loads the saved ledger, connects the showroom and draws the first page.
  */
+import './events/cities.js';
 import './events/field-helpers.js';
 import './events/click.js';
 import './events/submit.js';

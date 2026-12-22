@@ -3,8 +3,8 @@
  */
 import { UNTRUSTED_INPUT_RULES, aiClient, aiErrorText, aiTask, setAiTask } from './client.js';
 import { DAY_MS } from '../config/constants.js';
-import { CITIES } from '../config/roads.js';
 import { TRAILER_KINDS } from '../config/vehicles.js';
+import { allCities } from '../domain/cities.js';
 import { $, clearFieldError, imageToBlob, setFieldValue } from '../lib/dom.js';
 import {
   cleanText,
@@ -44,7 +44,7 @@ export async function readQuoteMessage() {
         weekday: 'long',
       }).format(
         Date.now(),
-      )} ${isoDate(Date.now())}. اكتب المدن كما في هذه القائمة إن وُجدت: ${JSON.stringify(CITIES)}. عملاء سابقون: ${JSON.stringify(CU)}، فإذا كان المقصود أحدهم فاكتب اسمه كما هو. بضائع سابقة: ${JSON.stringify(CA)}.
+      )} ${isoDate(Date.now())}. اكتب المدن كما في هذه القائمة إن وُجدت: ${JSON.stringify(allCities())}. عملاء سابقون: ${JSON.stringify(CU)}، فإذا كان المقصود أحدهم فاكتب اسمه كما هو. بضائع سابقة: ${JSON.stringify(CA)}.
 <رسالة>
 ${m.slice(0, 4000) || 'في الصورة المرفقة'}
 </رسالة>`,
@@ -61,7 +61,7 @@ ${m.slice(0, 4000) || 'في الصورة المرفقة'}
     const F = [],
       ci = (x) => {
         const t = cleanText(x, 40);
-        return CITIES.find((c) => normalizeText(c) === normalizeText(t)) || t;
+        return allCities().find((c) => normalizeText(c) === normalizeText(t)) || t;
       },
       put = (id, v, l) => {
         if (v) {

@@ -14,6 +14,7 @@ import { clientsActions } from './clients.js';
 import { roadActions } from './road.js';
 import { workflowActions } from './workflow.js';
 import { quickActions } from './quick.js';
+import { purchaseActions } from './purchase.js';
 import { backupActions } from './backup.js';
 export const actions = {
   ...navigationActions,
@@ -29,5 +30,6 @@ export const actions = {
   ...moneyActions,
   ...aiActions,
   ...quickActions,
+  ...purchaseActions,
   ...backupActions,
 };

@@ -10,6 +10,8 @@ import {
   PART_DEFS,
   TRAILER_KINDS,
 } from '../config/vehicles.js';
+import { cleanCityName } from '../domain/cities.js';
+import { cleanPurchase } from '../domain/purchase.js';
 import { vatRateFor } from '../domain/routes.js';
 import { parseNumber } from '../lib/format.js';
 import { DEFAULT_CALC, demoClients } from './seed.js';
@@ -468,6 +470,14 @@ export function migrate(s) {
     if (s.demo) Object.assign(s.cfg, { phone: '0500000099', fake: 1 });
     s.draft = {};
   }
+  for (const r of s.trips) for (const k of ['from', 'to']) if (r[k] === 'القصيم') r[k] = 'بريدة'; // a region, not a city
+  s.buy = s.buy && typeof s.buy === 'object' ? cleanPurchase(s.buy) : undefined;
+  s.buys = (Array.isArray(s.buys) ? s.buys : [])
+    .filter((p) => p && /^b\d+$/.test(p.id))
+    .map((p) => ({ ...cleanPurchase(p), name: String(p.name || '') }));
+  s.places = (Array.isArray(s.places) ? s.places : [])
+    .map((p) => ({ name: cleanCityName(p?.name), out: p?.out ? 1 : 0 }))
+    .filter((p) => p.name);
   s.calc.trailer =
     s.calc.trailer || s.trucks.find((t) => t.id === s.calc.truck)?.trailer || s.trailers[0]?.id || '';
   return s;

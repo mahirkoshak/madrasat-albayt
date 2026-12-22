@@ -82,7 +82,7 @@ export function renderTruck() {
         <h2>جرّب رحلة لمعرفة أثرها على القطع</h2>
         <div class="box">
           <div class="grid" style="align-items:end">
-            ${cityField('c-from', 'جرّب رحلة من', c.from, '', 0)}${cityField('c-to', 'إلى', c.to, '', 0)}${returnField()}<button
+            ${cityField('c-from', 'جرّب رحلة من', c.from)}${cityField('c-to', 'إلى', c.to)}${returnField()}<button
               data-act="sim"
               class="${on ? '' : 'go'}"
             >
@@ -97,7 +97,7 @@ export function renderTruck() {
         <div class="grid" style="margin-top:12px">
           <label>الاسم أو رقم اللوحة<input id="nm" data-nm="${t.id}" value="${escapeHtml(t.name)}" /></label
           ><label>قراءة العداد (كم)<input id="odo" inputmode="numeric" value="${t.odo}" /></label
-          >${r ? '' : `<label>المدينة الآن<select data-ct="${t.id}">${cityOptions(t.city)}</select></label>`}
+          >${r ? '' : `<label>المدينة الآن<select data-city data-ct="${t.id}">${cityOptions(t.city)}</select></label>`}
         </div>
         <button class="no" style="margin-top:14px" data-act="delu" data-v="${t.id}">حذف الرأس</button>
         <p class="soft" style="margin-top:16px">

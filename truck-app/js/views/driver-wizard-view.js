@@ -26,7 +26,12 @@ export function renderDriverWizard() {
               ${optionsHtml(DRIVER_LANGUAGES, d.lang)}
             </select></label
           ><label
-            >أين هو الآن<select id="dw-city" data-dw="city" ${id && activeTrip(id) ? ' disabled' : ''}>
+            >أين هو الآن<select
+              id="dw-city"
+              data-city
+              data-dw="city"
+              ${id && activeTrip(id) ? ' disabled' : ''}
+            >
               ${cityOptions(d.city)}
             </select></label
           >${wizardField('sos', 'رقم قريب للطوارئ (اختياري)', 'type="tel" inputmode="tel" dir="ltr"')}

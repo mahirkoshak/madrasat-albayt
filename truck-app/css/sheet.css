@@ -322,3 +322,54 @@ body.ob nav {
 #app:not(:empty) ~ #boot i::after {
   animation: none;
 }
+
+/* City fields and their list */
+label:has(> select[data-city]:enabled) {
+  cursor: pointer;
+}
+select[data-city] {
+  pointer-events: none; /* the tap goes to the label, see js/events/cities.js */
+}
+#city-find {
+  position: sticky;
+  top: 58px;
+  z-index: 1;
+  border-radius: 23px;
+  background: var(--fill);
+}
+#city-list {
+  min-height: 46vh;
+  outline: none;
+}
+#city-list h3 {
+  margin-top: 18px;
+  font-size: 15px;
+  color: var(--soft);
+}
+.cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.cities button {
+  min-height: 44px;
+  padding: 4px 16px;
+  border-radius: 22px;
+}
+.cities [aria-pressed='true'] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+.add-city {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.add-city .row {
+  margin-top: 10px;
+}
+.add-city button {
+  flex: 1;
+}
