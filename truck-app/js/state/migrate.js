@@ -17,7 +17,10 @@ import { cleanPlate } from '../domain/plates.js';
 import { cleanPurchase } from '../domain/purchase.js';
 import { vatRateFor } from '../domain/routes.js';
 import { parseNumber } from '../lib/format.js';
-import { DEFAULT_CALC, demoClients } from './seed.js';
+import { CONTACT_ROLES } from '../config/constants.js';
+import { SITE_KINDS } from '../config/fuel.js';
+import { startingSites } from '../domain/fuel.js';
+import { addDemoFuel, DEFAULT_CALC, DEMO_DEALS, demoClients } from './seed.js';
 
 /** Earlier versions stored other words for the same things. Stored word → word used now. */
 const RENAMED = {
@@ -489,6 +492,23 @@ export function migrate(s) {
   s.calc.trailer =
     s.calc.trailer || s.trucks.find((t) => t.id === s.calc.truck)?.trailer || s.trailers[0]?.id || '';
   if (s.off && !Array.isArray(s.off)) delete s.off;
+  if (s.demo && !s.demoDeals) {
+    s.demoDeals = 1;
+    for (const c of s.clients) if (DEMO_DEALS[c.name] && !c.contacts) Object.assign(c, DEMO_DEALS[c.name]);
+  }
+  for (const c of s.clients) {
+    c.contacts = (Array.isArray(c.contacts) ? c.contacts : []).filter((x) => x?.id && CONTACT_ROLES[x.role]);
+    c.prices = (Array.isArray(c.prices) ? c.prices : []).filter(
+      (x) => x?.id && x.from && x.to && +x.price > 0,
+    );
+  }
+  s.sites = (Array.isArray(s.sites) ? s.sites : startingSites())
+    .filter((x) => x?.id && x.name && x.city && SITE_KINDS[x.kind])
+    .map((x) => ({ ...x, customer: String(x.customer || '') }));
+  if (s.demo && !s.demoFuel) {
+    s.demoFuel = 1;
+    addDemoFuel(s);
+  }
   if (!s.sentKnown) {
     // Before this version nobody recorded whether a quote was really sent, so older ones count as sent
     s.sentKnown = 1;
@@ -549,6 +569,8 @@ export const NUMBER_KEYS = new Set([
   'ded',
   'amount',
   'liters',
+  'got',
+  'own',
   'salary',
   'buy',
   'resale',
@@ -616,7 +638,7 @@ export function sanitize(o, d = 0) {
       else if (k === 'lang' && !/^(ar|en|ur|hi)$/.test(v)) o[k] = 'ar';
       else if (/^paint$/.test(k) && !/^#[0-9a-f]{3,8}$/i.test(v)) o[k] = PAINT_COLORS[0];
       else if (k === 'make' && !HEAD_MAKES[v]) o[k] = 'man';
-      else if (k === 'unit' && !/^(trip|ton|day)$/.test(v)) o[k] = 'trip';
+      else if (k === 'unit' && !/^(trip|ton|day|liter)$/.test(v)) o[k] = 'trip';
     }
   }
   if (Array.isArray(o.photos)) o.photos = o.photos.filter(isPicture);

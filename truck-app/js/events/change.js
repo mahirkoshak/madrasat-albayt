@@ -27,7 +27,15 @@ import { likelyTrip } from '../ui/expense-draft.js';
 import { draftOf, render } from '../ui/render.js';
 import { paymentHtml } from '../ui/trip.js';
 import { updateAssignForm } from '../ui/trip-assign.js';
-import { resetRouteFields, updateLastTrip, updateRouteFields, updateTotals } from '../views/quote-form.js';
+import { updateFuelForm } from '../views/fuel-form.js';
+import { updateTripForm } from '../views/trip-form.js';
+import {
+  resetRouteFields,
+  updateAgreedPrice,
+  updateLastTrip,
+  updateRouteFields,
+  updateTotals,
+} from '../views/quote-form.js';
 import { normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
 import { toast } from '../ui/toast.js';
 
@@ -101,6 +109,7 @@ document.addEventListener('change', (e) => {
   if (i.startsWith('by-')) return; // saved while typing
   if (t.closest('#qf')) {
     if (i === 'q-customer') updateLastTrip();
+    if (['q-customer', 'q-from', 'q-to', 'q-need', 'q-unit'].includes(i)) updateAgreedPrice();
     if (i === 'q-vat') t.dataset.hand = 1;
     if (i === 'q-ret') delete $('#q-empty').dataset.hand;
     if (i === 'q-ret') delete $('#q-days').dataset.hand;
@@ -109,6 +118,8 @@ document.addEventListener('change', (e) => {
     updateTotals();
     return;
   }
+  if (t.closest('#ff')) return updateFuelForm(t);
+  if (t.closest('#tf')) return updateTripForm(t);
   if (i === 'office') {
     const phone = tidyPhone(t.value);
     if (phone && !normalizePhone(phone)) return toast(PHONE_HELP);
@@ -120,6 +131,7 @@ document.addEventListener('change', (e) => {
     saveState();
     return render();
   }
+  if (t.dataset.k === 'got') return render();
   if (t.dataset.tr) {
     const b = $('#payS');
     if (b) b.innerHTML = paymentHtml(findTrip(t.dataset.tr));

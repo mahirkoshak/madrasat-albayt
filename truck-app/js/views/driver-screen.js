@@ -1,6 +1,8 @@
 /**
  * What the driver sees on his phone, in his language: his trip, expenses, problems and trip list.
  */
+import { isFuelRun } from '../domain/fuel.js';
+import { fromName, toName } from '../domain/trip-places.js';
 import { RUNNING_STATUSES } from '../config/constants.js';
 import { activeDrivers, findDriver } from '../domain/drivers.js';
 import { findTrailer, findTruck } from '../domain/fleet.js';
@@ -17,7 +19,7 @@ import {
 import { bookingsOf, openIssues } from '../domain/workflow.js';
 import { DRIVER_TEXT } from '../i18n/driver-text.js';
 import { fieldHtml, optionsHtml } from '../lib/dom.js';
-import { escapeHtml, formatDate, moneyExact } from '../lib/format.js';
+import { formatInt, escapeHtml, formatDate, moneyExact } from '../lib/format.js';
 import { contactButtonsHtml } from '../lib/phone.js';
 import { pictureHtml } from '../lib/pictures.js';
 import { state } from '../state/store.js';
@@ -68,14 +70,14 @@ function toolbarHtml(d) {
 function tripFactsHtml(r, A) {
   const c = currentStop(r),
     stops = c.k === 'p' ? A.lp : A.dp,
-    next = encodeURIComponent(c.city),
+    next = encodeURIComponent(c.place === c.city ? c.city : `${c.place}، ${c.city}`),
     list = (first, more) => [first, ...more].map(escapeHtml).join(' + ');
   return /* HTML */ `<div class="leg">
       <div>
         <small>${A.from}</small
         ><b
           >${list(
-            r.from,
+            fromName(r),
             (r.loads || []).map((x) => x.city),
           )}</b
         >
@@ -83,13 +85,13 @@ function tripFactsHtml(r, A) {
       <i aria-hidden="true"></i>
       <div>
         <small>${A.to}</small
-        ><b>${(r.more || []).map((x) => escapeHtml(x.city) + ' + ').join('')}${escapeHtml(r.to)}</b>
+        ><b>${(r.more || []).map((x) => escapeHtml(x.city) + ' + ').join('')}${escapeHtml(toName(r))}</b>
       </div>
     </div>
-    ${c.n > 1 ? `<p style="font-weight:600;margin-top:10px">${stops} ${c.j} ${A.of} ${c.n}: ${escapeHtml(c.city)}</p>` : ''}
+    ${c.n > 1 ? `<p style="font-weight:600;margin-top:10px">${stops} ${c.j} ${A.of} ${c.n}: ${escapeHtml(c.place)}</p>` : ''}
     <dl>
       <dt>${A.cargo}</dt>
-      <dd>${escapeHtml(r.cargo)}، ${r.weight} ${A.ton}</dd>
+      <dd>${escapeHtml(r.cargo)}، ${isFuelRun(r) ? `${formatInt(r.liters)} L` : `${r.weight} ${A.ton}`}</dd>
       ${r.trailer ? `<dt>${A.trl}</dt><dd>${escapeHtml(findTrailer(r.trailer)?.name || '')}</dd>` : ''}
       <dt>${A.bayan}</dt>
       <dd>${escapeHtml(r.bayan) || `<span class="bad">${A.nob}</span>`}</dd>
@@ -170,7 +172,7 @@ function expenseTab(r, A) {
     kind = D.kind || 'ديزل',
     mine = state.exps.filter((e) => e.trip === r.id).sort((a, b) => b.at - a.at);
   return /* HTML */ `<h2>${A.expTitle}</h2>
-    <p class="soft">${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</p>
+    <p class="soft">${escapeHtml(fromName(r))} ← ${escapeHtml(toName(r))}</p>
     ${choicesHtml('road', A.exps, kind)}${fieldHtml('d-amount', A.amount, D.amount || '', 'data-d="road" data-k="amount" inputmode="decimal" autocomplete="off"')}${kind === 'ديزل' ? fieldHtml('d-liters', A.liters, D.liters || '', 'data-d="road" data-k="liters" inputmode="decimal" autocomplete="off"') : ''}${photoFieldHtml('road', D, A.invoice, A)}${fieldHtml('d-note', A.note, D.note, 'data-d="road" data-k="note" maxlength="160" autocomplete="off"')}
     <button class="go" data-act="roadexp" data-v="${r.id}">${A.sendExp}</button>
     <h3 style="margin-top:24px">${A.mine}</h3>
@@ -208,7 +210,7 @@ function listTab(d, A) {
   const line = (r) =>
       /* HTML */ `<div class="line">
         <span
-          ><b>${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</b><br /><small class="soft"
+          ><b>${escapeHtml(fromName(r))} ← ${escapeHtml(toName(r))}</b><br /><small class="soft"
             >${escapeHtml(r.cargo)}، ${escapeHtml(tripTruckName(r))}</small
           ></span
         ><span>${formatDate(r.endAt || r.loadDate || r.eta)}</span>

@@ -1,6 +1,7 @@
 /**
  * Record and list expenses.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { expenseWarningsHtml } from '../ai/invoice.js';
 import { EXPENSE_KINDS } from '../config/constants.js';
 import { activeDrivers, findDriver } from '../domain/drivers.js';
@@ -43,7 +44,7 @@ function waitingHtml() {
 }
 
 /** What a trip looks like in the list of the form. */
-const tripOption = (r) => [r.id, `${r.id} ${r.from} ← ${r.to}`];
+const tripOption = (r) => [r.id, `${r.id} ${fromName(r)} ← ${toName(r)}`];
 
 function formHtml() {
   const D = draftOf('exp'),

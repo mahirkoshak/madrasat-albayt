@@ -16,7 +16,10 @@ export function renderTrips() {
     <section class="sec list-head">
       <div class="row" style="justify-content:space-between">
         <h1>الرحلات</h1>
-        <button class="go" data-act="newq">${isOn('quotes') ? 'عرض سعر جديد' : 'رحلة جديدة'}</button>
+        <div class="row">
+          <button class="go" data-act="newq">${isOn('quotes') ? 'عرض سعر جديد' : 'رحلة جديدة'}</button
+          ><button data-act="direct" data-f="quotes">رحلة مباشرة</button>
+        </div>
       </div>
       <div class="find-in">
         ${iconSvg('search')}<input

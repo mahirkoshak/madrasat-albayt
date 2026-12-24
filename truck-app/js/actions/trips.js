@@ -1,6 +1,7 @@
 /**
  * Actions: Life cycle of a trip, from quote to closing. Each key is the data-act of a button.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { findDriver } from '../domain/drivers.js';
 import { findTrailer } from '../domain/fleet.js';
 import { vatRateFor } from '../domain/routes.js';
@@ -24,6 +25,8 @@ import { toast } from '../ui/toast.js';
 import { openQuoteForm, presetFromTrip, resetRouteFields, updateTotals } from '../views/quote-form.js';
 import { normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
 import { isOn } from '../domain/features.js';
+import { findSite, isFuelRun } from '../domain/fuel.js';
+import { openFuelForm } from '../views/fuel-form.js';
 import { openTripForm } from '../views/trip-form.js';
 
 /** Move to the trips section, for a form that opens over it. */
@@ -49,10 +52,41 @@ export const tripsActions = {
     enterTrips();
     newTripForm();
   },
-  repeat(v) {
-    const preset = presetFromTrip(findTrip(v));
+  /** A trip that is already agreed, by phone or WhatsApp: no quote and no link. */
+  direct(v) {
     enterTrips();
-    newTripForm(preset);
+    openTripForm(v ? { customer: v } : {});
+  },
+  /** A fuel run, from a loading plant to our stations or to a customer. */
+  fuel() {
+    enterTrips();
+    openFuelForm();
+  },
+  delsite(v) {
+    const site = findSite(v);
+    ask(
+      {
+        title: `حذف ${site.name} من القائمة؟`,
+        note: 'تبقى نقلاته السابقة كما هي.',
+        yes: 'نعم، احذفه',
+        danger: true,
+      },
+      () => {
+        commit(`حُذف ${site.name}`, () => (state.sites = state.sites.filter((s) => s.id !== v)));
+        openFuelForm();
+      },
+    );
+  },
+  /** The same form again, filled from an earlier trip of this customer. */
+  directlike(v) {
+    openTripForm(presetFromTrip(findTrip(v)));
+  },
+  repeat(v) {
+    const r = findTrip(v),
+      preset = presetFromTrip(r);
+    enterTrips();
+    if (isFuelRun(r)) return openFuelForm(r);
+    r.direct ? openTripForm(preset) : newTripForm(preset);
   },
   cancelq() {
     render();
@@ -82,7 +116,7 @@ export const tripsActions = {
     ask(
       {
         title: `اعتماد السعر ${moneyText(r.price)}؟`,
-        note: `${r.customer}، من ${r.from} إلى ${r.to}.`,
+        note: `${r.customer}، من ${fromName(r)} إلى ${toName(r)}.`,
         yes: 'نعم، اعتمده',
       },
       () =>
@@ -131,7 +165,7 @@ export const tripsActions = {
     ask(
       {
         title: `إرسالها مع ${n} بـ ${moneyText(c)}؟`,
-        note: `من ${r.from} إلى ${r.to}. ${r.price < c ? 'الأجرة أعلى من سعرك.' : `يبقى لك ${moneyText(r.price - c)}.`}`,
+        note: `من ${fromName(r)} إلى ${toName(r)}. ${r.price < c ? 'الأجرة أعلى من سعرك.' : `يبقى لك ${moneyText(r.price - c)}.`}`,
         yes: 'نعم، أرسلها',
       },
       () =>
@@ -214,7 +248,7 @@ export const tripsActions = {
     ask(
       {
         title: `الموافقة على ${moneyText(r.price)} دون ضريبة؟`,
-        note: `${r.cargo} من ${r.from} إلى ${r.to}، باسم ${n}.`,
+        note: `${r.cargo} من ${fromName(r)} إلى ${toName(r)}، باسم ${n}.`,
         yes: 'نعم، أوافق',
       },
       () =>

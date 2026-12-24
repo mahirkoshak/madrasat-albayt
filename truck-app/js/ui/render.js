@@ -1,6 +1,7 @@
 /**
  * Draws the current view and connects it to the 3D showroom.
  */
+import { COMPANY_NAME } from '../config/constants.js';
 import { NAV_SECTIONS, PARENT_VIEW } from '../config/constants.js';
 import { FEATURES } from '../config/features.js';
 import { PART_DEFS, TRAILER_KINDS } from '../config/vehicles.js';
@@ -83,7 +84,7 @@ export function render() {
     state.demo && currentView !== 'start' && currentView !== 'dw'
       ? '<div class="in"><span>هذه بيانات تجريبية</span><button data-act="fresh">ابدأ ببياناتك</button></div>'
       : '';
-  $('#hs').innerHTML = state.demo ? 'نموذج تجريبي<span>، الأرقام وهمية</span>' : 'بن يعقوب للنقليات';
+  $('#hs').innerHTML = state.demo ? 'نموذج تجريبي<span>، الأرقام وهمية</span>' : COMPANY_NAME;
   $('#ftb').innerHTML =
     '<button data-act="view" data-v="features">المميزات</button><button data-act="view" data-v="log">النسخ الاحتياطي والسجل</button>' +
     (state.demo

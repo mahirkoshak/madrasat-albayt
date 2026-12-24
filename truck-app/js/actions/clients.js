@@ -1,24 +1,108 @@
 /**
  * Actions: Customer files and the customer's own page. Each key is the data-act of a button.
  */
-import { findClient, saveClient } from '../domain/clients.js';
+import { COMPANY_NAME } from '../config/constants.js';
+import { clientStatement } from '../domain/client-account.js';
+import { clientRecord, clientStats, findClient, saveClient, setAgreedPrice } from '../domain/clients.js';
+import { statementMessage } from '../domain/messages.js';
 import { distanceKm, vatRateFor } from '../domain/routes.js';
 import { addQuote } from '../domain/trips.js';
-import { $, setFieldValue } from '../lib/dom.js';
-import { parseNumber } from '../lib/format.js';
-import { normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
+import { $, copyText, setFieldValue } from '../lib/dom.js';
+import { isoDate, parseNumber } from '../lib/format.js';
+import { shareFile } from '../lib/share.js';
+import { formatPhone, normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
 import { commit, saveState, state } from '../state/store.js';
 import { navigate, render } from '../ui/render.js';
+import { ask } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
-import { updateLastTrip } from '../views/quote-form.js';
+import { DEFAULT_PERIOD, STATEMENT_PERIODS } from '../views/clients.js';
+import { updateAgreedPrice, updateLastTrip } from '../views/quote-form.js';
 import { tripsActions } from './trips.js';
 import { KM_PER_DAY } from '../config/constants.js';
 
 const value = (id) => $('#' + id).value.trim();
 
+/** Statement of the open customer for the chosen period. */
+const openStatement = () =>
+  clientStatement(state.kf, STATEMENT_PERIODS[state.kdays] ? +state.kdays : DEFAULT_PERIOD);
+
 export const clientsActions = {
+  ktab(v) {
+    state.ktab = v;
+    saveState();
+    render();
+  },
+  kdays(v) {
+    state.kdays = v;
+    saveState();
+    render();
+  },
+  copystatement(v) {
+    copyText(statementMessage(v, openStatement()), 'نُسخ كشف الحساب');
+  },
+  async statementpdf(v) {
+    toast('نجهّز الملف');
+    const { statementPdf } = await import('../ui/statement-pdf.js'),
+      file = new File(
+        [
+          await statementPdf({
+            statement: openStatement(),
+            customer: findClient(v),
+            company: { name: COMPANY_NAME, phone: state.cfg.fake ? '' : formatPhone(state.cfg.phone) },
+            late: clientStats(v).late,
+          }),
+        ],
+        `statement-${isoDate(Date.now())}.pdf`,
+        { type: 'application/pdf' },
+      );
+    await shareFile(file, `كشف حساب ${v}`);
+  },
+  addprice(v) {
+    const from = $('#cp-from').value,
+      to = $('#cp-to').value,
+      need = $('#cp-need').value,
+      price = parseNumber(value('cp-price'));
+    if (!from || !to || from === to) return toast('اختر من أين وإلى أين');
+    if (!price) return toast('اكتب السعر أولًا');
+    commit(`حُفظ السعر: ${from} إلى ${to}`, () =>
+      setAgreedPrice(v, { id: 'pr' + Date.now(), from, to, need, price }),
+    );
+  },
+  delprice(v) {
+    const c = findClient(state.kf),
+      p = c.prices.find((x) => x.id === v);
+    ask({ title: `حذف سعر ${p.from} إلى ${p.to}؟`, yes: 'نعم، احذفه', danger: true }, () =>
+      commit('حُذف السعر', () => (clientRecord(c.name).prices = c.prices.filter((x) => x.id !== v))),
+    );
+  },
+  addcontact(v) {
+    const name = value('cc-name'),
+      phone = tidyPhone(value('cc-phone'));
+    if (!name) return toast('اكتب الاسم أولًا');
+    if (!normalizePhone(phone)) return toast(PHONE_HELP);
+    commit('أُضيف ' + name, () =>
+      (clientRecord(v).contacts ??= []).push({
+        id: 'cc' + Date.now(),
+        name,
+        role: $('#cc-role').value,
+        phone,
+        fake: 0,
+      }),
+    );
+  },
+  delcontact(v) {
+    const c = findClient(state.kf),
+      person = c.contacts.find((x) => x.id === v);
+    ask({ title: `حذف ${person.name}؟`, yes: 'نعم، احذفه', danger: true }, () =>
+      commit(
+        'حُذف ' + person.name,
+        () => (clientRecord(c.name).contacts = c.contacts.filter((x) => x.id !== v)),
+      ),
+    );
+  },
   client(v) {
     state.kf = v;
+    state.ktab = '';
     state.sel = '';
     saveState();
     navigate('client');
@@ -55,6 +139,7 @@ export const clientsActions = {
     const term = findClient(v).term;
     if (term !== undefined) $('#q-term').value = String(term);
     updateLastTrip();
+    updateAgreedPrice();
   },
   custpage(v) {
     state.kc = v;

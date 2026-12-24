@@ -1,6 +1,7 @@
 /**
  * All drivers and their comparison.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import {
   activeDrivers,
   driverAlerts,
@@ -61,7 +62,7 @@ export function renderDrivers() {
               <div>
                 ${s.r ? `<a href="#trips" data-act="trip" data-v="${s.r.id}" class="t">${statusTag(s.r)}</a>` : '<span class="tag e">متاح</span>'}
                 <p class="soft">
-                  ${s.r ? escapeHtml(s.r.from) + ' ← ' + escapeHtml(s.r.to) : s.idle ? 'بلا رحلة منذ ' + daysText(s.idle) : 'جاهز'}
+                  ${s.r ? escapeHtml(fromName(s.r)) + ' ← ' + escapeHtml(toName(s.r)) : s.idle ? 'بلا رحلة منذ ' + daysText(s.idle) : 'جاهز'}
                 </p>
               </div>
               <div>

@@ -1,6 +1,9 @@
 /**
  * What the customer sees: quotes that need an answer, shipments on the road, past ones, his account, and a new request.
  */
+import { COMPANY_NAME } from '../config/constants.js';
+import { isFuelRun } from '../domain/fuel.js';
+import { fromName, toName } from '../domain/trip-places.js';
 import { TRAILER_KINDS } from '../config/vehicles.js';
 import { clientNames, clientTrips } from '../domain/clients.js';
 import { findTruck } from '../domain/fleet.js';
@@ -52,11 +55,13 @@ function tripFactsHtml(r) {
       <dd>${r.dep ? `مقدم ${moneyExact(r.dep)} والباقي ${paymentTermText(r)}` : paymentTermText(r)}</dd>`;
   return /* HTML */ `<dl>
     <dt>من</dt>
-    <dd><b>${[r.from, ...(r.loads || []).map((x) => x.city)].map(escapeHtml).join(' + ')}</b></dd>
+    <dd><b>${[fromName(r), ...(r.loads || []).map((x) => x.city)].map(escapeHtml).join(' + ')}</b></dd>
     <dt>إلى</dt>
-    <dd><b>${[...(r.more || []).map((x) => x.city), r.to].map(escapeHtml).join(' + ')}</b></dd>
+    <dd><b>${[...(r.more || []).map((x) => x.city), toName(r)].map(escapeHtml).join(' + ')}</b></dd>
     <dt>البضاعة</dt>
-    <dd>${escapeHtml(r.cargo)}، ${r.weight} طن</dd>
+    <dd>
+      ${escapeHtml(r.cargo)}${isFuelRun(r) ? `، ${formatInt(r.liters)} لتر` : r.weight ? `، ${r.weight} طن` : ''}
+    </dd>
     ${r.loadDate ? `<dt>التحميل</dt><dd>${formatDate(r.loadDate)}</dd>` : ''}
     <dt>التسليم المتوقع</dt>
     <dd>${r.eta ? formatDate(r.eta) : 'يُحدَّد لاحقًا'}</dd>
@@ -126,7 +131,7 @@ function shipmentHtml(r) {
 const shipmentLine = (r) =>
   /* HTML */ `<button class="line" data-act="ctrip" data-v="${r.id}">
     <span
-      ><b>${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</b><br /><small class="soft"
+      ><b>${escapeHtml(fromName(r))} ← ${escapeHtml(toName(r))}</b><br /><small class="soft"
         >${escapeHtml(r.cargo)}، ${r.id}</small
       ></span
     ><span class="tag ${r.status === 'quote' ? 'x' : r.status === 'transit' ? 'l' : ''}"
@@ -144,7 +149,7 @@ function accountHtml(L) {
         (r) =>
           /* HTML */ `<div class="line">
             <span
-              >${r.id}، ${escapeHtml(r.from)} ← ${escapeHtml(r.to)}<br /><small
+              >${r.id}، ${escapeHtml(fromName(r))} ← ${escapeHtml(toName(r))}<br /><small
                 class="${isOverdue(r) ? 'bad' : 'soft'}"
                 >${isDelivered(r) ? (isOverdue(r) ? 'كان موعدها ' : 'موعدها ') + formatDate(paymentDueAt(r)) : 'الدفعة المقدمة'}</small
               ></span
@@ -198,7 +203,7 @@ export function renderCustomerScreen() {
     <div class="phone">
       <div class="hd">
         <div>
-          <h2>بن يعقوب للنقليات</h2>
+          <h2>${COMPANY_NAME}</h2>
           <p>${escapeHtml(name)}</p>
         </div>
         ${contactButtonsHtml(state.cfg.phone, 'المكتب', '', 0, state.cfg.fake)}

@@ -1,6 +1,7 @@
 /**
  * Actions: Booking, sending, canceling and changing the truck of a trip. Each key is the data-act of a button.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { findDriver } from '../domain/drivers.js';
 import { findTruck } from '../domain/fleet.js';
 import { findTrip, paidAmount } from '../domain/trips.js';
@@ -33,7 +34,7 @@ export const workflowActions = {
     ask(
       {
         title: isOn('drivers') ? `إرسال الرحلة إلى ${findDriver(choice.driver).name}؟` : 'بدء الرحلة؟',
-        note: `${findTruck(choice.truck).name}، من ${r.from} إلى ${r.to}.${choice.bayan || !isOn('proof') ? '' : ' رقم وثيقة بيان ناقص.'}`,
+        note: `${findTruck(choice.truck).name}، من ${fromName(r)} إلى ${toName(r)}.${choice.bayan || !isOn('proof') ? '' : ' رقم وثيقة بيان ناقص.'}`,
         yes: 'نعم، أرسلها',
       },
       () =>
@@ -90,7 +91,7 @@ export const workflowActions = {
     ask(
       {
         title: 'إلغاء هذا العرض؟',
-        note: `${r.customer}، من ${r.from} إلى ${r.to}.`,
+        note: `${r.customer}، من ${fromName(r)} إلى ${toName(r)}.`,
         yes: 'نعم، ألغِ العرض',
         danger: true,
       },
@@ -105,7 +106,7 @@ export const workflowActions = {
     ask(
       {
         title: `إلغاء الرحلة ${v}؟`,
-        note: `${r.customer}، من ${r.from} إلى ${r.to}.`,
+        note: `${r.customer}، من ${fromName(r)} إلى ${toName(r)}.`,
         yes: 'نعم، ألغِ الرحلة',
         danger: true,
       },

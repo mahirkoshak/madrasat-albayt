@@ -1,8 +1,9 @@
 /**
  * Money that customers owe.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { DAY_MS } from '../config/constants.js';
-import { findClient } from '../domain/clients.js';
+import { contactFor } from '../domain/clients.js';
 import { reminderMessage } from '../domain/messages.js';
 import {
   amountOwed,
@@ -29,7 +30,10 @@ function debtHtml(r) {
         : 'موعدها ' + formatDate(paymentDueAt(r));
   return /* HTML */ `<div class="debt">
     <button class="item" data-act="trip" data-v="${r.id}">
-      <span><b>${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</b><br /><small>${r.id}، ${when}</small></span
+      <span
+        ><b>${escapeHtml(fromName(r))} ← ${escapeHtml(toName(r))}</b><br /><small
+          >${r.id}، ${when}</small
+        ></span
       ><b>${moneyExact(amountOwed(r))}</b>
     </button>
     <div class="row">
@@ -43,7 +47,7 @@ function debtHtml(r) {
 }
 
 function customerHtml({ name, trips, owed, late }) {
-  const c = findClient(name);
+  const c = contactFor(name, 'accounts');
   return /* HTML */ `<div class="cust">
     <div class="row" style="justify-content:space-between">
       <div>
@@ -55,7 +59,7 @@ function customerHtml({ name, trips, owed, late }) {
         </p>
       </div>
       <div class="row">
-        ${contactButtonsHtml(c.phone, c.person || name, reminderMessage(name, trips), 0, c.fake)}<button
+        ${contactButtonsHtml(c.phone, c.name, reminderMessage(name, trips), 0, c.fake)}<button
           data-act="remind"
           data-v="${escapeHtml(name)}"
         >

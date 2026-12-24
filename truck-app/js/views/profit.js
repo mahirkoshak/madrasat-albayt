@@ -1,6 +1,7 @@
 /**
  * Profit of the company, and of every truck, trailer and trip.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { activeDrivers } from '../domain/drivers.js';
 import {
   companyNet,
@@ -82,7 +83,7 @@ const tripHtml = ({ r, spent, share, net }) =>
   /* HTML */ `<li>
     <button class="item" data-act="trip" data-v="${r.id}">
       <span
-        ><b>${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</b><br /><small
+        ><b>${escapeHtml(fromName(r))} ← ${escapeHtml(toName(r))}</b><br /><small
           >${escapeHtml(r.customer)}،
           ${r.ext ? escapeHtml(r.ext.name) + '، خارجية' : escapeHtml(pairName(findTruck(r.truck), findTrailer(r.trailer)))}${r.run ? '، مضمومة إلى ' + r.run : ''}${r.empty > r.km * 0.5 ? '، عادت فاضية' : ''}<br />${money(tripTotal(r))}
           − ${money(spent)} مصاريف − ${money(share)} أيام</small

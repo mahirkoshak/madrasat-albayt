@@ -1,6 +1,7 @@
 /**
  * All trailers.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { headOfTrailer, monthStats, plateOf, vehicleState } from '../domain/fleet.js';
 import { partStatus, remainingLabel } from '../domain/parts.js';
 import { daysText, escapeHtml, money } from '../lib/format.js';
@@ -54,7 +55,7 @@ export function renderTrailers() {
             <div>
               ${s.r ? statusTag(s.r) : m.shop ? '<span class="tag">في الورشة</span>' : `<span class="tag e">${h ? 'مقترنة وفاضية' : 'بلا رأس'}</span>`}
               <p class="soft">
-                ${s.r ? escapeHtml(s.r.from) + ' ← ' + escapeHtml(s.r.to) : s.idle ? 'بلا عمل منذ ' + daysText(s.idle) : 'جاهزة للتحميل'}
+                ${s.r ? escapeHtml(fromName(s.r)) + ' ← ' + escapeHtml(toName(s.r)) : s.idle ? 'بلا عمل منذ ' + daysText(s.idle) : 'جاهزة للتحميل'}
               </p>
             </div>
             <div data-f="care">

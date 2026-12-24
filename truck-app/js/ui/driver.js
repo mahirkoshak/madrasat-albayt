@@ -1,6 +1,7 @@
 /**
  * Blocks of the driver file, wizard and comparison.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { DRIVER_DOCS, TRIP_STATUS } from '../config/constants.js';
 import {
   activeDrivers,
@@ -177,7 +178,7 @@ export function driverActivityHtml(d, tab) {
                           <td data-l="الرحلة">
                             <span
                               ><a class="t" href="#trips" data-act="trip" data-v="${r.id}"
-                                >${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</a
+                                >${escapeHtml(fromName(r))} ← ${escapeHtml(toName(r))}</a
                               ><br /><span class="soft"
                                 >${isDelivered(r) ? r.id + '، ' + formatDate(r.endAt) : r.id + '، ' + TRIP_STATUS[r.status]}</span
                               ></span

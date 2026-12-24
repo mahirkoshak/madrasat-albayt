@@ -1,6 +1,7 @@
 /**
  * Drivers: availability, documents and spending. A driver belongs to a trip, not to a truck.
  */
+import { fromName, toName } from './trip-places.js';
 import { DAY_MS, DRIVER_DOCS } from '../config/constants.js';
 import { leavesKingdom } from './cities.js';
 import { expectedLitres } from './fleet.js';
@@ -80,7 +81,7 @@ export const driverContactHtml = (d, r, big) =>
     ? contactButtonsHtml(
         d.phone,
         d.name,
-        r ? `السلام عليكم ${d.name}، بخصوص الرحلة ${r.id} من ${r.from} إلى ${r.to}: ` : '',
+        r ? `السلام عليكم ${d.name}، بخصوص الرحلة ${r.id} من ${fromName(r)} إلى ${toName(r)}: ` : '',
         big,
         d.fake,
       )

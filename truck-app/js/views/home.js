@@ -1,6 +1,7 @@
 /**
  * Home: the fleet at a glance, what needs the owner, the map and all trucks.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { TRUCK_STATE_LABEL } from '../config/constants.js';
 import { driverContactHtml, driverNameOf, findDriver } from '../domain/drivers.js';
 import { findTrailer, vehicleState } from '../domain/fleet.js';
@@ -88,12 +89,12 @@ function truckCardHtml({ t, s }) {
       ${
         r
           ? /* HTML */ `<div class="way">
-              <span>${escapeHtml(r.from)}</span>
+              <span>${escapeHtml(fromName(r))}</span>
               <div>
                 <i style="width:${progress}%"></i
                 ><u style="inset-inline-start:calc(${progress}% - ${progress * 0.14}px)"></u>
               </div>
-              <span>${escapeHtml(r.to)}</span>
+              <span>${escapeHtml(toName(r))}</span>
             </div>`
           : `<b class="where">في ${escapeHtml(t.city)}</b>`
       }
@@ -135,6 +136,7 @@ export function renderHome() {
           </div>
           <div class="row acts">
             <button class="go" data-act="newq">${isOn('quotes') ? 'عرض سعر جديد' : 'رحلة جديدة'}</button
+            ><button data-act="direct" data-f="quotes">رحلة مباشرة</button
             ><button data-act="newexp" data-f="profit">تسجيل مصاريف</button
             ><button data-act="quickpay" data-f="due">دفعة وصلت</button>
           </div>

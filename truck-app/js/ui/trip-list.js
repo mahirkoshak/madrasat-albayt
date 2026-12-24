@@ -34,7 +34,9 @@ export function tripListHtml() {
     test = (TRIP_FILTERS[state.tf] || TRIP_FILTERS.open)[1],
     found = (r) => {
       if (!words.length) return test(r);
-      const text = searchKey([r.id, r.customer, r.from, r.to, r.cargo, r.bayan].join(' ')); // a search looks in all trips
+      const text = searchKey(
+        [r.id, r.customer, r.from, r.to, r.fromSite, r.toSite, r.cargo, r.bayan].join(' '),
+      ); // a search looks in all trips
       return words.every((w) => text.includes(w));
     },
     R = state.trips.filter(found).sort((a, b) => b.created - a.created),

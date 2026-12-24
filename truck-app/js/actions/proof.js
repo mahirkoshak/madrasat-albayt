@@ -48,7 +48,7 @@ export const proofActions = {
     ask(
       {
         title: `${c.k === 'p' && r.status === 'assigned' ? A.arrL : A.arrived}؟`,
-        note: c.city,
+        note: c.place,
         yes: A.sureYes,
         no: A.sureNo,
       },
@@ -100,8 +100,8 @@ export const proofActions = {
       c = currentStop(r),
       at = officeTime(r);
     if (!at) return;
-    ask({ title: `وصلت الشاحنة إلى ${c.city}؟`, note: formatDateTime(at), yes: 'نعم، وصلت' }, () =>
-      commit(`سجّل المكتب الوصول إلى ${c.city}`, () => recordArrival(r, 'office', at)),
+    ask({ title: `وصلت الشاحنة إلى ${c.place}؟`, note: formatDateTime(at), yes: 'نعم، وصلت' }, () =>
+      commit(`سجّل المكتب الوصول إلى ${c.place}`, () => recordArrival(r, 'office', at)),
     );
   },
   oproof(v) {
@@ -117,12 +117,12 @@ export const proofActions = {
     if (bad && !note) return toast('اكتب ما النقص أو التلف');
     ask(
       {
-        title: loading ? `حُمّلت البضاعة في ${c.city}؟` : `سُلّمت البضاعة في ${c.city}؟`,
+        title: loading ? `حُمّلت البضاعة في ${c.place}؟` : `سُلّمت البضاعة في ${c.place}؟`,
         note: `${name}، ${formatDateTime(at)}. بلا صور ولا توقيع.`,
         yes: loading ? 'نعم، حُمّلت' : 'نعم، سُلّمت',
       },
       () =>
-        commit(`سجّل المكتب ${loading ? 'التحميل' : 'التسليم'} في ${c.city}`, () => {
+        commit(`سجّل المكتب ${loading ? 'التحميل' : 'التسليم'} في ${c.place}`, () => {
           (loading ? recordLoaded : recordDelivered)(r, {
             photos: [],
             name,

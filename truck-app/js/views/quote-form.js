@@ -4,7 +4,7 @@
 import { TRAILER_KINDS } from '../config/vehicles.js';
 import { estimateCost } from '../domain/costing.js';
 import { distanceKm, googleMapsUrl, roadBetween, vatRateFor } from '../domain/routes.js';
-import { clientTrips, PLACEHOLDER_CUSTOMERS } from '../domain/clients.js';
+import { agreedPrice, clientTrips, PLACEHOLDER_CUSTOMERS } from '../domain/clients.js';
 import { priceQuantity } from '../domain/trips.js';
 import { $, clearFieldError, fieldHtml, optionsHtml, setFieldValue } from '../lib/dom.js';
 import {
@@ -20,6 +20,7 @@ import {
 } from '../lib/format.js';
 import { iconSvg } from '../lib/phone.js';
 import { setCurrentView, state } from '../state/store.js';
+import { agreedPriceHtml, fillAgreedPrice } from '../ui/agreed-price.js';
 import { chipField, cityField, historyField, stopField } from '../ui/fields.js';
 import { KM_PER_DAY } from '../config/constants.js';
 
@@ -137,11 +138,23 @@ function updateFoldTitles() {
   if (v('from') && v('to') && !v('km')) $('#q-f-dist').open = true;
 }
 
+const agreedNow = () =>
+  $('#q-unit').value === 'trip'
+    ? agreedPrice($('#q-customer').value, $('#q-from').value, $('#q-to').value, $('#q-need').value)
+    : undefined;
+
+/** Fill the price agreed with the customer for this road, unless the user typed another. */
+export function updateAgreedPrice() {
+  if ($('#q-unit').value !== 'trip') return;
+  const v = (k) => $('#q-' + k).value;
+  fillAgreedPrice($('#q-rate'), v('customer'), v('from'), v('to'), v('need'));
+}
+
 /** VAT, total and payment text. */
 export function updateTotals() {
   updateEstimate();
   updateFoldTitles();
-  $('#q-before').innerHTML = earlierPricesHtml();
+  $('#q-before').innerHTML = agreedPriceHtml(agreedNow()) || earlierPricesHtml();
   const v = (k) => parseNumber($('#q-' + k).value),
     u = $('#q-unit').value,
     o = {
@@ -214,6 +227,8 @@ export function applyQuotePreset(x) {
   for (const k of ['cargo', 'need', 'from', 'to']) if (x[k]) setFieldValue('q-' + k, x[k]);
   for (const k of ['weight', 'rate']) $('#q-' + k).value = x[k] ?? '';
   for (const k of ['unit', 'term']) if (x[k] !== undefined) $('#q-' + k).value = String(x[k]);
+  delete $('#q-rate').dataset.hand;
+  updateAgreedPrice();
   resetRouteFields();
   updateTotals();
 }
@@ -260,7 +275,10 @@ export function openQuoteForm(trip, preset) {
     nv = (v, d) => (v === d ? '' : v);
   $('#app').innerHTML = /* HTML */ `<div class="in">
     <section class="sec">
-      <h1>${r ? 'تعديل عرض السعر' : 'عرض سعر جديد'}</h1>
+      <div class="row" style="justify-content:space-between">
+        <h1>${r ? 'تعديل عرض السعر' : 'عرض سعر جديد'}</h1>
+        ${r ? '' : '<button type="button" data-act="direct">اتفقنا، رحلة مباشرة</button>'}
+      </div>
       <details class="aibox aix" ${r ? '' : ' open'}>
         <summary>املأ العرض من رسالة العميل</summary>
         <textarea
@@ -407,6 +425,9 @@ export function openQuoteForm(trip, preset) {
     H('empty', distanceKm(source.to, source.from));
     H('days', Math.ceil((source.km + source.empty) / KM_PER_DAY) + 1);
   }
+  // a price of this quote, or one worked out before the customer was chosen, is not replaced
+  if (x.rate && (r || !x.customer)) $('#q-rate').dataset.hand = 1;
+  updateAgreedPrice();
   updateRouteFields();
   updateTotals();
   updateLastTrip();

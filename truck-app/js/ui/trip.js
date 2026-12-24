@@ -1,6 +1,7 @@
 /**
  * Blocks that show a trip.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { DAY_MS, TRIP_STATUS, VEHICLE_DOCS } from '../config/constants.js';
 import { driverCity, driverDocWarning, findDriver, truckOfDriver } from '../domain/drivers.js';
 import {
@@ -109,7 +110,7 @@ const tripWhat = (r) =>
 export const tripLineHtml = (r) =>
   /* HTML */ `<button class="trip" data-act="trip" data-v="${r.id}">
     <span
-      ><b>${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</b><br /><span class="soft"
+      ><b>${escapeHtml(fromName(r))} ← ${escapeHtml(toName(r))}</b><br /><span class="soft"
         >${escapeHtml(tripWhat(r))}</span
       ></span
     ><span
@@ -145,7 +146,7 @@ export const stopsHtml = (r, office) =>
     .map(
       (x) =>
         /* HTML */ `<div style="padding-block:12px;border-bottom:1px solid var(--line)">
-          <h3>${x.t} في ${escapeHtml(x.city)}${x.p?.bad ? ' <span class="tag x">نقص أو تلف</span>' : ''}</h3>
+          <h3>${x.t} في ${escapeHtml(x.place)}${x.p?.bad ? ' <span class="tag x">نقص أو تلف</span>' : ''}</h3>
           ${x.p ? (x.at && !x.p.before ? `<p class="soft">وصلت ${formatDateTime(x.at)}${office ? recordedBy(x.via) : ''}</p>` : '') + proofHtml(x.p, office) : `<p class="soft">${x.at ? `وصلت ${formatDateTime(x.at)}${office ? recordedBy(x.via) : ''}، ولم ينتهِ بعد` : 'لم تصل بعد'}</p>`}
         </div>`,
     )

@@ -12,6 +12,7 @@ export const AI_ENABLED = false;
 export const DAY_MS = 864e5;
 
 /** Written on a trip whose customer or goods nobody typed. */
+export const COMPANY_NAME = 'بن يعقوب للنقليات';
 export const UNKNOWN_CUSTOMER = 'عميل غير مسجّل';
 export const UNKNOWN_CARGO = 'غير مسجّلة';
 
@@ -176,6 +177,8 @@ export const ICON_PATHS = {
   again:
     'M4 12a8 8 0 0 1 13.700-5.600L20 8.700M20 4v4.700h-4.700M20 12a8 8 0 0 1-13.700 5.600L4 15.300M4 20v-4.700h4.700',
   share: 'M12 15V3M8 7l4-4 4 4M6 11H5v9h14v-9h-1',
+  direct: 'M20 12H5M11 6l-6 6 6 6',
+  fuel: 'M12 3c3.500 4.500 6 7.500 6 11a6 6 0 1 1-12 0c0-3.500 2.500-6.500 6-11',
   trip: 'M6 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M18 15.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.500',
   truck:
     'M2 16V6h12v10M14 9h4l4 4v3h-2M8.5 16h7M2 16h1.5M6 14a2.2 2.2 0 1 0 0 4.4A2.2 2.2 0 0 0 6 14M18 14a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4',
@@ -203,4 +206,12 @@ export const CURRENCY_NAMES = {
   BHD: 'دينار بحريني',
   OMR: 'ريال عُماني',
   JOD: 'دينار أردني',
+};
+
+/** People of a customer besides the main one: role → label. */
+export const CONTACT_ROLES = {
+  accounts: 'الحسابات',
+  loading: 'التحميل والتنزيل',
+  manager: 'الإدارة',
+  other: 'أخرى',
 };

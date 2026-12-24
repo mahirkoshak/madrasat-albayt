@@ -1,6 +1,7 @@
 /**
  * One trailer.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { TRIP_STATUS } from '../config/constants.js';
 import { findTrailer, fixedMonthlyCost, headOfTrailer, monthStats, plateOf } from '../domain/fleet.js';
 import { healthText, partsOf } from '../domain/parts.js';
@@ -76,7 +77,7 @@ export function renderTrailer() {
           <dd>
             ${
               r
-                ? escapeHtml(r.from) + ' ← ' + escapeHtml(r.to) + '، ' + TRIP_STATUS[r.status]
+                ? escapeHtml(fromName(r)) + ' ← ' + escapeHtml(toName(r)) + '، ' + TRIP_STATUS[r.status]
                 : h
                   ? 'مع ' + escapeHtml(h.name) + ' في ' + escapeHtml(h.city)
                   : /* HTML */ `<label style="max-width:240px"

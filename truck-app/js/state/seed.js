@@ -2,6 +2,7 @@
  * Empty ledger and demo data.
  */
 import { DAY_MS } from '../config/constants.js';
+import { OWN_STATIONS, TANK_TYPE } from '../config/fuel.js';
 import { PAINT_COLORS } from '../config/vehicles.js';
 import { svgDataUrl } from '../lib/format.js';
 import { migrate } from './migrate.js';
@@ -45,6 +46,100 @@ export const createDemo = () => {
 };
 
 /** Made-up contact details. `fake` numbers are never dialled. */
+/** Demo stations, a factory that buys fuel, and one finished run to each. */
+export function addDemoFuel(s) {
+  s.sites.push(
+    { id: 's1', kind: 'own', name: 'محطة طريق الحرمين', city: 'جدة', customer: '' },
+    { id: 's2', kind: 'own', name: 'محطة عسفان', city: 'جدة', customer: '' },
+    { id: 's3', kind: 'customer', name: 'مصنع رابغ', city: 'رابغ', customer: 'مصنع الواحة للبلوك' },
+  );
+  const run = (daysAgo, fields) => {
+    const at = Date.now() - daysAgo * DAY_MS,
+      proof = { photos: [], name: '', sig: '', note: '', bad: false, via: 'office', at };
+    s.trips.push({
+      id: 'R-' + s.next++,
+      truck: 't2',
+      trailer: s.trucks.find((t) => t.id === 't2')?.trailer || '',
+      driver: '',
+      direct: 1,
+      need: TANK_TYPE,
+      weight: 0,
+      dep: 0,
+      free: 24,
+      late: 0,
+      loads: [],
+      more: [],
+      pays: [],
+      vat: 15,
+      status: 'closed',
+      bayan: '',
+      eta: 0,
+      prog: 0,
+      created: at,
+      approvedAt: at,
+      assignedAt: at,
+      startAt: at,
+      loadAt: at,
+      arrivedAt: at,
+      endAt: at,
+      closedAt: at,
+      pickup: proof,
+      drop: { ...proof },
+      ...fields,
+    });
+  };
+  run(26, {
+    customer: OWN_STATIONS,
+    own: 1,
+    cargo: 'بنزين 91',
+    liters: 32000,
+    got: 31940,
+    price: 0,
+    rate: 0,
+    unit: 'trip',
+    from: 'جدة',
+    to: 'جدة',
+    fromSite: 'أرامكو جدة',
+    toSite: 'محطة طريق الحرمين',
+    km: 38,
+    empty: 38,
+    days: 0.36,
+    term: 0,
+  });
+  run(25, {
+    customer: 'مصنع الواحة للبلوك',
+    cargo: 'ديزل',
+    liters: 32000,
+    got: 32000,
+    price: 1280,
+    rate: 0.04,
+    unit: 'liter',
+    from: 'رابغ',
+    to: 'رابغ',
+    fromSite: 'أرامكو رابغ',
+    toSite: 'مصنع رابغ',
+    km: 24,
+    empty: 24,
+    days: 0.32,
+    term: 0,
+    pays: [{ id: 'pf1', amount: 1472, at: Date.now() - 24 * DAY_MS, note: '' }],
+  });
+}
+
+/** Demo people and agreed prices of customers. */
+export const DEMO_DEALS = {
+  'مؤسسة الركن للمقاولات': {
+    contacts: [
+      { id: 'cc1', name: 'ماجد', role: 'accounts', phone: '0500000031' },
+      { id: 'cc2', name: 'أبو سالم', role: 'loading', phone: '0500000032' },
+    ],
+    prices: [
+      { id: 'pr1', from: 'جدة', to: 'الرياض', need: 'سطحة', price: 5200 },
+      { id: 'pr2', from: 'جدة', to: 'الدمام', need: '', price: 7000 },
+    ],
+  },
+};
+
 export const demoClients = () =>
   [
     ['مؤسسة الركن للمقاولات', 'أبو فهد', 30],
@@ -61,6 +156,7 @@ export const demoClients = () =>
     tax: '',
     note: '',
     fake: 1,
+    ...DEMO_DEALS[name],
   }));
 
 /** State of the first-run wizard. */

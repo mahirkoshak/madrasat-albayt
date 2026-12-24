@@ -1,6 +1,7 @@
 /**
  * File of one driver: trips, expenses, documents and work.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { DRIVER_DOCS, DRIVER_LANGUAGES } from '../config/constants.js';
 import { docDaysLeft, driverAlerts, driverCity, driverContactHtml, findDriver } from '../domain/drivers.js';
 import { activeTrip, tripTruckName } from '../domain/trips.js';
@@ -56,7 +57,7 @@ export function renderDriverFile() {
         <button data-act="view" data-v="drivers">كل السواقين</button>
         <h1 style="margin-top:12px">${escapeHtml(d.name)}</h1>
         <p style="font-size:17px">
-          ${r ? /* HTML */ `<a href="#trips" data-act="trip" data-v="${r.id}" style="color:inherit">على ${escapeHtml(tripTruckName(r))}، ${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</a>` : 'متاح، في ' + escapeHtml(driverCity(d))}
+          ${r ? /* HTML */ `<a href="#trips" data-act="trip" data-v="${r.id}" style="color:inherit">على ${escapeHtml(tripTruckName(r))}، ${escapeHtml(fromName(r))} ← ${escapeHtml(toName(r))}</a>` : 'متاح، في ' + escapeHtml(driverCity(d))}
         </p>
         ${
           normalizePhone(d.phone)

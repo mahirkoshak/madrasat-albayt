@@ -1,6 +1,7 @@
 /**
  * One truck: showroom, parts, driver and trailer.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { TYRE_PARTS } from '../config/vehicles.js';
 import { tripLitres } from '../domain/costing.js';
 import { availableDrivers, driverLabel, driverNameOf } from '../domain/drivers.js';
@@ -46,7 +47,7 @@ export function renderTruck() {
           ${plateHtml(t.plate)}
           <p data-f="care">${healthText(P)}</p>
           <div class="row shortcuts">
-            ${r ? `<button data-act="trip" data-v="${r.id}">${iconSvg('trip')}${escapeHtml(r.from)} ← ${escapeHtml(r.to)}</button>` : `<button data-act="shop" data-v="${t.id}">${iconSvg('tool')}${t.shop ? 'خرجت من الورشة' : 'دخلت الورشة'}</button>`}<button
+            ${r ? `<button data-act="trip" data-v="${r.id}">${iconSvg('trip')}${escapeHtml(fromName(r))} ← ${escapeHtml(toName(r))}</button>` : `<button data-act="shop" data-v="${t.id}">${iconSvg('tool')}${t.shop ? 'خرجت من الورشة' : 'دخلت الورشة'}</button>`}<button
               data-act="newexp"
               data-f="profit"
               data-v="${t.id}"

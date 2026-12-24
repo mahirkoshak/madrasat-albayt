@@ -1,6 +1,7 @@
 /**
  * Choosing the truck, trailer and driver of a trip: send it now, or book them for later.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { DAY_MS } from '../config/constants.js';
 import { availableDrivers, driverLabel, findDriver, suggestDriver } from '../domain/drivers.js';
 import { findTrailer, findTruck, suggestTrailer } from '../domain/fleet.js';
@@ -48,7 +49,7 @@ export function assignFooterHtml(r, t, m, d) {
   return /* HTML */ `<p class="bad">${assignmentWarnings(r, t, m, d)}</p>
     ${
       clash.length
-        ? `<p class="bad">في الوقت نفسه: ${clash.map((x) => `${x.id} من ${escapeHtml(x.from)} إلى ${escapeHtml(x.to)}`).join('، ')}.</p>`
+        ? `<p class="bad">في الوقت نفسه: ${clash.map((x) => `${x.id} من ${escapeHtml(fromName(x))} إلى ${escapeHtml(toName(x))}`).join('، ')}.</p>`
         : ''
     }${
       last

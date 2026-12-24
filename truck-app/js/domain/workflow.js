@@ -54,8 +54,8 @@ export function returnLoadSaving(r, last) {
     leg,
     empty,
     km: saved + own,
-    lastDays: Math.max(1, last.days - daysFor(saved)),
-    days: Math.max(1, r.days - daysFor(own)),
+    lastDays: Math.min(last.days, Math.max(1, last.days - daysFor(saved))),
+    days: Math.min(r.days, Math.max(1, r.days - daysFor(own))),
   };
 }
 
@@ -188,12 +188,14 @@ export function reopenTrip(r) {
     'approvedAt',
     'approvedBy',
     'approvedVia',
+    'direct',
     'ok',
     'sentAt',
     'hadTruck',
     'hadDriver',
   ])
     delete r[k];
+  if (r.unit === 'liter') Object.assign(r, { unit: 'trip', rate: r.price }); // the quote form has no price for a litre
   Object.assign(r, { status: 'draft', truck: '', trailer: '', driver: '', prog: 0 });
 }
 
@@ -264,9 +266,9 @@ export function recordDelivered(r, proof) {
     m.odo += r.km + r.empty - (r.kmTrailerOther || 0);
   }
   if (t && !activeTrip(t.id)) assignDriver(null, t);
-  // Without the review the trip ends here, unless there is something to decide
+  // Without the review, or at our own station, the trip ends here, unless there is something to decide
   const undecided = damagedStops(r).length || (isOn('due') && waitingFee(r));
-  if (!isOn('proof') && !undecided) Object.assign(r, { status: 'closed', closedAt: Date.now() });
+  if ((!isOn('proof') || r.own) && !undecided) Object.assign(r, { status: 'closed', closedAt: Date.now() });
 }
 
 /** The driver pressed "arrived" by mistake: back to where the trip was. */

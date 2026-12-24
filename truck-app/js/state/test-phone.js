@@ -47,6 +47,7 @@ export function withTestPhone(ledger) {
     x.phone = phone;
     x.fake = 0;
     if (x.sos) x.sos = phone;
+    for (const person of x.contacts || []) Object.assign(person, { phone, fake: 0 });
   }
   for (const r of ledger.trips) if (ledger.demo && r.ext) r.ext.phone = phone;
   return ledger;

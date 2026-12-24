@@ -1,9 +1,11 @@
 /**
  * The sheet behind the + and search buttons: start anything, find anything, from any page.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { NAV_SECTIONS } from '../config/constants.js';
 import { clientNames, findClient } from '../domain/clients.js';
 import { activeDrivers, driverCity } from '../domain/drivers.js';
+import { carriesFuel } from '../domain/fuel.js';
 import { plateOf, trailerCity } from '../domain/fleet.js';
 import { plateSearchText } from '../domain/plates.js';
 import { amountOwed, isDelivered, isOverdue, tripsWithDebt, tripTruckName } from '../domain/trips.js';
@@ -18,6 +20,7 @@ const RESULT_LIMIT = 9;
 /** The jobs done most often: [icon, label, action, argument]. */
 const JOBS = [
   ['trip', 'عرض سعر', 'newq', '', ['quotes']],
+  ['direct', 'رحلة مباشرة', 'direct', '', ['quotes']],
   ['bill', 'مصاريف', 'newexp', '', ['profit']],
   ['cash', 'دفعة وصلت', 'quickpay', '', ['due']],
   ['calc', 'حساب سعر', 'view', 'price', ['quotes']],
@@ -30,6 +33,7 @@ const JOBS = [
 /** The jobs of the features that are on. Without quotes the first job is a trip. */
 const jobs = () => [
   ...(isOn('quotes') ? [] : [['trip', 'رحلة', 'newq', '']]),
+  ...(carriesFuel() ? [['fuel', 'نقلة وقود', 'fuel', '']] : []),
   ...JOBS.filter(([, , , , needs]) => !needs || needs.some(isOn)),
 ];
 
@@ -78,7 +82,7 @@ function searchIndex() {
     ]),
     ...newest.map((r) => [
       'رحلة',
-      `${r.from} ← ${r.to}`,
+      `${fromName(r)} ← ${toName(r)}`,
       `${r.id}، ${r.customer}`,
       'trip',
       r.id,
@@ -180,8 +184,8 @@ export function openPaymentSheet(customer) {
             <button type="button" class="hit" data-act="trip" data-v="${r.id}">
               <span
                 ><b>${escapeHtml(r.customer)}</b><br /><span class="${isOverdue(r) ? 'bad' : 'soft'}"
-                  >${escapeHtml(r.from)} ←
-                  ${escapeHtml(r.to)}${isDelivered(r) ? (isOverdue(r) ? '، متأخرة' : '') : '، المقدم'}</span
+                  >${escapeHtml(fromName(r))} ←
+                  ${escapeHtml(toName(r))}${isDelivered(r) ? (isOverdue(r) ? '، متأخرة' : '') : '، المقدم'}</span
                 ></span
               >
             </button>

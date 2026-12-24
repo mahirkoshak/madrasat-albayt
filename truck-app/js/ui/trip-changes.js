@@ -70,7 +70,7 @@ export function officeRecordHtml(r) {
     ${at ? '<label class="ck"><input type="checkbox" id="o-bad" />يوجد نقص أو تلف</label>' : ''}
     <div class="row" style="margin-top:10px">
       <button data-act="${at ? 'oproof' : 'oarrive'}" data-v="${r.id}">
-        ${at ? (loading ? 'حُمّلت البضاعة' : 'سُلّمت البضاعة') : `وصلت إلى ${escapeHtml(c.city)}`}</button
+        ${at ? (loading ? 'حُمّلت البضاعة' : 'سُلّمت البضاعة') : `وصلت إلى ${escapeHtml(c.place)}`}</button
       >${at ? `<button class="no" data-act="undoarr" data-v="${r.id}">لم تصل بعد</button>` : ''}
     </div>
   </details>`;

@@ -2,6 +2,7 @@
  * Trips: stops, money and status. Prices are without VAT; what customers owe includes it.
  */
 import { DAY_MS, KM_PER_DAY, RUNNING_STATUSES, TRIP_STATUS_ORDER } from '../config/constants.js';
+import { fromName, toName } from './trip-places.js';
 import { findDriver } from './drivers.js';
 import { findTrailer, findTruck, fixedMonthlyCost } from './fleet.js';
 import { formatInt } from '../lib/format.js';
@@ -82,15 +83,18 @@ export const tripsWithDebt = () =>
 export const amountOwed = (r) => (isDelivered(r) ? tripBalance(r) : depositDue(r));
 
 /** Units that the rate is multiplied by. */
-export const priceQuantity = (o) => (o.unit === 'ton' ? o.weight : o.unit === 'day' ? o.days : 1);
+export const priceQuantity = (o) =>
+  o.unit === 'ton' ? o.weight : o.unit === 'liter' ? o.liters : o.unit === 'day' ? o.days : 1;
 
 /** Price basis as text. */
 export const rateText = (r) =>
   r.unit === 'ton'
     ? `${formatInt(r.weight)} طن × ${formatInt(r.rate)}`
-    : r.unit === 'day'
-      ? `${formatInt(r.days)} يوم × ${formatInt(r.rate)}`
-      : 'الرحلة كاملة';
+    : r.unit === 'liter'
+      ? `${formatInt(r.liters)} لتر × ${r.rate}`
+      : r.unit === 'day'
+        ? `${formatInt(r.days)} يوم × ${formatInt(r.rate)}`
+        : 'الرحلة كاملة';
 
 /** Payment term as text. */
 export const paymentTermText = (r) => (r.term ? `آجل ${formatInt(r.term)} يومًا بعد التسليم` : 'عند التسليم');
@@ -113,6 +117,7 @@ export function currentStop(r) {
     i,
     o,
     city: o ? o.city : p ? r.from : r.to,
+    place: o ? o.city : p ? fromName(r) : toName(r),
     key: r.id + (p ? 'p' : 'd') + (o ? i + 1 : ''),
     n: 1 + L.length,
     j: p ? i + 2 : i < 0 ? L.length + 1 : i + 1,
@@ -131,6 +136,7 @@ export const tripStops = (r) => [
   {
     t: 'تحميل',
     city: r.from,
+    place: fromName(r),
     at: r.loadAt,
     via: r.loadVia,
     p: r.pickup,
@@ -138,6 +144,7 @@ export const tripStops = (r) => [
   ...(r.loads || []).map((x) => ({
     t: 'تحميل',
     city: x.city,
+    place: x.city,
     at: x.at,
     via: x.via,
     p: x.pickup,
@@ -145,6 +152,7 @@ export const tripStops = (r) => [
   ...(r.more || []).map((x) => ({
     t: 'تنزيل',
     city: x.city,
+    place: x.city,
     at: x.at,
     via: x.via,
     p: x.drop,
@@ -152,6 +160,7 @@ export const tripStops = (r) => [
   {
     t: 'تنزيل',
     city: r.to,
+    place: toName(r),
     at: r.arrivedAt,
     via: r.arriveVia,
     p: r.drop,
@@ -219,10 +228,10 @@ export function tripReports(r) {
   const L = [{ text: r.ext ? 'أُسندت إلى الناقل' : 'أُسندت إلى السواق', at: r.assignedAt, by: 'office' }];
   for (const x of tripStops(r)) {
     const loading = x.t === 'تحميل';
-    if (x.p?.before) L.push({ text: `حُمّلت في ${x.city} قبل البرنامج`, at: r.created, by: 'office' });
-    L.push({ text: `وصلت ${loading ? 'للتحميل في' : 'إلى'} ${x.city}`, at: x.at, by: x.via });
+    if (x.p?.before) L.push({ text: `حُمّلت في ${x.place} قبل البرنامج`, at: r.created, by: 'office' });
+    L.push({ text: `وصلت ${loading ? 'للتحميل في' : 'إلى'} ${x.place}`, at: x.at, by: x.via });
     if (x.p && !x.p.before)
-      L.push({ text: `${loading ? 'حُمّلت' : 'سلّمت'} في ${x.city}`, at: x.p.at, by: x.p.via });
+      L.push({ text: `${loading ? 'حُمّلت' : 'سلّمت'} في ${x.place}`, at: x.p.at, by: x.p.via });
   }
   return L.filter((x) => x.at).sort((a, b) => a.at - b.at);
 }

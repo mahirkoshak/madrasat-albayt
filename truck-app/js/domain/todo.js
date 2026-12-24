@@ -2,10 +2,11 @@
  * What needs the owner now, most urgent first. Each entry can be finished from the list itself:
  * `open` is the page behind it, `todo` a button that does the job, `contact` a person to call or write to.
  */
+import { fromName, toName } from './trip-places.js';
 import { DAY_MS, ISSUE_KINDS, VEHICLE_DOCS } from '../config/constants.js';
 import { daysText, formatDate, hoursText, moneyText, tripCountText } from '../lib/format.js';
 import { state } from '../state/store.js';
-import { findClient } from './clients.js';
+import { contactFor } from './clients.js';
 import { estimateCost } from './costing.js';
 import { activeDrivers, driverAlerts, findDriver } from './drivers.js';
 import { fixedMonthlyCost, isTrailer, trailerCity, vehicleState } from './fleet.js';
@@ -43,10 +44,7 @@ const QUOTE_SILENCE_DAYS = 2;
 /** Trip number that does not break at its hyphen. */
 const tripNumber = (r) => r.id.replace('-', '\u2011');
 
-const customerContact = (r, message) => {
-  const c = findClient(r.customer);
-  return { phone: c.phone, name: c.person || r.customer, message, fake: c.fake };
-};
+const customerContact = (r, message, role) => ({ ...contactFor(r.customer, role), message });
 
 function driverContact(r) {
   const message = `السلام عليكم، بخصوص الرحلة ${r.id}: `;
@@ -58,7 +56,7 @@ function driverContact(r) {
 /** Entries of one trip. */
 function tripTodos(r) {
   const L = [],
-    route = `${r.from} ← ${r.to}`,
+    route = `${fromName(r)} ← ${toName(r)}`,
     name = tripTruckName(r) || r.id,
     put = (rank, text, more = {}) =>
       L.push({
@@ -90,7 +88,7 @@ function tripTodos(r) {
       contact: driverContact(r),
     });
   if (isLate(r))
-    put(4, `${name} متأخرة عن ${r.to}`, {
+    put(4, `${name} متأخرة عن ${toName(r)}`, {
       note: `كان موعدها ${formatDate(r.eta)}`,
       contact: driverContact(r),
     });
@@ -113,7 +111,7 @@ function tripTodos(r) {
   if (['assigned', 'transit', 'arrived'].includes(r.status) && !r.bayan && isOn('proof'))
     put(9, `${name} بلا رقم وثيقة بيان`, { todo: ['إضافة الرقم', 'bayan', r.id] });
   if (r.status === 'delivered' && !damage)
-    put(10, `${name} سلّمت في ${r.to}`, { todo: ['مراجعة وإقفال', 'trip', r.id] });
+    put(10, `${name} سلّمت في ${toName(r)}`, { todo: ['مراجعة وإقفال', 'trip', r.id] });
   if (r.status === 'quote' && !r.sentAt)
     put(8, `عرض ${r.customer} لم يُرسل بعد`, { todo: ['إرساله', 'trip', r.id] });
   if (r.status === 'quote' && r.sentAt) {
@@ -148,11 +146,11 @@ function debtTodos() {
       text: `${customer}: ${late.length ? '' : 'المقدم '}${moneyText(total)}`,
       note: [
         late.length ? `متأخرة ${daysText(days)}` : 'لم يصل',
-        single ? `${r.from} ← ${r.to}` : tripCountText(L.length),
+        single ? `${fromName(r)} ← ${toName(r)}` : tripCountText(L.length),
       ].join('، '),
       open: single ? ['trip', r.id] : ['client', customer],
       todo: single ? ['وصل المبلغ', 'payfull', r.id] : ['تسجيل دفعة', 'quickpay', customer],
-      contact: customerContact(r, reminderMessage(customer, L)),
+      contact: customerContact(r, reminderMessage(customer, L), 'accounts'),
       days,
     };
   });

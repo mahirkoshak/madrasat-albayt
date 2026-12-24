@@ -1,6 +1,7 @@
 /**
  * Actions: Shortcuts that save taps: the + sheet, one-tap payments, repeating a trip. Each key is the data-act of a button.
  */
+import { fromName, toName } from '../domain/trip-places.js';
 import { actions } from './index.js';
 import { amountOwed, findTrip, isDelivered, tripBalance } from '../domain/trips.js';
 import { $ } from '../lib/dom.js';
@@ -11,7 +12,9 @@ import { ask } from '../ui/confirm.js';
 import { addCity, pickCity } from '../ui/city-picker.js';
 import { closeSheet, openPaymentSheet, openQuickSheet } from '../ui/quick-sheet.js';
 import { draftOf, navigate, render } from '../ui/render.js';
+import { keepTypedPrice } from '../ui/agreed-price.js';
 import { toast } from '../ui/toast.js';
+import { updateTripForm } from '../views/trip-form.js';
 import { applyQuotePreset, presetFromTrip, updateTotals } from '../views/quote-form.js';
 
 /** Actions that keep the sheet open. Any other button in the sheet closes it first. */
@@ -43,7 +46,7 @@ export const quickActions = {
     ask(
       {
         title: `وصل المبلغ من ${r.customer}؟`,
-        note: `الرحلة ${r.id}، من ${r.from} إلى ${r.to}.`,
+        note: `الرحلة ${r.id}، من ${fromName(r)} إلى ${toName(r)}.`,
         yes: 'نعم، وصل',
         amount,
       },
@@ -75,8 +78,10 @@ export const quickActions = {
     applyQuotePreset(presetFromTrip(findTrip(v)));
   },
   useprice(v) {
-    $('#q-rate').value = v;
-    updateTotals();
+    const field = $('#q-rate') || $('#f-price');
+    field.value = v;
+    keepTypedPrice(field);
+    field.id === 'q-rate' ? updateTotals() : updateTripForm();
   },
   bayan(v) {
     actions.trip(v);

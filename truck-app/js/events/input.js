@@ -9,12 +9,15 @@ import { $, clearFieldError, customOption } from '../lib/dom.js';
 import { money, parseNumber } from '../lib/format.js';
 import { saveState, state } from '../state/store.js';
 import { calculatorResultHtml } from '../ui/calculator.js';
+import { keepTypedPrice } from '../ui/agreed-price.js';
 import { setWizardValue } from '../ui/driver-wizard.js';
 import { setOnboardingValue } from '../ui/onboarding.js';
 import { tripImpactHtml } from '../ui/parts.js';
 import { searchKey, updateSearch } from '../ui/quick-sheet.js';
 import { draftOf } from '../ui/render.js';
 import { tripListHtml } from '../ui/trip-list.js';
+import { updateFuelForm } from '../views/fuel-form.js';
+import { updateTripForm } from '../views/trip-form.js';
 import { updatePurchase } from '../views/purchase.js';
 import { updateRouteFields, updateTotals } from '../views/quote-form.js';
 
@@ -33,6 +36,8 @@ document.addEventListener('input', (e) => {
     const o = customOption(t);
     o.value = o.text = t.value.trim();
     clearFieldError(t);
+    if (t.closest('#tf')) updateTripForm(t);
+    if (t.closest('#ff')) updateFuelForm(t);
     return;
   }
   if (t.required) clearFieldError(t);
@@ -42,11 +47,16 @@ document.addEventListener('input', (e) => {
       else delete t.dataset.hand;
       updateRouteFields(i);
     }
+    if (i === 'q-rate') keepTypedPrice(t);
     updateTotals();
     return;
   }
+  if (t.closest('#ff')) return updateFuelForm(t);
+  if (t.closest('#tf')) return updateTripForm(t);
   if (t.dataset.tr) {
-    findTrip(t.dataset.tr)[t.dataset.k] = t.dataset.k === 'ded' ? parseNumber(t.value) : t.value;
+    findTrip(t.dataset.tr)[t.dataset.k] = ['ded', 'got'].includes(t.dataset.k)
+      ? parseNumber(t.value)
+      : t.value;
     saveState();
     return;
   }
