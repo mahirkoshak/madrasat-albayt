@@ -2,19 +2,16 @@
  * Blocks that show a trip.
  */
 import { fromName, toName } from '../domain/trip-places.js';
-import { DAY_MS, TRIP_STATUS, VEHICLE_DOCS } from '../config/constants.js';
-import { driverCity, driverDocWarning, findDriver, truckOfDriver } from '../domain/drivers.js';
+import { DAY_MS, TRIP_STATUS } from '../config/constants.js';
+import { driverCity, findDriver, truckOfDriver } from '../domain/drivers.js';
 import {
-  availableTrailers,
   findTrailer,
   findTruck,
   fixedMonthlyCost,
   headOfTrailer,
   pairName,
   trailerCity,
-  trailerLabel,
 } from '../domain/fleet.js';
-import { partsFailingOnTrip } from '../domain/parts.js';
 import {
   amountOwed,
   carrierCost,
@@ -33,8 +30,6 @@ import {
   tripTotal,
   vatLabel,
 } from '../domain/trips.js';
-import { tripWindow } from '../domain/workflow.js';
-import { optionsHtml } from '../lib/dom.js';
 import { pictureHtml } from '../lib/pictures.js';
 import {
   daysText,
@@ -165,28 +160,6 @@ export const proofHtml = (p, office) =>
 /** Part that must be changed first. */
 export const failingPartText = (w) => (w.length && isOn('care') ? '، تحتاج قبلها ' + w[0].n : '');
 
-/** Trailers for a trip. */
-export const trailerOptions = (r, t, m) =>
-  optionsHtml(
-    availableTrailers(t)
-      .filter((x) => !x.shop)
-      .sort((a, b) => (b.type === r.need) - (a.type === r.need))
-      .map((x) => [
-        x.id,
-        trailerLabel(x, t) + failingPartText(partsFailingOnTrip(x, 0, r.km + r.empty, r.days)),
-      ]),
-    m?.id,
-  );
-
-/** Vehicle documents that end before the trip does. */
-const vehicleDocWarnings = (r, L) =>
-  L.flatMap((x) =>
-    VEHICLE_DOCS.filter(([k]) => x.docs?.[k] && x.docs[k] < tripWindow(r)[1]).map(
-      ([k, label]) =>
-        `${escapeHtml(x.name)}: ${label} ${x.docs[k] < Date.now() ? 'منتهي' : 'ينتهي قبل نهاية الرحلة'}.`,
-    ),
-  );
-
 /** Problems with the chosen truck, trailer and driver. */
 export const assignmentWarnings = (r, t, m, d) => {
   if (!m) return '';
@@ -203,8 +176,6 @@ export const assignmentWarnings = (r, t, m, d) => {
     if (driverCity(d) !== t.city)
       w.push(`${escapeHtml(d.name)} في ${escapeHtml(driverCity(d))} والشاحنة في ${escapeHtml(t.city)}.`);
   }
-  if (d) w.push(driverDocWarning(r, m, d));
-  if (isOn('care')) w.push(...vehicleDocWarnings(r, [t, m]));
   return w.filter(Boolean).join(' ');
 };
 

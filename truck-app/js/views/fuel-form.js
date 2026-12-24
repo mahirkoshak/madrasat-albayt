@@ -4,7 +4,7 @@
 import { FUEL_PRODUCTS, SITE_KINDS } from '../config/fuel.js';
 import { PLACEHOLDER_CUSTOMERS } from '../domain/clients.js';
 import { isOn } from '../domain/features.js';
-import { findSite, lastRun, siteDistance, sitesOf } from '../domain/fuel.js';
+import { findSite, lastRun, runDays, siteDistance, sitesOf } from '../domain/fuel.js';
 import { $, fieldHtml, optionsHtml } from '../lib/dom.js';
 import { escapeHtml, moneyExact, parseNumber } from '../lib/format.js';
 import { setCurrentView, state } from '../state/store.js';
@@ -97,8 +97,9 @@ export function openFuelForm(preset = {}) {
         </div>
         <p class="soft" id="f-sum" style="margin-top:10px" aria-live="polite"></p>
         <div class="grid" style="margin-top:14px;align-items:start">
-          ${sendFieldsHtml({ from: load?.city || '', fuel: true, truck: preset.truck })}
+          ${sendFieldsHtml({ fuel: true, truck: preset.truck })}
         </div>
+        <div id="f-checks"></div>
         ${savedSitesHtml()}
         <div class="row savebar">
           <button class="go">حفظ النقلة</button><button type="button" data-act="back">إلغاء</button>
@@ -140,6 +141,15 @@ export function readFuelForm() {
   };
 }
 
+/** The road as the checks of trucks and drivers need it. */
+export const fuelRoute = (x) => ({
+  from: x.load?.city || '',
+  to: x.drop?.city || '',
+  km: x.km,
+  days: runDays(x.km),
+  fuel: true,
+});
+
 /** Fill what earlier runs to the same place tell, without touching what the user typed. */
 function fillFromLastRun({ load, drop }) {
   const last = drop && !drop.isNew && lastRun(load, drop),
@@ -175,8 +185,8 @@ export function updateFuelForm(changed) {
   }
   if (!$('#f-km').dataset.hand && /^f-(load|drop)/.test(id))
     $('#f-km').value = siteDistance(x.load, x.drop) || '';
-  if (changed?.tagName !== 'INPUT') updateSendFields(id, x.load?.city, true);
   x = readFuelForm();
+  updateSendFields(id, fuelRoute(x));
   $('#f-sum').innerHTML = x.own
     ? 'إلى محطاتنا: تُحسب تكلفتها فقط، بلا سعر.'
     : x.price

@@ -3,9 +3,12 @@
  */
 import { pictureHtml } from '../lib/pictures.js';
 import { ISSUE_KINDS } from '../config/constants.js';
-import { availableDrivers, driverContactHtml, driverLabel, findDriver } from '../domain/drivers.js';
-import { availableTrailers, findTruck, trailerLabel } from '../domain/fleet.js';
-import { activeTrip, arrivedAtStop, currentStop, lastReport, paidAmount } from '../domain/trips.js';
+import { driverContactHtml, driverLabel, findDriver } from '../domain/drivers.js';
+import { TANK_TYPE } from '../config/fuel.js';
+import { checkDrivers, checkTrailers, checkTrucks, jobOf, readiness } from '../domain/readiness.js';
+import { checkItem, readyOptionsHtml } from './readiness.js';
+import { findTrailer, findTruck, trailerLabel } from '../domain/fleet.js';
+import { arrivedAtStop, currentStop, lastReport, paidAmount } from '../domain/trips.js';
 import { cancelProblem, openIssues } from '../domain/workflow.js';
 import { fieldHtml, optionsHtml } from '../lib/dom.js';
 import { escapeHtml, formatDateTime, moneyExact } from '../lib/format.js';
@@ -81,32 +84,36 @@ export function changeTruckHtml(r) {
   if (r.ext || r.run || !findTruck(r.truck)) return '';
   const old = findTruck(r.truck),
     loaded = r.status !== 'assigned',
-    trucks = state.trucks.filter((t) => t.id !== old.id && !t.shop && !activeTrip(t.id));
+    job = jobOf(r),
+    trucks = checkTrucks(job).filter((c) => c.x.id !== old.id),
+    ready = trucks.find((c) => readiness(c) === 'ready')?.x,
+    asNo = (c, label, mine) =>
+      c.busy && !mine ? { ...checkItem(c, label), group: 'no', reason: 'في رحلة أخرى' } : checkItem(c, label);
   return /* HTML */ `<details class="chg">
     <summary>تبديل الشاحنة (عطل أو تغيير)</summary>
     ${
-      trucks.length
+      ready
         ? /* HTML */ `<div class="grid" style="margin-top:8px;align-items:end">
               <label
                 >الرأس الجديد<select id="s-truck">
-                  ${optionsHtml(
-                    trucks.map((t) => [t.id, `${t.name}، في ${t.city}`]),
-                    '',
+                  ${readyOptionsHtml(
+                    trucks.map((c) => asNo(c, `${c.x.name}، في ${c.x.city}`)),
+                    ready.id,
                   )}
                 </select></label
               ><label
                 >المقطورة<select id="s-trailer">
-                  ${optionsHtml(
-                    availableTrailers(old)
-                      .filter((m) => !m.shop)
-                      .map((m) => [m.id, trailerLabel(m, old)]),
+                  ${readyOptionsHtml(
+                    checkTrailers(old, job).map((c) => asNo(c, trailerLabel(c.x, old))),
                     r.trailer,
                   )}
                 </select></label
               ><label data-f="drivers"
                 >السواق<select id="s-driver">
-                  ${optionsHtml(
-                    availableDrivers(old).map((d) => [d.id, driverLabel(d, old)]),
+                  ${readyOptionsHtml(
+                    checkDrivers(old, job, findTrailer(r.trailer)?.type === TANK_TYPE).map((c) =>
+                      asNo(c, driverLabel(c.x, old)),
+                    ),
                     r.driver,
                   )}
                 </select></label

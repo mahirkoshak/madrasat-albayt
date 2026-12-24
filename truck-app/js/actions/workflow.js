@@ -13,10 +13,10 @@ import {
   releaseTruck,
   reopenTrip,
   returnLoadOf,
-  startProblem,
   startTrip,
 } from '../domain/workflow.js';
 import { $ } from '../lib/dom.js';
+import { bookProblem, checkChoice, jobOf, startProblem } from '../domain/readiness.js';
 import { moneyText, parseNumber } from '../lib/format.js';
 import { commit, state } from '../state/store.js';
 import { ask } from '../ui/confirm.js';
@@ -49,7 +49,9 @@ export const workflowActions = {
     );
   },
   book(v) {
-    const choice = assignChoice();
+    const choice = assignChoice(),
+      problem = bookProblem(choice, jobOf(findTrip(v)));
+    if (problem) return toast(problem);
     commit(`حُجزت ${findTruck(choice.truck).name} للرحلة ${v}`, () => bookTrip(findTrip(v), choice));
   },
   unbook(v) {
@@ -139,7 +141,12 @@ export const workflowActions = {
       driver = isOn('drivers') ? $('#s-driver').value : r.driver,
       city = $('#s-city').value || old.city,
       shop = $('#s-shop').checked,
-      why = $('#s-why').value.trim();
+      why = $('#s-why').value.trim(),
+      unfit = checkChoice({ truck, trailer, driver }, jobOf(r)).find(
+        (c) => ![r.trailer, r.driver].includes(c.x.id) && (c.stop.length || c.busy), // those of the trip go on with it
+      );
+    if (!findTruck(truck)) return toast('اختر الرأس أولًا');
+    if (unfit) return toast(`${unfit.x.name}: ${unfit.stop[0] || 'في رحلة أخرى'}`);
     ask(
       {
         title: `نقل الرحلة إلى ${findTruck(truck).name}؟`,

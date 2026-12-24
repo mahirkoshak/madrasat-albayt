@@ -3,7 +3,6 @@
  */
 import { fromName, toName } from './trip-places.js';
 import { DAY_MS, DRIVER_DOCS } from '../config/constants.js';
-import { leavesKingdom } from './cities.js';
 import { expectedLitres } from './fleet.js';
 import {
   activeTrip,
@@ -16,7 +15,7 @@ import {
   tripFixedShare,
   tripTotal,
 } from './trips.js';
-import { daysText, escapeHtml } from '../lib/format.js';
+import { daysText } from '../lib/format.js';
 import { contactButtonsHtml, normalizePhone } from '../lib/phone.js';
 import { state } from '../state/store.js';
 
@@ -108,28 +107,6 @@ export const missingDriverInfo = (d) => [
   ...(normalizePhone(d.phone) ? [] : ['الجوال']),
   ...['iqama', 'lic', 'card'].filter((k) => !d.docs?.[k]?.exp).map((k) => DRIVER_DOCS[k][0]),
 ];
-
-/** Documents that do not cover a trip. */
-export function driverDocWarning(r, m, d) {
-  const w = [],
-    end = Math.max(r.days || 1, (r.eta - Date.now()) / DAY_MS || 0),
-    out = leavesKingdom(r);
-  for (const k of [
-    'iqama',
-    'lic',
-    'card',
-    ...(out ? ['pass'] : []),
-    ...(m?.type === 'تانك وقود' ? ['haz'] : []),
-  ]) {
-    const n = docDaysLeft(d, k),
-      l = DRIVER_DOCS[k][0];
-    if (n !== null && n < end)
-      w.push(`${d.name}: ${n <= 0 ? docExpiryText(n, l) : `تنتهي صلاحية ${l} قبل نهاية الرحلة`}.`);
-    else if (n === null && (k === 'pass' || k === 'haz'))
-      w.push(`${d.name}: لم تُسجَّل صلاحية ${l}، وهذه الرحلة ${k === 'pass' ? 'خارج المملكة' : 'بتانك وقود'}.`);
-  }
-  return w.map(escapeHtml).join(' ');
-}
 
 /** Timestamp within the period chosen on screen. */
 export const inSelectedPeriod = (t) => state.dp !== '30' || inLast30Days(t);

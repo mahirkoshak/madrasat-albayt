@@ -120,20 +120,6 @@ export function conflictsOf(r, ids) {
 export const bookTrip = (r, { truck, trailer, driver, bayan }) =>
   Object.assign(r, { status: 'booked', truck, trailer, driver, bayan });
 
-/** Why a trip cannot be sent to its driver now, or ''. */
-export function startProblem({ truck, trailer, driver }, id) {
-  const t = findTruck(truck),
-    m = findTrailer(trailer),
-    busy = (x) => activeTrips(x).some((r) => r.id !== id);
-  if (isOn('drivers') && (!findDriver(driver) || findDriver(driver).gone)) return 'اختر السواق أولًا';
-  if (!t) return 'اختر الرأس أولًا';
-  if (!m) return 'اختر المقطورة أولًا';
-  if (driver && busy(driver)) return 'السواق لديه رحلة أخرى';
-  if (busy(truck) || busy(trailer)) return 'الرأس أو المقطورة في رحلة أخرى';
-  if (t.shop || m.shop) return 'الرأس أو المقطورة في الورشة';
-  return '';
-}
-
 /** Send a trip to its driver. Pass asReturn to replace the empty return of the last trip. */
 export function startTrip(r, { truck, trailer, driver, bayan }, asReturn) {
   const t = findTruck(truck),

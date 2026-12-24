@@ -4,10 +4,9 @@
 import { KM_PER_DAY, UNKNOWN_CARGO, UNKNOWN_CUSTOMER } from '../config/constants.js';
 import { OWN_STATIONS, TANK_TYPE } from '../config/fuel.js';
 import { clientRecord, findClient } from '../domain/clients.js';
-import { findTrailer, suggestTrailer } from '../domain/fleet.js';
 import { addSite, runDays } from '../domain/fuel.js';
 import { distanceKm, vatRateFor } from '../domain/routes.js';
-import { activeTrip, addQuote, driveTime, findTrip } from '../domain/trips.js';
+import { addQuote, driveTime, findTrip } from '../domain/trips.js';
 import {
   bookTrip,
   recordArrival,
@@ -23,7 +22,8 @@ import { commit, state } from '../state/store.js';
 import { navigate } from '../ui/render.js';
 import { readSendFields } from '../ui/send-fields.js';
 import { toast } from '../ui/toast.js';
-import { followsPrices, readFuelForm } from '../views/fuel-form.js';
+import { readTripRoute } from '../views/trip-form.js';
+import { followsPrices, fuelRoute, readFuelForm } from '../views/fuel-form.js';
 
 const value = (k) => $('#f-' + k)?.value.trim() || '';
 
@@ -37,25 +37,8 @@ const officeProof = () => ({
   at: Date.now(),
 });
 
-/** The trailer that goes with the truck: its own, or another free one of the needed type. */
-function trailerFor(truck, need) {
-  const own = findTrailer(truck.trailer);
-  if (!need || own?.type === need) return own;
-  const other = suggestTrailer(truck, need);
-  return other?.type === need ? other : undefined;
-}
-
-/** Why the chosen truck cannot go now, or ''. */
-function sendProblem({ truck, driver, now }, need) {
-  if (!truck || now === 'booked') return '';
-  if (activeTrip(truck.id)) return 'الشاحنة في رحلة، اختر «محجوزة لموعد لاحق»';
-  if (need && !trailerFor(truck, need)) return `لا يوجد ${need} متاح الآن`;
-  if (driver && activeTrip(driver)) return 'السواق لديه رحلة أخرى';
-  return '';
-}
-
 /** Make the trip and bring it to where it stands now. Call inside commit(). */
-function createTrip(fields, { truck, driver, now, day }) {
+function createTrip(fields, { truck, trailer, driver, now, day }) {
   const r = findTrip(
     addQuote({
       direct: 1,
@@ -69,7 +52,7 @@ function createTrip(fields, { truck, driver, now, day }) {
   );
   state.sel = r.id;
   if (!truck) return;
-  const choice = { truck: truck.id, trailer: trailerFor(truck, r.need)?.id || '', driver, bayan: '' };
+  const choice = { truck: truck.id, trailer: trailer?.id || '', driver, bayan: '' };
   if (now === 'booked') return bookTrip(r, choice);
   startTrip(r, choice, !!returnLoadOf(r, truck));
   if (now === 'assigned') return;
@@ -91,14 +74,14 @@ const savedText = ({ truck, now }, to) =>
         : `بدأت رحلة ${truck.name} إلى ${to}`;
 
 export function saveDirectTrip() {
-  const choice = readSendFields(),
+  const choice = readSendFields(readTripRoute()),
     from = value('from'),
     to = value('to'),
     customer = value('customer'),
     phone = $('#f-phonel').hidden ? '' : tidyPhone(value('phone')),
     km = distanceKm(from, to) || parseNumber(value('km')),
     price = parseNumber(value('price')),
-    problem = sendProblem(choice);
+    { problem } = choice;
   if (!from || !to || from === to) return toast('اختر من أين وإلى أين');
   if ($('#f-price') && !price) return toast('اكتب السعر أولًا');
   if (phone && !normalizePhone(phone)) return toast(PHONE_HELP);
@@ -126,8 +109,8 @@ export function saveDirectTrip() {
 
 export function saveFuelRun() {
   const x = readFuelForm(),
-    choice = readSendFields(),
-    problem = sendProblem(choice, TANK_TYPE),
+    choice = readSendFields(fuelRoute(x)),
+    { problem } = choice,
     missing = [x.load, x.drop].some((s) => !s?.name || !s.city);
   if (missing) return toast('اكتب اسم الموقع ومدينته');
   if (!x.liters) return toast('اكتب الكمية باللتر');

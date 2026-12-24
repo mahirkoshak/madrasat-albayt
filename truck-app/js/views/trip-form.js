@@ -58,8 +58,9 @@ export function openTripForm(preset = {}) {
         <div class="chips" id="f-agreed"></div>
         <p class="soft" id="f-sum" style="margin-top:10px" aria-live="polite"></p>
         <div class="grid" style="margin-top:14px;align-items:start">
-          ${sendFieldsHtml({ from: preset.from || '', truck: preset.truck })}
+          ${sendFieldsHtml({ truck: preset.truck })}
         </div>
+        <div id="f-checks"></div>
         <div class="row savebar">
           <button class="go">حفظ الرحلة</button><button type="button" data-act="back">إلغاء</button>
         </div>
@@ -86,6 +87,13 @@ function lastTripHtml(customer) {
     : '';
 }
 
+/** The road as the checks of trucks and drivers need it. */
+export const readTripRoute = () => {
+  const from = value('from'),
+    to = value('to');
+  return { from, to, km: (from && to && distanceKm(from, to)) || parseNumber(value('km')) };
+};
+
 /** Fill what follows from the field that changed. */
 export function updateTripForm(changed) {
   if (!$('#tf')) return;
@@ -95,7 +103,7 @@ export function updateTripForm(changed) {
     price = $('#f-price'),
     known = from && to ? distanceKm(from, to) : null;
   if (changed === price) keepTypedPrice(price);
-  if (changed?.tagName !== 'INPUT') updateSendFields(changed?.id, from);
+  updateSendFields(changed?.id, readTripRoute());
   $('#f-phonel').hidden = !customer || !!normalizePhone(findClient(customer).phone);
   $('#f-kml').hidden = !(from && to) || !!known;
   $('#f-last').innerHTML = lastTripHtml(customer);

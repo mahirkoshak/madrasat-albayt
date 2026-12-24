@@ -2091,3 +2091,28 @@ p:empty,
 .grid > .plate-field {
   grid-column: 1 / -1;
 }
+/* Checks of the chosen truck, trailer and driver */
+ul.checks {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+ul.checks li {
+  padding: 9px 12px;
+  border-inline-start: 4px solid var(--line);
+  border-radius: 6px;
+  background: var(--fill);
+  font-size: 15px;
+  line-height: 1.6;
+}
+ul.checks .yes {
+  border-color: var(--good);
+}
+ul.checks .no {
+  border-color: var(--bad);
+}
+ul.checks span {
+  display: block;
+}
