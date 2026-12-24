@@ -83,7 +83,9 @@ export function officeRecordHtml(r) {
 /** The rest of a running trip at once, up to the delivery. */
 export const finishHtml = (r) =>
   /* HTML */ `<details class="chg" id="finish">
-    <summary>السواق لا يستخدم البرنامج؟ سجّل الرحلة كاملة</summary>
+    <summary>
+      ${isOn('drivers') ? 'السواق لا يستخدم البرنامج؟ سجّل الرحلة كاملة' : 'أو سجّل الرحلة كاملة'}
+    </summary>
     ${doneFieldsHtml({ ...r, fuel: !!r.fuel, own: !!r.own })}
     <button class="go" style="margin-top:14px" data-act="finish" data-v="${r.id}">
       تسجيل الرحلة والتسليم
