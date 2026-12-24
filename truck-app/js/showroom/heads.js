@@ -44,7 +44,7 @@ export const HEADS = {
     plate: { x: 8.152, y: 0.4, z: 0, facing: 1 },
     low: 0.18,
     lamp: [8.0, 0.95, 1.05],
-    emblem: { x: 6.27, y: 2.53, size: 0.52 },
-    name: { x: 7.42, y: 1.78, size: 0.75 },
+    emblem: { x: 6.31, y: 1.82, size: 0.66 },
+    name: { x: 7.425, y: 1.785, size: 0.73 },
   },
 };
