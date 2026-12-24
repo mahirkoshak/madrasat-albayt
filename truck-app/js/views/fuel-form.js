@@ -10,7 +10,7 @@ import { $, fieldHtml, optionsHtml } from '../lib/dom.js';
 import { escapeHtml, moneyExact, parseNumber } from '../lib/format.js';
 import { setCurrentView, state } from '../state/store.js';
 import { askPhone, cityField, historyField, phoneField } from '../ui/fields.js';
-import { kindSwitchHtml, sendFieldsHtml, updateSendFields } from '../ui/send-fields.js';
+import { doneSectionHtml, kindSwitchHtml, sendFieldsHtml, updateSendFields } from '../ui/send-fields.js';
 
 const NEW = 'new:'; // value of the "add" options: new:<kind>
 const val = (k) => $('#f-' + k)?.value.trim() || '';
@@ -110,10 +110,10 @@ export function openFuelForm(preset = {}) {
         </div>
         <p class="soft" id="f-sum" style="margin-top:10px" aria-live="polite"></p>
         <div class="grid" style="margin-top:14px;align-items:start">
-          ${sendFieldsHtml({ fuel: true, truck: preset.truck })}
+          ${sendFieldsHtml({ fuel: true, truck: preset.truck, driver: preset.driver })}
         </div>
         <div id="f-checks"></div>
-        ${savedSitesHtml()}
+        ${doneSectionHtml(true)} ${savedSitesHtml()}
         <div class="row savebar">
           <button class="go">حفظ النقلة</button><button type="button" data-act="back">إلغاء</button>
         </div>
@@ -165,6 +165,8 @@ export const fuelRoute = (x) => ({
   km: x.km,
   days: runDays(x.km),
   fuel: true,
+  liters: x.liters,
+  own: x.own,
 });
 
 /** Fill what earlier runs to the same place tell, without touching what the user typed. */
@@ -175,6 +177,8 @@ function fillFromLastRun({ load, drop }) {
       if (!e.dataset.hand && v) e.value = v;
     };
   if (last) {
+    $('#f-truck').dataset.prefer = last.truck || '';
+    if ($('#f-driver')) $('#f-driver').dataset.prefer = last.driver || '';
     put('product', last.cargo);
     if (!$('#f-amount').dataset.hand) {
       $('#f-amount').value = last.liters ? 'part' : 'full';

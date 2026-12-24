@@ -1,7 +1,10 @@
 /**
  * Actions: arrival, loading and delivery, by the driver with proof or by the office. Each key is the data-act of a button.
  */
-import { currentStop, findTrip, lastReport } from '../domain/trips.js';
+import { finishTrip } from '../domain/finished.js';
+import { toName } from '../domain/trip-places.js';
+import { readDoneFields } from '../ui/done-fields.js';
+import { tripBalance, currentStop, findTrip, lastReport } from '../domain/trips.js';
 import { recordArrival, recordDelivered, recordLoaded, undoArrival } from '../domain/workflow.js';
 import { DRIVER_TEXT } from '../i18n/driver-text.js';
 import { $ } from '../lib/dom.js';
@@ -135,6 +138,21 @@ export const proofActions = {
           });
           delete state.draft[c.key];
         }),
+    );
+  },
+  /** All that is left of the trip, in one form. */
+  finish(v) {
+    const r = findTrip(v),
+      x = readDoneFields();
+    if (x.problem) return toast(x.problem);
+    if (x.paid > tripBalance(r) + 0.5) return toast('المبلغ المدفوع أكبر من الباقي');
+    ask(
+      {
+        title: `تسليم الرحلة ${r.id}؟`,
+        note: `${toName(r)}، ${formatDateTime(x.end)}.`,
+        yes: 'نعم، سجّلها',
+      },
+      () => commit('سُجّلت الرحلة كاملة', () => finishTrip(r, x)),
     );
   },
   undoarr(v) {

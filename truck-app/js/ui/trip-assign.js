@@ -12,6 +12,7 @@ import {
   checkTrailers,
   checkTrucks,
   jobOf,
+  readiness,
   startProblem,
 } from '../domain/readiness.js';
 import { fromName, toName } from '../domain/trip-places.js';
@@ -19,6 +20,7 @@ import { activeTrip } from '../domain/trips.js';
 import { conflictsOf, returnLoadOf, returnLoadSaving } from '../domain/workflow.js';
 import { $, fieldHtml } from '../lib/dom.js';
 import { daysText, escapeHtml, formatDate, formatInt } from '../lib/format.js';
+import { state } from '../state/store.js';
 import { busyItem, checkItem, checksHtml, readyOptionsHtml } from './readiness.js';
 import { settle } from './settle.js';
 import { assignmentWarnings } from './trip.js';
@@ -81,17 +83,25 @@ export function assignFooterHtml(r, t, m, d) {
     </div>`;
 }
 
+/** The truck and driver of the customer's last trip on the same road. */
+const usualFor = (r) =>
+  [...state.trips]
+    .reverse()
+    .find((x) => x !== r && x.truck && x.customer === r.customer && x.from === r.from && x.to === r.to) || {};
+const readyOne = (checks, id) => checks.find((c) => c.x.id === id && readiness(c) === 'ready')?.x;
+
 /** The whole form. */
 export function assignFormHtml(r) {
   const job = jobOf(r),
     trucks = checkTrucks(job),
-    t = findTruck(r.truck) || bestOf(trucks);
+    usual = usualFor(r),
+    t = findTruck(r.truck) || readyOne(trucks, usual.truck) || bestOf(trucks);
   if (!t) return '<p class="bad">لا يوجد رأس متاح الآن.</p>';
   const trailers = checkTrailers(t, job),
     m = findTrailer(r.trailer) || bestOf(trailers);
   if (!m) return '<p class="bad">لا توجد مقطورة متاحة الآن.</p>';
   const drivers = isOn('drivers') ? driversFor(t, job, m, r.driver) : [],
-    d = findDriver(r.driver) || bestDriver(drivers);
+    d = findDriver(r.driver) || readyOne(drivers, usual.driver) || bestDriver(drivers);
   if (!d && isOn('drivers')) return '<p class="bad">لا يوجد سواق متاح الآن.</p>';
   return /* HTML */ `<p style="margin-top:4px">${r.need ? `المطلوب: ${escapeHtml(r.need)}` : ''}</p>
     <div class="grid" style="margin-top:10px">

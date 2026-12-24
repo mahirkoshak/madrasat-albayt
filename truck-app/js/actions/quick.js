@@ -15,7 +15,7 @@ import { draftOf, navigate, render } from '../ui/render.js';
 import { keepTypedPrice } from '../ui/agreed-price.js';
 import { toast } from '../ui/toast.js';
 import { updateTripForm } from '../views/trip-form.js';
-import { applyQuotePreset, presetFromTrip, updateTotals } from '../views/quote-form.js';
+import { openQuoteForm, presetFromTrip, updateTotals } from '../views/quote-form.js';
 
 /** Actions that keep the sheet open. Any other button in the sheet closes it first. */
 export const SHEET_ACTIONS = ['quickpay', 'closesheet'];
@@ -75,7 +75,7 @@ export const quickActions = {
     $('#x-amount')?.focus();
   },
   likelast(v) {
-    applyQuotePreset(presetFromTrip(findTrip(v)));
+    openQuoteForm(null, presetFromTrip(findTrip(v)));
   },
   useprice(v) {
     const field = $('#q-rate') || $('#f-price');

@@ -1,0 +1,97 @@
+/**
+ * Recording a whole trip at once by the office, when its driver did not record it.
+ * These functions change the state, so call them inside commit().
+ */
+import { findDriver } from './drivers.js';
+import { isOn } from './features.js';
+import { findTrailer, findTruck } from './fleet.js';
+import { activeTrip, arrivedAtStop, currentStop, damagedStops, isDelivered, waitingFee } from './trips.js';
+import { recordArrival, recordDelivered, recordLoaded } from './workflow.js';
+import { state } from '../state/store.js';
+
+const proof = (r, at, name, more) => ({
+  photos: [],
+  name,
+  sig: '',
+  note: '',
+  bad: false,
+  by: r.driver,
+  via: 'office',
+  at,
+  ...more,
+});
+const lastProof = (r, x) => proof(r, x.end, x.taker, { photos: x.pictures, note: x.note, bad: x.bad });
+
+/** Spending, payment and numbers of the trip. */
+function addDetails(r, x) {
+  if (x.bayan) r.bayan = x.bayan;
+  if (x.got) r.got = x.got;
+  if (x.paid) (r.pays ??= []).push({ id: 'p' + Date.now(), amount: x.paid, at: x.end, note: '' });
+  x.spending.forEach((e, i) =>
+    state.exps.push({
+      id: `e${Date.now()}${i}`,
+      truck: r.truck,
+      trip: r.id,
+      driver: '',
+      kind: e.kind,
+      amount: e.amount,
+      liters: e.liters,
+      note: '',
+      photo: '',
+      no: '',
+      at: x.end,
+    }),
+  );
+}
+
+/** A trip that is on the road here: every step that is still open is recorded, up to the delivery. */
+export function finishTrip(r, x) {
+  addDetails(r, x);
+  while (!isDelivered(r)) {
+    const c = currentStop(r),
+      loading = c.k === 'p';
+    if (!arrivedAtStop(r, c)) recordArrival(r, 'office', loading ? x.atLoad : x.atEnd);
+    if (loading) recordLoaded(r, proof(r, x.loaded, x.giver));
+    else recordDelivered(r, currentStop(r).o ? proof(r, x.end, x.taker) : lastProof(r, x));
+  }
+}
+
+/**
+ * A trip that was never here. The truck and driver may be on another trip by now, so they are moved
+ * only when this is the last thing they did.
+ */
+export function recordPastTrip(r, { truck, trailer, driver }, x) {
+  const t = findTruck(truck),
+    m = findTrailer(trailer),
+    d = findDriver(driver),
+    newest = !activeTrip(truck) && !state.trips.some((o) => o !== r && o.truck === truck && o.endAt > x.end);
+  Object.assign(r, {
+    truck,
+    trailer,
+    driver,
+    assignedAt: x.atLoad,
+    loadAt: x.atLoad,
+    loadVia: 'office',
+    pickup: proof(r, x.loaded, x.giver),
+    startAt: x.loaded,
+    arrivedAt: x.atEnd,
+    arriveVia: 'office',
+    endAt: x.end,
+    drop: lastProof(r, x),
+    status: 'delivered',
+  });
+  for (const s of r.loads || [])
+    Object.assign(s, { at: x.atLoad, via: 'office', pickup: proof(r, x.loaded, x.giver) });
+  for (const s of r.more || [])
+    Object.assign(s, { at: x.atEnd, via: 'office', drop: proof(r, x.end, x.taker) });
+  addDetails(r, x);
+  // an odometer that was read after the trip has its kilometres already
+  for (const v of [t, m]) if (v && !(v.odoAt > x.end)) v.odo += r.km + r.empty;
+  if (newest) {
+    t.city = r.to;
+    if (m) m.city = r.to;
+    if (d && !activeTrip(d.id)) d.city = r.to;
+  }
+  const undecided = damagedStops(r).length || (isOn('due') && waitingFee(r));
+  if ((!isOn('proof') || r.own) && !undecided) Object.assign(r, { status: 'closed', closedAt: Date.now() });
+}

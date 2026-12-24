@@ -45,6 +45,7 @@ import { assignFormHtml } from '../ui/trip-assign.js';
 import {
   cancelFormHtml,
   changeTruckHtml,
+  finishHtml,
   issuesHtml,
   lastReportHtml,
   officeRecordHtml,
@@ -119,7 +120,7 @@ const driverRowHtml = (r) =>
       ${r.ext ? contactButtonsHtml(r.ext.phone, r.ext.driver || r.ext.name, `السلام عليكم، بخصوص الرحلة ${r.id}: `, 1) : driverContactHtml(findDriver(r.driver), r, 1)}
       <button data-act="asdrv" data-f="drivers" data-v="${r.id}">عرضها كسواق</button>
     </div>
-    ${officeRecordHtml(r)}`;
+    ${officeRecordHtml(r)}${finishHtml(r)}`;
 
 /** Below the agreement the number can be typed while the trip runs. In the review it is asked for above. */
 const needsBayanField = (r) =>

@@ -10,6 +10,7 @@ import { carriesFuel } from '../domain/fuel.js';
 import { checkDriver, checkDrivers, checkPair, checkPairs, jobOf } from '../domain/readiness.js';
 import { $, optionsHtml } from '../lib/dom.js';
 import { isoDate } from '../lib/format.js';
+import { doneFieldsHtml, readDoneFields, updateDoneFields } from './done-fields.js';
 import { busyItem, checkItem, checksHtml, readyOptionsHtml } from './readiness.js';
 import { forgetAccepted, settle } from './settle.js';
 
@@ -19,7 +20,7 @@ export const LATER = 'later';
 export const FORM = 'new';
 
 /** Statuses that are already past: what happened is recorded as it was, without checks. */
-const isPast = (now) => now === 'done';
+export const isPast = (now) => now === 'done';
 
 /** The trip in the form, as the checks need it. `day` is set for a later trip. */
 function jobFrom({ from, to, km = 0, days, fuel }, day) {
@@ -35,7 +36,7 @@ const truckOptions = (pairs, chosen, past) =>
     pairs.map((p) => ({
       value: p.truck.id,
       label: `${p.truck.name}، ${p.trailer?.name || 'بلا مقطورة'}، في ${p.truck.city}`,
-      group: past && p.group === 'no' ? 'ready' : p.group,
+      group: past && p.group !== 'closed' ? 'ready' : p.group,
       reason: past && p.group !== 'closed' ? '' : p.reasons[0],
     })),
     chosen,
@@ -47,8 +48,9 @@ const driverOptions = (checks, t, chosen, past) =>
   readyOptionsHtml(
     checks.map((c) => {
       const item = checkItem(c, driverLabel(c.x, t));
+      if (past) return { ...item, group: 'ready', reason: '' };
       if (c.busy && c.x.id !== t?.driver) return busyItem(c, item.label);
-      return past && item.group === 'no' ? { ...item, group: 'ready', reason: '' } : item;
+      return item;
     }),
     chosen,
   );
@@ -63,21 +65,20 @@ export const kindSwitchHtml = (fuel) =>
     : '';
 
 /** The truck, driver and time fields. updateSendFields() fills the lists. */
-export function sendFieldsHtml({ fuel, truck }) {
+export function sendFieldsHtml({ fuel, truck = '', driver = '', now }) {
   forgetAccepted(FORM);
-  return /* HTML */ `<label
-      >الشاحنة<select id="f-truck" ${truck ? `data-hand="1" data-first="${truck}"` : ''}></select></label
-    >${isOn('drivers') ? '<label id="f-driverl">السواق<select id="f-driver"></select></label>' : ''}<label
+  return /* HTML */ `<label>الشاحنة<select id="f-truck" data-prefer="${truck}"></select></label
+    >${isOn('drivers') ? `<label id="f-driverl">السواق<select id="f-driver" data-prefer="${driver}"></select></label>` : ''}<label
       id="f-nowl"
       >وضعها الآن<select id="f-now">
         ${optionsHtml(
           [
             ['assigned', 'تتوجه إلى التحميل'],
             ['transit', 'خرجت محمّلة'],
-            ['done', 'سلّمت وانتهت'],
+            ['done', 'انتهت، أسجّلها كاملة'],
             ['booked', 'محجوزة لموعد لاحق'],
           ],
-          isOn('quotes') || fuel ? 'assigned' : 'transit',
+          now || (isOn('quotes') || fuel ? 'assigned' : 'transit'),
         )}
       </select></label
     ><label id="f-dayl" hidden
@@ -89,7 +90,8 @@ const dayValue = () => +new Date($('#f-day').value + 'T08:00') || 0;
 
 /**
  * Fill the lists again for the trip as it is in the form now, and show the checks of the chosen ones.
- * Until the user picks a truck or driver himself, the best one is chosen for him.
+ * Until the user picks a truck or driver himself, the best one is chosen: the one of the earlier trip
+ * (`data-prefer`) when it is ready, else the first ready one.
  */
 export function updateSendFields(changed, trip) {
   const T = $('#f-truck'),
@@ -103,9 +105,13 @@ export function updateSendFields(changed, trip) {
   const past = isPast(N.value),
     job = jobFrom(trip, N.value === 'booked' ? dayValue() : 0),
     pairs = checkPairs(job),
-    first = T.dataset.first || T.value;
-  delete T.dataset.first;
-  const best = pairs.find((p) => ['ready', 'busy'].includes(p.group))?.truck.id || LATER,
+    first = T.value,
+    canGo = (p) => (past ? p.group !== 'closed' : p.group === 'ready'),
+    best =
+      (
+        pairs.find((p) => p.truck.id === T.dataset.prefer && canGo(p)) ||
+        pairs.find((p) => ['ready', 'busy'].includes(p.group))
+      )?.truck.id || LATER,
     chosen = T.dataset.hand && (first === LATER || findTruck(first)) ? first : best,
     pair = pairs.find((p) => p.truck.id === chosen),
     before = T.value;
@@ -119,15 +125,20 @@ export function updateSendFields(changed, trip) {
   let driver;
   if (D) {
     const checks = checkDrivers(pair?.truck, job, !!trip.fuel),
-      usable = (c) => !c.stop.length && (!c.busy || (later && c.x.id === pair?.truck.driver)),
+      usable = (c) => past || (!c.stop.length && (!c.busy || (later && c.x.id === pair?.truck.driver))),
       wanted = D.dataset.hand
         ? D.value
-        : ((checks.find((c) => usable(c) && c.x.id === pair?.truck.driver) || checks.find(usable))?.x.id ??
-          '');
+        : ((
+            checks.find((c) => usable(c) && c.x.id === D.dataset.prefer) ||
+            checks.find((c) => usable(c) && c.x.id === pair?.truck.driver) ||
+            checks.find(usable)
+          )?.x.id ?? '');
     D.innerHTML = driverOptions(checks, pair?.truck, wanted, past);
     D.value = wanted;
     driver = checks.find((c) => c.x.id === wanted);
   }
+  $('#f-done').hidden = !pair || !past;
+  updateDoneFields(trip);
   $('#f-nowl').hidden = !pair;
   if ($('#f-driverl')) $('#f-driverl').hidden = !pair;
   $('#f-dayl').hidden = !!pair && !later;
@@ -157,6 +168,13 @@ export function updateSendFields(changed, trip) {
     );
 }
 
+/** Details of a finished trip, shown only for one. */
+export const doneSectionHtml = (fuel) =>
+  /* HTML */ `<div class="box" id="f-done" hidden>
+    <h3>تفاصيل الرحلة</h3>
+    ${doneFieldsHtml({ fuel })}
+  </div>`;
+
 /** What the fields hold. `problem` cannot be settled; the issues of `checks` are asked about before saving. */
 export function readSendFields(trip) {
   const truck = findTruck($('#f-truck').value),
@@ -172,6 +190,7 @@ export function readSendFields(trip) {
     now,
     day,
     problem: truck ? sendProblem(pair, driver, now, job, trip) : '',
+    done: truck && isPast(now) ? readDoneFields() : null,
     checks:
       truck && !isPast(now)
         ? [...pair.checks, ...(driver ? [checkDriver(driver, job, !!trip.fuel)] : [])]
@@ -183,6 +202,7 @@ export function readSendFields(trip) {
 function sendProblem(pair, driver, now, job, trip) {
   const later = now === 'booked',
     check = driver && checkDriver(driver, job, !!trip.fuel);
+  if (isPast(now)) return trip.fuel && !pair.trailer ? pair.reasons[0] : '';
   if (!later && pair.checks.some((c) => c.busy)) return 'الشاحنة في رحلة، اختر «محجوزة لموعد لاحق»';
   if (check?.busy && !(later && driver.id === pair.truck.driver)) return `${driver.name}: في رحلة أخرى`;
   if (trip.fuel && !pair.trailer) return pair.reasons[0];

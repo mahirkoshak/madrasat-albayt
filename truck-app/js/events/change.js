@@ -28,6 +28,7 @@ import { likelyTrip } from '../ui/expense-draft.js';
 import { draftOf, render } from '../ui/render.js';
 import { paymentHtml } from '../ui/trip.js';
 import { updateAssignForm } from '../ui/trip-assign.js';
+import { addDonePictures } from '../ui/done-fields.js';
 import { updateFuelForm } from '../views/fuel-form.js';
 import { updateTripForm } from '../views/trip-form.js';
 import {
@@ -131,6 +132,8 @@ document.addEventListener('change', (e) => {
     updateTotals();
     return;
   }
+  if (i === 'dn-photos') return addDonePictures(t.files);
+  if (i.startsWith('dn-')) return;
   if (t.closest('#ff')) return updateFuelForm(t);
   if (t.closest('#tf')) return updateTripForm(t);
   if (i === 'office') {

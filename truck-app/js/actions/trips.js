@@ -57,6 +57,11 @@ export const tripsActions = {
     enterTrips();
     openTripForm(v ? { customer: v } : {});
   },
+  /** A trip that ended already: all its details at once. */
+  donetrip() {
+    enterTrips();
+    openTripForm({ now: 'done' });
+  },
   /** A fuel run, from a loading plant to our stations or to a customer. */
   fuel() {
     enterTrips();

@@ -51,6 +51,10 @@ document.addEventListener('input', (e) => {
     updateTotals();
     return;
   }
+  if (i.startsWith('dn-')) {
+    t.dataset.hand = 1;
+    return;
+  }
   if (t.closest('#ff')) return updateFuelForm(t);
   if (t.closest('#tf')) return updateTripForm(t);
   if (t.dataset.tr) {

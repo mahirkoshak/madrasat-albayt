@@ -7,14 +7,8 @@ import { clientRecord, findClient } from '../domain/clients.js';
 import { addSite, knownDistance, runDays, siteDistance } from '../domain/fuel.js';
 import { distanceKm, vatRateFor } from '../domain/routes.js';
 import { addQuote, driveTime, findTrip } from '../domain/trips.js';
-import {
-  bookTrip,
-  recordArrival,
-  recordDelivered,
-  recordLoaded,
-  returnLoadOf,
-  startTrip,
-} from '../domain/workflow.js';
+import { bookTrip, recordLoaded, returnLoadOf, startTrip } from '../domain/workflow.js';
+import { recordPastTrip } from '../domain/finished.js';
 import { $ } from '../lib/dom.js';
 import { parseNumber } from '../lib/format.js';
 import { readPhone } from '../ui/fields.js';
@@ -23,23 +17,13 @@ import { navigate } from '../ui/render.js';
 import { acceptedOf, settle } from '../ui/settle.js';
 import { FORM, readSendFields } from '../ui/send-fields.js';
 import { toast } from '../ui/toast.js';
-import { readTripRoute } from '../views/trip-form.js';
+import { readMore, readTripRoute } from '../views/trip-form.js';
 import { followsPrices, fuelRoute, readFuelForm } from '../views/fuel-form.js';
 
 const value = (k) => $('#f-' + k)?.value.trim() || '';
 
-const officeProof = () => ({
-  photos: [],
-  name: '',
-  sig: '',
-  note: '',
-  bad: false,
-  via: 'office',
-  at: Date.now(),
-});
-
 /** Make the trip and bring it to where it stands now. Call inside commit(). */
-function createTrip(fields, { truck, trailer, driver, now, day, checks }) {
+function createTrip(fields, { truck, trailer, driver, now, day, checks, done }) {
   const r = findTrip(
     addQuote({
       direct: 1,
@@ -57,15 +41,16 @@ function createTrip(fields, { truck, trailer, driver, now, day, checks }) {
   if (waived.length) r.waived = waived;
   const choice = { truck: truck.id, trailer: trailer?.id || '', driver, bayan: '' };
   if (now === 'booked') return bookTrip(r, choice);
+  if (done) return recordPastTrip(r, choice, done);
   startTrip(r, choice, !!returnLoadOf(r, truck));
   if (now === 'assigned') return;
   truck.city = r.from;
-  recordLoaded(r, officeProof());
-  if (now === 'done') {
-    recordArrival(r, 'office');
-    recordDelivered(r, officeProof());
-  }
+  recordLoaded(r, { photos: [], name: '', sig: '', note: '', bad: false, via: 'office', at: Date.now() });
 }
+
+/** Why the details of a finished trip cannot be saved, or ''. */
+const doneProblem = ({ done }, price, vat) =>
+  done?.problem || (done?.paid > price * (1 + vat / 100) + 0.5 ? 'المبلغ المدفوع أكبر من السعر' : '');
 
 const savedText = ({ truck, now }, to) =>
   !truck
@@ -84,10 +69,11 @@ export function saveDirectTrip() {
     { phone, problem: phoneProblem } = readPhone('f'),
     km = distanceKm(from, to) || parseNumber(value('km')),
     price = parseNumber(value('price')),
-    { problem } = choice;
+    problem = choice.problem || doneProblem(choice, price, vatRateFor({ from, to }));
   if (!from || !to || from === to) return toast('اختر من أين وإلى أين');
   if ($('#f-price') && !price) return toast('اكتب السعر أولًا');
   if (phoneProblem) return toast(phoneProblem);
+  if (readMore().dep > price * 1.15 + 0.01) return toast('المقدم أكبر من الإجمالي');
   if (problem) return toast(problem);
   const save = () => {
     commit(savedText(choice, to), () => {
@@ -104,6 +90,7 @@ export function saveDirectTrip() {
           price,
           rate: price,
           vat: vatRateFor({ from, to }),
+          ...readMore(),
         },
         choice,
       );
@@ -116,7 +103,7 @@ export function saveDirectTrip() {
 export function saveFuelRun() {
   const x = readFuelForm(),
     choice = readSendFields(fuelRoute(x)),
-    { problem } = choice,
+    problem = choice.problem || doneProblem(choice, x.price, 15),
     { phone, problem: phoneProblem } = readPhone('f'),
     km = x.km || siteDistance(x.load, x.drop),
     isGuess = x.load?.city === x.drop?.city && !x.kmTyped && !knownDistance(x.load || {}, x.drop || {}),

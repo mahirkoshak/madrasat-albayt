@@ -6,7 +6,7 @@ import { estimateCost } from '../domain/costing.js';
 import { distanceKm, googleMapsUrl, roadBetween, vatRateFor } from '../domain/routes.js';
 import { agreedPrice, clientTrips, PLACEHOLDER_CUSTOMERS } from '../domain/clients.js';
 import { priceQuantity } from '../domain/trips.js';
-import { $, clearFieldError, fieldHtml, optionsHtml, setFieldValue } from '../lib/dom.js';
+import { $, clearFieldError, fieldHtml, optionsHtml } from '../lib/dom.js';
 import {
   daysText,
   escapeHtml,
@@ -181,27 +181,22 @@ export function updateTotals() {
     : `${u === 'trip' ? '' : `السعر ${money(p)} (${formatInt(priceQuantity(o))} ${u === 'ton' ? 'طن' : 'يوم'} × ${formatDecimal(v('rate'))}). `}${dep > g ? '<span class="bad">المقدم أكبر من الإجمالي.</span>' : `يدفع العميل ${moneyExact(g)}${dep ? `: المقدم ${moneyExact(dep)}، والباقي ${moneyExact(g - dep)}` : ''} ${T.value === '0' ? 'عند التسليم' : T.selectedOptions[0].textContent + ' من التسليم'}.`}`;
 }
 
-/** What a new quote takes from an earlier trip. */
-export const presetFromTrip = (r) =>
-  Object.fromEntries(
-    [
-      'customer',
-      'cargo',
-      'weight',
-      'need',
-      'from',
-      'to',
-      'km',
-      'empty',
-      'days',
-      'unit',
-      'rate',
-      'vat',
-      'term',
-      'free',
-      'late',
-    ].map((k) => [k, r[k] ?? (k === 'rate' ? r.price : undefined)]),
-  );
+/** Everything that a new trip takes from an earlier one. What only happened to that one (dates, proof, payments) stays there. */
+export function presetFromTrip(r) {
+  const x = { ...r, ...r.before, ...r.q }, // as it was agreed, before a return load or joining changed it
+    cities = (L) => (L || []).map(({ city }) => ({ city }));
+  return {
+    ...Object.fromEntries(
+      [
+        ...['customer', 'cargo', 'weight', 'need', 'from', 'to', 'km', 'empty', 'days', 'unit', 'price'],
+        ...['vat', 'dep', 'term', 'free', 'late', 'memo', 'truck', 'driver'],
+      ].map((k) => [k, x[k]]),
+    ),
+    rate: r.rate ?? r.price,
+    loads: cities(r.loads),
+    more: cities(r.more),
+  };
+}
 
 /** Offer the customer's last trip, so that a regular order takes one tap. */
 export function updateLastTrip() {
@@ -222,17 +217,6 @@ export function updateLastTrip() {
         >${iconSvg('go')}
       </button>`
     : '';
-}
-
-/** Fill the open form from an earlier trip. */
-export function applyQuotePreset(x) {
-  for (const k of ['cargo', 'need', 'from', 'to']) if (x[k]) setFieldValue('q-' + k, x[k]);
-  for (const k of ['weight', 'rate']) $('#q-' + k).value = x[k] ?? '';
-  for (const k of ['unit', 'term']) if (x[k] !== undefined) $('#q-' + k).value = String(x[k]);
-  delete $('#q-rate').dataset.hand;
-  updateAgreedPrice();
-  resetRouteFields();
-  updateTotals();
 }
 
 /** Prices taken before for the same road, newest first. */

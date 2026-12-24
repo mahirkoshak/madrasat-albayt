@@ -21,6 +21,7 @@ const RESULT_LIMIT = 9;
 const JOBS = [
   ['trip', 'عرض سعر', 'newq', '', ['quotes']],
   ['direct', 'رحلة مباشرة', 'direct', '', ['quotes']],
+  ['done', 'رحلة انتهت', 'donetrip', ''],
   ['bill', 'مصاريف', 'newexp', '', ['profit']],
   ['cash', 'دفعة وصلت', 'quickpay', '', ['due']],
   ['calc', 'حساب سعر', 'view', 'price', ['quotes']],
