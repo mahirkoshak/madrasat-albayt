@@ -453,6 +453,8 @@ select {
 }
 .cb .hd {
   align-items: center;
+  /* A long state goes under the plate instead of covering it. */
+  flex-wrap: wrap;
 }
 .cb .where {
   font-size: 15px;
