@@ -16,13 +16,24 @@ import {
   startTrip,
 } from '../domain/workflow.js';
 import { $ } from '../lib/dom.js';
-import { bookProblem, checkChoice, jobOf, startProblem } from '../domain/readiness.js';
+import { acceptedOf, settle } from '../ui/settle.js';
+import { checkChoice, jobOf, startProblem } from '../domain/readiness.js';
 import { moneyText, parseNumber } from '../lib/format.js';
 import { commit, state } from '../state/store.js';
 import { ask } from '../ui/confirm.js';
 import { assignChoice } from '../ui/trip-assign.js';
 import { toast } from '../ui/toast.js';
 import { isOn } from '../domain/features.js';
+
+/** Ask about the problems of a choice, then run. What the owner took upon himself is kept on the trip. */
+function settleChoice(r, choice, run, checks = checkChoice(choice, jobOf(r))) {
+  settle(r.id, checks, () => {
+    const waived = [...(r.waived || []), ...acceptedOf(r.id, checks)];
+    run(() => {
+      if (waived.length) r.waived = [...new Map(waived.map((x) => [x.text, x])).values()];
+    });
+  });
+}
 
 export const workflowActions = {
   assign(v) {
@@ -31,28 +42,37 @@ export const workflowActions = {
       asReturn = !!$('#a-ret')?.checked && returnLoadOf(findTrip(v), findTruck(choice.truck));
     if (problem) return toast(problem);
     const r = findTrip(v);
-    ask(
-      {
-        title: isOn('drivers') ? `إرسال الرحلة إلى ${findDriver(choice.driver).name}؟` : 'بدء الرحلة؟',
-        note: `${findTruck(choice.truck).name}، من ${fromName(r)} إلى ${toName(r)}.${choice.bayan || !isOn('proof') ? '' : ' رقم وثيقة بيان ناقص.'}`,
-        yes: 'نعم، أرسلها',
-      },
-      () =>
-        commit(
-          !isOn('drivers')
-            ? 'بدأت الرحلة'
-            : choice.bayan || !isOn('proof')
-              ? `أُرسلت الرحلة إلى السواق${asReturn ? '، وحُسبت حمولة عودة' : ''}`
-              : 'أُرسلت إلى السواق، لكن رقم بيان ناقص',
-          () => startTrip(r, choice, !!asReturn),
-        ),
+    settleChoice(r, choice, (keep) =>
+      ask(
+        {
+          title: isOn('drivers') ? `إرسال الرحلة إلى ${findDriver(choice.driver).name}؟` : 'بدء الرحلة؟',
+          note: `${findTruck(choice.truck).name}، من ${fromName(r)} إلى ${toName(r)}.${choice.bayan || !isOn('proof') ? '' : ' رقم وثيقة بيان ناقص.'}`,
+          yes: 'نعم، أرسلها',
+        },
+        () =>
+          commit(
+            !isOn('drivers')
+              ? 'بدأت الرحلة'
+              : choice.bayan || !isOn('proof')
+                ? `أُرسلت الرحلة إلى السواق${asReturn ? '، وحُسبت حمولة عودة' : ''}`
+                : 'أُرسلت إلى السواق، لكن رقم بيان ناقص',
+            () => {
+              keep();
+              startTrip(r, choice, !!asReturn);
+            },
+          ),
+      ),
     );
   },
   book(v) {
     const choice = assignChoice(),
-      problem = bookProblem(choice, jobOf(findTrip(v)));
-    if (problem) return toast(problem);
-    commit(`حُجزت ${findTruck(choice.truck).name} للرحلة ${v}`, () => bookTrip(findTrip(v), choice));
+      r = findTrip(v);
+    settleChoice(r, choice, (keep) =>
+      commit(`حُجزت ${findTruck(choice.truck).name} للرحلة ${v}`, () => {
+        keep();
+        bookTrip(r, choice);
+      }),
+    );
   },
   unbook(v) {
     ask(
@@ -142,29 +162,36 @@ export const workflowActions = {
       city = $('#s-city').value || old.city,
       shop = $('#s-shop').checked,
       why = $('#s-why').value.trim(),
-      unfit = checkChoice({ truck, trailer, driver }, jobOf(r)).find(
-        (c) => ![r.trailer, r.driver].includes(c.x.id) && (c.stop.length || c.busy), // those of the trip go on with it
-      );
+      choice = { truck, trailer, driver },
+      checks = checkChoice(choice, jobOf(r)).filter((c) => ![r.trailer, r.driver].includes(c.x.id)), // those of the trip go on with it
+      busy = checks.find((c) => c.busy);
     if (!findTruck(truck)) return toast('اختر الرأس أولًا');
-    if (unfit) return toast(`${unfit.x.name}: ${unfit.stop[0] || 'في رحلة أخرى'}`);
-    ask(
-      {
-        title: `نقل الرحلة إلى ${findTruck(truck).name}؟`,
-        note: `بدلًا من ${old.name}، في ${city}.${shop ? ` وتدخل ${old.name} الورشة.` : ''}`,
-        yes: 'نعم، بدّل الشاحنة',
-      },
-      () =>
-        commit(`انتقلت الرحلة من ${old.name} إلى ${findTruck(truck).name}`, () =>
-          changeTruck(r, {
-            truck,
-            trailer,
-            driver,
-            city,
-            km,
-            shop,
-            why,
-          }),
+    if (busy) return toast(`${busy.x.name}: في رحلة أخرى`);
+    settleChoice(
+      r,
+      choice,
+      (keep) =>
+        ask(
+          {
+            title: `نقل الرحلة إلى ${findTruck(truck).name}؟`,
+            note: `بدلًا من ${old.name}، في ${city}.${shop ? ` وتدخل ${old.name} الورشة.` : ''}`,
+            yes: 'نعم، بدّل الشاحنة',
+          },
+          () =>
+            commit(`انتقلت الرحلة من ${old.name} إلى ${findTruck(truck).name}`, () => {
+              keep();
+              changeTruck(r, {
+                truck,
+                trailer,
+                driver,
+                city,
+                km,
+                shop,
+                why,
+              });
+            }),
         ),
+      checks,
     );
   },
   issuedone(v) {

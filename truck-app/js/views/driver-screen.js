@@ -91,7 +91,9 @@ function tripFactsHtml(r, A) {
     ${c.n > 1 ? `<p style="font-weight:600;margin-top:10px">${stops} ${c.j} ${A.of} ${c.n}: ${escapeHtml(c.place)}</p>` : ''}
     <dl>
       <dt>${A.cargo}</dt>
-      <dd>${escapeHtml(r.cargo)}، ${isFuelRun(r) ? `${formatInt(r.liters)} L` : `${r.weight} ${A.ton}`}</dd>
+      <dd>
+        ${escapeHtml(r.cargo)}${isFuelRun(r) ? (r.liters ? `، ${formatInt(r.liters)} L` : '') : `، ${r.weight} ${A.ton}`}
+      </dd>
       ${r.trailer ? `<dt>${A.trl}</dt><dd>${escapeHtml(findTrailer(r.trailer)?.name || '')}</dd>` : ''}
       <dt>${A.bayan}</dt>
       <dd>${escapeHtml(r.bayan) || `<span class="bad">${A.nob}</span>`}</dd>

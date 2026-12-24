@@ -8,6 +8,8 @@ import { dictation } from '../ai/client.js';
 import { isListening } from '../ai/voice.js';
 
 import { coupleTrailer, findTrailer, findVehicle, selectCalcTruck } from '../domain/fleet.js';
+import { clientRecord } from '../domain/clients.js';
+import { readPhone } from '../ui/fields.js';
 import { createParts, setPartWear } from '../domain/parts.js';
 import { cleanPlate, plateProblem } from '../domain/plates.js';
 import { addQuote, driveTime, findTrip, priceQuantity } from '../domain/trips.js';
@@ -145,7 +147,7 @@ document.addEventListener('submit', (e) => {
             v = parseNumber(e.value);
           delete p.q;
           p.last = Math.min(v, o.odo || v);
-          if (!o.odo) o.odo = v;
+          if (!o.odo) Object.assign(o, { odo: v, odoAt: Date.now() });
         } else setPartWear(o, e.name, +e.value);
       }
       o.unk = 0;
@@ -178,6 +180,8 @@ document.addEventListener('submit', (e) => {
           }));
     o.loads = pt('loads');
     o.more = pt('more');
+    const { phone, problem } = readPhone('q');
+    if (problem) return toast(problem);
     if (!o.price) return toast('يجب أن يكون السعر أكبر من صفر');
     if (!o.km) return (toast('اكتب مسافة الرحلة بالكيلومترات'), $('#q-km').focus());
     if (o.dep > o.price * (1 + o.vat / 100) + 0.01)
@@ -186,6 +190,7 @@ document.addEventListener('submit', (e) => {
     const status = e.submitter?.value === 'draft' ? 'draft' : 'quote';
     if (status === 'quote') o.ok = Date.now();
     commit(status === 'draft' ? 'حُفظ العرض، وينتظر موافقتك' : 'العرض جاهز، أرسله إلى العميل', () => {
+      if (phone) Object.assign(clientRecord(o.customer), { phone, fake: 0 });
       if (r) {
         delete r.request;
         delete r.sentAt;

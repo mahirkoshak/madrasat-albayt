@@ -5,7 +5,10 @@ import { DAY_MS, VEHICLE_DOCS } from '../config/constants.js';
 import { isTrailer } from '../domain/fleet.js';
 import { partsOf, remainingText } from '../domain/parts.js';
 import { daysText, escapeHtml, isoDate } from '../lib/format.js';
+import { paperPicture } from '../domain/renewals.js';
+import { pictureThumbHtml } from '../lib/pictures.js';
 import { state } from '../state/store.js';
+import { requestButtonHtml } from '../ui/requests.js';
 import { truckThumb } from '../ui/vehicle.js';
 
 const SOON_DAYS = 30;
@@ -50,6 +53,7 @@ const vehicleHtml = ({ t, docs, parts, noDates }) => {
         )
         .join('')}${docs.map((x) => docHtml(t, x)).join('')}
     </dl>
+    ${requestButtonHtml(t)}
     <details class="slim" ${edit ? 'open' : ''}>
       <summary>تجديد التواريخ</summary>
       <div class="grid">
@@ -57,13 +61,19 @@ const vehicleHtml = ({ t, docs, parts, noDates }) => {
           .map(
             ([k, label]) =>
               /* HTML */ `<label
-                >${label}<input
-                  type="date"
-                  id="dc-${t.id}-${k}"
-                  data-doc="${t.id}"
-                  data-k="${k}"
-                  value="${t.docs[k] ? isoDate(t.docs[k]) : ''}"
-              /></label>`,
+                  >${label}<input
+                    type="date"
+                    id="dc-${t.id}-${k}"
+                    data-doc="${t.id}"
+                    data-k="${k}"
+                    value="${t.docs[k] ? isoDate(t.docs[k]) : ''}"
+                /></label>
+                <div class="row">
+                  ${pictureThumbHtml(paperPicture(t, k), label)}<label class="file"
+                    ><span>${paperPicture(t, k) ? 'تغيير الصورة' : 'صورة ' + label}</span
+                    ><input type="file" accept="image/*" data-paper="${t.id}:${k}"
+                  /></label>
+                </div>`,
           )
           .join('')}
       </div>
@@ -83,6 +93,13 @@ export function renderMaintenance() {
       <h1>
         ${needs.length ? `${needs.length} من ${L.length} تحتاج إلى صيانة أو تجديد` : 'كل الشاحنات والمقطورات بحالة جيدة'}
       </h1>
+      <p style="margin-top:8px">
+        المسؤول عن الشاحنات:
+        ${state.cfg.manager?.name ? `<b>${escapeHtml(state.cfg.manager.name)}</b>` : 'لم يُحدَّد'}
+        <button data-act="manager" style="margin-inline-start:8px">
+          ${state.cfg.manager ? 'تغيير' : 'تحديد'}
+        </button>
+      </p>
       <div class="life">${needs.map(vehicleHtml).join('')}</div>
       ${
         fine.length

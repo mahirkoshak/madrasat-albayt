@@ -31,7 +31,7 @@ export async function readInvoice(file) {
     const b = await imageToBlob(file);
     let v = await aiClient.json(
       `أنت تستخرج بيانات فاتورة مصاريف لشركة شاحنات سعودية من الصورة المرفقة. ${UNTRUSTED_INPUT_RULES}
-الشكل: {"is_bill":true|false,"kind":واحد من ${JSON.stringify(EXPENSE_KINDS)},"total":المبلغ النهائي شامل الضريبة كرقم,"currency":"SAR|AED|KWD|QAR|BHD|OMR|JOD","liters":عدد لترات الوقود أو null,"date":"YYYY-MM-DD ميلادي، وحوّل الهجري","number":رقم الفاتورة,"vendor":اسم المحطة أو المحل,"plate":لوحة المركبة إن ظهرت,"unsure":[أسماء الحقول غير الواضحة]}
+الشكل: {"is_bill":true|false,"kind":واحد من ${JSON.stringify(EXPENSE_KINDS)},"total":المبلغ النهائي شامل الضريبة كرقم,"currency":"SAR|AED|KWD|QAR|BHD|OMR|JOD","liters":عدد اللترات أو null,"date":"YYYY-MM-DD ميلادي، وحوّل الهجري","number":رقم الفاتورة,"vendor":اسم المحطة أو المحل,"plate":لوحة المركبة إن ظهرت,"unsure":[أسماء الحقول غير الواضحة]}
 اليوم ${isoDate(Date.now())}.`,
       {
         images: [b],

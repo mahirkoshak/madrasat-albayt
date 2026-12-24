@@ -15,6 +15,7 @@ import {
   selectCalcTruck,
   trailerCity,
 } from '../domain/fleet.js';
+import { attachPaper, paperOwner } from '../domain/renewals.js';
 import { applyCalcRoute } from '../domain/routes.js';
 import { activeTrip, activeTrips, findTrip } from '../domain/trips.js';
 import { $, shrinkImage } from '../lib/dom.js';
@@ -84,6 +85,18 @@ document.addEventListener('change', (e) => {
             saveState();
             render();
           }),
+        1300,
+        0.72,
+      );
+    return;
+  }
+  if (t.dataset.paper) {
+    const [id, key] = t.dataset.paper.split(':');
+    if (t.files[0])
+      shrinkImage(
+        t.files[0],
+        (u) =>
+          keepPicture(u).then((kept) => commit('حُفظت الصورة', () => attachPaper(paperOwner(id), key, kept))),
         1300,
         0.72,
       );
@@ -160,7 +173,7 @@ document.addEventListener('change', (e) => {
     render();
   } else if (i === 'n-type') {
     const n = state.nt,
-      auto = /^(سطحة|لوبد|تانك وقود|ثلاجة|قلاب|ناقلة سيارات) \d+$/.test(n.name);
+      auto = /^(سطحة|لوبد|تانك بنزين|ثلاجة|قلاب|ناقلة سيارات) \d+$/.test(n.name);
     n.type = t.value;
     n.paint = DEFAULT_LIVERY[t.value];
     if (auto) n.name = t.value + ' ' + (state.trailers.filter((m) => m.type === t.value).length + 1);
@@ -228,8 +241,7 @@ document.addEventListener('change', (e) => {
     (findTrailer(state.tm) || state.trailers[0]).city = t.value.trim() || 'جدة';
     saveState();
     render();
-  } else if (['a-truck', 'a-trailer', 'a-driver'].includes(i))
-    updateAssignForm(findTrip(t.dataset.r), i === 'a-truck');
+  } else if (['a-truck', 'a-trailer', 'a-driver'].includes(i)) updateAssignForm(findTrip(t.dataset.r), i);
   else if (i === 'c-trailer') {
     state.calc.trailer = t.value;
     saveState();
@@ -253,7 +265,7 @@ document.addEventListener('change', (e) => {
       state.part = k2;
     });
   } else if (i === 'odo') {
-    partOwner('oil').odo = parseNumber(t.value);
+    Object.assign(partOwner('oil'), { odo: parseNumber(t.value), odoAt: Date.now() });
     saveState();
     render();
   } else if (t.dataset.p) {

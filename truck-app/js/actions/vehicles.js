@@ -12,8 +12,10 @@ import {
   partOwner,
   selectCalcTruck,
 } from '../domain/fleet.js';
-import { setPartWear, tyrePosition } from '../domain/parts.js';
+import { replacePart, setPartWear, tyrePosition } from '../domain/parts.js';
 import { confirmReturn, emptyReturnOf } from '../domain/workflow.js';
+import { awaitsDate, forgetRenewal, paperLabel, paperOwner, renewPaper } from '../domain/renewals.js';
+import { completeRenewal } from '../ui/settle.js';
 import { $ } from '../lib/dom.js';
 import { commit, currentView, saveState, state } from '../state/store.js';
 import { navigate, render, scrollToShowroom } from '../ui/render.js';
@@ -77,6 +79,17 @@ export const vehiclesActions = {
         ? { title: `خرجت ${t.name} من الورشة؟`, yes: 'نعم، خرجت' }
         : { title: `دخلت ${t.name} الورشة؟`, yes: 'نعم، دخلت' },
       () => commit(t.shop ? t.name + ' خرجت من الورشة' : t.name + ' دخلت الورشة', () => (t.shop = !t.shop)),
+    );
+  },
+  /** Complete a paper that was renewed on the way to a trip: `id:key`. */
+  renewal(v) {
+    const [id, key] = v.split(':'),
+      label = paperLabel(paperOwner(id), key);
+    completeRenewal(id, key, label, (x, paper) =>
+      commit(`${x.name}: حُفظ ${label}`, () => {
+        renewPaper(x, key, paper);
+        if (!awaitsDate(x, key)) forgetRenewal(x, key);
+      }),
     );
   },
   cameback(v) {
@@ -206,14 +219,7 @@ export const vehiclesActions = {
       },
       () => {
         commit('سُجّل التغيير، وفاتورته جاهزة في المصاريف', () => {
-          const p = t.parts[v];
-          delete p.q;
-          p.last = v === 'batt' ? Date.now() : t.odo;
-          if (p.ty)
-            p.ty = p.ty.map(() => ({
-              no: '',
-              last: t.odo,
-            }));
+          replacePart(t, v);
           state.draft.exp = {
             truck: t.id,
             trip: '',

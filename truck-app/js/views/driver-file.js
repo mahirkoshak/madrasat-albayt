@@ -9,6 +9,7 @@ import { daysText, escapeHtml, isoDate, money } from '../lib/format.js';
 import { contactButtonsHtml, formatPhone, normalizePhone } from '../lib/phone.js';
 import { pictureThumbHtml } from '../lib/pictures.js';
 import { state } from '../state/store.js';
+import { requestButtonHtml } from '../ui/requests.js';
 import { driverActivityHtml } from '../ui/driver.js';
 import { views } from './index.js';
 
@@ -72,7 +73,7 @@ export function renderDriverFile() {
       </div>
     </div>
     <div class="in">
-      ${A.length ? `<p class="note">${A.map((x) => `<b>${x}.</b>`).join('<br>')}</p>` : ''}
+      ${A.length ? `<p class="note">${A.map((x) => `<b>${x}.</b>`).join('<br>')}</p>` : ''}${requestButtonHtml(d) ? `<p style="margin-top:12px">${requestButtonHtml(d)}</p>` : ''}
       <div class="seg" role="group" aria-label="أقسام الملف" style="margin-top:20px">
         ${[
           ['trips', 'الرحلات'],

@@ -5,7 +5,7 @@ import { fromName, toName } from '../domain/trip-places.js';
 import { APPROVAL_CHANNELS, UNKNOWN_CARGO, UNKNOWN_CUSTOMER } from '../config/constants.js';
 import { contactFor, findClient } from '../domain/clients.js';
 import { OWN_STATIONS } from '../config/fuel.js';
-import { isFuelRun, missingLiters } from '../domain/fuel.js';
+import { amountText, isFuelRun, missingLiters } from '../domain/fuel.js';
 import { estimateBreakdown, estimateCost } from '../domain/costing.js';
 import { averageSalary, driverContactHtml, findDriver } from '../domain/drivers.js';
 import { findTrailer, findTruck } from '../domain/fleet.js';
@@ -134,7 +134,7 @@ const proofSectionHtml = (r) =>
 
 /** Litres that arrived, typed by the office after the delivery, and what is missing. */
 function fuelReceivedHtml(r) {
-  if (!isFuelRun(r) || !isDelivered(r)) return '';
+  if (!r.liters || !isDelivered(r)) return '';
   const missing = missingLiters(r);
   return /* HTML */ `<dt>اللترات المستلمة</dt>
     <dd>
@@ -324,7 +324,7 @@ export function renderTripDetail(r) {
       <div>
         <h2>الاتفاق</h2>
         <dl>
-          ${r.cargo === UNKNOWN_CARGO ? '' : `<dt>البضاعة</dt><dd>${escapeHtml(r.cargo)}${r.weight ? `، ${r.weight} طن` : ''}${isFuelRun(r) ? `، ${formatInt(r.liters)} لتر` : ''}</dd>`}${fuelReceivedHtml(r)}
+          ${r.cargo === UNKNOWN_CARGO ? '' : `<dt>البضاعة</dt><dd>${escapeHtml(r.cargo)}${r.weight ? `، ${r.weight} طن` : ''}${isFuelRun(r) ? `، ${amountText(r)}` : ''}</dd>`}${fuelReceivedHtml(r)}
           <dt>المقطورة</dt>
           <dd>
             ${r.trailer ? escapeHtml(findTrailer(r.trailer)?.name) : r.need ? 'مطلوب ' + escapeHtml(r.need) : r.direct ? 'بلا مقطورة' : 'أي نوع'}
@@ -340,6 +340,7 @@ export function renderTripDetail(r) {
             ${r.approvedAt ? `${escapeHtml(r.approvedBy)}، ${formatDateTime(r.approvedAt)}${r.approvedVia ? `<br><span class="soft">سجّلها المكتب، عبر ${escapeHtml(r.approvedVia)}</span>` : ''}` : 'لم يوافق بعد'}
           </dd>
           ${r.loadDate ? `<dt>موعد التحميل</dt><dd>${formatDate(r.loadDate)}</dd>` : ''}${r.memo ? `<dt>ملاحظة</dt><dd>${escapeHtml(r.memo)}</dd>` : ''}
+          ${r.waived?.length ? `<dt>على مسؤوليتكم</dt><dd class="bad">${r.waived.map((x) => escapeHtml(x.text)).join('<br>')}</dd>` : ''}
           <dt>موعد التسليم</dt>
           <dd>
             ${r.eta ? formatDate(r.eta) : 'لم يُحدَّد'}${!r.eta && ['transit', 'assigned'].includes(r.status) ? `<br><span class="soft">تقديرنا ${formatDate(expectedEnd(r))}</span>` : ''}

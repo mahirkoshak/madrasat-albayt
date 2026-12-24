@@ -18,7 +18,7 @@ import { cleanPurchase } from '../domain/purchase.js';
 import { vatRateFor } from '../domain/routes.js';
 import { parseNumber } from '../lib/format.js';
 import { CONTACT_ROLES } from '../config/constants.js';
-import { SITE_KINDS } from '../config/fuel.js';
+import { SITE_KINDS, TANK_TYPE } from '../config/fuel.js';
 import { startingSites } from '../domain/fuel.js';
 import { addDemoFuel, DEFAULT_CALC, DEMO_DEALS, demoClients } from './seed.js';
 
@@ -37,26 +37,34 @@ const RENAMED = {
 };
 
 function renameWords(s) {
-  const rename = (v) =>
-      typeof v === 'string'
-        ? RENAMED[v] || v.replace('صهريج وقود', 'تانك وقود').replace(/^إطار /, 'كفر ')
-        : v,
+  const rename = (v) => (typeof v === 'string' ? RENAMED[v] || v.replace(/^إطار /, 'كفر ') : v),
     renameFields = (list, fields) =>
       list?.forEach((x) => fields.forEach((k) => x[k] && (x[k] = rename(x[k]))));
   renameFields(s.exps, ['kind', 'note']);
   renameFields(s.trailers, ['type', 'name']);
   renameFields(s.trucks, ['type']);
   renameFields(s.trips, ['need', 'cargo', 'customer']);
+}
+
+/** The tank was called by other names before. Its type is also its key, so it is renamed everywhere. */
+function renameTank(s) {
+  const now = (v) => (typeof v === 'string' ? v.replace(/(صهريج|تانك) وقود/, TANK_TYPE) : v);
+  for (const x of [...(s.trailers || []), ...(s.trucks || []), s.nt].filter(Boolean))
+    for (const k of ['type', 'name']) if (x[k]) x[k] = now(x[k]);
+  for (const x of [...(s.trips || []), ...(s.clients || []).flatMap((c) => c?.prices || [])])
+    if (x?.need) x.need = now(x.need);
   const counts = s.ob?.M;
-  if (counts?.['صهريج وقود']) {
-    counts['تانك وقود'] = counts['صهريج وقود'];
-    delete counts['صهريج وقود'];
-  }
+  for (const old of Object.keys(counts || {}))
+    if (now(old) !== old) {
+      counts[now(old)] = counts[old];
+      delete counts[old];
+    }
 }
 
 /** Upgrade any stored ledger to the current shape. */
 export function migrate(s) {
   sanitize(s);
+  renameTank(s);
   if (s.fs !== 2) {
     s.fs = 2;
     renameWords(s);
@@ -505,6 +513,11 @@ export function migrate(s) {
   s.sites = (Array.isArray(s.sites) ? s.sites : startingSites())
     .filter((x) => x?.id && x.name && x.city && SITE_KINDS[x.kind])
     .map((x) => ({ ...x, customer: String(x.customer || '') }));
+  if (s.demo && !s.demoManager) {
+    s.demoManager = 1;
+    s.cfg.manager ??= { name: 'أبو خالد', phone: '0500000041', fake: 1 };
+    s.trucks.forEach((t, i) => (t.odoAt ??= Date.now() - (i === 3 ? 41 : 4 + i) * DAY_MS));
+  }
   if (s.demo && !s.demoFuel) {
     s.demoFuel = 1;
     addDemoFuel(s);
@@ -570,6 +583,8 @@ export const NUMBER_KEYS = new Set([
   'amount',
   'liters',
   'got',
+  'fuel',
+  'kmGuess',
   'own',
   'salary',
   'buy',
@@ -600,6 +615,8 @@ export const NUMBER_KEYS = new Set([
   'kmTrailerOther',
   'kmOther',
   'done',
+  'old',
+  'odoAt',
   'since',
   'start',
   'end',

@@ -2,7 +2,7 @@
  * What the customer sees: quotes that need an answer, shipments on the road, past ones, his account, and a new request.
  */
 import { COMPANY_NAME } from '../config/constants.js';
-import { isFuelRun } from '../domain/fuel.js';
+import { amountText, isFuelRun } from '../domain/fuel.js';
 import { fromName, toName } from '../domain/trip-places.js';
 import { TRAILER_KINDS } from '../config/vehicles.js';
 import { clientNames, clientTrips } from '../domain/clients.js';
@@ -59,9 +59,7 @@ function tripFactsHtml(r) {
     <dt>إلى</dt>
     <dd><b>${[...(r.more || []).map((x) => x.city), toName(r)].map(escapeHtml).join(' + ')}</b></dd>
     <dt>البضاعة</dt>
-    <dd>
-      ${escapeHtml(r.cargo)}${isFuelRun(r) ? `، ${formatInt(r.liters)} لتر` : r.weight ? `، ${r.weight} طن` : ''}
-    </dd>
+    <dd>${escapeHtml(r.cargo)}${isFuelRun(r) ? `، ${amountText(r)}` : r.weight ? `، ${r.weight} طن` : ''}</dd>
     ${r.loadDate ? `<dt>التحميل</dt><dd>${formatDate(r.loadDate)}</dd>` : ''}
     <dt>التسليم المتوقع</dt>
     <dd>${r.eta ? formatDate(r.eta) : 'يُحدَّد لاحقًا'}</dd>

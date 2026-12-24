@@ -33,7 +33,7 @@ const JOBS = [
 /** The jobs of the features that are on. Without quotes the first job is a trip. */
 const jobs = () => [
   ...(isOn('quotes') ? [] : [['trip', 'رحلة', 'newq', '']]),
-  ...(carriesFuel() ? [['fuel', 'نقلة وقود', 'fuel', '']] : []),
+  ...(carriesFuel() ? [['fuel', 'نقلة بنزين', 'fuel', '']] : []),
   ...JOBS.filter(([, , , , needs]) => !needs || needs.some(isOn)),
 ];
 

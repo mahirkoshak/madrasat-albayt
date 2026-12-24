@@ -1,6 +1,6 @@
 /**
  * Whether a truck, trailer or driver may go on a trip: papers valid until its end, parts that last, and nobody busy.
- * Only what was recorded can stop them; what is not recorded is listed as unknown.
+ * A recorded problem is an issue that the owner is asked about (ui/settle.js); what is not recorded is listed as unknown.
  */
 import { DAY_MS, DRIVER_DOCS, VEHICLE_DOCS } from '../config/constants.js';
 import { TANK_TYPE } from '../config/fuel.js';
@@ -9,6 +9,9 @@ import { activeDrivers, driverCity, findDriver, truckOfDriver } from './drivers.
 import { isOn } from './features.js';
 import { availableTrailers, findTrailer, findTruck, headOfTrailer, isTrailer } from './fleet.js';
 import { partsFailingOnTrip, partsOf } from './parts.js';
+import { awaitsDate } from './renewals.js';
+import { odometerNeed, SOON_DAYS } from './requests.js';
+import { daysText } from '../lib/format.js';
 import { distanceKm } from './routes.js';
 import { activeTrips, findTrip } from './trips.js';
 import { tripWindow } from './workflow.js';
@@ -28,32 +31,47 @@ export const jobOf = (r, end = r && tripWindow(r)[1]) =>
       }
     : { need: '', km: 0, days: 1, out: false, end: Date.now() + DAY_MS };
 
+const addIssue = (result, kind, key, text) => {
+  result.issues.push({ kind, key, text });
+  result.stop.push(text);
+};
+
 /** A paper is valid until the end of its last day. */
 const lastMoment = (t) => new Date(t).setHours(24, 0, 0, 0);
 
 function checkPapers(papers, job, result) {
-  for (const [label, date] of papers) {
+  for (const [key, label, date] of papers) {
     if (!date) result.unknown.push(label);
-    else if (lastMoment(date) <= Date.now()) result.stop.push(`انتهت صلاحية ${label}`);
-    else if (lastMoment(date) <= job.end) result.stop.push(`تنتهي صلاحية ${label} قبل نهاية الرحلة`);
-    else result.valid.push(label);
+    else if (awaitsDate(result.x, key)) result.unknown.push(`${label} (جُدِّد، ينقصه التاريخ)`);
+    else if (lastMoment(date) <= Date.now()) addIssue(result, 'paper', key, `انتهت صلاحية ${label}`);
+    else if (lastMoment(date) <= job.end)
+      addIssue(result, 'paper', key, `تنتهي صلاحية ${label} قبل نهاية الرحلة`);
+    else {
+      const days = Math.ceil((date - Date.now()) / DAY_MS);
+      if (days < SOON_DAYS) result.soon.push(`${label} (${daysText(days)})`);
+      else result.valid.push(label);
+    }
   }
 }
 
 const isBusy = (id, job) => activeTrips(id).some((r) => r.id !== job.id);
 
-/** { busy, stop: reasons, unknown: labels, valid: labels } of a truck head or a trailer. */
+/** { busy, issues: [{ kind, key, text }], stop: their texts, unknown: labels, soon: labels, valid: labels } of a truck head or a trailer. */
 export function checkVehicle(x, job) {
-  const result = { x, busy: isBusy(x.id, job), stop: x.shop ? ['في الورشة'] : [], unknown: [], valid: [] };
+  const result = { x, busy: isBusy(x.id, job), issues: [], stop: [], unknown: [], soon: [], valid: [] };
+  if (x.shop) addIssue(result, 'shop', '', 'في الورشة');
   if (!isOn('care')) return result;
   checkPapers(
-    VEHICLE_DOCS.filter(([k]) => !isTrailer(x) || k === 'insp').map(([k, label]) => [label, x.docs?.[k]]),
+    VEHICLE_DOCS.filter(([k]) => !isTrailer(x) || k === 'insp').map(([k, label]) => [k, label, x.docs?.[k]]),
     job,
     result,
   );
+  const odometer = odometerNeed(x);
+  if (odometer) result.unknown.push(odometer === 'old' ? 'قراءة حديثة للعداد' : 'قراءة العداد');
   const known = partsOf(x).filter((p) => !p.q),
     failing = partsFailingOnTrip(x, 0, job.km, job.days).filter((p) => !p.q);
-  for (const p of failing) result.stop.push(`يلزم تغيير ${p.n}${p.rem < 0 ? '' : ' قبل الرحلة'}`);
+  for (const p of failing)
+    addIssue(result, 'part', p.k, `يلزم تغيير ${p.n}${p.rem < 0 ? '' : ' قبل الرحلة'}`);
   if (known.length < Object.keys(x.parts).length) result.unknown.push('حالة بعض القطع');
   else if (!failing.length) result.valid.push('القطع والكفرات');
   return result;
@@ -61,20 +79,22 @@ export function checkVehicle(x, job) {
 
 /** The same for a driver. `tank`: the trip carries fuel. */
 export function checkDriver(d, job, tank) {
-  const result = { x: d, busy: isBusy(d.id, job), stop: [], unknown: [], valid: [] },
-    keys = ['iqama', 'lic', 'card', ...(job.out ? ['pass'] : []), ...(tank ? ['haz'] : [])];
+  const result = { x: d, busy: isBusy(d.id, job), issues: [], stop: [], unknown: [], soon: [], valid: [] },
+    asked = [...(job.out ? ['pass'] : []), ...(tank ? ['haz'] : [])],
+    keys = ['iqama', 'lic', 'card', ...asked];
+  result.asked = asked;
   checkPapers(
-    keys.map((k) => [DRIVER_DOCS[k][0], d.docs?.[k]?.exp]),
+    keys.map((k) => [k, DRIVER_DOCS[k][0], d.docs?.[k]?.exp]),
     job,
     result,
   );
   return result;
 }
 
-/** 'ready', 'busy' (it can only be booked for later) or 'no'. */
+/** 'ready', 'busy' (it can only be booked for later) or 'no': it has a problem, and the owner is asked about it. */
 export const readiness = (check) => (check.stop.length ? 'no' : check.busy ? 'busy' : 'ready');
 
-const RANK = { ready: 0, busy: 1, no: 2 };
+const RANK = { ready: 0, busy: 1, no: 2, closed: 3 };
 /** Order of a list: ready first, then those with more recorded, then by `more`. */
 const byReadiness = (more) => (a, b) =>
   RANK[readiness(a)] - RANK[readiness(b)] || more(a, b) || a.unknown.length - b.unknown.length;
@@ -122,13 +142,13 @@ export function checkPair(truck, job) {
     trailer = trailers[0],
     checks = [head, ...(trailer ? [trailer] : [])],
     reasons = checks.flatMap((c) => c.stop.map((s) => (c === head ? s : `${c.x.name}: ${s}`)));
-  if (job.need && !trailer) reasons.push(`لا يوجد ${job.need} متاح لها`);
+  const closed = job.need && !trailer ? `لا يوجد ${job.need} متاح لها` : ''; // the only thing that cannot be settled
   return {
     truck,
     trailer: trailer?.x,
     checks,
-    reasons,
-    group: reasons.length ? 'no' : checks.some((c) => c.busy) ? 'busy' : 'ready',
+    reasons: closed ? [closed] : reasons,
+    group: closed ? 'closed' : reasons.length ? 'no' : checks.some((c) => c.busy) ? 'busy' : 'ready',
   };
 }
 
@@ -137,11 +157,6 @@ export const checkPairs = (job) =>
   checkTrucks(job)
     .map((c) => checkPair(c.x, job))
     .sort((a, b) => RANK[a.group] - RANK[b.group]);
-
-const problemOf = (checks, later) => {
-  const c = checks.find((x) => x.stop.length || (x.busy && !later));
-  return c ? `${c.x.name}: ${c.stop[0] || 'في رحلة أخرى'}` : '';
-};
 
 /** Checks of a full choice. */
 export function checkChoice({ truck, trailer, driver }, job) {
@@ -160,8 +175,6 @@ export function startProblem(choice, id) {
     return 'اختر السواق أولًا';
   if (!findTruck(choice.truck)) return 'اختر الرأس أولًا';
   if (!findTrailer(choice.trailer)) return 'اختر المقطورة أولًا';
-  return problemOf(checkChoice(choice, { ...jobOf(findTrip(id)), id }), false);
+  const busy = checkChoice(choice, { ...jobOf(findTrip(id)), id }).find((c) => c.busy);
+  return busy ? `${busy.x.name}: في رحلة أخرى` : '';
 }
-
-/** Why they cannot be booked either, or ''. Being on a trip now does not matter. */
-export const bookProblem = (choice, job) => problemOf(checkChoice(choice, job), true);

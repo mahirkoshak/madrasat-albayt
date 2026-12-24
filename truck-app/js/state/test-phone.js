@@ -43,7 +43,9 @@ export function withTestPhone(ledger) {
   const phone = rememberedPhone();
   if (!phone) return ledger;
   const madeUp = (x) => ledger.demo || x.fake;
-  for (const x of [...ledger.drivers, ...ledger.clients, ledger.cfg].filter(madeUp)) {
+  for (const x of [...ledger.drivers, ...ledger.clients, ledger.cfg, ledger.cfg.manager]
+    .filter(Boolean)
+    .filter(madeUp)) {
     x.phone = phone;
     x.fake = 0;
     if (x.sos) x.sos = phone;

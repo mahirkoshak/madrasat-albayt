@@ -1,7 +1,7 @@
 /**
  * Fuel transport: from a loading plant to the owner's stations or to customers.
  */
-export const TANK_TYPE = 'تانك وقود';
+export const TANK_TYPE = 'تانك بنزين';
 
 /** Written as the customer when the fuel goes to the owner's own stations. */
 export const OWN_STATIONS = 'محطاتنا';
@@ -20,3 +20,13 @@ export const SITE_KINDS = { load: 'مواقع التعبئة', own: OWN_STATIONS
 
 /** Part of a day that loading and unloading one tank takes. Several runs fit in one day. */
 export const RUN_HANDLING_DAYS = 0.25;
+
+/** Usual kilometres of one run inside a city, until the real distance is typed once. Our estimate. */
+export const INSIDE_CITY_KM = {
+  الرياض: 45,
+  جدة: 35,
+  الدمام: 30,
+  مكة: 25,
+  المدينة: 25,
+  other: 15,
+};

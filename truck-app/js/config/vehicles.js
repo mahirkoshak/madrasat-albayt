@@ -60,7 +60,7 @@ export const PAINT_COLORS = ['#f2f3f5', '#b71f2b', '#1d4fa3', '#e0621f', '#2b2f3
 export const TRAILER_KINDS = {
   سطحة: 'flat',
   لوبد: 'low',
-  'تانك وقود': 'tank',
+  'تانك بنزين': 'tank',
   ثلاجة: 'reefer',
   قلاب: 'tipper',
   'ناقلة سيارات': 'cars',
@@ -70,7 +70,7 @@ export const TRAILER_KINDS = {
 export const DEFAULT_LIVERY = {
   سطحة: '#b71f2b',
   لوبد: '#f2f3f5',
-  'تانك وقود': '#f2f3f5',
+  'تانك بنزين': '#f2f3f5',
   ثلاجة: '#b71f2b',
   قلاب: '#1d4fa3',
   'ناقلة سيارات': '#f2f3f5',
@@ -79,7 +79,7 @@ export const DEFAULT_LIVERY = {
 /** Trailer and cargo of each demo truck. */
 export const DEMO_FLEET = {
   t1: ['سطحة', 'حاوية 40 قدمًا'],
-  t2: ['تانك وقود', 'ديزل'],
+  t2: ['تانك بنزين', 'ديزل'],
   t3: ['لوبد', 'مولد كهربائي'],
   t4: ['قلاب', 'رمل وحصى'],
   t5: ['ثلاجة', 'مواد غذائية مبردة'],

@@ -3,7 +3,9 @@
  */
 import { CITY_ORDER } from '../config/roads.js';
 import { countryOf, isForeign } from '../domain/cities.js';
-import { fieldHtml, optionsHtml } from '../lib/dom.js';
+import { findClient } from '../domain/clients.js';
+import { $, fieldHtml, optionsHtml } from '../lib/dom.js';
+import { normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
 import { countValues, escapeHtml } from '../lib/format.js';
 import { state } from '../state/store.js';
 
@@ -120,3 +122,27 @@ export const chipField = (k, l, A, v) => {
     </div>
   </div>`;
 };
+
+/** The customer's mobile, asked for while it is not in his file. askPhone() shows or hides it. */
+export const phoneField = (form) =>
+  /* HTML */ `<label id="${form}-phonel" hidden
+    >جوال العميل<input
+      id="${form}-phone"
+      inputmode="tel"
+      dir="ltr"
+      autocomplete="off"
+      placeholder="05xxxxxxxx"
+  /></label>`;
+
+export function askPhone(customer, form) {
+  const needed = !!customer && !normalizePhone(findClient(customer).phone);
+  $(`#${form}-phonel`).hidden = !needed;
+  $(`#${form}-phone`).required = needed;
+}
+
+/** What was typed: { phone, problem }. */
+export function readPhone(form) {
+  if ($(`#${form}-phonel`).hidden) return { phone: '', problem: '' };
+  const phone = tidyPhone($(`#${form}-phone`).value);
+  return { phone, problem: normalizePhone(phone) ? '' : PHONE_HELP };
+}

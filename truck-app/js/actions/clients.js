@@ -118,7 +118,7 @@ export const clientsActions = {
     if (!name) return toast('اكتب اسم العميل أولًا');
     if (name !== v && (state.clients || []).some((c) => c.name === name))
       return toast('يوجد عميل آخر بهذا الاسم');
-    if (phone && !normalizePhone(phone)) return toast(PHONE_HELP);
+    if (!normalizePhone(phone)) return toast(phone ? PHONE_HELP : 'اكتب جوال العميل');
     commit('حُفظ ملف ' + name, () => {
       const fields = {
         name,

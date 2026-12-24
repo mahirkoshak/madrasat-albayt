@@ -5,8 +5,8 @@ import { pictureHtml } from '../lib/pictures.js';
 import { ISSUE_KINDS } from '../config/constants.js';
 import { driverContactHtml, driverLabel, findDriver } from '../domain/drivers.js';
 import { TANK_TYPE } from '../config/fuel.js';
-import { checkDrivers, checkTrailers, checkTrucks, jobOf, readiness } from '../domain/readiness.js';
-import { checkItem, readyOptionsHtml } from './readiness.js';
+import { checkDrivers, checkTrailers, checkTrucks, jobOf } from '../domain/readiness.js';
+import { busyItem, checkItem, readyOptionsHtml } from './readiness.js';
 import { findTrailer, findTruck, trailerLabel } from '../domain/fleet.js';
 import { arrivedAtStop, currentStop, lastReport, paidAmount } from '../domain/trips.js';
 import { cancelProblem, openIssues } from '../domain/workflow.js';
@@ -86,25 +86,24 @@ export function changeTruckHtml(r) {
     loaded = r.status !== 'assigned',
     job = jobOf(r),
     trucks = checkTrucks(job).filter((c) => c.x.id !== old.id),
-    ready = trucks.find((c) => readiness(c) === 'ready')?.x,
-    asNo = (c, label, mine) =>
-      c.busy && !mine ? { ...checkItem(c, label), group: 'no', reason: 'في رحلة أخرى' } : checkItem(c, label);
+    first = trucks.find((c) => !c.busy)?.x,
+    item = (c, label) => (c.busy && ![r.trailer, r.driver].includes(c.x.id) ? busyItem : checkItem)(c, label);
   return /* HTML */ `<details class="chg">
     <summary>تبديل الشاحنة (عطل أو تغيير)</summary>
     ${
-      ready
+      first
         ? /* HTML */ `<div class="grid" style="margin-top:8px;align-items:end">
               <label
                 >الرأس الجديد<select id="s-truck">
                   ${readyOptionsHtml(
-                    trucks.map((c) => asNo(c, `${c.x.name}، في ${c.x.city}`)),
-                    ready.id,
+                    trucks.map((c) => item(c, `${c.x.name}، في ${c.x.city}`)),
+                    first.id,
                   )}
                 </select></label
               ><label
                 >المقطورة<select id="s-trailer">
                   ${readyOptionsHtml(
-                    checkTrailers(old, job).map((c) => asNo(c, trailerLabel(c.x, old))),
+                    checkTrailers(old, job).map((c) => item(c, trailerLabel(c.x, old))),
                     r.trailer,
                   )}
                 </select></label
@@ -112,7 +111,7 @@ export function changeTruckHtml(r) {
                 >السواق<select id="s-driver">
                   ${readyOptionsHtml(
                     checkDrivers(old, job, findTrailer(r.trailer)?.type === TANK_TYPE).map((c) =>
-                      asNo(c, driverLabel(c.x, old)),
+                      item(c, driverLabel(c.x, old)),
                     ),
                     r.driver,
                   )}

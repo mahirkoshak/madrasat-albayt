@@ -1,16 +1,17 @@
 /**
  * Short form of a trip that is already agreed (by phone or WhatsApp): no quote, no link and no approval.
  */
-import { agreedPrice, clientTrips, findClient, PLACEHOLDER_CUSTOMERS } from '../domain/clients.js';
+import { agreedPrice, clientTrips, PLACEHOLDER_CUSTOMERS } from '../domain/clients.js';
 import { isOn } from '../domain/features.js';
+import { isFuelRun } from '../domain/fuel.js';
 import { findTrailer, findTruck } from '../domain/fleet.js';
 import { distanceKm, vatRateFor } from '../domain/routes.js';
 import { $, fieldHtml } from '../lib/dom.js';
 import { escapeHtml, formatInt, money, moneyExact, parseNumber } from '../lib/format.js';
-import { iconSvg, normalizePhone } from '../lib/phone.js';
+import { iconSvg } from '../lib/phone.js';
 import { setCurrentView } from '../state/store.js';
 import { agreedPriceHtml, fillAgreedPrice, keepTypedPrice } from '../ui/agreed-price.js';
-import { cityField, historyField } from '../ui/fields.js';
+import { askPhone, cityField, historyField, phoneField } from '../ui/fields.js';
 import { kindSwitchHtml, sendFieldsHtml, updateSendFields } from '../ui/send-fields.js';
 
 const value = (k) => $('#f-' + k)?.value.trim() || '';
@@ -37,14 +38,7 @@ export function openTripForm(preset = {}) {
                   'عميل جديد',
                 )
               : ''
-          }<label id="f-phonel" hidden
-            >جوال العميل (اختياري)<input
-              id="f-phone"
-              inputmode="tel"
-              dir="ltr"
-              autocomplete="off"
-              placeholder="05xxxxxxxx"
-          /></label>
+          }${phoneField('f')}
         </div>
         <div id="f-last"></div>
         <div class="grid pair" style="margin-top:14px;align-items:start">
@@ -74,7 +68,7 @@ export function openTripForm(preset = {}) {
 /** Offer the customer's last trip while the road is still empty. */
 function lastTripHtml(customer) {
   if (!customer || (value('from') && value('to'))) return '';
-  const last = clientTrips(customer).find((r) => r.price && !r.liters);
+  const last = clientTrips(customer).find((r) => r.price && !isFuelRun(r));
   return last
     ? /* HTML */ `<button type="button" class="again" data-act="directlike" data-v="${last.id}">
         <span
@@ -104,7 +98,7 @@ export function updateTripForm(changed) {
     known = from && to ? distanceKm(from, to) : null;
   if (changed === price) keepTypedPrice(price);
   updateSendFields(changed?.id, readTripRoute());
-  $('#f-phonel').hidden = !customer || !!normalizePhone(findClient(customer).phone);
+  askPhone(customer, 'f');
   $('#f-kml').hidden = !(from && to) || !!known;
   $('#f-last').innerHTML = lastTripHtml(customer);
   if (price) {

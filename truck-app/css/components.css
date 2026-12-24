@@ -1923,7 +1923,7 @@ footer {
 .chg {
   margin-top: 14px;
 }
-a.btn {
+:is(a, label).btn {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -2115,4 +2115,36 @@ ul.checks .no {
 }
 ul.checks span {
   display: block;
+}
+
+/* Ask for what is missing on WhatsApp */
+.ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--good);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ask svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.checks .ask span {
+  display: inline;
+}
+.checks .half {
+  border-color: var(--brass);
+}
+.soon {
+  color: var(--link);
 }

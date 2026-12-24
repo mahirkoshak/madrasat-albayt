@@ -4,11 +4,12 @@
 import { FUEL_PRODUCTS, SITE_KINDS } from '../config/fuel.js';
 import { PLACEHOLDER_CUSTOMERS } from '../domain/clients.js';
 import { isOn } from '../domain/features.js';
-import { findSite, lastRun, runDays, siteDistance, sitesOf } from '../domain/fuel.js';
+import { findSite, knownDistance, lastRun, runDays, siteDistance, sitesOf } from '../domain/fuel.js';
+import { googleMapsUrl } from '../domain/routes.js';
 import { $, fieldHtml, optionsHtml } from '../lib/dom.js';
 import { escapeHtml, moneyExact, parseNumber } from '../lib/format.js';
 import { setCurrentView, state } from '../state/store.js';
-import { cityField, historyField } from '../ui/fields.js';
+import { askPhone, cityField, historyField, phoneField } from '../ui/fields.js';
 import { kindSwitchHtml, sendFieldsHtml, updateSendFields } from '../ui/send-fields.js';
 
 const NEW = 'new:'; // value of the "add" options: new:<kind>
@@ -55,7 +56,7 @@ export function openFuelForm(preset = {}) {
     drop = siteByName(preset.toSite, ['own', 'customer']);
   $('#app').innerHTML = /* HTML */ `<div class="in">
     <section class="sec">
-      <h1>نقلة وقود</h1>
+      <h1>نقلة بنزين</h1>
       ${kindSwitchHtml(true)}
       <form id="ff">
         <div class="grid pair" style="margin-top:14px;align-items:start">
@@ -71,6 +72,7 @@ export function openFuelForm(preset = {}) {
           >
         </div>
         ${newSiteHtml('load')}${newSiteHtml('drop')}
+        <div class="grid" style="margin-top:14px">${phoneField('f')}</div>
         <div class="grid pair" style="margin-top:14px;align-items:start">
           <label
             >النوع<select id="f-product" ${preset.cargo ? 'data-hand="1"' : ''}>
@@ -79,9 +81,20 @@ export function openFuelForm(preset = {}) {
                 preset.cargo || 'ديزل',
               )}
             </select></label
-          >${fieldHtml('f-liters', 'الكمية باللتر', preset.liters || '', `inputmode="decimal" required ${preset.liters ? 'data-hand="1"' : ''}`)}
-          ${fieldHtml('f-km', 'المسافة بالكيلومترات', preset.km || '', 'inputmode="decimal" required')}
+          ><label
+            >الكمية<select id="f-amount">
+              ${optionsHtml(
+                [
+                  ['full', 'حمولة كاملة'],
+                  ['part', 'أحدد اللترات'],
+                ],
+                preset.liters ? 'part' : 'full',
+              )}
+            </select></label
+          >${fieldHtml('f-liters', 'الكمية باللتر', preset.liters || '', 'inputmode="decimal"')}
+          ${fieldHtml('f-km', 'المسافة (كم، اختياري)', preset.km || '', 'inputmode="decimal"')}
         </div>
+        <p class="soft" id="f-kmn" style="margin-top:8px"></p>
         <div class="grid pair" id="f-pay" style="margin-top:14px;align-items:start">
           ${fieldHtml('f-rate', 'السعر دون ضريبة', preset.rate || '', `inputmode="decimal" ${preset.rate ? 'data-hand="1"' : ''}`)}<label
             >طريقة حساب السعر<select id="f-unit">
@@ -125,19 +138,23 @@ export function readFuelForm() {
   const load = readSite('load'),
     drop = readSite('drop'),
     own = drop?.kind === 'own',
-    liters = parseNumber(val('liters')),
     unit = val('unit'),
+    // a price for each litre needs the litres
+    full = val('amount') === 'full' && (own || unit !== 'liter'),
+    liters = full ? 0 : parseNumber(val('liters')),
     rate = own ? 0 : parseNumber(val('rate'));
   return {
     load,
     drop,
     own,
+    full,
     liters,
     unit: own ? 'trip' : unit,
     rate,
     price: Math.round((unit === 'liter' ? liters * rate : rate) * 100) / 100,
     product: val('product'),
     km: parseNumber(val('km')),
+    kmTyped: !!$('#f-km').dataset.hand && !!val('km'),
   };
 }
 
@@ -159,7 +176,10 @@ function fillFromLastRun({ load, drop }) {
     };
   if (last) {
     put('product', last.cargo);
-    put('liters', last.liters);
+    if (!$('#f-amount').dataset.hand) {
+      $('#f-amount').value = last.liters ? 'part' : 'full';
+      put('liters', last.liters);
+    }
     if (!$('#f-rate').dataset.hand && last.rate) {
       $('#f-rate').value = last.rate;
       $('#f-unit').value = last.unit;
@@ -167,13 +187,23 @@ function fillFromLastRun({ load, drop }) {
   }
 }
 
+/** Where the suggested distance comes from, with a link to check it on the map. */
+function distanceNote({ load, drop, km }) {
+  if (!load?.city || !drop?.city) return '';
+  const place = (s) => (s.name ? `${s.name}، ${s.city}` : s.city),
+    link = `<a class="t" target="_blank" rel="noopener" href="${escapeHtml(googleMapsUrl([place(load), place(drop)]))}">خرائط قوقل</a>`;
+  if ($('#f-km').dataset.hand && km) return link;
+  return `${knownDistance(load, drop) ? 'المسافة من نقلة سابقة.' : load.city === drop.city ? `تقدير لداخل ${escapeHtml(load.city)}، عدّلها مرة واحدة وسنتذكرها.` : 'المسافة بين المدينتين.'} ${link}`;
+}
+
 export function updateFuelForm(changed) {
   if (!$('#ff')) return;
   const id = changed?.id || '';
-  if (['f-product', 'f-liters', 'f-rate', 'f-km'].includes(id)) changed.dataset.hand = 1;
+  if (['f-product', 'f-amount', 'f-liters', 'f-rate', 'f-km'].includes(id)) changed.dataset.hand = 1;
   let x = readFuelForm();
   for (const end of ['load', 'drop']) $(`#f-${end}new`).hidden = !x[end]?.isNew;
   $('#f-dropc').hidden = x.drop?.kind !== 'customer';
+  askPhone(x.drop?.kind === 'customer' ? x.drop.customer : '', 'f');
   // hidden fields must not stop the form
   if ($('#f-customer')) $('#f-customer').required = !!x.drop?.isNew && x.drop.kind === 'customer';
   const priced = !!x.drop && !x.own && followsPrices();
@@ -186,6 +216,9 @@ export function updateFuelForm(changed) {
   if (!$('#f-km').dataset.hand && /^f-(load|drop)/.test(id))
     $('#f-km').value = siteDistance(x.load, x.drop) || '';
   x = readFuelForm();
+  $('#f-liters').closest('label').hidden = x.full;
+  $('#f-liters').required = !x.full;
+  $('#f-kmn').innerHTML = distanceNote(x);
   updateSendFields(id, fuelRoute(x));
   $('#f-sum').innerHTML = x.own
     ? 'إلى محطاتنا: تُحسب تكلفتها فقط، بلا سعر.'

@@ -4,7 +4,7 @@
 import { KM_PER_DAY, UNKNOWN_CARGO, UNKNOWN_CUSTOMER } from '../config/constants.js';
 import { OWN_STATIONS, TANK_TYPE } from '../config/fuel.js';
 import { clientRecord, findClient } from '../domain/clients.js';
-import { addSite, runDays } from '../domain/fuel.js';
+import { addSite, knownDistance, runDays, siteDistance } from '../domain/fuel.js';
 import { distanceKm, vatRateFor } from '../domain/routes.js';
 import { addQuote, driveTime, findTrip } from '../domain/trips.js';
 import {
@@ -17,10 +17,11 @@ import {
 } from '../domain/workflow.js';
 import { $ } from '../lib/dom.js';
 import { parseNumber } from '../lib/format.js';
-import { normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
+import { readPhone } from '../ui/fields.js';
 import { commit, state } from '../state/store.js';
 import { navigate } from '../ui/render.js';
-import { readSendFields } from '../ui/send-fields.js';
+import { acceptedOf, settle } from '../ui/settle.js';
+import { FORM, readSendFields } from '../ui/send-fields.js';
 import { toast } from '../ui/toast.js';
 import { readTripRoute } from '../views/trip-form.js';
 import { followsPrices, fuelRoute, readFuelForm } from '../views/fuel-form.js';
@@ -38,7 +39,7 @@ const officeProof = () => ({
 });
 
 /** Make the trip and bring it to where it stands now. Call inside commit(). */
-function createTrip(fields, { truck, trailer, driver, now, day }) {
+function createTrip(fields, { truck, trailer, driver, now, day, checks }) {
   const r = findTrip(
     addQuote({
       direct: 1,
@@ -52,6 +53,8 @@ function createTrip(fields, { truck, trailer, driver, now, day }) {
   );
   state.sel = r.id;
   if (!truck) return;
+  const waived = acceptedOf(FORM, checks);
+  if (waived.length) r.waived = waived;
   const choice = { truck: truck.id, trailer: trailer?.id || '', driver, bayan: '' };
   if (now === 'booked') return bookTrip(r, choice);
   startTrip(r, choice, !!returnLoadOf(r, truck));
@@ -78,68 +81,80 @@ export function saveDirectTrip() {
     from = value('from'),
     to = value('to'),
     customer = value('customer'),
-    phone = $('#f-phonel').hidden ? '' : tidyPhone(value('phone')),
+    { phone, problem: phoneProblem } = readPhone('f'),
     km = distanceKm(from, to) || parseNumber(value('km')),
     price = parseNumber(value('price')),
     { problem } = choice;
   if (!from || !to || from === to) return toast('اختر من أين وإلى أين');
   if ($('#f-price') && !price) return toast('اكتب السعر أولًا');
-  if (phone && !normalizePhone(phone)) return toast(PHONE_HELP);
+  if (phoneProblem) return toast(phoneProblem);
   if (problem) return toast(problem);
-  commit(savedText(choice, to), () => {
-    if (phone) Object.assign(clientRecord(customer), { phone, fake: 0 });
-    createTrip(
-      {
-        customer: customer || UNKNOWN_CUSTOMER,
-        cargo: value('cargo') || UNKNOWN_CARGO,
-        from,
-        to,
-        km,
-        empty: km,
-        days: Math.max(1, Math.ceil((2 * km) / KM_PER_DAY) + 1),
-        price,
-        rate: price,
-        vat: vatRateFor({ from, to }),
-      },
-      choice,
-    );
-  });
-  navigate('trips');
+  const save = () => {
+    commit(savedText(choice, to), () => {
+      if (phone) Object.assign(clientRecord(customer), { phone, fake: 0 });
+      createTrip(
+        {
+          customer: customer || UNKNOWN_CUSTOMER,
+          cargo: value('cargo') || UNKNOWN_CARGO,
+          from,
+          to,
+          km,
+          empty: km,
+          days: Math.max(1, Math.ceil((2 * km) / KM_PER_DAY) + 1),
+          price,
+          rate: price,
+          vat: vatRateFor({ from, to }),
+        },
+        choice,
+      );
+    });
+    navigate('trips');
+  };
+  settle(FORM, choice.checks, save);
 }
 
 export function saveFuelRun() {
   const x = readFuelForm(),
     choice = readSendFields(fuelRoute(x)),
     { problem } = choice,
+    { phone, problem: phoneProblem } = readPhone('f'),
+    km = x.km || siteDistance(x.load, x.drop),
+    isGuess = x.load?.city === x.drop?.city && !x.kmTyped && !knownDistance(x.load || {}, x.drop || {}),
     missing = [x.load, x.drop].some((s) => !s?.name || !s.city);
   if (missing) return toast('اكتب اسم الموقع ومدينته');
-  if (!x.liters) return toast('اكتب الكمية باللتر');
-  if (!x.km) return toast('اكتب المسافة بالكيلومترات');
+  if (phoneProblem) return toast(phoneProblem);
+  if (!x.liters && !x.full) return toast('اكتب الكمية باللتر');
   if (!x.own && !x.price && followsPrices()) return toast('اكتب السعر أولًا');
   if (problem) return toast(problem);
-  commit(savedText(choice, x.drop.name), () => {
-    const [load, drop] = [x.load, x.drop].map((s) => (s.isNew ? addSite(s) : s));
-    createTrip(
-      {
-        customer: x.own ? OWN_STATIONS : drop.customer,
-        cargo: x.product,
-        liters: x.liters,
-        need: TANK_TYPE,
-        from: load.city,
-        to: drop.city,
-        fromSite: load.name,
-        toSite: drop.name,
-        km: x.km,
-        empty: x.km,
-        days: runDays(x.km),
-        unit: x.unit,
-        rate: x.rate,
-        price: x.price,
-        vat: vatRateFor({ from: load.city, to: drop.city }),
-        ...(x.own ? { own: 1, term: 0, late: 0 } : {}),
-      },
-      choice,
-    );
-  });
-  navigate('trips');
+  const save = () => {
+    commit(savedText(choice, x.drop.name), () => {
+      if (phone) Object.assign(clientRecord(x.drop.customer), { phone, fake: 0 });
+      const [load, drop] = [x.load, x.drop].map((s) => (s.isNew ? addSite(s) : s));
+      createTrip(
+        {
+          customer: x.own ? OWN_STATIONS : drop.customer,
+          cargo: x.product,
+          liters: x.liters,
+          need: TANK_TYPE,
+          from: load.city,
+          to: drop.city,
+          fromSite: load.name,
+          toSite: drop.name,
+          km,
+          empty: km,
+          days: runDays(km),
+          fuel: 1,
+          ...(isGuess ? { kmGuess: 1 } : {}),
+          unit: x.unit,
+          rate: x.rate,
+          price: x.price,
+          vat: vatRateFor({ from: load.city, to: drop.city }),
+          ...(x.own ? { own: 1, term: 0, late: 0 } : {}),
+        },
+        choice,
+      );
+    });
+    navigate('trips');
+  };
+  settle(FORM, choice.checks, save);
 }

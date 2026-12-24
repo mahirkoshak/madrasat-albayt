@@ -8,6 +8,8 @@ import { daysText, formatDate, hoursText, moneyText, tripCountText } from '../li
 import { state } from '../state/store.js';
 import { contactFor } from './clients.js';
 import { estimateCost } from './costing.js';
+import { requestFor } from './requests.js';
+import { awaitsDate, openRenewals, paperLabel } from './renewals.js';
 import { activeDrivers, driverAlerts, findDriver } from './drivers.js';
 import { fixedMonthlyCost, isTrailer, trailerCity, vehicleState } from './fleet.js';
 import { quoteFollowUp, reminderMessage } from './messages.js';
@@ -52,6 +54,12 @@ function driverContact(r) {
   const d = findDriver(r.driver);
   return d ? { phone: d.phone, name: d.name, message, fake: d.fake } : undefined;
 }
+
+/** Whom to ask for what is missing, with the message. */
+const requestContact = (x) => {
+  const request = requestFor(x);
+  return request && { ...request.person, message: request.message };
+};
 
 /** Entries of one trip. */
 function tripTodos(r) {
@@ -177,9 +185,10 @@ function vehicleTodos(t) {
               .join(' و')}`
           : ''),
       open: ['openpart', `${t.id}:${worn[0].k}`],
+      contact: requestContact(t),
     });
   for (const [k, label] of VEHICLE_DOCS) {
-    if (!t.docs[k] || !isOn('care')) continue;
+    if (!t.docs[k] || !isOn('care') || awaitsDate(t, k)) continue;
     const d = Math.ceil((t.docs[k] - Date.now()) / DAY_MS);
     if (d < 30)
       L.push({
@@ -187,6 +196,7 @@ function vehicleTodos(t) {
         rank: d < 0 ? 7 : 13,
         text: `${t.name}: ${label} ${d < 0 ? 'منتهي' : 'ينتهي بعد ' + daysText(d)}`,
         open: ['care', t.id],
+        contact: requestContact(t),
       });
   }
   if (s.k === 'empty' && s.idle >= (trailer ? 7 : 2))
@@ -208,6 +218,15 @@ export function todoList() {
       ...(isOn('due') ? debtTodos() : []),
       ...[...state.trucks, ...state.trailers].flatMap(vehicleTodos),
     ];
+  for (const { x, key, needsDate } of openRenewals())
+    L.push({
+      group: 'docs',
+      rank: 9,
+      text: `${x.name}: ${paperLabel(x, key)}`,
+      note: needsDate ? 'جُدِّد، وينقصه التاريخ والصورة' : 'جُدِّد، وتنقصه الصورة',
+      open: ['renewal', `${x.id}:${key}`],
+      todo: ['إكمال', 'renewal', `${x.id}:${key}`],
+    });
   if (waiting.length && isOn('profit'))
     L.push({
       group: 'money',
@@ -219,6 +238,12 @@ export function todoList() {
     });
   for (const d of isOn('drivers') ? activeDrivers() : [])
     for (const x of driverAlerts(d))
-      L.push({ group: 'docs', rank: 13, text: `${d.name}: ${x}`, open: ['dfile', d.id + ':doc'] });
+      L.push({
+        group: 'docs',
+        rank: 13,
+        text: `${d.name}: ${x}`,
+        open: ['dfile', d.id + ':doc'],
+        contact: requestContact(d),
+      });
   return L.sort((a, b) => a.rank - b.rank || (b.days || 0) - (a.days || 0));
 }

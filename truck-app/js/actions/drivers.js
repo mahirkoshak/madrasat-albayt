@@ -1,6 +1,7 @@
 /**
  * Actions: Driver files and wizard. Each key is the data-act of a button.
  */
+import { askManager } from '../ui/requests.js';
 import { findDriver, truckOfDriver } from '../domain/drivers.js';
 import { activeTrip } from '../domain/trips.js';
 import { $, fieldHtml } from '../lib/dom.js';
@@ -117,6 +118,10 @@ export const driversActions = {
     state.dw.d.docs[v].pic = '';
     saveState();
     render();
+  },
+  /** The person in charge of the trucks. From a button of a truck the page stays as it is. */
+  manager(v) {
+    askManager(v ? undefined : render);
   },
   faketel() {
     const d = document.createElement('dialog');

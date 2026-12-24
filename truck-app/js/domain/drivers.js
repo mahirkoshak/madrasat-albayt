@@ -17,6 +17,7 @@ import {
 } from './trips.js';
 import { daysText } from '../lib/format.js';
 import { contactButtonsHtml, normalizePhone } from '../lib/phone.js';
+import { awaitsDate } from './renewals.js';
 import { state } from '../state/store.js';
 
 /** Driver by id. */
@@ -97,6 +98,7 @@ export const docExpiryText = (n, l) =>
 /** Documents that expire soon. */
 export const driverAlerts = (d, lim = 30) =>
   Object.keys(DRIVER_DOCS)
+    .filter((k) => !awaitsDate(d, k))
     .map((k) => [k, docDaysLeft(d, k)])
     .filter(([, n]) => n !== null && n < lim)
     .sort((a, b) => a[1] - b[1])

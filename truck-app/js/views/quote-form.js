@@ -21,7 +21,7 @@ import {
 import { iconSvg } from '../lib/phone.js';
 import { setCurrentView, state } from '../state/store.js';
 import { agreedPriceHtml, fillAgreedPrice } from '../ui/agreed-price.js';
-import { chipField, cityField, historyField, stopField } from '../ui/fields.js';
+import { askPhone, phoneField, chipField, cityField, historyField, stopField } from '../ui/fields.js';
 import { KM_PER_DAY } from '../config/constants.js';
 
 /** Stops chosen in the form. */
@@ -205,6 +205,8 @@ export const presetFromTrip = (r) =>
 
 /** Offer the customer's last trip, so that a regular order takes one tap. */
 export function updateLastTrip() {
+  const typed = $('#q-customer')?.value.trim();
+  askPhone(PLACEHOLDER_CUSTOMERS.includes(typed) ? '' : typed, 'q');
   const name = $('#q-customer')?.value,
     last =
       name &&
@@ -298,7 +300,7 @@ export function openQuoteForm(trip, preset) {
       </details>
       <form id="qf" data-v="${r?.id || ''}">
         <div class="grid" style="margin-top:16px;align-items:start">
-          ${historyField('q-customer', 'العميل', 'customer', nv(x.customer, 'عميل جديد'), ['عميل جديد', 'عميل غير مسجّل'], 'عميل جديد')}
+          ${historyField('q-customer', 'العميل', 'customer', nv(x.customer, 'عميل جديد'), ['عميل جديد', 'عميل غير مسجّل'], 'عميل جديد')}${phoneField('q')}
         </div>
         <div id="q-last"></div>
         <div class="grid pair" style="margin-top:14px;align-items:start">

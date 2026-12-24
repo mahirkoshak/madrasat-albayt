@@ -42,7 +42,7 @@ export function renderDriverWizard() {
           wizardDocument('card', 'تصدرها الهيئة العامة للنقل.')
         : n === 3
           ? wizardDocument('pass', 'للرحلات خارج المملكة.') +
-            wizardDocument('haz', 'لمن يقود تانك الوقود.') +
+            wizardDocument('haz', 'لمن يقود تانك البنزين.') +
             wizardDocument('med')
           : /* HTML */ `<div class="grid">
                 ${wizardField('salary', 'الراتب الشهري', 'inputmode="decimal"')}${wizardField('start', 'تاريخ بدء العمل', 'type="date"')}${wizardField('end', 'تاريخ انتهاء العقد', 'type="date"')}

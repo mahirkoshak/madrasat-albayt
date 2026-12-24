@@ -116,6 +116,14 @@ export const setPartWear = (o, k, f) => {
   if (p.ty) p.ty.forEach((y) => (y.last = p.last));
 };
 
+/** A new part was put in. */
+export function replacePart(o, k) {
+  const p = o.parts[k];
+  delete p.q;
+  p.last = k === 'batt' ? Date.now() : o.odo;
+  if (p.ty) p.ty = p.ty.map(() => ({ no: '', last: o.odo }));
+}
+
 /** One-line condition of a vehicle. */
 export const healthText = (P) => {
   if (P.some((x) => x.q) && !P.some((x) => x.c === 'x')) return 'أكمل حالة القطع';
