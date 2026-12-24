@@ -3,9 +3,7 @@
  */
 import { buildTrailer, TRAILER_PLATES, TRAILER_SPOTS } from './trailers.js';
 import { plateMesh } from './plates.js';
-
-/** On the plate holder of the bumper. */
-const FRONT_PLATE = { x: 8.152, y: 0.498, z: 0.013, facing: 1 };
+import { HEADS } from './heads.js';
 
 window.Rig = (() => {
   const SRC = 'vendor/three.min.js';
@@ -26,7 +24,7 @@ window.Rig = (() => {
     drag = 0,
     engine,
     imgs,
-    kit,
+    kits = {},
     tex3 = {},
     world,
     floor,
@@ -100,20 +98,7 @@ window.Rig = (() => {
         ),
       )
       .then((x) => (imgs = x))
-      .then(
-        () =>
-          new Promise((ok, no) => {
-            if (window.TRUCKKIT) return ok();
-            const s = document.createElement('script');
-            s.src = 'truck-model.js';
-            s.onload = ok;
-            s.onerror = () => {
-              wait = null;
-              no();
-            };
-            document.head.append(s);
-          }),
-      )
+      .then(() => loadHead('man'))
       .then(() =>
         Promise.all(
           Object.entries(TRUCKKIT.tex).map(
@@ -129,39 +114,61 @@ window.Rig = (() => {
           ),
         ),
       )
-      .then(() => {
-        const raw = atob(TRUCKKIT.bin),
-          u8 = new Uint8Array(raw.length);
-        for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);
-        const b = u8.buffer;
-        kit = TRUCKKIT.parts.map((p) => {
-          const g = new THREE.BufferGeometry(),
-            P = new Int16Array(b, p.p, p.n * 4),
-            N = new Int8Array(b, p.q, p.n * 4),
-            v = new Float32Array(p.n * 3),
-            n = new Float32Array(p.n * 3),
-            oc = new Float32Array(p.n);
-          for (let i = 0; i < p.n; i++) oc[i] = Math.max(0, N[i * 4 + 3]) / 127;
-          g.setAttribute('occ', new THREE.BufferAttribute(oc, 1));
-          for (let i = 0; i < p.n; i++)
-            for (let a = 0; a < 3; a++) {
-              v[i * 3 + a] = (P[i * 4 + a] / 32767) * p.h + p.c[a];
-              n[i * 3 + a] = N[i * 4 + a] / 127;
-            }
-          g.setAttribute('position', new THREE.BufferAttribute(v, 3));
-          g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
-          g.setAttribute(
-            'uv',
-            new THREE.BufferAttribute(
-              p.u !== undefined ? new Float32Array(b, p.u, p.n * 2) : new Float32Array(p.n * 2),
-              2,
-            ),
-          );
-          g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, p.i, p.k), 1));
-          g.keep = 1;
-          return { g: p.g, m: p.m, geo: g };
-        });
+      .catch((e) => {
+        wait = null;
+        throw e;
       }));
+  /** Loads the file of one make and turns it into geometry. A failed load can be tried again. */
+  const headLoads = {};
+  const loadHead = (make) =>
+    (headLoads[make] ??= new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = HEADS[make].file;
+      s.onload = ok;
+      s.onerror = no;
+      document.head.append(s);
+    }).then(
+      () => {
+        kits[make] = unpack(make === 'man' ? window.TRUCKKIT : window.TRUCKKITS[make]);
+      },
+      (e) => {
+        delete headLoads[make];
+        throw e;
+      },
+    ));
+  function unpack(file) {
+    const raw = atob(file.bin),
+      u8 = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);
+    const b = u8.buffer;
+    return file.parts.map((p) => {
+      const g = new THREE.BufferGeometry(),
+        P = new Int16Array(b, p.p, p.n * 4),
+        N = new Int8Array(b, p.q, p.n * 4),
+        v = new Float32Array(p.n * 3),
+        n = new Float32Array(p.n * 3),
+        oc = new Float32Array(p.n);
+      for (let i = 0; i < p.n; i++) oc[i] = Math.max(0, N[i * 4 + 3]) / 127;
+      g.setAttribute('occ', new THREE.BufferAttribute(oc, 1));
+      for (let i = 0; i < p.n; i++)
+        for (let a = 0; a < 3; a++) {
+          v[i * 3 + a] = (P[i * 4 + a] / 32767) * p.h + p.c[a];
+          n[i * 3 + a] = N[i * 4 + a] / 127;
+        }
+      g.setAttribute('position', new THREE.BufferAttribute(v, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
+      g.setAttribute(
+        'uv',
+        new THREE.BufferAttribute(
+          p.u !== undefined ? new Float32Array(b, p.u, p.n * 2) : new Float32Array(p.n * 2),
+          2,
+        ),
+      );
+      g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, p.i, p.k), 1));
+      g.keep = 1;
+      return { g: p.g, m: p.m, geo: g };
+    });
+  }
   const SPOT = {
     engine: [6.8, 1.75, 1.25],
     steer: [6.7, 0.55, 1.2],
@@ -1650,6 +1657,10 @@ window.Rig = (() => {
         Red_Light_Back: S(0xc3101a, 0.3, 0, { emissive: C(0xc3101a), emissiveIntensity: 0.8 }),
         Glass: S(0xffffff, 0.03, 0, { transparent: true, opacity: 0.16, depthWrite: false }),
         mirror: S(0xdfe6ec, 0.03, 1),
+        Lamp: S(0xe8ecf0, 0.12, 0.9, { emissive: C(0xfff6e2), emissiveIntensity: 0.05 }),
+        Cabin_Dark: S(0x2b2d30, 0.8),
+        Cabin_Light: S(0x8d8370, 0.8),
+        Curtain: S(0x7a1016, 0.9),
         Rims: real(S(0xe2e5e8, 0.3, 0.95, { map: t('Rims') }), { wheel: 1, dust: 0.45 }),
         Hubs: real(S(0xd4d7da, 0.45, 0.7, { map: t('Hubs') }), { wheel: 1, dust: 0.5 }),
         Tyre_sidewalls: real(S(0x8b8b8c, 0.8, 0, { map: t('Tyre_sidewalls'), normalMap: t('sideN', 0) }), {
@@ -1772,7 +1783,8 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNo
     m.customProgramCacheKey = () => 'sheen';
     return m;
   }
-  function kitGroup(name, paint) {
+  /** The wheels are the same for every make and come with the MAN file. */
+  function kitGroup(name, paint, kit = kits.man) {
     const g = new T.Group();
     for (const p of kit)
       if (p.g === name) {
@@ -1974,18 +1986,22 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNo
       hubs.dual.push({ x: 3.16, y: 0.54, z: side * 0.93, R: 0.54, side });
     });
     cyl(3.16, 0.54, 0, 0.09, 1.7, frame);
-    truck.add(kitGroup('base', paintM));
+    const make = HEADS[o.make] ? o.make : 'man',
+      spec = HEADS[make],
+      kit = kits[make];
+    truck.add(kitGroup('base', paintM, kit));
     {
-      const k = kitGroup('skirt', paintM);
+      const k = kitGroup('skirt', paintM, kit);
       truck.add(k);
       skirts.push(k);
     }
     // خلف الألواح: خزان الديزل والبطاريات
-    cyl(4.75, 0.8, -0.82, 0.3, 1.25, chrome, 'x');
-    box(4.75, 0.8, 0.84, 0.95, 0.42, 0.5, M(0x30353c, 0.55, 0.3));
-    box(4.75, 1.04, 0.84, 1, 0.06, 0.54, dark);
-    both((s) => cyl(4.75 + s * 0.24, 1.1, 0.84, 0.035, 0.07, s > 0 ? red : steel, 'y'));
-    box(4.75, 0.8, 1.1, 0.55, 0.2, 0.02, amber);
+    const ly = 0.8 - (spec.low || 0);
+    cyl(4.75, ly, -0.82, 0.3, 1.25, chrome, 'x');
+    box(4.75, ly, 0.84, 0.95, 0.42, 0.5, M(0x30353c, 0.55, 0.3));
+    box(4.75, ly + 0.24, 0.84, 1, 0.06, 0.54, dark);
+    both((s) => cyl(4.75 + s * 0.24, ly + 0.3, 0.84, 0.035, 0.07, s > 0 ? red : steel, 'y'));
+    box(4.75, ly, 1.1, 0.55, 0.2, 0.02, amber);
     const eb = (x, y, z, w, h, d, m) => box(x, y, z, w, h, d, m, engine),
       ec = (x, y, z, r, l, m, a) => cyl(x, y, z, r, l, m, a, engine);
     // المحرك تحت الكبينة
@@ -2026,7 +2042,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNo
     cab.position.set(X, Y, 0);
     truck.add(cab);
     {
-      const k = kitGroup('cab', paintM);
+      const k = kitGroup('cab', paintM, kit);
       k.position.set(-X, -Y, 0);
       cab.add(k);
     }
@@ -2067,13 +2083,14 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNo
     {
       const name = imgs[1],
         margin = 1.06, // free edge around the pictures, so that nothing is smeared past them
-        wide = 0.93,
+        { emblem, name: title } = spec,
+        wide = title.size,
         signs = [
           {
-            x: 6.4,
-            y: 1.92,
-            w: 0.84 * margin,
-            h: 0.84 * margin,
+            x: emblem.x,
+            y: emblem.y,
+            w: emblem.size * margin,
+            h: emblem.size * margin,
             map: tex(768, 768, (c, w) => {
               c.fillStyle = '#fff';
               c.beginPath();
@@ -2084,8 +2101,8 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNo
             }),
           },
           {
-            x: 7.385,
-            y: 1.945,
+            x: title.x,
+            y: title.y,
             w: wide * margin,
             h: ((wide * name.height) / name.width) * margin * 1.1,
             map: tex(1280, Math.round((1280 * name.height * 1.1) / name.width), (c, w, h) => {
@@ -2119,6 +2136,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNo
 
     lamps = [
       [K().White_Light, 0.7, 5],
+      [K().Lamp, 0.05, 3],
       [K().Yellow_Loght_Black, 0.5, 1.7],
       [K().Red_Light_Back, 0.5, 2.6],
       [red, 0.6, 2.6],
@@ -2147,11 +2165,12 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNo
     }
     const plates = { T, texture: tex, redraw: () => wake() },
       back = built && plateMesh(plates, o.tplate, TRAILER_PLATES[o.kind === 'low' ? 'low' : 'normal']),
-      front = o.head && plateMesh(plates, o.plate, FRONT_PLATE);
+      front = o.head && plateMesh(plates, o.plate, spec.plate);
     if (back) trailer.add(back);
     if (front) {
       truck.add(front);
-      box(8.142, 0.498, 0.013, 0.012, 0.162, 0.645, dark); // covers the lettering of the model
+      const { x, y, z } = spec.plate;
+      if (spec.cover) box(x - 0.01, y, z, 0.012, ...spec.cover, dark);
     }
     // الأنوار: توهج حول اللمبات وضوء على الأرض قدام الشاحنة
     flares = [];
@@ -2205,7 +2224,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNo
             toneMapped: false,
           }),
         );
-        f.position.set(8.06, 1.09, q * 1.06);
+        f.position.set(spec.lamp[0], spec.lamp[1], q * spec.lamp[2]);
         truck.add(f);
         flares.push(f);
       });
@@ -2556,17 +2575,23 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNo
       raf = requestAnimationFrame(frame);
     }
   }
+  function failed() {
+    const l = info?.host.querySelector('.load');
+    if (l) l.textContent = 'تعذّر عرض الشاحنة ثلاثية الأبعاد على هذا الجهاز. كل القطع معروضة أدناه.';
+  }
   function show() {
     if (!info) return;
     const i = info,
-      h = i.host;
+      h = i.host,
+      make = i.head && HEADS[i.make] ? i.make : 'man';
+    if (!kits[make]) return void loadHead(make).then(show, failed);
     if (i.sel !== lastSel) {
       lastSel = i.sel;
       setZ(1);
     }
     h.querySelector('.load')?.remove();
     h.prepend(boxEl);
-    const k = JSON.stringify([i.kind, i.loaded, i.paint, i.tpaint, i.head, i.plate, i.tplate]);
+    const k = JSON.stringify([make, i.kind, i.loaded, i.paint, i.tpaint, i.head, i.plate, i.tplate]);
     if (k !== sig) {
       if (sig) setZ(1);
       sig = k;
@@ -2634,10 +2659,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNo
           if (!T) setup();
           show();
         })
-        .catch(() => {
-          const l = info?.host.querySelector('.load');
-          if (l) l.textContent = 'تعذّر عرض الشاحنة ثلاثية الأبعاد على هذا الجهاز. كل القطع معروضة أدناه.';
-        });
+        .catch(failed);
     },
     _at(k) {
       const p = SPOT[k],
@@ -2660,6 +2682,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 q=texture2D(tNo
       RU,
       sun,
       build,
+      loadHead,
       drop: () => (truck = null),
     }),
     _free() {

@@ -4,7 +4,7 @@
 import { actions } from '../actions/index.js';
 import { restoreBackup } from '../actions/backup.js';
 import { readInvoice } from '../ai/invoice.js';
-import { DEFAULT_LIVERY } from '../config/vehicles.js';
+import { DEFAULT_LIVERY, HEAD_MAKES } from '../config/vehicles.js';
 import { assignDriver, findDriver } from '../domain/drivers.js';
 import {
   coupleTrailer,
@@ -42,7 +42,7 @@ document.addEventListener('change', (e) => {
         state.ob.R.forEach((q, j) => {
           if (j !== +n && q[k] === t.value) q[k] = '';
         });
-      if (k === 'd' || k === 'm') {
+      if (k === 'd' || k === 'm' || k === 'make') {
         saveState();
         render();
         $(`[data-ob="${t.dataset.ob}"]`)?.focus();
@@ -85,6 +85,11 @@ document.addEventListener('change', (e) => {
     const n = t.value.trim();
     if (n) commit('حُفظ الاسم', () => (findVehicle(t.dataset.nm).name = n));
     else render();
+    return;
+  }
+  if (t.dataset.mk) {
+    const truck = findTruck(t.dataset.mk);
+    if (truck) commit(`${truck.name}: ${HEAD_MAKES[t.value]}`, () => (truck.make = t.value));
     return;
   }
   if (t.dataset.ct) {
@@ -152,6 +157,10 @@ document.addEventListener('change', (e) => {
   } else if (i === 'n-city') {
     state.nt.city = t.value;
     saveState();
+  } else if (i === 'n-make') {
+    state.nt.make = t.value;
+    saveState();
+    render();
   } else if (i === 'n-trailer') {
     state.nt.trailer = t.value;
     saveState();

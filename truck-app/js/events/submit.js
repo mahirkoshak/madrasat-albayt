@@ -93,6 +93,7 @@ document.addEventListener('submit', (e) => {
       id,
       name: n.name.trim(),
       plate: M ? undefined : cleanPlate(n.plate),
+      make: M ? undefined : n.make,
       paint: n.paint,
       city: n.city.trim() || 'جدة',
       odo,

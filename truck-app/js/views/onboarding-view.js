@@ -13,7 +13,7 @@ import {
   onboardingSteps,
   onboardingTrailers,
 } from '../ui/onboarding.js';
-import { truckPicture } from '../ui/vehicle.js';
+import { makeOptions, truckPicture } from '../ui/vehicle.js';
 import { plateFieldHtml } from '../ui/plate.js';
 import { isOn } from '../domain/features.js';
 import { featureSwitchesHtml } from '../ui/features.js';
@@ -84,6 +84,10 @@ export function renderOnboarding() {
               <div class="grid">
                 ${plateFieldHtml('ob:' + i, t.plate)}
                 <label
+                  >النوع<select data-ob="T:${i}:make">
+                    ${makeOptions(t.make)}
+                  </select></label
+                ><label
                   >الاسم<input
                     data-ob="T:${i}:name"
                     value="${escapeHtml(t.name)}"

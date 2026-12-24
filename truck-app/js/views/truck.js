@@ -14,7 +14,8 @@ import { state } from '../state/store.js';
 import { cityField, cityOptions, returnField } from '../ui/fields.js';
 import { plateFieldHtml, plateHtml } from '../ui/plate.js';
 import { partListHtml, partPanelHtml, wearFormHtml } from '../ui/parts.js';
-import { foldedShowroom, showroomControls, zoomResetButton } from '../ui/vehicle.js';
+import { HEADS } from '../showroom/heads.js';
+import { foldedShowroom, makeOptions, showroomControls, zoomResetButton } from '../ui/vehicle.js';
 import { isOn } from '../domain/features.js';
 
 /** One tap between a few trucks, a list for many. */
@@ -37,6 +38,7 @@ export function renderTruck() {
     P = partsOf(t, m),
     km = c.km + c.empty,
     on = state.sim;
+  const { credit } = HEADS[t.make] || HEADS.man;
   return /* HTML */ `<div class="tbar">
       <div class="in row">
         <div>
@@ -102,6 +104,10 @@ export function renderTruck() {
         <div class="grid" style="margin-top:12px">
           <label>الاسم<input id="nm" data-nm="${t.id}" value="${escapeHtml(t.name)}" /></label
           ><label>قراءة العداد (كم)<input id="odo" inputmode="numeric" value="${t.odo}" /></label
+          ><label
+            >النوع<select data-mk="${t.id}">
+              ${makeOptions(t.make)}
+            </select></label
           >${r ? '' : `<label>المدينة الآن<select data-city data-ct="${t.id}">${cityOptions(t.city)}</select></label>`}
         </div>
         <button class="no" style="margin-top:14px" data-act="delu" data-v="${t.id}">حذف الرأس</button>
@@ -110,14 +116,10 @@ export function renderTruck() {
         </p>
         <p class="soft" style="margin-top:8px">
           مجسم الرأس:
-          <a
-            class="t"
-            target="_blank"
-            rel="noopener"
-            href="https://sketchfab.com/3d-models/man-tgx-2010-v8-high-detail-semi-truck-34ce748d9a4b4de7b035cfe5cb97f5d1"
-            >MAN TGX 2010 V8</a
+          <a class="t" target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/${credit.id}"
+            >${credit.title}</a
           >
-          من DevPoly3D، والكفرات:
+          من ${credit.by}، والكفرات:
           <a
             class="t"
             target="_blank"

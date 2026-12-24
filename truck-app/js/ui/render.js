@@ -140,6 +140,7 @@ export function showroomInfo() {
       : {
           ...b,
           ...T(findTrailer(n.trailer)),
+          make: n.make,
           paint: n.paint,
           plate: n.plate,
           tplate: n.plate,
@@ -156,6 +157,7 @@ export function showroomInfo() {
   return {
     ...b,
     ...T(findTrailer(t.trailer)),
+    make: t.make,
     paint: t.paint,
     plate: t.plate,
   };

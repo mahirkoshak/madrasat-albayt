@@ -40,6 +40,19 @@ export const PART_SPOTS = {
   tbrake: 'فرامل المقطورة',
 };
 
+/** Makes of truck heads that have a 3D model (`showroom/heads.js`) and ready-made pictures. */
+export const HEAD_MAKES = { man: 'مان', mercedes: 'مرسيدس', volvo: 'فولفو' };
+
+/** Makes of the demo trucks. */
+export const DEMO_MAKES = {
+  t1: 'man',
+  t2: 'mercedes',
+  t3: 'volvo',
+  t4: 'mercedes',
+  t5: 'volvo',
+  t6: 'man',
+};
+
 /** Colours that have a ready-made picture. */
 export const PAINT_COLORS = ['#f2f3f5', '#b71f2b', '#1d4fa3', '#e0621f', '#2b2f36', '#e3b02b'];
 

@@ -70,6 +70,7 @@ export const emptyOnboarding = () => ({
     {
       name: 'شاحنة 1',
       odo: '',
+      make: 'man',
       paint: PAINT_COLORS[0],
     },
   ],

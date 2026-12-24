@@ -116,6 +116,7 @@ export const vehiclesActions = {
       name: 'شاحنة ' + (state.trucks.length + 1),
       plate: undefined,
       type: 'سطحة',
+      make: state.trucks.at(-1)?.make || 'man',
       paint: DEFAULT_LIVERY['سطحة'],
       driver: '',
       city: 'جدة',

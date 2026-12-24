@@ -86,6 +86,7 @@ export function finishOnboarding() {
   const T = o.T.map((t, i) => ({
     id: 't' + (i + 1),
     name: t.name.trim() || 'شاحنة ' + (i + 1),
+    make: t.make || 'man',
     paint: t.paint,
     plate: cleanPlate(t.plate),
     city: o.R[i].city,

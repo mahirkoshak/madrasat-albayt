@@ -1,7 +1,8 @@
 /**
  * Pictures and controls of the showroom.
  */
-import { PAINT_COLORS, TRAILER_KINDS } from '../config/vehicles.js';
+import { HEAD_MAKES, PAINT_COLORS, TRAILER_KINDS } from '../config/vehicles.js';
+import { optionsHtml } from '../lib/dom.js';
 import { escapeHtml } from '../lib/format.js';
 
 /** Simple drawn truck. */
@@ -14,16 +15,26 @@ export function truckSvg(loaded, off, none) {
 /** Index of a colour in the pictures. */
 export const paintIndex = (c) => Math.max(0, PAINT_COLORS.indexOf(c));
 
-/** Ready-made picture: one file per trailer type, one row per colour, last row the trailer alone. */
+/** Start of the picture names of a make. Those of the MAN, the first one, have none. */
+export const makePrefix = (t) => (t?.make && t.make !== 'man' && HEAD_MAKES[t.make] ? `${t.make}-` : '');
+
+/** Options of the make of a head. */
+export const makeOptions = (make) => optionsHtml(Object.entries(HEAD_MAKES), make || 'man');
+
+/**
+ * Ready-made picture: one file per make and trailer type, one row per colour. The files of the MAN have a last row
+ * with the trailer alone.
+ */
 export const truckPicture = (t, m, c = '') => {
   const k = m ? TRAILER_KINDS[m.type] || 'flat' : 'none',
-    n = m ? 7 : 6,
+    p = makePrefix(t),
+    n = m && !p ? 7 : 6,
     y = t ? paintIndex(t.paint) : 6;
   return /* HTML */ `<span
     class="pic ${c}"
     role="img"
     aria-label="${escapeHtml([t?.name, m?.type].filter(Boolean).join(' مع '))}"
-    style="background-image:url(img/${k}${k === 'flat' || k === 'tipper' ? paintIndex(m.paint) : 0}.webp);background-size:100% ${n * 100}%;background-position:0 ${(y / (n - 1)) * 100}%"
+    style="background-image:url(img/${p}${k}${k === 'flat' || k === 'tipper' ? paintIndex(m.paint) : 0}.webp);background-size:100% ${n * 100}%;background-position:0 ${(y / (n - 1)) * 100}%"
   ></span>`;
 };
 

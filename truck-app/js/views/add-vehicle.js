@@ -7,7 +7,7 @@ import { fieldHtml, optionsHtml } from '../lib/dom.js';
 import { state } from '../state/store.js';
 import { cityField } from '../ui/fields.js';
 import { plateFieldHtml } from '../ui/plate.js';
-import { showroomControls, zoomResetButton } from '../ui/vehicle.js';
+import { makeOptions, showroomControls, zoomResetButton } from '../ui/vehicle.js';
 
 export function renderAddVehicle() {
   const n = state.nt,
@@ -35,10 +35,14 @@ export function renderAddVehicle() {
                   </select></label
                 >`
               : /* HTML */ `<label
-                  >المقطورة المقترنة<select id="n-trailer" style="min-width:190px">
-                    ${optionsHtml([['', 'بلا مقطورة'], ...availableTrailers().map((m) => [m.id, trailerLabel(m)])], n.trailer)}
-                  </select></label
-                >`
+                    >نوع الرأس<select id="n-make" style="min-width:120px">
+                      ${makeOptions(n.make)}
+                    </select></label
+                  ><label
+                    >المقطورة المقترنة<select id="n-trailer" style="min-width:190px">
+                      ${optionsHtml([['', 'بلا مقطورة'], ...availableTrailers().map((m) => [m.id, trailerLabel(m)])], n.trailer)}
+                    </select></label
+                  >`
           }
           <div class="sw" role="group" aria-label="${M ? 'لون المقطورة' : 'لون الرأس'}">
             ${PAINT_COLORS.map((c, i) => /* HTML */ `<button type="button" data-act="paint" data-v="${c}" style="background:${c}" aria-label="${['أبيض', 'أحمر', 'أزرق', 'برتقالي', 'رمادي غامق', 'أصفر'][i]}" aria-pressed="${n.paint === c}"></button>`).join('')}

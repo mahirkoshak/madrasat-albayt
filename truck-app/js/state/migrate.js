@@ -5,7 +5,9 @@ import { DAY_MS, EXPENSE_KINDS, TRIP_STATUS } from '../config/constants.js';
 import {
   DEFAULT_LIVERY,
   DEMO_FLEET,
+  DEMO_MAKES,
   DEMO_NOTES,
+  HEAD_MAKES,
   PAINT_COLORS,
   PART_DEFS,
   TRAILER_KINDS,
@@ -73,6 +75,7 @@ export function migrate(s) {
   for (const t of s.trucks) if (t.plate) t.plate = cleanPlate(t.plate);
   for (const m of s.trailers || []) delete m.plate; // a trailer shows the plate of its head
   s.trucks.forEach((t, i) => {
+    t.make ??= (s.demo && DEMO_MAKES[t.id]) || 'man';
     t.paint = t.paint || PAINT_COLORS[i % PAINT_COLORS.length];
     if (!t.parts) {
       t.parts = {};
@@ -612,6 +615,7 @@ export function sanitize(o, d = 0) {
       else if (k === 'status' && !TRIP_STATUS[v]) o[k] = 'draft';
       else if (k === 'lang' && !/^(ar|en|ur|hi)$/.test(v)) o[k] = 'ar';
       else if (/^paint$/.test(k) && !/^#[0-9a-f]{3,8}$/i.test(v)) o[k] = PAINT_COLORS[0];
+      else if (k === 'make' && !HEAD_MAKES[v]) o[k] = 'man';
       else if (k === 'unit' && !/^(trip|ton|day)$/.test(v)) o[k] = 'trip';
     }
   }

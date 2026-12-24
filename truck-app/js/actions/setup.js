@@ -82,6 +82,7 @@ export const setupActions = {
         T.push({
           name: 'شاحنة ' + (T.length + 1),
           odo: '',
+          make: T[T.length - 1].make,
           paint: T[T.length - 1].paint,
         });
     } else if (T.length > 1) T.pop();
