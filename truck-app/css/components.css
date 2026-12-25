@@ -34,29 +34,11 @@ body.ob {
   min-height: calc(100vh - 68px);
   display: flex;
   flex-direction: column;
-}
-.ob0 picture {
-  display: block;
-  position: relative;
-}
-.ob0 picture::after {
-  content: '';
-  position: absolute;
-  inset: 40% 0 0;
-  background: linear-gradient(transparent, #14110e);
-}
-.ob0 img {
-  display: block;
-  width: 100%;
-  height: min(54vh, 560px);
-  object-fit: cover;
-  object-position: 50% 45%;
+  justify-content: center;
 }
 .ob0 .in {
   width: 100%;
-  margin-top: -34px;
-  position: relative;
-  padding-bottom: 40px;
+  padding-block: 40px 12vh;
 }
 .ob0 h1 {
   font-size: clamp(30px, 5vw, 46px);
