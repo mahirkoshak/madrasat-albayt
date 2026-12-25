@@ -174,9 +174,7 @@ export function renderProfit() {
           <p style="margin-top:8px">
             مجموع الرواتب ${money(salaries)}، منها ${money(idlePay)} عن أيام بلا رحلات.
           </p>
-          <label style="margin-top:10px;max-width:220px"
-            >أيام العمل في الشهر<input id="cfgdays" inputmode="numeric" value="${state.cfg.days}"
-          /></label>
+          <p style="margin-top:8px">الشهر ${state.cfg.days} يوم عمل. <a class="t" href="#fixed">تعديل</a></p>
         </details>
       </section>
     </div>`;

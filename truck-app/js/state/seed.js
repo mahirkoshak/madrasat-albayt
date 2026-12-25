@@ -1,7 +1,7 @@
 /**
  * Empty ledger and demo data.
  */
-import { DAY_MS } from '../config/constants.js';
+import { DAY_MS, DEFAULT_WORK_DAYS } from '../config/constants.js';
 import { OWN_STATIONS, TANK_TYPE } from '../config/fuel.js';
 import { PAINT_COLORS } from '../config/vehicles.js';
 import { svgDataUrl } from '../lib/format.js';
@@ -185,7 +185,7 @@ export const createEmpty = () =>
     exps: [],
     next: 1001,
     cfg: {
-      days: 22,
+      days: DEFAULT_WORK_DAYS,
       free: 24,
       late: 50,
     },
@@ -591,7 +591,7 @@ export function demoData() {
     exps,
     next: k,
     cfg: {
-      days: 22,
+      days: DEFAULT_WORK_DAYS,
     },
     filt: 'all',
     tf: 'open',

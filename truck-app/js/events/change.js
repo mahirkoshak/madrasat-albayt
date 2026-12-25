@@ -1,6 +1,7 @@
 /**
  * Lists, dates, files and checkboxes, by input id or data attribute.
  */
+import { DEFAULT_WORK_DAYS } from '../config/constants.js';
 import { actions } from '../actions/index.js';
 import { restoreBackup } from '../actions/backup.js';
 import { readInvoice } from '../ai/invoice.js';
@@ -291,7 +292,8 @@ document.addEventListener('change', (e) => {
     const d = +new Date(t.value + 'T12:00');
     if (d) commit('حُفظ التاريخ الجديد', () => (findVehicle(t.dataset.doc).docs[t.dataset.k] = d));
   } else if (i === 'cfgdays') {
-    state.cfg.days = Math.min(31, Math.max(1, parseNumber(t.value) || 22));
+    state.cfg.days = Math.min(31, Math.max(1, parseNumber(t.value) || DEFAULT_WORK_DAYS));
+    state.cfg.ownDays = 1;
     saveState();
     render();
   } else if (t.dataset.b) render();

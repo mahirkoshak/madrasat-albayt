@@ -1,7 +1,7 @@
 /**
  * Makes stored data safe and brings older versions up to date. Never remove a step: people may still have that version saved.
  */
-import { DAY_MS, EXPENSE_KINDS, TRIP_STATUS } from '../config/constants.js';
+import { DAY_MS, DEFAULT_WORK_DAYS, EXPENSE_KINDS, TRIP_STATUS } from '../config/constants.js';
 import {
   DEFAULT_LIVERY,
   DEMO_FLEET,
@@ -510,6 +510,8 @@ export function migrate(s) {
       (x) => x?.id && x.from && x.to && +x.price > 0,
     );
   }
+  // 22 was the first default; a number the owner wrote himself stays
+  if (s.cfg.days === 22 && !s.cfg.ownDays) s.cfg.days = DEFAULT_WORK_DAYS;
   s.sites = (Array.isArray(s.sites) ? s.sites : startingSites())
     .filter((x) => x?.id && x.name && x.city && SITE_KINDS[x.kind])
     .map((x) => ({ ...x, customer: String(x.customer || '') }));

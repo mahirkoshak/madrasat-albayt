@@ -19,6 +19,12 @@ export function renderFixedCosts() {
     <section class="sec">
       <h1>التكلفة الثابتة</h1>
       <p class="soft">لا تضف قسط التمويل، حتى لا يُحسب مرتين.</p>
+      <label style="margin-top:14px;max-width:340px"
+        >كم يومًا في الشهر تكون الشاحنة على رحلة؟<input
+          id="cfgdays"
+          inputmode="numeric"
+          value="${state.cfg.days}"
+      /></label>
       <div class="scroll" style="overflow-x:auto;margin-top:12px">
         <table class="stack fixed">
           <thead>

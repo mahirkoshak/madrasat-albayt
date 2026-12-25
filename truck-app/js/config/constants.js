@@ -215,3 +215,6 @@ export const CONTACT_ROLES = {
   manager: 'الإدارة',
   other: 'أخرى',
 };
+
+/** Days a month a truck is on trips, until the owner writes his own. Fixed costs and salaries are divided by it. */
+export const DEFAULT_WORK_DAYS = 26;
