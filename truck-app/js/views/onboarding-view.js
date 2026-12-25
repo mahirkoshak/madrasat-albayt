@@ -21,9 +21,12 @@ import { featureSwitchesHtml } from '../ui/features.js';
 export function renderOnboarding() {
   const o = state.ob,
     n = o.step;
-  // No picture here on purpose: the showroom is a surprise that opens on the home page.
   if (!n)
     return /* HTML */ `<div class="ob0">
+      <picture
+        ><source media="(max-width:720px)" srcset="img/fleet-s.webp" />
+        <img src="img/fleet.webp" width="2880" height="1200" alt=""
+      /></picture>
       <div class="in">
         <h1>أهلًا، هذا دفتر شاحناتك</h1>
         <p>خطوات قصيرة ونبدأ.</p>
