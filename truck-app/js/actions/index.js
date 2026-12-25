@@ -16,6 +16,7 @@ import { workflowActions } from './workflow.js';
 import { quickActions } from './quick.js';
 import { purchaseActions } from './purchase.js';
 import { backupActions } from './backup.js';
+import { officeActions } from './office.js';
 export const actions = {
   ...navigationActions,
   ...setupActions,
@@ -32,4 +33,5 @@ export const actions = {
   ...quickActions,
   ...purchaseActions,
   ...backupActions,
+  ...officeActions,
 };

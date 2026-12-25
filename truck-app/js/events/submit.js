@@ -17,6 +17,8 @@ import { $ } from '../lib/dom.js';
 import { formatDecimal, isoDate, moneyText, parseDay, parseNumber } from '../lib/format.js';
 import { commit, state } from '../state/store.js';
 import { ask } from '../ui/confirm.js';
+import { can } from '../domain/access.js';
+import { WORKSHOP_KINDS } from '../domain/workshops.js';
 import { newExpenseDraft } from '../ui/expense-draft.js';
 import { draftOf, navigate } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
@@ -46,23 +48,40 @@ document.addEventListener('submit', (e) => {
   if (f.id === 'ef') {
     const D = draftOf('exp');
     if (!parseNumber(D.amount)) return toast('اكتب المبلغ أولًا');
+    if (D.pay === 'cash' && !D.cash) return toast('اختر السواق الذي دفع');
     if (D.date && !parseDay(D.date)) return toast('راجع تاريخ المصاريف');
-    commit(`حُفظت المصاريف: ${D.kind} ${formatDecimal(parseNumber(D.amount))} ريال`, () => {
-      state.exps.push({
-        id: 'e' + Date.now(),
-        truck: D.truck,
-        trip: D.trip,
-        driver: D.trip ? '' : D.driver || '',
-        kind: D.kind,
-        amount: parseNumber(D.amount),
-        liters: D.kind === 'ديزل' ? parseNumber(D.liters) : 0,
-        note: D.note,
-        photo: D.photo,
-        no: D.no || '',
-        at: !D.date || D.date === isoDate(Date.now()) ? Date.now() : Math.min(Date.now(), parseDay(D.date)),
-      });
-      state.draft.exp = { ...newExpenseDraft(D.truck), trip: D.trip, kind: D.kind };
-    });
+    commit(
+      `${can('approve') ? 'حُفظت المصاريف' : 'حُفظت، وتنتظر الاعتماد'}: ${D.kind} ${formatDecimal(parseNumber(D.amount))} ريال`,
+      () => {
+        state.exps.push({
+          id: 'e' + Date.now(),
+          truck: D.truck,
+          trip: D.trip,
+          driver: D.trip ? '' : D.driver || '',
+          kind: D.kind,
+          amount: parseNumber(D.amount),
+          liters: D.kind === 'ديزل' ? parseNumber(D.liters) : 0,
+          note: D.note,
+          photo: D.photo,
+          no: D.no || '',
+          ...(WORKSHOP_KINDS.includes(D.kind)
+            ? { shop: (D.shop || '').trim(), job: (D.job || '').trim() }
+            : {}),
+          ...(D.kind === 'ديزل' && D.shop ? { shop: D.shop.trim() } : {}),
+          ...(D.pay ? { pay: D.pay } : {}),
+          ...(D.pay === 'cash' ? { cash: D.cash } : {}),
+          ...(can('approve') ? {} : { wait: 1 }),
+          at: !D.date || D.date === isoDate(Date.now()) ? Date.now() : Math.min(Date.now(), parseDay(D.date)),
+        });
+        state.draft.exp = {
+          ...newExpenseDraft(D.truck),
+          trip: D.trip,
+          kind: D.kind,
+          pay: D.pay,
+          cash: D.cash,
+        };
+      },
+    );
   }
   if (f.matches('.payf')) {
     const r = findTrip(f.dataset.v),

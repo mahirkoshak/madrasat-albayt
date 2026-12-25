@@ -1,6 +1,8 @@
 /**
  * What the driver sees on his phone, in his language: his trip, expenses, problems and trip list.
  */
+import { custodyOf, hasCustody } from '../domain/custody.js';
+import { isOn } from '../domain/features.js';
 import { isFuelRun } from '../domain/fuel.js';
 import { fromName, toName } from '../domain/trip-places.js';
 import { RUNNING_STATUSES } from '../config/constants.js';
@@ -19,7 +21,7 @@ import {
 import { bookingsOf, openIssues } from '../domain/workflow.js';
 import { DRIVER_TEXT } from '../i18n/driver-text.js';
 import { fieldHtml, optionsHtml } from '../lib/dom.js';
-import { formatInt, escapeHtml, formatDate, moneyExact } from '../lib/format.js';
+import { formatInt, escapeHtml, formatDate, money, moneyExact } from '../lib/format.js';
 import { contactButtonsHtml } from '../lib/phone.js';
 import { pictureHtml } from '../lib/pictures.js';
 import { state } from '../state/store.js';
@@ -174,6 +176,7 @@ function expenseTab(r, A) {
     kind = D.kind || 'ديزل',
     mine = state.exps.filter((e) => e.trip === r.id).sort((a, b) => b.at - a.at);
   return /* HTML */ `<h2>${A.expTitle}</h2>
+    ${isOn('cash') && hasCustody(r.driver) ? `<p>${A.custody}: <b>${money(custodyOf(r.driver).balance)}</b></p>` : ''}
     <p class="soft">${escapeHtml(fromName(r))} ← ${escapeHtml(toName(r))}</p>
     ${choicesHtml('road', A.exps, kind)}${fieldHtml('d-amount', A.amount, D.amount || '', 'data-d="road" data-k="amount" inputmode="decimal" autocomplete="off"')}${kind === 'ديزل' ? fieldHtml('d-liters', A.liters, D.liters || '', 'data-d="road" data-k="liters" inputmode="decimal" autocomplete="off"') : ''}${photoFieldHtml('road', D, A.invoice, A)}${fieldHtml('d-note', A.note, D.note, 'data-d="road" data-k="note" maxlength="160" autocomplete="off"')}
     <button class="go" data-act="roadexp" data-v="${r.id}">${A.sendExp}</button>

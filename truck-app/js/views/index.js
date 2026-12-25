@@ -26,6 +26,10 @@ import { renderOnboarding } from './onboarding-view.js';
 import { renderAsk } from './ask-view.js';
 import { renderFeatures } from './features-view.js';
 import { renderChangeLog } from './change-log.js';
+import { renderFuel } from './fuel.js';
+import { renderCustody } from './custody.js';
+import { renderWorkshops } from './workshops.js';
+import { renderNothing, renderUsers } from './users.js';
 export const views = {
   fleet: renderHome,
   truck: renderTruck,
@@ -50,5 +54,10 @@ export const views = {
   start: renderOnboarding,
   log: renderChangeLog,
   features: renderFeatures,
+  fuel: renderFuel,
+  cash: renderCustody,
+  shops: renderWorkshops,
+  users: renderUsers,
+  nothing: renderNothing,
 };
 if (AI_ENABLED) views.ask = renderAsk;

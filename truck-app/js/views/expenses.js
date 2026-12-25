@@ -13,14 +13,23 @@ import { pictureHtml } from '../lib/pictures.js';
 import { state } from '../state/store.js';
 import { draftOf } from '../ui/render.js';
 
+import { can } from '../domain/access.js';
+import { PAID_BY } from '../domain/custody.js';
+import { isOn } from '../domain/features.js';
+import { highPrice, usedNames, WORKSHOP_KINDS } from '../domain/workshops.js';
+
 const PAGE = 12;
 
-/** Expenses that drivers sent and nobody checked. They already count in the profit. */
+/** The same job used to cost less. */
+const highHtml = (e, high = highPrice(e)) =>
+  high ? `<br /><span class="bad">أعلى من المعتاد لهذا العمل: ${money(high.usual)}</span>` : '';
+
+/** Expenses that nobody approved yet. They already count in the profit. */
 function waitingHtml() {
   const L = state.exps.filter((e) => e.wait).sort((a, b) => b.at - a.at);
   if (!L.length) return '';
   return /* HTML */ `<section class="sec" id="xwait">
-    <h2>من السواقين، وتنتظر مراجعتك</h2>
+    <h2>${can('approve') ? 'تنتظر اعتمادك' : 'تنتظر اعتماد المالك'}</h2>
     ${L.map(
       (e) =>
         /* HTML */ `<div class="line">
@@ -29,12 +38,11 @@ function waitingHtml() {
             <span
               ><b>${escapeHtml(e.kind)} ${moneyExact(e.amount)}</b
               >${e.liters ? `، ${formatInt(e.liters)} لتر` : ''}<br /><span class="soft"
-                >${escapeHtml(findDriver(e.by)?.name || '')}، ${escapeHtml(e.trip)}،
-                ${formatDate(e.at)}${e.note ? '، ' + escapeHtml(e.note) : ''}</span
-              ></span
+                >${[escapeHtml(findDriver(e.by || e.cash)?.name || ''), escapeHtml(e.shop || ''), escapeHtml(e.job || ''), escapeHtml(findVehicle(e.truck)?.name || ''), escapeHtml(e.trip || ''), formatDate(e.at), escapeHtml(e.note || '')].filter(Boolean).join('، ')}</span
+              >${highHtml(e)}</span
             >
           </div>
-          <div class="row">
+          <div class="row" data-p="approve">
             <button class="go" data-act="okexp" data-v="${e.id}">اعتماد</button
             ><button class="no" data-act="delx" data-v="${e.id}">رفض وحذف</button>
           </div>
@@ -45,6 +53,41 @@ function waitingHtml() {
 
 /** What a trip looks like in the list of the form. */
 const tripOption = (r) => [r.id, `${r.id} ${fromName(r)} ← ${toName(r)}`];
+
+/** A text field that offers the names used before. */
+const namesField = (k, label, value) =>
+  /* HTML */ `<label
+    >${label}<input
+      id="x-${k}"
+      value="${escapeHtml(value || '')}"
+      list="x-${k}s"
+      maxlength="60"
+      autocomplete="off"
+    /><datalist id="x-${k}s">
+      ${usedNames(k)
+        .map((n) => `<option value="${escapeHtml(n)}"></option>`)
+        .join('')}
+    </datalist></label
+  >`;
+
+/** Who paid: the company, a driver from his custody, or our own station gave the diesel. */
+const payHtml = (D) =>
+  /* HTML */ `<label
+      >من دفعها؟<select id="x-pay">
+        ${optionsHtml(
+          Object.entries(PAID_BY).filter(([k]) => k !== 'own' || D.kind === 'ديزل'),
+          D.pay || '',
+        )}
+      </select></label
+    >${
+      D.pay === 'cash'
+        ? /* HTML */ `<label
+            >السواق<select id="x-cash">
+              ${optionsHtml([['', 'اختر السواق'], ...activeDrivers().map((d) => [d.id, d.name])], D.cash || '')}
+            </select></label
+          >`
+        : ''
+    }`;
 
 function formHtml() {
   const D = draftOf('exp'),
@@ -67,6 +110,11 @@ function formHtml() {
           ${optionsHtml([['', 'عام، غير مرتبط برحلة'], ...trips.map(tripOption)], D.trip)}
         </select></label
       >
+      ${
+        WORKSHOP_KINDS.includes(D.kind)
+          ? namesField('shop', 'الورشة', D.shop) + namesField('job', 'العمل، مثل: هواء كفرات', D.job)
+          : ''
+      }${isOn('cash') ? payHtml(D) : ''}
     </div>
     <div id="x-warn" aria-live="polite">${expenseWarningsHtml(D)}</div>
     <details class="slim" ${more ? 'open' : ''}>
@@ -99,7 +147,9 @@ function formHtml() {
 /** One expense: a short line, and its details when it is opened. */
 function expenseHtml(e) {
   const open = state.xopen === e.id,
-    about = [findVehicle(e.truck)?.name, e.trip || findDriver(e.driver)?.name, e.note].filter(Boolean);
+    about = [e.shop, e.job, findVehicle(e.truck)?.name, e.trip || findDriver(e.driver)?.name, e.note].filter(
+      Boolean,
+    );
   return /* HTML */ `<li>
     <button class="item" data-act="xopen" data-v="${e.id}" aria-expanded="${open}">
       <span
@@ -113,7 +163,7 @@ function expenseHtml(e) {
         ? /* HTML */ `<div class="opened">
             ${e.photo ? `<span class="ph">${pictureHtml(e.photo, 'الفاتورة')}</span>` : ''}
             <p class="soft">
-              ${[e.liters && formatInt(e.liters) + ' لتر', e.no && 'فاتورة رقم ' + escapeHtml(e.no), e.wait && 'تنتظر مراجعتك'].filter(Boolean).join('، ') || 'لا توجد تفاصيل أخرى.'}
+              ${[e.liters && formatInt(e.liters) + ' لتر', e.no && 'فاتورة رقم ' + escapeHtml(e.no), e.pay && 'دفعها: ' + PAID_BY[e.pay] + (e.cash ? ' (' + escapeHtml(findDriver(e.cash)?.name || '') + ')' : ''), e.wait && 'تنتظر الاعتماد'].filter(Boolean).join('، ') || 'لا توجد تفاصيل أخرى.'}
             </p>
             <div class="row">
               ${e.trip ? `<button data-act="trip" data-v="${e.trip}">فتح الرحلة ${e.trip}</button>` : ''}<button
@@ -160,7 +210,7 @@ export function renderExpenses() {
       <div class="row" style="margin-top:10px">
         <select id="et" style="width:auto" aria-label="الشاحنة أو المقطورة">
           ${optionsHtml([['', 'كل الشاحنات'], ...[...state.trucks, ...state.trailers].map((t) => [t.id, t.name])], state.et)}</select
-        >${miss ? `<button data-act="xmiss" aria-pressed="${!!state.xmiss}" class="toggle">${iconSvg('bill')}بلا فاتورة <b>${miss}</b></button>` : ''}
+        >${E.length ? '<button data-act="expsheet">ملف إكسل للمعتمدة</button>' : ''}${miss ? `<button data-act="xmiss" aria-pressed="${!!state.xmiss}" class="toggle">${iconSvg('bill')}بلا فاتورة <b>${miss}</b></button>` : ''}
       </div>
       <ul class="items" id="elist">
         ${E.slice(0, shown).map(expenseHtml).join('') || '<li><p class="soft" style="padding-block:12px">لا توجد مصاريف.</p></li>'}

@@ -9,9 +9,11 @@ import { findTrailer, findTruck, plateOf } from '../domain/fleet.js';
 import { currentStop, proofCode } from '../domain/trips.js';
 import { DRIVER_TEXT } from '../i18n/driver-text.js';
 import { isOn, isViewOn } from '../domain/features.js';
+import { can, currentUser, homeView } from '../domain/access.js';
+import { PERMISSIONS, ROLES } from '../config/access.js';
 import { ownPage } from '../lib/own-page.js';
 import { $ } from '../lib/dom.js';
-import { latinDigits } from '../lib/format.js';
+import { escapeHtml, latinDigits } from '../lib/format.js';
 import { iconSvg } from '../lib/phone.js';
 import { loadThumbnails } from '../lib/pictures.js';
 import { emptyOnboarding } from '../state/seed.js';
@@ -23,7 +25,7 @@ import { views } from '../views/index.js';
 
 /** Open a view. It is drawn when this returns, so the caller can go on to a field in it. */
 export function navigate(v) {
-  if (!isViewOn(v)) v = 'fleet';
+  if (!isViewOn(v)) v = homeView();
   if (location.hash.slice(1) !== v) history.pushState(null, '', '#' + v);
   setCurrentView(v);
   render();
@@ -74,22 +76,26 @@ export function render() {
     else state.ob = emptyOnboarding();
   }
   if (!ownPage && !isViewOn(currentView)) {
-    setCurrentView('fleet');
-    history.replaceState(null, '', '#fleet');
+    setCurrentView(homeView());
+    history.replaceState(null, '', '#' + currentView);
   }
   for (const k of Object.keys(FEATURES)) document.body.classList.toggle('off-' + k, !isOn(k));
+  for (const k of Object.keys(PERMISSIONS)) document.body.classList.toggle('no-' + k, !ownPage && !can(k));
   if (currentView === 'dw' && !state.dw) setCurrentView('drivers');
   document.body.classList.toggle('ob', currentView === 'start' || currentView === 'dw');
-  $('#demo').innerHTML =
-    state.demo && currentView !== 'start' && currentView !== 'dw'
+  const as = !ownPage && currentUser();
+  $('#demo').innerHTML = as
+    ? `<div class="in"><span>ترى البرنامج مثل ${escapeHtml(as.name)}، ${ROLES[as.role][0]}</span><button data-act="useas" data-v="">رجوع إلى المالك</button></div>`
+    : state.demo && currentView !== 'start' && currentView !== 'dw'
       ? '<div class="in"><span>هذه بيانات تجريبية</span><button data-act="fresh">ابدأ ببياناتك</button></div>'
       : '';
   $('#hs').innerHTML = state.demo ? 'نموذج تجريبي<span>، الأرقام وهمية</span>' : COMPANY_NAME;
-  $('#ftb').innerHTML =
-    '<button data-act="view" data-v="features">المميزات</button><button data-act="view" data-v="log">النسخ الاحتياطي والسجل</button>' +
-    (state.demo
-      ? '<button data-act="reset">إعادة البيانات التجريبية</button>'
-      : '<button data-act="reset">عرض البيانات التجريبية</button><button class="no" data-act="fresh">مسح الكل والبدء من جديد</button>');
+  $('#ftb').innerHTML = !can('admin')
+    ? ''
+    : '<button data-act="view" data-v="users">الصلاحيات</button><button data-act="view" data-v="features">المميزات</button><button data-act="view" data-v="log">النسخ الاحتياطي والسجل</button>' +
+      (state.demo
+        ? '<button data-act="reset">إعادة البيانات التجريبية</button>'
+        : '<button data-act="reset">عرض البيانات التجريبية</button><button class="no" data-act="fresh">مسح الكل والبدء من جديد</button>');
   renderMenus();
   const page = [currentView, currentView === 'trips' ? state.sel : ''].join(),
     isNewPage = page !== render.page;

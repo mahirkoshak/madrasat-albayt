@@ -5,7 +5,8 @@ import { fromName, toName } from '../domain/trip-places.js';
 import { APPROVAL_CHANNELS, UNKNOWN_CARGO, UNKNOWN_CUSTOMER } from '../config/constants.js';
 import { contactFor, findClient } from '../domain/clients.js';
 import { OWN_STATIONS } from '../config/fuel.js';
-import { amountText, isFuelRun, missingLiters } from '../domain/fuel.js';
+import { amountText, isFuelRun, missingLiters, RUN_PAPERS } from '../domain/fuel.js';
+import { paperHtml } from '../lib/papers.js';
 import { estimateBreakdown, estimateCost } from '../domain/costing.js';
 import { averageSalary, driverContactHtml, findDriver } from '../domain/drivers.js';
 import { findTrailer, findTruck } from '../domain/fleet.js';
@@ -151,6 +152,53 @@ function fuelReceivedHtml(r) {
     </dd>`;
 }
 
+/** Numbers and papers of a fuel run: the order of the plant, its slip, and the receipt of the customer. */
+const runPapersHtml = (r) =>
+  /* HTML */ `<section class="sec">
+    <h2>أوراق النقلة</h2>
+    <div class="grid pair" style="margin-top:12px;align-items:end">
+      ${[
+        ['order', 'رقم طلب أرامكو'],
+        ['slip', 'رقم سند أرامكو'],
+      ]
+        .map(([k, label]) =>
+          fieldHtml(
+            't-' + k,
+            label,
+            r[k] || '',
+            `data-tr="${r.id}" data-k="${k}" maxlength="40" autocomplete="off"`,
+          ),
+        )
+        .join('')}
+    </div>
+    <div class="papers">
+      ${Object.entries(RUN_PAPERS)
+        .map(
+          ([k, label]) =>
+            /* HTML */ `<div>
+              <b>${label}</b>${paperHtml(r.papers?.[k], label)}<label class="file"
+                ><span>${r.papers?.[k] ? 'تغيير' : 'إضافة صورة أو PDF'}</span
+                ><input type="file" accept="image/*,application/pdf" data-runpaper="${r.id}:${k}"
+              /></label>
+            </div>`,
+        )
+        .join('')}
+    </div>
+  </section>`;
+
+/** Filled before the customer has room: the truck stands loaded for a day or two. */
+const holdHtml = (r) =>
+  isFuelRun(r) && r.status === 'transit'
+    ? /* HTML */ `<button
+        style="margin-top:12px"
+        class="${r.hold ? 'go' : ''}"
+        data-act="hold"
+        data-v="${r.id}"
+      >
+        ${r.hold ? 'انطلقت إلى العميل' : 'العميل لا يحتاجها الآن، تبقى معبّأة'}
+      </button>`
+    : '';
+
 /** Name and contact of the customer; his file opens only while customers are followed. */
 const customerHtml = (r, c = contactFor(r.customer, 'loading')) =>
   `${isViewOn('client') ? `<a class="t" href="#client" data-act="client" data-v="${escapeHtml(r.customer)}">${escapeHtml(r.customer)}</a>` : escapeHtml(r.customer)} ${contactButtonsHtml(c.phone, c.name, `السلام عليكم، بخصوص الرحلة ${r.id}: `, 0, c.fake)}`;
@@ -201,7 +249,7 @@ export function renderTripDetail(r) {
           </div>`,
     quote: quoteActionsHtml(r),
     approved: /* HTML */ `<h3>تحديد الشاحنة والسواق</h3>
-      ${assignFormHtml(r)}${depositDue(r) ? /* HTML */ `<p class="bad" style="margin-top:10px">المقدم ${money(depositDue(r))} لم يصل بعد.</p>` : ''}
+      ${assignFormHtml(r)}${isFuelRun(r) ? finishHtml(r) : ''}${depositDue(r) ? /* HTML */ `<p class="bad" style="margin-top:10px">المقدم ${money(depositDue(r))} لم يصل بعد.</p>` : ''}
       ${
         jn.length
           ? /* HTML */ `<details>
@@ -233,14 +281,16 @@ export function renderTripDetail(r) {
       </details>`,
     booked: /* HTML */ `<h3>محجوزة${r.loadDate ? ' ليوم ' + formatDate(r.loadDate) : ''}</h3>
       <p>لم تُرسل إلى السواق بعد.</p>
-      ${assignFormHtml(r)}${depositDue(r) ? /* HTML */ `<p class="bad" style="margin-top:10px">المقدم ${money(depositDue(r))} لم يصل بعد.</p>` : ''}
+      ${assignFormHtml(r)}${isFuelRun(r) ? finishHtml(r) : ''}${depositDue(r) ? /* HTML */ `<p class="bad" style="margin-top:10px">المقدم ${money(depositDue(r))} لم يصل بعد.</p>` : ''}
       <button style="margin-top:12px" data-act="unbook" data-v="${r.id}">إلغاء الحجز فقط</button>`,
     assigned: /* HTML */ `<h3>
         ${r.loadAt || currentStop(r).o?.at ? 'في موقع التحميل' : 'بانتظار الوصول إلى التحميل'}
       </h3>
       ${lastReportHtml(r)}${wl} ${driverRowHtml(r)}`,
-    transit: /* HTML */ `<h3>في الطريق${isLate(r) ? '، ومتأخرة عن موعدها' : ''}</h3>
-      ${lastReportHtml(r)}${driverRowHtml(r)}`,
+    transit: /* HTML */ `<h3>
+        ${r.hold ? 'معبّأة وتنتظر العميل' : `في الطريق${isLate(r) ? '، ومتأخرة عن موعدها' : ''}`}
+      </h3>
+      ${lastReportHtml(r)}${holdHtml(r)}${driverRowHtml(r)}`,
     arrived: /* HTML */ `<h3>وصلت إلى ${escapeHtml(currentStop(r).place)} ولم تُسلَّم</h3>
       ${lastReportHtml(r)}${wl} ${driverRowHtml(r)}`,
     delivered: /* HTML */ `<h3>مراجعة الإثبات</h3>
@@ -321,6 +371,7 @@ export function renderTripDetail(r) {
       ${['assigned', 'transit', 'arrived'].includes(r.status) ? changeTruckHtml(r) : ''}${r.status === 'draft' ? '' : cancelFormHtml(r)}
     </section>
     ${r.status === 'delivered' ? proofSectionHtml(r) : ''}
+    ${isFuelRun(r) && !['draft', 'quote', 'rejected', 'canceled'].includes(r.status) ? runPapersHtml(r) : ''}
     <section class="sec two">
       <div>
         <h2>الاتفاق</h2>
@@ -340,7 +391,7 @@ export function renderTripDetail(r) {
           <dd ${r.direct ? 'hidden' : ''}>
             ${r.approvedAt ? `${escapeHtml(r.approvedBy)}، ${formatDateTime(r.approvedAt)}${r.approvedVia ? `<br><span class="soft">سجّلها المكتب، عبر ${escapeHtml(r.approvedVia)}</span>` : ''}` : 'لم يوافق بعد'}
           </dd>
-          ${r.loadDate ? `<dt>موعد التحميل</dt><dd>${formatDate(r.loadDate)}</dd>` : ''}${r.memo ? `<dt>ملاحظة</dt><dd>${escapeHtml(r.memo)}</dd>` : ''}
+          ${r.loadDate ? `<dt>موعد التحميل</dt><dd>${formatDate(r.loadDate)}${r.loadHour ? ' الساعة ' + escapeHtml(r.loadHour) : ''}</dd>` : ''}${r.memo ? `<dt>ملاحظة</dt><dd>${escapeHtml(r.memo)}</dd>` : ''}
           ${r.waived?.length ? `<dt>على مسؤوليتكم</dt><dd class="bad">${r.waived.map((x) => escapeHtml(x.text)).join('<br>')}</dd>` : ''}
           <dt>موعد التسليم</dt>
           <dd>

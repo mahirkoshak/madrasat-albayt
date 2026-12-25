@@ -1,6 +1,7 @@
 /**
  * Actions: What the driver reports from the road: expenses and problems. Each key is the data-act of a button.
  */
+import { isOn } from '../domain/features.js';
 import { findTrip } from '../domain/trips.js';
 import { DRIVER_TEXT } from '../i18n/driver-text.js';
 import { parseNumber } from '../lib/format.js';
@@ -49,6 +50,7 @@ export const roadActions = {
         photo: D.photos[0],
         no: '',
         by: r.driver,
+        ...(isOn('cash') ? { pay: 'cash', cash: r.driver } : {}),
         wait: 1,
         at: Date.now(),
       });

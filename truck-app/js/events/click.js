@@ -2,6 +2,8 @@
  * Clicks: every button has data-act, the name of an action in js/actions, and optionally data-v, its argument.
  */
 import { actions } from '../actions/index.js';
+import { canDo } from '../domain/access.js';
+import { ownPage } from '../lib/own-page.js';
 import { SHEET_ACTIONS } from '../actions/quick.js';
 import { markSent } from '../actions/trips.js';
 import { $ } from '../lib/dom.js';
@@ -51,6 +53,7 @@ document.addEventListener('click', (e) => {
   if (b?.matches('a')) e.preventDefault();
   if (b) {
     if (b.closest('#sheet') && !SHEET_ACTIONS.includes(b.dataset.act)) closeSheet();
+    if (!ownPage && !canDo(b.dataset.act)) return toast('ليست من صلاحياتك');
     actions[b.dataset.act](b.dataset.v);
   } else if (e.target.matches('.ph img')) openPicture(e.target.src, e.target.alt);
   else if (e.target.id === 'sheet') closeSheet(); // outside the sheet

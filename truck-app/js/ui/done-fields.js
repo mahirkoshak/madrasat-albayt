@@ -2,10 +2,14 @@
  * Everything about a finished trip in one form, for a driver who does not use the program:
  * times, names, pictures, shortage, spending and payment. Only the times are needed.
  */
+import { TANK_TYPE } from '../config/fuel.js';
+import { activeDrivers } from '../domain/drivers.js';
 import { isOn } from '../domain/features.js';
-import { $, fieldHtml, shrinkImage } from '../lib/dom.js';
+import { $, fieldHtml, optionsHtml, shrinkImage } from '../lib/dom.js';
 import { parseNumber } from '../lib/format.js';
+import { keepPaper } from '../lib/papers.js';
 import { keepPicture } from '../lib/pictures.js';
+import { state } from '../state/store.js';
 
 const HOUR = 36e5,
   KM_PER_HOUR = 70;
@@ -15,6 +19,8 @@ const SPENDING = { ديزل: 'diesel', 'رسوم وجمارك': 'fees', 'مصا�
 
 /** Pictures chosen in the open form. */
 let pictures = [];
+/** Papers of a fuel run chosen in the open form: { slip, receipt }. */
+let papers = {};
 
 const localTime = (t) => new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
 const typed = (k) => $('#dn-' + k)?.value.trim() || '';
@@ -30,6 +36,36 @@ const timeField = (k, label, value = 0) =>
   );
 const amountField = (k, label) => fieldHtml('dn-' + k, label, '', 'inputmode="decimal"');
 
+/** Who really went: the receipt decides, not the plan. */
+const whoHtml = ({ truck, trailer, driver }) => {
+  const list = (id, label, L, chosen, none) =>
+    `<label>${label}<select id="dn-${id}">${optionsHtml([...(none ? [['', none]] : []), ...L.map((x) => [x.id, x.name])], chosen || '')}</select></label>`;
+  return (
+    (isOn('drivers') ? list('driver-id', 'السواق', activeDrivers(), driver, 'لم يُحدَّد') : '') +
+    list('truck', 'الرأس', state.trucks, truck, 'اختر الرأس') +
+    list(
+      'trailer',
+      'المقطورة',
+      state.trailers.filter((m) => m.type === TANK_TYPE),
+      trailer,
+    )
+  );
+};
+
+const paperField = (k, label) =>
+  /* HTML */ `<label class="file"
+    ><span>${label}</span><input type="file" data-paperof="${k}" accept="image/*,application/pdf"
+  /></label>`;
+
+/** What stands on the two papers of a fuel run. */
+const fuelFieldsHtml = ({ slip = '', liters = 0, who }) =>
+  /* HTML */ `<div class="grid pair" style="margin-top:14px;align-items:end">
+      ${who ? whoHtml(who) : ''}${fieldHtml('dn-slip', 'رقم سند أرامكو', slip, 'autocomplete="off" maxlength="40"')}${fieldHtml('dn-filled', 'اللترات في السند', liters || '', 'inputmode="decimal"')}
+    </div>
+    <div class="row" style="margin-top:12px">
+      ${paperField('slip', 'صورة سند أرامكو')}${paperField('receipt', 'صورة سند الاستلام')}
+    </div>`;
+
 /** r: a running trip, or undefined for a new one. liters: how many were loaded, when that is known. */
 export function doneFieldsHtml({
   km = 0,
@@ -38,13 +74,17 @@ export function doneFieldsHtml({
   fuel = false,
   startAt = 0,
   bayan = '',
+  slip = '',
+  who,
 } = {}) {
   pictures = [];
+  papers = {};
   const now = Date.now();
   return /* HTML */ `<p class="soft">الوقتان فقط مطلوبان، والباقي اختياري.</p>
     <div class="grid" style="margin-top:8px">
-      ${timeField('load', 'وقت التحميل', startAt || loadedBefore(now, km))}${timeField('end', 'وقت التسليم', now)}
+      ${timeField('load', fuel ? 'وقت الخروج من أرامكو' : 'وقت التحميل', startAt || loadedBefore(now, km))}${timeField('end', fuel ? 'وقت الوصول إلى العميل' : 'وقت التسليم', now)}
     </div>
+    ${fuel ? fuelFieldsHtml({ slip, liters, who }) : ''}
     <div class="grid pair" style="margin-top:14px;align-items:end">
       ${fieldHtml('dn-giver', 'من سلّم البضاعة؟', '', 'autocomplete="off" maxlength="60"')}${fieldHtml('dn-taker', 'اسم المستلم', '', 'autocomplete="off" maxlength="60"')}
       <div data-f="proof">
@@ -103,6 +143,14 @@ export function addDonePictures(files) {
     );
 }
 
+/** A paper of a fuel run was chosen. */
+export function addDonePaper(kind, file, label) {
+  keepPaper(file, (paper) => {
+    papers[kind] = paper;
+    label.textContent = 'اختيرت الصورة';
+  });
+}
+
 /** What was typed: { ..., problem }. */
 export function readDoneFields() {
   const loaded = timeOf('load'),
@@ -124,6 +172,14 @@ export function readDoneFields() {
     got: parseNumber(typed('got')),
     paid: parseNumber(typed('paid')),
     pictures,
+    papers,
+    slip: typed('slip'),
+    filled: parseNumber(typed('filled')),
+    who: $('#dn-truck') && {
+      truck: typed('truck'),
+      trailer: typed('trailer'),
+      driver: typed('driver-id'),
+    },
     spending: Object.entries(SPENDING)
       .map(([kind, k]) => ({
         kind,
@@ -132,14 +188,16 @@ export function readDoneFields() {
       }))
       .filter((x) => x.amount),
     problem:
-      !loaded || !end
-        ? 'اكتب وقت التحميل ووقت التسليم'
-        : end > Date.now() + 6e4
-          ? 'وقت التسليم لم يأتِ بعد'
-          : !(atLoad <= loaded && loaded <= atEnd && atEnd <= end)
-            ? 'راجع الأوقات: التحميل ثم الوصول ثم التسليم'
-            : bad && !note
-              ? 'اكتب ما النقص أو التلف في الملاحظة'
-              : '',
+      $('#dn-truck') && !typed('truck')
+        ? 'اختر الرأس الذي ذهب'
+        : !loaded || !end
+          ? 'اكتب وقت التحميل ووقت التسليم'
+          : end > Date.now() + 6e4
+            ? 'وقت التسليم لم يأتِ بعد'
+            : !(atLoad <= loaded && loaded <= atEnd && atEnd <= end)
+              ? 'راجع الأوقات: التحميل ثم الوصول ثم التسليم'
+              : bad && !note
+                ? 'اكتب ما النقص أو التلف في الملاحظة'
+                : '',
   };
 }

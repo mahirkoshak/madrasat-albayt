@@ -17,10 +17,12 @@ import { cleanPlate } from '../domain/plates.js';
 import { cleanPurchase } from '../domain/purchase.js';
 import { vatRateFor } from '../domain/routes.js';
 import { parseNumber } from '../lib/format.js';
+import { PERMISSIONS, ROLES } from '../config/access.js';
+import { PAID_BY } from '../domain/custody.js';
 import { CONTACT_ROLES } from '../config/constants.js';
 import { SITE_KINDS, TANK_TYPE } from '../config/fuel.js';
 import { startingSites } from '../domain/fuel.js';
-import { addDemoFuel, DEFAULT_CALC, DEMO_DEALS, demoClients } from './seed.js';
+import { addDemoFuel, addDemoOffice, DEFAULT_CALC, DEMO_DEALS, demoClients } from './seed.js';
 
 /** Earlier versions stored other words for the same things. Stored word → word used now. */
 const RENAMED = {
@@ -59,6 +61,25 @@ function renameTank(s) {
       counts[now(old)] = counts[old];
       delete counts[old];
     }
+}
+
+const knownPermissions = (v) => (Array.isArray(v) ? v : []).filter((k) => PERMISSIONS[k]);
+
+/** Lists of the office: quotas, custody and users. */
+function cleanOffice(s) {
+  const list = (v) => (Array.isArray(v) ? v : []).filter((x) => x?.id);
+  s.quotas = list(s.quotas)
+    .map((q) => ({ id: q.id, n: Math.round(+q.n) || 0, customer: String(q.customer || '') }))
+    .filter((q) => q.n > 0);
+  s.advances = list(s.advances).filter((a) => a.driver && +a.amount);
+  s.users = list(s.users).filter((u) => ROLES[u.role]);
+  if (!s.users.some((u) => u.role === 'owner')) s.users.unshift({ id: 'w1', name: 'المالك', role: 'owner' });
+  for (const u of s.users) if (u.perms) u.perms = knownPermissions(u.perms);
+  if (!s.users.some((u) => u.id === s.as)) s.as = '';
+  for (const e of s.exps) {
+    if (e.pay && !PAID_BY[e.pay]) delete e.pay;
+    if (e.cash && e.pay !== 'cash') delete e.cash;
+  }
 }
 
 /** Upgrade any stored ledger to the current shape. */
@@ -524,6 +545,11 @@ export function migrate(s) {
     s.demoFuel = 1;
     addDemoFuel(s);
   }
+  cleanOffice(s);
+  if (s.demo && !s.demoOffice) {
+    s.demoOffice = 1;
+    addDemoOffice(s);
+  }
   if (!s.sentKnown) {
     // Before this version nobody recorded whether a quote was really sent, so older ones count as sent
     s.sentKnown = 1;
@@ -558,6 +584,11 @@ export const ID_KEYS = new Set([
   'by',
   'da',
   'db',
+  'cash',
+  'paidBack',
+  'as',
+  'role',
+  'gdriver',
   'returnOf',
   'returnedBy',
   'hadTruck',
@@ -587,6 +618,7 @@ export const NUMBER_KEYS = new Set([
   'got',
   'fuel',
   'kmGuess',
+  'hold',
   'own',
   'salary',
   'buy',

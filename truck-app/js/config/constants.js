@@ -26,6 +26,7 @@ export const NAV_SECTIONS = [
     'الرحلات',
     [
       ['trips', 'الرحلات'],
+      ['fuel', 'البنزين'],
       ['clients', 'العملاء'],
       ['price', 'حساب السعر'],
     ],
@@ -47,6 +48,8 @@ export const NAV_SECTIONS = [
     [
       ['due', 'المستحقات'],
       ['costs', 'المصاريف'],
+      ['cash', 'العهد'],
+      ['shops', 'الورش'],
       ['money', 'الأرباح'],
       ['fixed', 'الثابتة'],
     ],
@@ -125,6 +128,7 @@ export const TRUCK_STATE_LABEL = {
   assigned: 'بانتظار التحميل',
   empty: 'فاضية',
   shop: 'في الورشة',
+  hold: 'معبّأة وواقفة',
 };
 
 /** Price basis → label. */

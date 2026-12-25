@@ -183,6 +183,9 @@ export const createEmpty = () =>
     drivers: [],
     trips: [],
     exps: [],
+    quotas: [],
+    advances: [],
+    users: [],
     next: 1001,
     cfg: {
       days: DEFAULT_WORK_DAYS,
@@ -604,4 +607,105 @@ export function demoData() {
     draft: {},
     calc: {},
   };
+}
+
+/** Quota, papers of the fuel runs, custody, workshops and users of the demo. */
+export function addDemoOffice(s) {
+  const at = (d) => Date.now() - d * DAY_MS;
+  s.quotas.push({ id: 'k1', n: 6, customer: '' });
+  s.trips
+    .filter((r) => r.fuel)
+    .forEach((r, i) =>
+      Object.assign(r, {
+        order: String(4500210 + i * 37),
+        slip: String(88120 + i * 9),
+        driver: s.trucks.find((t) => t.id === 't2')?.driver || '',
+      }),
+    );
+  const done = s.trips.find((r) => r.fuel && !r.own),
+    morning = new Date(Date.now() + DAY_MS).setHours(7, 0, 0, 0);
+  // the next order of the same factory, planned for tomorrow
+  if (done)
+    s.trips.push({
+      ...Object.fromEntries(
+        [
+          'truck',
+          'trailer',
+          'driver',
+          'direct',
+          'need',
+          'fuel',
+          'weight',
+          'dep',
+          'free',
+          'late',
+          'vat',
+          'customer',
+          'cargo',
+          'liters',
+          'price',
+          'rate',
+          'unit',
+          'from',
+          'to',
+          'fromSite',
+          'toSite',
+          'km',
+          'empty',
+          'days',
+          'term',
+        ].map((k) => [k, done[k]]),
+      ),
+      id: 'R-' + s.next++,
+      loads: [],
+      more: [],
+      pays: [],
+      status: 'booked',
+      bayan: '',
+      eta: 0,
+      prog: 0,
+      created: Date.now(),
+      approvedAt: Date.now(),
+      order: '4500391',
+      loadDate: morning,
+      loadHour: '07:00',
+    });
+  s.users.push(
+    { id: 'w2', name: 'المحاسب', role: 'accountant' },
+    { id: 'w3', name: 'أبو خالد', role: 'care' },
+  );
+  const driverOf = (truck) => s.trucks.find((t) => t.id === truck)?.driver || s.drivers[3]?.id || '';
+  for (const d of ['t1', 't4']) {
+    const driver = driverOf(d);
+    if (driver && !s.advances.some((a) => a.driver === driver))
+      s.advances.push({ id: 'v' + d, driver, amount: 2000, at: at(20), note: 'عهدة' });
+  }
+  const job = (note, shop, name, truck) => {
+    const e = s.exps.find((x) => x.note === note && x.truck === truck);
+    if (e) Object.assign(e, { shop, job: name, pay: 'cash', cash: driverOf(truck) });
+  };
+  job('تغيير زيت', 'ورشة النخبة', 'تغيير زيت', 't4');
+  job('تغيير زيت', 'ورشة الشرق', 'تغيير زيت', 't1');
+  const add = (id, truck, amount, days, shop, wait) =>
+    s.exps.push({
+      id,
+      truck,
+      trip: '',
+      driver: '',
+      kind: 'صيانة',
+      amount,
+      liters: 0,
+      note: '',
+      photo: SAMPLE_PHOTO,
+      no: '',
+      shop,
+      job: 'هواء كفرات',
+      pay: 'cash',
+      cash: driverOf(truck),
+      at: at(days),
+      ...(wait ? { wait: 1 } : {}),
+    });
+  add('eo1', 't1', 200, 18, 'ورشة النخبة');
+  add('eo2', 't4', 250, 11, 'ورشة النخبة');
+  add('eo3', 't4', 600, 1, 'ورشة الشرق', 1);
 }

@@ -30,6 +30,11 @@ import {
 } from './trips.js';
 import { openIssues } from './workflow.js';
 import { isOn } from './features.js';
+import { can } from './access.js';
+import { quotaName, quotaStatus } from './quota.js';
+import { tripOnSide, truckOnSide, chosenSide } from './sections.js';
+import { findTruck } from './fleet.js';
+import { TANK_TYPE } from '../config/fuel.js';
 
 /** Groups of the list: key → label. */
 export const TODO_GROUPS = {
@@ -139,7 +144,9 @@ function tripTodos(r) {
 
 /** One entry for each customer with money that should have come: a single debt is recorded here, several are opened. */
 function debtTodos() {
-  const debts = tripsWithDebt().filter((r) => isOverdue(r) || depositDue(r) > 0),
+  const debts = tripsWithDebt()
+      .filter(tripOnSide)
+      .filter((r) => isOverdue(r) || depositDue(r) > 0),
     byCustomer = new Map();
   for (const r of debts) byCustomer.set(r.customer, [...(byCustomer.get(r.customer) || []), r]);
   return [...byCustomer].map(([customer, L]) => {
@@ -210,15 +217,36 @@ function vehicleTodos(t) {
   return L;
 }
 
+/** A quota that will be lost with the end of the month. */
+const quotaTodos = () =>
+  chosenSide() === 'goods' || !can('trips')
+    ? []
+    : state.quotas
+        .map((q) => ({ q, s: quotaStatus(q) }))
+        .filter(({ s }) => s.urgent)
+        .map(({ q, s }) => ({
+          group: 'trip',
+          rank: 2,
+          text: `كوتا أرامكو: بقي ${s.left} من ${q.n}`,
+          note: `${quotaName(q)}، والشهر ينتهي بعد ${daysText(s.days)}، وما لا يُعبّأ يضيع`,
+          open: ['view', 'fuel'],
+          todo: ['طلب جديد', 'fuel', ''],
+        }));
+
+/** A trailer is on the side of its type. */
+const onSide = (v) =>
+  findTruck(v.id) ? truckOnSide(v) : !chosenSide() || (v.type === TANK_TYPE) === (chosenSide() === 'fuel');
+
 /** The whole list, most urgent first. */
 export function todoList() {
   const waiting = state.exps.filter((e) => e.wait),
     L = [
-      ...state.trips.flatMap(tripTodos),
-      ...(isOn('due') ? debtTodos() : []),
-      ...[...state.trucks, ...state.trailers].flatMap(vehicleTodos),
+      ...quotaTodos(),
+      ...(can('trips') ? state.trips.filter(tripOnSide).flatMap(tripTodos) : []),
+      ...(isOn('due') && can('money') ? debtTodos() : []),
+      ...(can('fleet') ? [...state.trucks, ...state.trailers].filter(onSide).flatMap(vehicleTodos) : []),
     ];
-  for (const { x, key, needsDate } of openRenewals())
+  for (const { x, key, needsDate } of can('fleet') ? openRenewals() : [])
     L.push({
       group: 'docs',
       rank: 9,
@@ -227,16 +255,16 @@ export function todoList() {
       open: ['renewal', `${x.id}:${key}`],
       todo: ['إكمال', 'renewal', `${x.id}:${key}`],
     });
-  if (waiting.length && isOn('profit'))
+  if (waiting.length && isOn('profit') && can('approve'))
     L.push({
       group: 'money',
       rank: 9,
-      text: `مصاريف من السواقين: ${waiting.length}`,
+      text: `فواتير تنتظر اعتمادك: ${waiting.length}`,
       note: `بمجموع ${moneyText(waiting.reduce((s, e) => s + e.amount, 0))}`,
       open: ['view', 'costs'],
       todo: ['مراجعة', 'view', 'costs'],
     });
-  for (const d of isOn('drivers') ? activeDrivers() : [])
+  for (const d of isOn('drivers') && can('drivers') ? activeDrivers() : [])
     for (const x of driverAlerts(d))
       L.push({
         group: 'docs',

@@ -18,7 +18,7 @@ import { acceptedOf, settle } from '../ui/settle.js';
 import { FORM, readSendFields } from '../ui/send-fields.js';
 import { toast } from '../ui/toast.js';
 import { readMore, readTripRoute } from '../views/trip-form.js';
-import { followsPrices, fuelRoute, readFuelForm } from '../views/fuel-form.js';
+import { chosenOrderPaper, followsPrices, fuelRoute, readFuelForm } from '../views/fuel-form.js';
 
 const value = (k) => $('#f-' + k)?.value.trim() || '';
 
@@ -131,6 +131,9 @@ export function saveFuelRun() {
           empty: km,
           days: runDays(km),
           fuel: 1,
+          order: value('order'),
+          loadHour: value('hour'),
+          ...(chosenOrderPaper() ? { papers: { order: chosenOrderPaper() } } : {}),
           ...(isGuess ? { kmGuess: 1 } : {}),
           unit: x.unit,
           rate: x.rate,

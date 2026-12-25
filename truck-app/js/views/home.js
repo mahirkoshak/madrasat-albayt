@@ -26,7 +26,9 @@ import { todoHtml } from '../ui/todo.js';
 import { truckPicture } from '../ui/vehicle.js';
 import { recordedBy } from '../ui/trip.js';
 import { plateHtml } from '../ui/plate.js';
-import { isOn } from '../domain/features.js';
+import { isOn, isViewOn } from '../domain/features.js';
+import { tripOnSide, truckOnSide } from '../domain/sections.js';
+import { sideSwitchHtml } from '../ui/sections.js';
 
 /** Filters of the trucks: key → [label, test]. */
 const FILTERS = {
@@ -83,7 +85,7 @@ function truckCardHtml({ t, s }) {
         </h3>
         <span class="tag"
           ><i class="st"></i
-          >${k === 'late' ? TRUCK_STATE_LABEL[s.k] + '، متأخرة' : TRUCK_STATE_LABEL[k]}</span
+          >${r?.hold ? TRUCK_STATE_LABEL.hold : k === 'late' ? TRUCK_STATE_LABEL[s.k] + '، متأخرة' : TRUCK_STATE_LABEL[k]}</span
         >
       </div>
       ${
@@ -117,10 +119,10 @@ const heroTrucksOf = (L) =>
   );
 
 export function renderHome() {
-  const L = state.trucks.map((t) => ({ t, s: vehicleState(t) })),
+  const L = state.trucks.filter(truckOnSide).map((t) => ({ t, s: vehicleState(t) })),
     chosen = FILTERS[state.filt] ? state.filt : 'all',
     shown = L.filter((x) => FILTERS[chosen][1](x.s)),
-    debts = tripsWithDebt(),
+    debts = tripsWithDebt().filter(tripOnSide),
     owed = debts.reduce((s, r) => s + amountOwed(r), 0),
     overdue = debts.filter(isOverdue).reduce((s, r) => s + tripBalance(r), 0);
   return /* HTML */ `<div class="hero">
@@ -150,6 +152,7 @@ export function renderHome() {
             placeholder="اسأل دفترك: من العميل الأكثر ربحًا؟"
           /><button class="go">اسأل</button>
         </form>
+        ${sideSwitchHtml()}
         <div class="filt" role="group" aria-label="حالة الشاحنات">
           ${Object.entries(FILTERS)
             .map(([k, [label, test]]) => {
@@ -168,7 +171,7 @@ export function renderHome() {
       </div>
     </div>
     <div class="in">
-      ${setupChecklistHtml()}
+      ${isViewOn('users') ? setupChecklistHtml() : ''}
       <section class="sec duo">
         <div>
           <h2>يحتاج منك إجراء</h2>

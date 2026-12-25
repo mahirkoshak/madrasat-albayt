@@ -42,7 +42,7 @@ export async function restoreBackup(file) {
   if (!ledger || !['trucks', 'trailers', 'drivers', 'trips', 'exps'].every((k) => Array.isArray(ledger[k])))
     return toast('هذا الملف ليس نسخة من دفتر الشاحنات');
   for (const [key, picture] of Object.entries(data.pictures || {}))
-    if (/^pic\w+$/.test(key) && /^data:image\//.test(picture))
+    if (/^pic\w+$/.test(key) && /^data:(image\/|application\/pdf)/.test(picture))
       await pictureStore.put(key, picture).catch(() => {});
   ask(
     {

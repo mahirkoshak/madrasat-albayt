@@ -4,11 +4,16 @@
  */
 import { FEATURES, VIEW_FEATURES } from '../config/features.js';
 import { state } from '../state/store.js';
+import { canView } from './access.js';
+import { carriesFuel } from './fuel.js';
 
 export const isOn = (key) => !state.off?.includes(key);
 
-/** Whether a page may be opened. */
-export const isViewOn = (view) => !VIEW_FEATURES[view] || VIEW_FEATURES[view].some(isOn);
+/** Whether a page may be opened: its feature is on, and this person may see it. */
+export const isViewOn = (view) =>
+  (view !== 'fuel' || carriesFuel()) &&
+  (!VIEW_FEATURES[view] || VIEW_FEATURES[view].some(isOn)) &&
+  canView(view);
 
 export function switchFeature(key, on) {
   const off = new Set(state.off || []);

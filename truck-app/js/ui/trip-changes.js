@@ -84,11 +84,11 @@ export function officeRecordHtml(r) {
 export const finishHtml = (r) =>
   /* HTML */ `<details class="chg" id="finish">
     <summary>
-      ${isOn('drivers') ? 'السواق لا يستخدم البرنامج؟ سجّل الرحلة كاملة' : 'أو سجّل الرحلة كاملة'}
+      ${r.fuel ? 'رجع السند؟ سجّل النقلة منه' : isOn('drivers') ? 'السواق لا يستخدم البرنامج؟ سجّل الرحلة كاملة' : 'أو سجّل الرحلة كاملة'}
     </summary>
-    ${doneFieldsHtml({ ...r, fuel: !!r.fuel, own: !!r.own })}
+    ${doneFieldsHtml({ ...r, fuel: !!r.fuel, own: !!r.own, who: r.fuel && !r.ext && !r.run ? r : undefined })}
     <button class="go" style="margin-top:14px" data-act="finish" data-v="${r.id}">
-      تسجيل الرحلة والتسليم
+      ${r.fuel ? 'تسجيل النقلة' : 'تسجيل الرحلة والتسليم'}
     </button>
   </details>`;
 

@@ -92,7 +92,11 @@ export function tripProfitHtml(r) {
 
 /** Coloured trip status. */
 const tripStatusText = (r) =>
-  r.status === 'quote' && !r.sentAt ? 'لم يُرسل إلى العميل بعد' : TRIP_STATUS[r.status];
+  r.hold
+    ? 'معبّأة وواقفة'
+    : r.status === 'quote' && !r.sentAt
+      ? 'لم يُرسل إلى العميل بعد'
+      : TRIP_STATUS[r.status];
 
 export const statusTag = (r) =>
   `<span class="tag ${isLate(r) || r.status === 'arrived' || r.status === 'delivered' ? 'x' : r.status === 'transit' ? 'l' : ''}">${tripStatusText(r)}${isLate(r) ? '، متأخرة' : ''}</span>`;

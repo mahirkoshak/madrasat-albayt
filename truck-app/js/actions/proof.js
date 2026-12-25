@@ -1,7 +1,7 @@
 /**
  * Actions: arrival, loading and delivery, by the driver with proof or by the office. Each key is the data-act of a button.
  */
-import { finishTrip } from '../domain/finished.js';
+import { finishFromReceipt, finishTrip } from '../domain/finished.js';
 import { toName } from '../domain/trip-places.js';
 import { readDoneFields } from '../ui/done-fields.js';
 import { tripBalance, currentStop, findTrip, lastReport } from '../domain/trips.js';
@@ -152,7 +152,7 @@ export const proofActions = {
         note: `${toName(r)}، ${formatDateTime(x.end)}.`,
         yes: 'نعم، سجّلها',
       },
-      () => commit('سُجّلت الرحلة كاملة', () => finishTrip(r, x)),
+      () => commit('سُجّلت الرحلة كاملة', () => (x.who ? finishFromReceipt(r, x) : finishTrip(r, x))),
     );
   },
   undoarr(v) {

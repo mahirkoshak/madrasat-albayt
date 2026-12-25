@@ -8,6 +8,8 @@ import { iconSvg } from '../lib/phone.js';
 import { escapeHtml } from '../lib/format.js';
 import { renderTripDetail } from './trip-detail.js';
 import { isOn } from '../domain/features.js';
+import { chosenSide, tripOnSide } from '../domain/sections.js';
+import { sideSwitchHtml } from '../ui/sections.js';
 
 export function renderTrips() {
   if (state.sel && findTrip(state.sel)) return renderTripDetail(findTrip(state.sel));
@@ -17,10 +19,10 @@ export function renderTrips() {
       <div class="row" style="justify-content:space-between">
         <h1>الرحلات</h1>
         <div class="row">
-          <button class="go" data-act="newq">${isOn('quotes') ? 'عرض سعر جديد' : 'رحلة جديدة'}</button
-          ><button data-act="direct" data-f="quotes">رحلة مباشرة</button>
+          ${chosenSide() === 'fuel' ? '<button class="go" data-act="fuel">طلب أرامكو جديد</button>' : `<button class="go" data-act="newq">${isOn('quotes') ? 'عرض سعر جديد' : 'رحلة جديدة'}</button><button data-act="direct" data-f="quotes">رحلة مباشرة</button>`}
         </div>
       </div>
+      ${sideSwitchHtml()}
       <div class="find-in">
         ${iconSvg('search')}<input
           id="q"
@@ -37,7 +39,7 @@ export function renderTrips() {
           .map(
             ([k, [label, test]]) =>
               /* HTML */ `<button data-act="tfilt" data-v="${k}" aria-pressed="${k === chosen}">
-                ${label} <b>${state.trips.filter(test).length}</b>
+                ${label} <b>${state.trips.filter((r) => tripOnSide(r) && test(r)).length}</b>
               </button>`,
           )
           .join('')}

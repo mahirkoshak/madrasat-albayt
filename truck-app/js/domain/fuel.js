@@ -7,6 +7,13 @@ import { distanceKm } from './routes.js';
 import { formatInt } from '../lib/format.js';
 import { state } from '../state/store.js';
 
+/** Papers of a run: key → label. Kept in `papers` as {key: {pic, pdf}}. */
+export const RUN_PAPERS = {
+  order: 'طلب أرامكو',
+  slip: 'سند التعبئة',
+  receipt: 'سند الاستلام',
+};
+
 /** Whether the fleet can carry fuel at all. */
 export const carriesFuel = () => state.trailers.some((m) => m.type === TANK_TYPE);
 

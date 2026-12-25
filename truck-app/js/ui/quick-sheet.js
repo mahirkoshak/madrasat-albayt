@@ -10,10 +10,14 @@ import { plateOf, trailerCity } from '../domain/fleet.js';
 import { plateSearchText } from '../domain/plates.js';
 import { amountOwed, isDelivered, isOverdue, tripsWithDebt, tripTruckName } from '../domain/trips.js';
 import { $ } from '../lib/dom.js';
-import { escapeHtml, latinDigits, moneyExact } from '../lib/format.js';
+import { searchKey } from '../lib/arabic.js';
+import { escapeHtml, moneyExact } from '../lib/format.js';
 import { formatPhone, iconSvg } from '../lib/phone.js';
 import { state } from '../state/store.js';
 import { isOn, isViewOn } from '../domain/features.js';
+import { canDo } from '../domain/access.js';
+
+export { searchKey };
 
 const RESULT_LIMIT = 9;
 
@@ -32,20 +36,12 @@ const JOBS = [
 ];
 
 /** The jobs of the features that are on. Without quotes the first job is a trip. */
-const jobs = () => [
-  ...(isOn('quotes') ? [] : [['trip', 'رحلة', 'newq', '']]),
-  ...(carriesFuel() ? [['fuel', 'نقلة بنزين', 'fuel', '']] : []),
-  ...JOBS.filter(([, , , , needs]) => !needs || needs.some(isOn)),
-];
-
-/** Same letters whatever way a word was typed: أ/ا, ة/ه, ى/ي, and Arabic digits. */
-export const searchKey = (text) =>
-  latinDigits(text)
-    .toLowerCase()
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ة/g, 'ه')
-    .replace(/ى/g, 'ي')
-    .replace(/[\u064b-\u0652]/g, '');
+const jobs = () =>
+  [
+    ...(isOn('quotes') ? [] : [['trip', 'رحلة', 'newq', '']]),
+    ...(carriesFuel() ? [['fuel', 'نقلة بنزين', 'fuel', '']] : []),
+    ...JOBS.filter(([, , , , needs]) => !needs || needs.some(isOn)),
+  ].filter((x) => canDo(x[2]) && (x[2] !== 'view' || isViewOn(x[3])));
 
 /** Everything that can be found: [kind, title, note, action, argument, extra words]. */
 function searchIndex() {
@@ -56,8 +52,15 @@ function searchIndex() {
     ),
     newest = [...state.trips].sort((a, b) => b.created - a.created);
   return [
-    ...state.trucks.map((t) => ['شاحنة', t.name, t.city, 'open', t.id, plateSearchText(t.plate)]),
-    ...state.trailers.map((m) => [
+    ...(isViewOn('truck') ? state.trucks : []).map((t) => [
+      'شاحنة',
+      t.name,
+      t.city,
+      'open',
+      t.id,
+      plateSearchText(t.plate),
+    ]),
+    ...(isViewOn('trailers') ? state.trailers : []).map((m) => [
       'مقطورة',
       m.name,
       trailerCity(m),
@@ -65,7 +68,7 @@ function searchIndex() {
       m.id,
       `${m.type} ${plateSearchText(plateOf(m))}`,
     ]),
-    ...(isOn('drivers') ? activeDrivers() : []).map((d) => [
+    ...(isViewOn('drivers') ? activeDrivers() : []).map((d) => [
       'سواق',
       d.name,
       driverCity(d),
@@ -81,16 +84,17 @@ function searchIndex() {
       n,
       formatPhone(findClient(n).phone),
     ]),
-    ...newest.map((r) => [
+    ...(isViewOn('trips') ? newest : []).map((r) => [
       'رحلة',
       `${fromName(r)} ← ${toName(r)}`,
       `${r.id}، ${r.customer}`,
       'trip',
       r.id,
-      `${r.cargo} ${r.bayan} ${tripTruckName(r)}`,
+      `${r.cargo} ${r.bayan} ${r.order || ''} ${r.slip || ''} ${tripTruckName(r)}`,
     ]),
     ...pages,
-    ['صفحة', 'المميزات', 'تشغيل وإيقاف', 'view', 'features', ''],
+    ...(isViewOn('features') ? [['صفحة', 'المميزات', 'تشغيل وإيقاف', 'view', 'features', '']] : []),
+    ...(isViewOn('users') ? [['صفحة', 'المستخدمون والصلاحيات', '', 'view', 'users', '']] : []),
   ];
 }
 
@@ -164,8 +168,7 @@ export function openQuickSheet(searching) {
       </div>
       <div id="found" ${searching ? '' : 'autofocus tabindex="-1"'}>${jobsHtml()}</div>
       <div class="row peek">
-        <button type="button" data-act="view" data-v="features">المميزات</button
-        >${isOn('drivers') ? '<button type="button" data-act="view" data-v="driver">شاشة السواق</button>' : ''}${isOn('quotes') ? '<button type="button" data-act="view" data-v="customer">شاشة العميل</button>' : ''}
+        ${isViewOn('features') ? '<button type="button" data-act="view" data-v="features">المميزات</button><button type="button" data-act="view" data-v="users">الصلاحيات</button>' : ''}${isViewOn('driver') ? '<button type="button" data-act="view" data-v="driver">شاشة السواق</button>' : ''}${isViewOn('customer') ? '<button type="button" data-act="view" data-v="customer">شاشة العميل</button>' : ''}
       </div>`,
     'بحث وإضافة',
   );

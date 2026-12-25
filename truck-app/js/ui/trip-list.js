@@ -8,6 +8,7 @@ import { state } from '../state/store.js';
 import { searchKey } from './quick-sheet.js';
 import { tripLineHtml } from './trip.js';
 import { isOn } from '../domain/features.js';
+import { tripOnSide } from '../domain/sections.js';
 
 const PAGE = 25;
 const isRunning = (r) => RUNNING_STATUSES.includes(r.status);
@@ -33,9 +34,9 @@ export function tripListHtml() {
   const words = searchKey(state.q).split(/\s+/).filter(Boolean),
     test = (TRIP_FILTERS[state.tf] || TRIP_FILTERS.open)[1],
     found = (r) => {
-      if (!words.length) return test(r);
+      if (!words.length) return tripOnSide(r) && test(r);
       const text = searchKey(
-        [r.id, r.customer, r.from, r.to, r.fromSite, r.toSite, r.cargo, r.bayan].join(' '),
+        [r.id, r.customer, r.from, r.to, r.fromSite, r.toSite, r.cargo, r.bayan, r.order, r.slip].join(' '),
       ); // a search looks in all trips
       return words.every((w) => text.includes(w));
     },

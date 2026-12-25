@@ -29,8 +29,11 @@ import { likelyTrip } from '../ui/expense-draft.js';
 import { draftOf, render } from '../ui/render.js';
 import { paymentHtml } from '../ui/trip.js';
 import { updateAssignForm } from '../ui/trip-assign.js';
-import { addDonePictures } from '../ui/done-fields.js';
-import { updateFuelForm } from '../views/fuel-form.js';
+import { addDonePaper, addDonePictures } from '../ui/done-fields.js';
+import { ROLES } from '../config/access.js';
+import { findUser } from '../domain/access.js';
+import { keepPaper } from '../lib/papers.js';
+import { addOrderPaper, updateFuelForm } from '../views/fuel-form.js';
 import { updateTripForm } from '../views/trip-form.js';
 import {
   resetRouteFields,
@@ -134,6 +137,31 @@ document.addEventListener('change', (e) => {
     return;
   }
   if (i === 'dn-photos') return addDonePictures(t.files);
+  if (t.dataset.paperof) {
+    if (t.files[0]) addDonePaper(t.dataset.paperof, t.files[0], t.previousElementSibling);
+    return;
+  }
+  if (t.dataset.runpaper) {
+    const [id, kind] = t.dataset.runpaper.split(':');
+    if (t.files[0])
+      keepPaper(t.files[0], (paper) =>
+        commit('حُفظت الورقة', () => ((findTrip(id).papers ??= {})[kind] = paper)),
+      );
+    return;
+  }
+  if (t.dataset.role) {
+    const u = findUser(t.dataset.role);
+    commit(`${u.name}: ${ROLES[t.value][0]}`, () => {
+      u.role = t.value;
+      delete u.perms;
+    });
+    return;
+  }
+  if (i === 'f-paper') {
+    if (t.files[0]) addOrderPaper(t.files[0]);
+    return;
+  }
+  if (/^[guw]-/.test(i)) return; // read when the button beside them is pressed
   if (i.startsWith('dn-')) return;
   if (t.closest('#ff')) return updateFuelForm(t);
   if (t.closest('#tf')) return updateTripForm(t);

@@ -1,0 +1,104 @@
+/* Fuel page, papers of a run, registers and the switch of the two sections. */
+.quotas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+.quota {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.quota.hot {
+  border-color: var(--bad);
+}
+.quota .big {
+  margin-block: 4px 8px;
+}
+.quota .big strong {
+  font-size: 34px;
+  line-height: 1.2;
+}
+.meter {
+  display: flex;
+  height: 10px;
+  margin-bottom: 8px;
+  border-radius: 5px;
+  background: var(--line);
+  overflow: hidden;
+}
+.meter i {
+  background: var(--good);
+}
+.meter u {
+  background: repeating-linear-gradient(45deg, var(--good) 0 3px, transparent 3px 7px);
+}
+.item .tag {
+  margin-inline-start: 6px;
+  font-size: 13px;
+}
+.item b.wait {
+  max-width: 42%;
+  font-size: 15px;
+  text-align: end;
+}
+.item em.good {
+  color: var(--good);
+}
+.papers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.papers > div {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  justify-items: start;
+}
+table.reg {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+}
+.reg th,
+.reg td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  white-space: nowrap;
+}
+.reg th {
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+.sides {
+  margin-top: 14px;
+  max-width: 520px;
+}
+.hero .sides button {
+  color: #fff;
+  background: #ffffff14;
+  border-color: #ffffff3a;
+}
+.hero .sides button[aria-pressed='true'] {
+  color: #1a1714;
+  background: #f4efe6;
+}
+
+.scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.top .tabs-row button {
+  color: #fff;
+  background: #ffffff14;
+  border-color: #ffffff3a;
+}
+.top .tabs-row button[aria-pressed='true'] {
+  color: #1a1714;
+  background: #f4efe6;
+}

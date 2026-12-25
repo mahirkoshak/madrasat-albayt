@@ -210,7 +210,7 @@ const endOfDay = (t) => new Date(t).setHours(24, 0, 0, 0);
 
 /** Past its delivery date and still running. */
 export const isLate = (r) =>
-  ['transit', 'assigned'].includes(r.status) && !!r.eta && endOfDay(r.eta) < Date.now();
+  ['transit', 'assigned'].includes(r.status) && !r.hold && !!r.eta && endOfDay(r.eta) < Date.now();
 
 /** It reached the customer after the agreed day. */
 export const arrivedLate = (r) => !!r.eta && r.arrivedAt > endOfDay(r.eta);
@@ -244,7 +244,7 @@ export const lastReport = (r) => tripReports(r).at(-1);
  * so it is estimated from the time since the last stop, and waits while a reported problem stops the truck.
  */
 export function tripProgress(r) {
-  if (r.status === 'assigned') return { share: 0, sure: true };
+  if (r.status === 'assigned' || r.hold) return { share: 0, sure: true }; // `hold`: filled, but it has not left
   const more = r.more || [],
     left = more.filter((x) => x.drop).length;
   if (r.status !== 'transit')

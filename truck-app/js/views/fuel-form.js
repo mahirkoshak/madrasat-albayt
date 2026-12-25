@@ -8,6 +8,7 @@ import { findSite, knownDistance, lastRun, runDays, siteDistance, sitesOf } from
 import { googleMapsUrl } from '../domain/routes.js';
 import { $, fieldHtml, optionsHtml } from '../lib/dom.js';
 import { escapeHtml, moneyExact, parseNumber } from '../lib/format.js';
+import { keepPaper } from '../lib/papers.js';
 import { setCurrentView, state } from '../state/store.js';
 import { askPhone, cityField, historyField, phoneField } from '../ui/fields.js';
 import { doneSectionHtml, kindSwitchHtml, sendFieldsHtml, updateSendFields } from '../ui/send-fields.js';
@@ -50,7 +51,32 @@ const savedSitesHtml = () =>
     </ul>
   </details>`;
 
+/** The order that the manager placed on the site of the plant. */
+const orderHtml = (preset) =>
+  /* HTML */ `<div class="grid pair" style="margin-top:14px;align-items:end">
+    ${fieldHtml('f-order', 'رقم طلب أرامكو (اختياري)', '', 'maxlength="40" autocomplete="off"')}<label
+      id="f-hourl"
+      >ساعة التعبئة<input type="time" id="f-hour" value="${preset.loadHour || ''}"
+    /></label>
+    <label class="file"
+      ><span id="f-papern">ملف الطلب (PDF أو صورة)</span
+      ><input type="file" id="f-paper" accept="image/*,application/pdf"
+    /></label>
+  </div>`;
+
+/** The file chosen in the open form. */
+let orderPaper = null;
+export const chosenOrderPaper = () => orderPaper;
+
+export function addOrderPaper(file) {
+  keepPaper(file, (paper) => {
+    orderPaper = paper;
+    if ($('#f-papern')) $('#f-papern').textContent = 'اختير الملف';
+  });
+}
+
 export function openFuelForm(preset = {}) {
+  orderPaper = null;
   setCurrentView('trips');
   const load = siteByName(preset.fromSite, ['load']) || sitesOf('load')[0],
     drop = siteByName(preset.toSite, ['own', 'customer']);
@@ -59,6 +85,7 @@ export function openFuelForm(preset = {}) {
       <h1>نقلة بنزين</h1>
       ${kindSwitchHtml(true)}
       <form id="ff">
+        ${orderHtml(preset)}
         <div class="grid pair" style="margin-top:14px;align-items:start">
           <label
             >التعبئة من<select id="f-load" required>
@@ -110,7 +137,7 @@ export function openFuelForm(preset = {}) {
         </div>
         <p class="soft" id="f-sum" style="margin-top:10px" aria-live="polite"></p>
         <div class="grid" style="margin-top:14px;align-items:start">
-          ${sendFieldsHtml({ fuel: true, truck: preset.truck, driver: preset.driver })}
+          ${sendFieldsHtml({ fuel: true, truck: preset.truck, driver: preset.driver, now: preset.now })}
         </div>
         <div id="f-checks"></div>
         ${doneSectionHtml(true)} ${savedSitesHtml()}
@@ -224,6 +251,7 @@ export function updateFuelForm(changed) {
   $('#f-liters').required = !x.full;
   $('#f-kmn').innerHTML = distanceNote(x);
   updateSendFields(id, fuelRoute(x));
+  $('#f-hourl').hidden = $('#f-now').value === 'done';
   $('#f-sum').innerHTML = x.own
     ? 'إلى محطاتنا: تُحسب تكلفتها فقط، بلا سعر.'
     : x.price

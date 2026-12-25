@@ -5,6 +5,7 @@ import { UNTRUSTED_INPUT_RULES, aiClient, aiErrorText, aiTask, setAiTask } from 
 import { CURRENCY_NAMES, DAY_MS, EXPENSE_KINDS } from '../config/constants.js';
 import { leavesKingdom } from '../domain/cities.js';
 import { findTrip } from '../domain/trips.js';
+import { highPrice } from '../domain/workshops.js';
 import { $, imageToBlob, shrinkImage } from '../lib/dom.js';
 import {
   cleanText,
@@ -123,6 +124,11 @@ export function expenseWarnings(D) {
     if (Math.abs(p / q - 1) > 0.12)
       W.push(`سعر اللتر هنا ${formatDecimal(p)} ريال، والمعتاد ${formatDecimal(q)}. راجع المبلغ واللترات.`);
   }
+  const high = highPrice({ ...D, amount: a, at: t });
+  if (high)
+    W.push(
+      `${D.job}: المعتاد ${formatDecimal(high.usual)} ريال، وهنا ${formatDecimal(a)}. اسأل الورشة عن الفرق.`,
+    );
   if (a) {
     const x = state.exps.find(
       (e) =>

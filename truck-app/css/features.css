@@ -3,9 +3,20 @@ body.off-drivers [data-f='drivers'],
 body.off-quotes [data-f='quotes'],
 body.off-due [data-f='due'],
 body.off-profit [data-f='profit'],
+body.off-cash [data-f='cash'],
 body.off-proof [data-f='proof'],
 body.off-care [data-f='care'],
 body.off-buy [data-f='buy'] {
+  display: none !important;
+}
+/* What the permissions of a person hide inside the pages that he may open */
+body.no-profit #app [data-f='profit']:not(button, .own-spend),
+body.no-money #app [data-f='due'],
+body.no-money #app [data-f='quotes'],
+body.no-spend #app button[data-f='profit'],
+body.no-approve #app [data-p='approve'],
+body.no-admin #app [data-p='admin'],
+body.no-fleet #app [data-p='fleet'] {
   display: none !important;
 }
 .feats {

@@ -6,7 +6,8 @@ import { findDriver } from './drivers.js';
 import { isOn } from './features.js';
 import { findTrailer, findTruck } from './fleet.js';
 import { activeTrip, arrivedAtStop, currentStop, damagedStops, isDelivered, waitingFee } from './trips.js';
-import { recordArrival, recordDelivered, recordLoaded } from './workflow.js';
+import { recordArrival, recordDelivered, recordLoaded, releaseTruck } from './workflow.js';
+import { RUNNING_STATUSES } from '../config/constants.js';
 import { state } from '../state/store.js';
 
 const proof = (r, at, name, more) => ({
@@ -26,6 +27,13 @@ const lastProof = (r, x) => proof(r, x.end, x.taker, { photos: x.pictures, note:
 function addDetails(r, x) {
   if (x.bayan) r.bayan = x.bayan;
   if (x.got) r.got = x.got;
+  if (x.slip) r.slip = x.slip;
+  if (x.filled) {
+    r.liters = x.filled;
+    if (r.unit === 'liter') r.price = Math.round(x.filled * r.rate * 100) / 100;
+  }
+  if (Object.keys(x.papers || {}).length) r.papers = { ...r.papers, ...x.papers };
+  delete r.hold;
   if (x.paid) (r.pays ??= []).push({ id: 'p' + Date.now(), amount: x.paid, at: x.end, note: '' });
   x.spending.forEach((e, i) =>
     state.exps.push({
@@ -94,4 +102,18 @@ export function recordPastTrip(r, { truck, trailer, driver }, x) {
   }
   const undecided = damagedStops(r).length || (isOn('due') && waitingFee(r));
   if ((!isOn('proof') || r.own) && !undecided) Object.assign(r, { status: 'closed', closedAt: Date.now() });
+}
+
+/**
+ * A fuel run as its receipt tells it. The plan was only a draft: when another truck, tank or driver went,
+ * the planned ones are free again and the run is recorded for those that went.
+ */
+export function finishFromReceipt(r, x) {
+  const who = x.who || r,
+    asPlanned = ['truck', 'trailer', 'driver'].every((k) => (who[k] || '') === (r[k] || ''));
+  if (RUNNING_STATUSES.includes(r.status)) {
+    if (asPlanned) return finishTrip(r, x);
+    releaseTruck(r);
+  }
+  recordPastTrip(r, { truck: who.truck, trailer: who.trailer, driver: who.driver }, x);
 }
