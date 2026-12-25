@@ -1,0 +1,71 @@
+/* Wide screens: use the width instead of long half-empty lists. Phones and tablets are not touched. */
+@media (min-width: 1000px) {
+  /* First page: the showroom fills the screen, the words lie on its floor */
+  .ob0 picture {
+    flex: 1;
+    min-height: 420px;
+  }
+  .ob0 img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-position: 50% 60%;
+  }
+  .ob0 .in {
+    margin-top: -120px;
+  }
+
+  /* Features: nine boxes, three in a row */
+  .feats {
+    max-width: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .feat {
+    min-height: 92px;
+    padding: 16px 18px;
+  }
+
+  /* First steps */
+  .obm {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Money owed: a trip, its amount and its button in one line */
+  .debt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 28px;
+    align-items: center;
+  }
+  .debt .row {
+    flex-direction: row-reverse;
+  }
+  .debt:has(details[open]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .debt:has(details[open]) .row {
+    flex-direction: row;
+  }
+
+  /* Lists of short lines in two columns */
+  .two,
+  #elist {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+    align-items: stretch;
+  }
+
+  /* State of the truck, the trailer and the driver side by side */
+  ul.checks {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  /* Four figures in one line, not three and one */
+  .fig:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

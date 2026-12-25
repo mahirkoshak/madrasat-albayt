@@ -28,28 +28,30 @@ export function renderClients() {
         <button class="go" data-act="addclient">إضافة عميل</button>
       </div>
     </section>
-    ${
-      L.map(
-        ({ c, s }) =>
-          /* HTML */ `<div class="cust">
-            <div class="row" style="justify-content:space-between">
-              <div>
-                <h2>
-                  <a class="t" href="#client" data-act="client" data-v="${escapeHtml(c.name)}"
-                    >${escapeHtml(c.name)}</a
-                  >
-                </h2>
-                <p class="soft">
-                  ${formatInt(s.trips)} رحلات منتهية${s.open ? `، و${formatInt(s.open)} مفتوحة` : ''}، دخلها
-                  ${money(s.income)}
-                </p>
-                ${s.owed ? `<p class="${s.late ? 'bad' : ''}">عليه ${money(s.owed)}${s.late ? `، منها ${money(s.late)} متأخرة` : ''}</p>` : ''}
+    <div class="two">
+      ${
+        L.map(
+          ({ c, s }) =>
+            /* HTML */ `<div class="cust">
+              <div class="row" style="justify-content:space-between">
+                <div>
+                  <h2>
+                    <a class="t" href="#client" data-act="client" data-v="${escapeHtml(c.name)}"
+                      >${escapeHtml(c.name)}</a
+                    >
+                  </h2>
+                  <p class="soft">
+                    ${formatInt(s.trips)} رحلات منتهية${s.open ? `، و${formatInt(s.open)} مفتوحة` : ''}، دخلها
+                    ${money(s.income)}
+                  </p>
+                  ${s.owed ? `<p class="${s.late ? 'bad' : ''}">عليه ${money(s.owed)}${s.late ? `، منها ${money(s.late)} متأخرة` : ''}</p>` : ''}
+                </div>
+                ${contactHtml(c) || '<span class="soft">لا يوجد جوال</span>'}
               </div>
-              ${contactHtml(c) || '<span class="soft">لا يوجد جوال</span>'}
-            </div>
-          </div>`,
-      ).join('') || '<p class="sec">لا يوجد عملاء. يُضافون مع أول عرض سعر.</p>'
-    }
+            </div>`,
+        ).join('') || '<p class="sec">لا يوجد عملاء. يُضافون مع أول عرض سعر.</p>'
+      }
+    </div>
   </div>`;
 }
 
