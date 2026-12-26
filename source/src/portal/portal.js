@@ -29,10 +29,82 @@
   const tile = (o, small) => `<span class="p-tile" aria-hidden="true">${HS.art(o.art, { fb: o.em, small, eager: true })}</span>`;
   const card = (o, nav) => o.soon
     ? `<div class="p-card soon">${tile(o, true)}<span class="tx"><b>${o.name}</b></span><span class="tag">قريبًا</span></div>`
-    : `<button type="button" class="p-card${HS.hasArt(o.art) ? ' has-art' : ''}" style="--c:${o.color}" data-nav="${nav}">${tile(o)}<span class="tx"><b>${o.name}</b><small>${HS.nav.desc(o)}</small></span><span class="go">${I.fwd}</span></button>`;
-  /* ---------- the one header of the site (menu pages and apps) ----------
-     global row: brand (home) · sound · stars (shop) · menu with the secondary utilities
-     context row: one Back (to the logical parent from HS.nav) + clickable breadcrumb, or the activity title in a game */
+    : `<button type="button" class="p-card${HS.hasArt(o.art) ? ' has-art' : ''}" style="--c:${o.color}" data-nav="${nav}">${tile(o)}<span class="tx"><b>${o.name}</b>${cardLine(o)}</span><span class="go">${I.fwd}</span></button>`;
+  /* the line under a card: for a unit, its lessons and how much of it this child has mastered (a bar a child can read); otherwise its description */
+  function cardLine(o) {
+    const m = HS.nav.unitMastery(o);
+    if (m == null) return `<small>${HS.nav.desc(o)}</small>`;
+    const p = Math.round(m * 100);
+    return `<small>${HS.count(UNITS[o.unit].lessons.length, HS.N.lesson)}${p ? ` · أتقنت ${ar(p)}٪` : ''}</small><span class="hs-meter p-um ${m < .4 ? 'low' : m < .8 ? 'mid' : ''}" role="img" aria-label="الإتقان ${ar(p)}٪"><i style="width:${Math.max(3, p)}%"></i></span>`;
+  }
+  /* a row of neighbours at the top of a grade or subject page: hop to another grade or subject without going back */
+  function strip(list, label) {
+    const xs = list.filter(x => !x.soon); if (xs.length < 2) return '';
+    return `<nav class="p-strip" aria-label="${label}"><ul>${xs.map(x => `<li><button type="button" class="p-sc${x.cur ? ' on' : ''}" data-nav="${x.route}"${x.cur ? ' aria-current="page"' : ''}><span class="p-sc-pic" aria-hidden="true">${HS.art(x.art, { fb: x.em, small: true })}</span><b>${x.name}</b></button></li>`).join('')}</ul></nav>`;
+  }
+  const skipped = () => { try { return sessionStorage.getItem('hs-skip') === '1'; } catch (e) { return false; } };
+  /* where "My lessons" in the dock goes: the child's own grade, otherwise every grade */
+  const learnRoute = me => me && me.grade ? (me.grade === 'kg' ? 'app-kg' : 'y-' + me.grade) : 'explore';
+  /** which dock tab a page belongs to */
+  function dockTab(route, me) {
+    const p = HS.nav.parse(route), b = p.base;
+    if (b === 'home' || b === 'who' || b === 'colors') return 'home';
+    if (b === 'shop') return 'shop';
+    if (b === 'games' || /^games-/.test(b) || b === 'app-play3d' || b === 'app-runner') return 'games';
+    if (b === 'explore') return 'learn';
+    const pl = HS.nav.place(route);
+    if (pl.grade && (!pl.grade.app || pl.grade.subjects)) return 'learn';   // the extras (dictionary, atlas…) belong to no tab
+    return '';
+  }
+  /* the dock: the four places of the site, always in the same spot at the bottom (hidden in a game, the setup and the parent page) */
+  function dock(route, hide) {
+    let D = document.getElementById('dock');
+    if (!D) { D = document.createElement('nav'); D.id = 'dock'; D.className = 'dock'; D.setAttribute('aria-label', 'أقسام الموقع'); document.body.appendChild(D); }
+    document.documentElement.classList.toggle('has-dock', !hide);
+    if (hide) { D.hidden = true; D.innerHTML = ''; return; }
+    const me = HS.current(), named = !!(me && me.id !== 'guest'), on = dockTab(route, me), lr = learnRoute(named ? me : null);
+    const items = [['home', 'home', '🏠', 'البيت'], ['learn', lr, '📚', named && me.grade ? 'دروسي' : 'الصفوف'], ['games', 'games', '🎮', 'الألعاب']];
+    if (named && shopOn()) items.push(['shop', 'shop', '🎁', 'هداياي', `<span class="dk-n" aria-hidden="true">💎${ar(HS.diamonds())}</span>`]);
+    else if (lr !== 'explore') items.push(['explore', 'explore', '🧭', 'استكشف']);
+    D.hidden = false;
+    D.innerHTML = `<ul>${items.map(([k, r, em, t, x]) => `<li><a href="#${r}" class="dk${on === k || (k === 'explore' && HS.nav.parse(route).base === 'explore') ? ' on' : ''}" data-nav="${r}"${on === k ? ' aria-current="page"' : ''}><span class="dk-em" aria-hidden="true">${em}</span><b>${t}</b>${x || ''}</a></li>`).join('')}</ul>`;
+    HS.trDom && HS.trDom(D);
+  }
+  /* ---------- the place switcher: tap the page title to jump to another unit, subject or grade (between courses) ---------- */
+  function switcherHas(route) { const s = HS.nav.siblings(route); return s.units.length > 1 || s.subjects.filter(x => !x.soon).length > 1 || (s.grade && s.grades.length > 1); }
+  function openSwitcher(route) {
+    closeSwitcher();
+    const s = HS.nav.siblings(route), pic = o => `<span class="sw-pic" aria-hidden="true">${HS.art(o.art, { fb: o.em, small: true })}</span>`;
+    const meterOf = o => { const m = HS.nav.unitMastery(o.item); return m == null ? '' : `<span class="hs-meter ${m < .4 ? 'low' : m < .8 ? 'mid' : ''}" role="img" aria-label="الإتقان ${ar(Math.round(m * 100))}٪"><i style="width:${Math.max(4, Math.round(m * 100))}%"></i></span>`; };
+    const here = '<em class="sw-here">أنت هنا</em>';
+    const unitRow = o => o.soon ? `<li><span class="sw-unit soon">${pic(o)}<span class="sw-tx"><b>${o.name}</b><small>قريبًا</small></span></span></li>`
+      : `<li><button type="button" class="sw-unit${o.cur ? ' cur' : ''}" data-nav="${o.route}"${o.cur ? ' aria-current="page"' : ''}>${pic(o)}<span class="sw-tx"><b>${o.name}</b>${meterOf(o)}</span>${o.cur ? here : ''}</button></li>`;
+    const chip = o => o.soon ? `<li><span class="sw-chip soon">${pic(o)}<b>${o.name}</b></span></li>`
+      : `<li><button type="button" class="sw-chip${o.cur ? ' cur' : ''}" data-nav="${o.route}"${o.cur ? ' aria-current="page"' : ''}>${pic(o)}<b>${o.name}</b></button></li>`;
+    const secs = [];
+    if (s.units.length) {
+      const t2 = s.units.some(u => u.term === 2), byT = t => s.units.filter(u => u.term === t);
+      secs.push(`<section><h3>${pic(s.subject)} الوحدات: ${s.subject.name}</h3>${t2 ? [1, 2].map(t => byT(t).length ? `<p class="sw-term">${t === 1 ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني'}</p><ul class="sw-units">${byT(t).map(unitRow).join('')}</ul>` : '').join('') : `<ul class="sw-units">${s.units.map(unitRow).join('')}</ul>`}</section>`);
+    }
+    if (s.subjects.filter(x => !x.soon).length > 1) secs.push(`<section><h3>المواد: ${s.grade.name}</h3><ul class="sw-chips">${s.subjects.filter(x => !x.soon).map(chip).join('')}</ul></section>`);
+    if (s.grade) secs.push(`<section><h3>الصفوف</h3><ul class="sw-chips sw-grades">${s.grades.map(chip).join('')}</ul></section>`);
+    const el = document.createElement('div'); el.className = 'sw-back'; el.id = 'swSheet';
+    el.innerHTML = `<div class="sw-sheet" role="dialog" aria-modal="true" aria-labelledby="swH"><div class="sw-top"><h2 id="swH">انتقل إلى…</h2><button type="button" class="sw-x" data-swclose aria-label="إغلاق">✕</button></div>${secs.join('')}</div>`;
+    document.body.appendChild(el); document.documentElement.classList.add('sw-open'); HS.trDom && HS.trDom(el);
+    const pb = document.querySelector('.gb-place'); if (pb) pb.setAttribute('aria-expanded', 'true');
+    const cur = el.querySelector('.cur') || el.querySelector('button[data-nav]');
+    requestAnimationFrame(() => { if (cur) { cur.scrollIntoView({ block: 'center' }); cur.focus({ preventScroll: true }); } });
+    HS.fx && HS.fx('tap');
+  }
+  function closeSwitcher(focusBtn) {
+    const el = document.getElementById('swSheet'); if (!el) return;
+    el.remove(); document.documentElement.classList.remove('sw-open');
+    const pb = document.querySelector('.gb-place'); if (pb) { pb.setAttribute('aria-expanded', 'false'); if (focusBtn) pb.focus(); }
+  }
+  /* ---------- the one header of the site (menu pages and apps), one row ----------
+     home: brand · tools.   any other page: big Back (to the logical parent from HS.nav) · the page's name with its picture
+     (tap it to jump to a neighbouring unit, subject or grade) · tools. In a game the name is just a title.
+     The full path stays in the page for screen readers (.gb-crumbs, visually hidden). */
   let menuOpen = false;
   /* --hdr: the header's height, for screens that fill the rest of the window (calc(100dvh - var(--hdr))) */
   const hdr = () => document.documentElement.style.setProperty('--hdr', (BAR.offsetHeight || 0) + 'px');
@@ -40,18 +112,22 @@
   function bar(route) {
     const c = HS.nav.chain(route), cur = c[c.length - 1], par = c.length > 1 ? c[c.length - 2] : null, focus = !!cur.focus;
     const me = HS.current(), named = !!(me && me.id !== 'guest');
-    const crumbs = !focus && c.length > 2 ? `<nav class="gb-crumbs" aria-label="مسار التنقل"><ol>${c.map((n, i) => {
-        const li = i === c.length - 1 ? `<li class="cur"><span aria-current="page">${n.title}</span></li>`
-          : `<li${i > 0 ? ' class="mid"' : ''}><a href="#${n.route}" data-nav="${n.route}">${n.title}</a></li>`;
-        return li + (i === 0 && c.length > 3 ? '<li class="ell"><button type="button" class="gb-ell" aria-label="أظهر المسار كاملًا" aria-expanded="false">…</button></li>' : '');
-      }).join('')}</ol></nav>` : '';
-    const ctx = par ? `<div class="gb-ctx"><button type="button" class="gb-back" data-nav="${par.route}" aria-label="رجوع إلى ${esc(par.title)}">${I.back}<span>رجوع</span></button>
-      ${focus ? `<span class="gb-title">${cur.title}</span>` : crumbs}</div>` : '';
+    const crumbs = !focus && c.length > 2 ? `<nav class="gb-crumbs hs-vh" aria-label="مسار التنقل"><ol>${c.map((n, i) => i === c.length - 1
+        ? `<li class="cur"><span aria-current="page">${n.title}</span></li>` : `<li><a href="#${n.route}" data-nav="${n.route}">${n.title}</a></li>`).join('')}</ol></nav>` : '';
+    // the picture beside the page's name: the unit, subject or grade it belongs to
+    const pl = HS.nav.place(route), pi = pl.unit || pl.subject || pl.grade;
+    const pic = pi ? `<span class="gb-pic" aria-hidden="true">${HS.art(pi.art, { fb: pi.em, small: true, eager: true })}</span>` : '';
+    const sw = !focus && switcherHas(route);
+    const place = !par ? '' : focus ? `<span class="gb-title">${cur.title}</span>`
+      : sw ? `<button type="button" class="gb-place" data-switch aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(cur.title)}: انتقل إلى وحدة أو مادة أخرى">${pic}<span class="gb-pt">${cur.title}</span><span class="gb-caret" aria-hidden="true">▾</span></button>`
+      : `<span class="gb-place static">${pic}<span class="gb-pt">${cur.title}</span></span>`;
+    const back = par ? `<button type="button" class="gb-back" data-nav="${par.route}" aria-label="رجوع إلى ${esc(par.title)}">${I.back}<span>رجوع</span></button>` : '';
     const who = named ? `<span class="gb-av" style="background:${HS.kidColor(me)}">${HS.avatar(me)}</span><span class="gb-who nm">${esc(me.name)}</span>`
       : `<span class="gb-av gb-guest" aria-hidden="true">👤</span><span class="gb-who">ضيف</span>`;
     BAR.className = 'appbar' + (focus ? ' focus' : '') + (par ? '' : ' at-home');
     BAR.innerHTML = `<div class="gb-row">
-      <a class="gb-brand" href="#home" data-nav="home" aria-label="مدرسة البيت: الرئيسية">${HS.art('logo-mark', { eager: true, cls: 'gb-logo', fb: '🏡' })}<span>مدرسة البيت</span></a>
+      ${par ? back : `<a class="gb-brand" href="#home" data-nav="home" aria-label="مدرسة البيت: الرئيسية">${HS.art('logo-mark', { eager: true, cls: 'gb-logo', fb: '🏡' })}<span>مدرسة البيت</span></a>`}
+      ${place}${crumbs}
       <div class="gb-tools">${muteBtn('gb-btn')}
         ${named ? `<button type="button" class="gb-btn gb-stars" data-nav="${shopOn() ? 'shop' : 'home'}" aria-label="${barLabel()}"><span class="gb-dia">💎 <b id="barDia">${ar(HS.diamonds())}</b></span><span class="gb-ys" aria-hidden="true">⭐<i id="barYs">${ar(HS.toNextDiamond())}</i>/${ar(HS.STARS_PER_DIAMOND)}</span></button>` : ''}
         <button type="button" class="gb-btn gb-lock" data-nav="parent" aria-label="صفحة الأب (بالرقم السري)${HS.waitingCount() ? `: ${ar(HS.waitingCount())} هدية تنتظر موافقتك` : ''}">${I.lock}${HS.waitingCount() ? `<span class="gb-badge">${ar(HS.waitingCount())}</span>` : ''}</button>
@@ -63,9 +139,12 @@
             ${named && shopOn() ? '<button type="button" data-nav="shop" data-menu>💎 متجر الهدايا</button>' : ''}
             <button type="button" data-nav="games" data-menu>🎮 كل الألعاب</button>
             <button type="button" data-nav="explore" data-menu>🧭 استكشف كل الصفوف</button>
+            <button type="button" data-nav="parent" data-menu>🔒 صفحة الأب</button>
             <button type="button" data-lang-ui="${HS.lang() === 'en' ? 'ar' : 'en'}" data-menu>🌐 لغة الواجهة: <span lang="${HS.lang() === 'en' ? 'ar' : 'en'}">${HS.lang() === 'en' ? 'العربية' : 'English'}</span></button>
-          </div></div></div></div>${ctx}`;
+          </div></div></div></div>`;
     document.title = HS.tr(par ? cur.title + ' – مدرسة البيت' : 'مدرسة البيت');
+    const b = HS.nav.parse(route).base;
+    dock(route, focus || b === 'setup' || b === 'parent' || (b === 'home' && !HS.profiles().length && !skipped()));
   }
   const closeMenu = focusBtn => { if (!menuOpen) return; menuOpen = false; const m = document.getElementById('gbMenu'), b = document.getElementById('gbMenuBtn');
     if (m) m.hidden = true; if (b) { b.setAttribute('aria-expanded', 'false'); if (focusBtn) b.focus(); } };
@@ -94,7 +173,8 @@
   }
   const barLabel = () => `متجر الهدايا: عندك ${ar(HS.diamonds())} ألماس، و${ar(HS.toNextDiamond())} نجمات من ${ar(HS.STARS_PER_DIAMOND)} للألماسة التالية`;
   HS.on('stars', () => { const b = document.getElementById('barDia'), y = document.getElementById('barYs'), btn = document.querySelector('.gb-stars');
-    if (b) b.textContent = ar(HS.diamonds()); if (y) y.textContent = ar(HS.toNextDiamond()); if (btn) btn.setAttribute('aria-label', barLabel()); });
+    if (b) b.textContent = ar(HS.diamonds()); if (y) y.textContent = ar(HS.toNextDiamond()); if (btn) btn.setAttribute('aria-label', barLabel());
+    const dn = document.querySelector('.dk-n'); if (dn) dn.textContent = '💎' + ar(HS.diamonds()); });
   /* the child's avatar in the top bar smiles for a moment: after a right answer, and longer for a new diamond */
   let happyT = 0;
   function smile(ms) {
@@ -370,15 +450,14 @@
     const foot = `<footer class="p-foot">${HS.sync && HS.sync.family() ? `<p class="p-cloud" id="pCloud">${HS.sync.status() === 'on' ? '☁️ محفوظ أونلاين' : ''}</p>` : ''}
       <p>${HS.sync && HS.sync.family() ? 'التقدّم والألماس محفوظان على هذا الجهاز وأونلاين' : 'التقدّم والألماس يُحفظان على هذا الجهاز'} · صفحة الأب من القفل 🔒 في الأعلى</p></footer>`;
     if (named && me.grade) {
-      P.innerHTML = hero() + kidsRow() + today() + myGrade(me) + `
+      P.innerHTML = hero() + kidsRow() + myGrade(me) + today() + `
         <section class="p-sec" aria-label="صفوف أخرى"><div class="p-grid">
-          <button type="button" class="p-card p-explore p-allgames" data-nav="games"><span class="p-tile" aria-hidden="true">🎮</span><span class="tx"><b>كل الألعاب</b><small>ألعاب كل الوحدات والصفوف في مكان واحد</small></span><span class="go">${I.fwd}</span></button>
           <button type="button" class="p-card p-explore" data-nav="explore"><span class="p-tile" aria-hidden="true">🧭</span><span class="tx"><b>صفوف ومواد أخرى</b><small>كل الصفوف والمواد، وألعاب الروضة</small></span><span class="go">${I.fwd}</span></button></div></section>` + extras(dictCard(me) + atlasCard() + labCard()) + foot;
       return bindPicker(), giftPopup();
     }
     P.innerHTML = hero() + kidsRow() + (named ? `<button type="button" class="p-panel p-pickgrade" id="pPickGrade"><span aria-hidden="true">🎒</span><span><b>في أي صف أنت؟</b><small>اختر صفّك لتظهر لك مواده هنا</small></span><span class="go">${I.fwd}</span></button>` : '') + today() + `
       <section class="p-sec" aria-labelledby="pGr"><h2 id="pGr" class="p-h2">ماذا نتعلّم اليوم؟</h2>
-        <div class="p-grid">${CATALOG.filter(y => !y.app).map(y => card(y, 'y-' + y.id)).join('')}</div></section>` + extras(CATALOG.filter(y => y.app && APPS[y.app]).map(y => card(y, 'app-' + y.app)).join('')) + foot;
+        <div class="p-grid tiles">${CATALOG.filter(y => !y.app).map(y => card(y, 'y-' + y.id)).join('')}</div></section>` + extras(CATALOG.filter(y => y.app && APPS[y.app]).map(y => card(y, 'app-' + y.app)).join('')) + foot;
     const pg = document.getElementById('pPickGrade'); if (pg) pg.onclick = () => setupGo({ step: 'grade', who: 'kid', pid: me.id, grade: me.grade });
     bindPicker(); giftPopup();
   }
@@ -499,7 +578,7 @@
     const f = HS.focusOf(me), subs = y.subjects.slice().sort((a, b) => (f.includes(b.id) ? 1 : 0) - (f.includes(a.id) ? 1 : 0));
     const kgFocus = me.grade === 'kg' && f.length ? `<p class="p-focus-kg">💎 ألعاب التركيز: ${HS.KG_GROUPS.filter(g => f.includes(g.id)).map(g => g.em + ' ' + g.name).join(' · ')}</p>` : '';
     return `<section class="p-sec" aria-labelledby="pMy"><h2 id="pMy" class="p-h2">${tile(y, true)} ${y.name}</h2>${kgFocus}
-      <div class="p-grid">${subs.map(sb => { const c = card(sb, navOf(sb) || `s-${y.id}-${sb.id}`); return f.includes(sb.id) && me.grade !== 'kg' ? c.replace('<span class="tx">', '<span class="p-focus" aria-label="مادة تركيز: تعطي ألماسًا">💎 تركيز</span><span class="tx">') : c; }).join('')}</div></section>`;
+      <div class="p-grid tiles">${subs.map(sb => { const c = card(sb, navOf(sb) || `s-${y.id}-${sb.id}`); return f.includes(sb.id) && me.grade !== 'kg' ? c.replace('<span class="tx">', '<span class="p-focus" aria-label="مادة تركيز: تعطي ألماسًا">💎 تركيز</span><span class="tx">') : c; }).join('')}</div></section>`;
   }
   /** «خطوتك التالية»: the next unit in a focus subject (the one practised last, or the first not mastered) */
   function nextFocus(me) {
@@ -576,9 +655,12 @@
     const stars = n => n == null ? '' : `<span class="p-gstars" aria-label="${ar(n)} من ٣ نجوم">${'★'.repeat(n)}<u>${'★'.repeat(3 - n)}</u></span>`;
     const tileOf = gm => `<button type="button" class="p-game t-${gm.type || 'x'}" data-nav="${gm.route}"><span class="p-game-em" aria-hidden="true">${gm.art && HS.hasArt(gm.art) ? HS.art(gm.art, { small: true, fb: gm.em }) : esc(gm.em)}</span>
       <b>${esc(gm.title)}</b>${gm.sub ? `<small>${esc(gm.sub)}</small>` : ''}${lvDots(gm.lv)}${stars(gm.stars)}</button>`;
+    // each unit shows its first few games; «كل الألعاب» opens the rest in place, so the page stays short enough to scan
+    const FEW = 4;
     const group = g => `<section class="p-gset"><button type="button" class="p-gset-h" data-nav="${g.nav}"><span class="p-gset-t" aria-hidden="true">${g.art && HS.hasArt(g.art) ? HS.art(g.art, { small: true, fb: g.em }) : esc(g.em)}</span>
       <span><b>${esc(g.name)}</b><small>${g.where ? esc(g.where) + ' · ' : ''}${HS.count(g.games.length, ['لعبة', 'لعبتان', 'ألعاب', 'لعبة'])}</small></span></button>
-      <div class="p-games">${g.games.map(tileOf).join('')}</div></section>`;
+      <div class="p-games${g.games.length > FEW ? ' few' : ''}">${g.games.map(tileOf).join('')}</div>
+      ${g.games.length > FEW ? `<button type="button" class="p-gmore" aria-expanded="false">🎮 كل ألعاب الوحدة (${ar(g.games.length)})</button>` : ''}</section>`;
     P.innerHTML = `<div class="p-head"><span class="p-tile" aria-hidden="true">🎮</span><div><h1 class="p-title">كل الألعاب</h1>
         <p class="p-sub">${HS.count(total, ['لعبة', 'لعبتان', 'ألعاب', 'لعبة'])} من كل الصفوف والوحدات في مكان واحد.</p></div></div>
       <div class="p-gbar"><div class="p-gchips" role="group" aria-label="اختر الصف">${sets.map(x => `<button type="button" class="p-gchip${x.key === f ? ' on' : ''}${x.extra ? ' ex' : ''}" data-nav="games-${x.key}" aria-pressed="${x.key === f}">${esc(x.em)} ${esc(x.name)}${mine && x.key === mine.key ? ' <small>صفّي</small>' : ''}</button>`).join('')}
@@ -586,12 +668,14 @@
         <button type="button" class="p-btn p-gluck" id="pLuck">🎲 لعبة مفاجئة</button></div>
       ${shown.map(x => `<section class="p-sec p-gyear${x.extra ? ' p-extra' : ''}" aria-label="${esc(x.name)}">${f === 'all' || x.extra ? `<div class="${x.extra ? 'p-extra-h' : ''}"><h2 class="p-h2">${esc(x.em)} ${esc(x.name)}</h2>${x.extra ? '<p>إضافات للفضول والمتعة، ليست من المنهج المدرسي</p>' : ''}</div>` : ''}
         ${x.groups.map(group).join('')}</section>`).join('')}`;
+    P.querySelectorAll('.p-gmore').forEach(b => b.onclick = () => { const gs = b.previousElementSibling, open = gs.classList.toggle('few') === false;
+      b.setAttribute('aria-expanded', open); b.textContent = open ? '▲ أقل' : `🎮 كل ألعاب الوحدة (${ar(gs.children.length)})`; });
     const pool = shown.flatMap(x => x.groups.flatMap(g => g.games));
     document.getElementById('pLuck').onclick = () => { const g = pool[Math.floor(Math.random() * pool.length)]; if (g) { HS.fx && HS.fx('tap'); location.hash = g.route; } };
   }
   function explore() {
     P.innerHTML = `<div class="p-head"><span class="p-tile" aria-hidden="true">🧭</span><div><h1 class="p-title">استكشف</h1><p class="p-sub">كل الصفوف والمواد والألعاب. ما تتعلّمه هنا يعطيك نجومًا ⭐.</p></div></div>
-      <div class="p-grid">${CATALOG.map(y => card(y, y.app ? 'app-' + y.app : 'y-' + y.id)).join('')}</div>`;
+      <div class="p-grid tiles">${CATALOG.map(y => card(y, y.app ? 'app-' + y.app : 'y-' + y.id)).join('')}</div>`;
   }
 
   /* ---------- parent PIN (required) ----------
@@ -834,7 +918,7 @@
     }
     if (LEGACY[h]) { h = 'unit-g4scieco-' + LEGACY[h]; try { history.replaceState(null, '', '#' + h); } catch (e) {} }
     let m;
-    closeMenu();
+    closeMenu(); closeSwitcher();
     if ((m = h.match(/^app-([a-z0-9]+)(?:-(.+))?$/i)) && APPS[m[1]]) { openApp(m[1], m[2] || ''); return bar(h); }
     if ((m = h.match(/^unit-([a-z0-9]+)(?:-(.+))?$/i)) && APPS.unit && window.UNITS && UNITS[m[1]]) { openApp('unit', m[1] + (m[2] ? '-' + m[2] : '')); return bar(h); }
     closeApp(); confirmKey = '';
@@ -845,14 +929,14 @@
     if (h === 'who') { showScreen('portal'); draw('who'); return who(); }
     if (h === 'colors') { showScreen('portal'); draw('colors'); return colors(); }
     if (h === 'explore') { showScreen('portal'); draw('explore'); explore(); return pageBg('bg-explore'); }
-    if ((m = h.match(/^games(?:-(\w+))?$/))) { showScreen('portal'); draw(h); gamesPage(m[1]); return pageBg('bg-explore'); }
+    if ((m = h.match(/^games(?:-(\w+))?$/))) { showScreen('portal'); draw(h); gamesPage(m[1]); centerOn(); return pageBg('bg-explore'); }
     if (h !== 'shop') buying = '';
     if (h === 'shop') { showScreen('portal'); if (shopOn()) { draw('shop'); shop(); return pageBg('bg-shop'); } draw('home'); return home(); }
     showScreen('portal');
     if ((m = h.match(/^y-(\w+)$/))) {
       const y = CATALOG.find(x => x.id === m[1]); if (!y) { draw('home'); return home(); }
       draw(h);
-      P.innerHTML =         `<div class="p-head">${tile(y)}<div><h1 class="p-title">${y.name}</h1><p class="p-sub">اختر المادة</p></div></div><div class="p-grid">${
+      P.innerHTML = strip(HS.nav.siblings(h).grades, 'الصفوف') + `<div class="p-head">${tile(y)}<div><h1 class="p-title">${y.name}</h1><p class="p-sub">اختر المادة</p></div></div><div class="p-grid tiles">${
           y.subjects.map(s => card(s, navOf(s) || `s-${y.id}-${s.id}`)).join('')}</div>`;
       pageBg('bg-grade-' + y.id);
     } else if ((m = h.match(/^s-(\w+)-(\w+)$/))) {
@@ -860,19 +944,25 @@
       if (!s || !s.units) { draw('home'); return home(); }
       draw(h);
       const termOf = u => u.term || 1, terms = [1, 2];
-      P.innerHTML = `<div class="p-head">${tile(s)}<div><h1 class="p-title">${s.name}</h1><p class="p-sub">الوحدات بترتيب الكتاب</p></div></div>` +
+      P.innerHTML = strip(HS.nav.siblings(h).subjects, 'المواد: ' + y.name) + `<div class="p-head">${tile(s)}<div><h1 class="p-title">${s.name}</h1><p class="p-sub">${y.name} · الوحدات بترتيب الكتاب</p></div></div>` +
         terms.map(t => { const us = s.units.filter(u => termOf(u) === t); return `<section class="p-sec p-term" aria-labelledby="pT${t}"><h2 class="p-h2" id="pT${t}">${t === 1 ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني'}</h2>${
-          us.length ? `<div class="p-grid">${us.map(u => card(u, navOf(u))).join('')}</div>` : `<p class="p-term-soon">لم تُضف وحداته بعد.</p>`}</section>`; }).join('');
+          us.length ? `<div class="p-grid tiles">${us.map(u => card(u, navOf(u))).join('')}</div>` : `<p class="p-term-soon">لم تُضف وحداته بعد.</p>`}</section>`; }).join('');
       pageBg('bg-subj-' + s.id);
     } else { draw('home'); home(); }
+    centerOn();
+  }
+  /** bring the current chip of a sideways row into view (the row starts at the reading edge, the current one may be off-screen) */
+  function centerOn() {
+    requestAnimationFrame(() => P.querySelectorAll('.p-strip .on, .p-gchip.on').forEach(e => { const r = e.parentElement.closest('ul,.p-gchips'); if (!r) return;
+      const a = e.getBoundingClientRect(), b = r.getBoundingClientRect(); r.scrollLeft += (a.left + a.width / 2) - (b.left + b.width / 2); }));
   }
 
   document.addEventListener('click', e => {
     const mb = e.target.closest('#gbMenuBtn');
     if (mb) { menuOpen = !menuOpen; const m = document.getElementById('gbMenu'); m.hidden = !menuOpen; mb.setAttribute('aria-expanded', menuOpen); if (menuOpen) { const f = m.querySelector('button'); if (f) f.focus(); } return; }
     if (menuOpen && !e.target.closest('#gbMenu')) closeMenu();
-    const el = e.target.closest('.gb-ell');
-    if (el) { const nav = el.closest('.gb-crumbs'); nav.classList.add('open'); el.setAttribute('aria-expanded', 'true'); const a = nav.querySelector('li.mid a'); if (a) a.focus(); return; }
+    if (e.target.closest('[data-switch]')) { if (document.getElementById('swSheet')) closeSwitcher(true); else openSwitcher((location.hash || '#home').slice(1)); return; }
+    if (e.target.closest('[data-swclose]') || e.target.classList.contains('sw-back')) { closeSwitcher(true); return; }
     const mu = e.target.closest('[data-mute]');
     if (mu) { HS.setMute(!HS.muted()); if (!HS.muted()) HS.fx('tap'); return; }
     const lg = e.target.closest('[data-lang-ui]');
@@ -881,7 +971,12 @@
     if (b) { e.preventDefault(); if (('#' + b.dataset.nav) === location.hash) route(); else location.hash = b.dataset.nav; }
   });
   window.addEventListener('hashchange', route);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) closeMenu(true); });
+  document.addEventListener('keydown', e => {   // the switcher is a dialog: Tab stays inside it
+    const sh = document.getElementById('swSheet');
+    if (e.key === 'Tab' && sh) { const f = [...sh.querySelectorAll('button')]; if (!f.length) return; const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+  });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.getElementById('swSheet')) closeSwitcher(true); else if (menuOpen) closeMenu(true); });
   HS.on('mute', m => document.querySelectorAll('[data-mute]').forEach(b => { b.setAttribute('aria-pressed', m); b.setAttribute('aria-label', HS.tr(m ? 'تشغيل الصوت' : 'كتم الصوت')); b.innerHTML = m ? I.off : I.on; }));
   HS.trWatch();
   HS.picify(document.getElementById('portal'), ['dict', 'kg', 'sci']); HS.picify(document.getElementById('appbar'), ['dict', 'kg', 'sci']);   // emoji → pictures here too

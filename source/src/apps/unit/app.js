@@ -41,11 +41,22 @@ function header() {
   $('uSub').textContent = S.u.subtitle || '';
 }
 
-/* unit sections: these change the address (they are pages), so they are links with aria-current, not ARIA tabs */
-const SECTIONS = () => [['home', '🗺️ الرحلة'], ...S.u.lessons.map((l, i) => [l.id, `${l.em} الدرس ${ar(i + 1)}`, mastery(l.id) >= .8]),
-  ['cards', '🃏 البطاقات'], ['play', '🎮 الألعاب'], ['test', '🏆 الاختبارات']];
+/* unit sections: these change the address (they are pages), so they are links with aria-current, not ARIA tabs.
+   Four big sections a child can tell apart by picture: the journey, the lessons, the games, the tests.
+   Inside «الدروس» a second row picks the lesson (numbered, ✓ when mastered) or the word cards. */
+const LEARN = () => S.u.lessons.some(l => l.id === S.page) || S.page === 'cards';
+/** where «الدروس» opens: the lesson on screen, otherwise the first lesson not yet mastered */
+const learnTarget = () => { if (S.u.lessons.some(l => l.id === S.page)) return S.page; const l = S.u.lessons.find(x => mastery(x.id) < .8) || S.u.lessons[0]; return l ? l.id : 'cards'; };
+const SECTIONS = () => [['home', '🗺️', 'الرحلة', S.page === 'home'], [learnTarget(), '📖', 'الدروس', LEARN(), 'learn'],
+  ['play', '🎮', 'الألعاب', S.page === 'play'], ['test', '🏆', 'الاختبارات', S.page === 'test']];
 function tabs() {
-  $('uTabs').innerHTML = SECTIONS().map(([id, label, ok]) => `<li><a class="tab ${id === S.page ? 'on' : ''}" href="#unit-${S.id}-${id}" data-p="${id}"${id === S.page ? ' aria-current="page"' : ''}>${label}${ok ? ' <span class="ck" aria-label="متقن">✓</span>' : ''}</a></li>`).join('');
+  $('uTabs').innerHTML = SECTIONS().map(([id, em, label, on, k]) => `<li><a class="tab${on ? ' on' : ''}${k ? ' tab-' + k : ''}" href="#unit-${S.id}-${id}" data-p="${id}"${on ? ' aria-current="page"' : ''}><span class="tab-em" aria-hidden="true">${em}</span><span class="tab-t">${label}</span></a></li>`).join('');
+  let row = $('uLessons');
+  if (!row) { row = document.createElement('nav'); row.id = 'uLessons'; row.className = 'u-lessons'; row.setAttribute('aria-label', 'دروس الوحدة'); ROOT.querySelector('.u-nav').after(row); }
+  row.hidden = !LEARN();
+  row.innerHTML = LEARN() ? `<ul>${S.u.lessons.map((l, i) => { const on = l.id === S.page, ok = mastery(l.id) >= .8;
+      return `<li><a class="u-ls${on ? ' on' : ''}${ok ? ' ok' : ''}" href="#unit-${S.id}-${l.id}" data-p="${l.id}" title="${esc(l.title || '')}"${on ? ' aria-current="page"' : ''} aria-label="الدرس ${ar(i + 1)}${l.title ? ': ' + esc(l.title) : ''}${ok ? ' (متقن)' : ''}"><span class="u-ls-em" aria-hidden="true">${P(l.em)}</span><span class="u-ls-n">${ar(i + 1)}</span>${ok ? '<span class="ck" aria-hidden="true">✓</span>' : ''}</a></li>`; }).join('')}
+      <li><a class="u-ls u-ls-cards${S.page === 'cards' ? ' on' : ''}" href="#unit-${S.id}-cards" data-p="cards"${S.page === 'cards' ? ' aria-current="page"' : ''}><span aria-hidden="true">🃏</span> البطاقات</a></li></ul>` : '';
 }
 ROOT.addEventListener('click', e => {
   const en = e.target.closest('.u-en');                 // English words and sentences (English units): tap to hear them

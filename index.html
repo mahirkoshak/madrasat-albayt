@@ -342,19 +342,19 @@ body{font-family:var(--t-font);background:var(--t-page)}
   .p-avs{grid-template-columns:repeat(4,1fr);gap:var(--t-s2)}
 }
 
-/* ============ the site header (every page): global row + context row ============ */
+/* ============ the site header (every page): one row ============
+   home: brand · tools.  other pages: a big labelled Back · the page's name with its picture (tap: jump elsewhere) · tools */
 .appbar{position:sticky;top:0;z-index:20;display:block;background:var(--t-surface);color:var(--t-ink);font-family:var(--t-font);font-size:var(--t-fs-sm);
   border-bottom:1.5px solid var(--t-line);box-shadow:0 6px 18px -16px rgba(110,74,20,.5)}
 .appbar *{box-sizing:border-box}
 .appbar button{font:inherit;cursor:pointer;border:none;color:inherit;-webkit-tap-highlight-color:transparent}
-.gb-row,.gb-ctx{display:flex;align-items:center;gap:var(--t-s2);max-width:1080px;margin:0 auto;padding:6px var(--t-s4)}
-.gb-ctx{padding-top:0;padding-bottom:8px;min-height:52px}
-.gb-brand{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--t-ink-strong);text-decoration:none;font-weight:800;font-size:var(--t-fs-md);border-radius:14px;margin-inline-end:auto}
+.gb-row{display:flex;align-items:center;gap:var(--t-s2);max-width:1080px;margin:0 auto;padding:8px var(--t-s4);min-height:64px}
+.gb-brand{display:flex;align-items:center;gap:8px;min-height:48px;color:var(--t-ink-strong);text-decoration:none;font-weight:800;font-size:var(--t-fs-md);border-radius:14px;margin-inline-end:auto}
 .gb-logo{width:44px;height:44px;border-radius:12px}
 .gb-brand .hs-fb{font-size:30px}
-.gb-tools{display:flex;align-items:center;gap:6px}
+.gb-tools{display:flex;align-items:center;gap:6px;flex:none;margin-inline-start:auto}
 .gb-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:4px 12px;border-radius:999px;background:var(--t-surface);font-weight:800;box-shadow:var(--t-raise)}
-.gb-btn:active,.gb-back:active{transform:translateY(2px);box-shadow:var(--t-press)}
+.gb-btn:active,.gb-back:active,.gb-place:active{transform:translateY(2px);box-shadow:var(--t-press)}
 .gb-btn .p-i{width:22px;height:22px}
 .gb-btn.p-mute[aria-pressed="true"]{background:var(--t-red-soft);color:var(--t-red-ink)}
 .gb-stars{white-space:nowrap;background:var(--t-gold-soft);color:var(--t-gold-ink);box-shadow:0 0 0 1.5px var(--t-gold),0 3px 0 1.5px var(--t-gold-sh)}
@@ -365,53 +365,91 @@ body{font-family:var(--t-font);background:var(--t-page)}
 .gb-who{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gb-caret{font-size:12px;color:var(--t-muted)}
 .gb-pop{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:30;width:min(300px,calc(100vw - 24px));background:var(--t-surface);border-radius:var(--t-r-card);
-  padding:8px;box-shadow:0 0 0 1.5px var(--t-line),0 18px 40px -12px rgba(60,40,10,.35);display:flex;flex-direction:column;gap:2px}
+  box-shadow:var(--t-lift);padding:8px;display:flex;flex-direction:column;gap:2px}
 .gb-pop[hidden]{display:none}
 .gb-pop-h{margin:4px 8px 6px;color:var(--t-muted);font-size:var(--t-fs-xs)}
 .gb-pop button{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border-radius:14px;background:none;text-align:start;font-weight:700;font-size:var(--t-fs-sm)}
 .gb-pop button:hover,.gb-pop button:focus-visible{background:var(--t-sand-soft)}
-.gb-back{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:4px 16px 4px 12px;border-radius:999px;background:var(--t-sand-soft);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--t-line)}
-.gb-back .p-i{width:22px;height:22px}
+/* Back: always the same place (the reading side), always with its word, big enough for small fingers */
+.gb-back{display:inline-flex;align-items:center;gap:4px;flex:none;min-height:48px;padding:4px 14px 4px 10px;border-radius:999px;background:var(--t-primary);color:#fff!important;font-weight:800;font-size:var(--t-fs-md);box-shadow:0 4px 0 var(--t-primary-sh)}
+.gb-back .p-i{width:24px;height:24px}
+.gb-back:active{box-shadow:0 1px 0 var(--t-primary-sh)}
 [dir="ltr"] .p-i.flip{transform:scaleX(-1)}
-.gb-title{font-weight:800;font-size:var(--t-fs-md);color:var(--t-ink-strong);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* breadcrumb: ancestors are links, the current page is plain text; arrows point the reading direction */
-.gb-crumbs{min-width:0;flex:1}
-.gb-crumbs ol{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0;list-style:none;margin:0;padding:0}
-.gb-crumbs li{display:flex;align-items:center;min-width:0}
-.gb-crumbs li + li::before{content:"←";color:var(--t-muted);margin:0 8px;font-weight:700}
-[dir="ltr"] .gb-crumbs li + li::before{content:"→"}
-.gb-crumbs a{color:var(--t-blue-sh);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:10px 2px;border-radius:8px}
-.gb-crumbs [aria-current]{font-weight:800;color:var(--t-ink-strong)}
-.gb-crumbs .ell{display:none}
-.gb-ell{min-width:44px;min-height:40px;border-radius:12px;background:var(--t-sand-soft);font-weight:800}
-/* focused activity: compact header, no breadcrumb, no brand name or star counter */
-.appbar.focus .gb-brand span,.appbar.focus .gb-stars{display:none}
-.appbar.focus{position:relative}   /* a game gets the whole screen: the compact header scrolls away with the page */
-/* in a game the two header rows become one (Back + title on the reading side, the tools on the other), so the game gets
-   the screen height: on an iPad the whole round fits without scrolling */
-@media (min-width:560px){
-  .appbar.focus{display:flex;align-items:center;flex-direction:row-reverse;justify-content:flex-end;padding:0 max(0px,calc((100% - 1080px) / 2))}
-  .appbar.focus .gb-row,.appbar.focus .gb-ctx{margin:0;max-width:none;padding:6px var(--t-s3);min-height:0}
-  .appbar.focus .gb-ctx{flex:1 1 auto;min-width:0}
-  .appbar.focus .gb-row{flex:none}
-  .appbar.focus .gb-brand{margin-inline-end:6px}
-  .appbar.focus .gb-av{width:40px;height:40px}
-}
+/* the page's name: where am I. A button when there are neighbouring units/subjects to jump to */
+.gb-place{flex:0 1 auto;max-width:620px;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 8px 4px 6px;border-radius:16px;background:var(--t-surface);text-align:start;color:var(--t-ink-strong)}
+button.gb-place{box-shadow:0 0 0 1.5px var(--t-line),0 3px 0 1.5px var(--t-line)}
+button.gb-place:hover{background:var(--t-sand-soft)}
+.gb-place.static{padding-inline:4px}
+.gb-pic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:26px;overflow:hidden;background:var(--t-sand-soft)}
+.gb-pic .hs-art,.gb-pic img{width:40px;height:40px;object-fit:contain}
+.gb-pt{flex:1;min-width:0;font-weight:800;font-size:var(--t-fs-md);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gb-place .gb-caret{flex:none;width:28px;height:28px;border-radius:999px;display:grid;place-items:center;background:var(--t-primary-soft);color:var(--t-primary-ink);font-size:13px}
+.gb-title{flex:1 1 auto;font-weight:800;font-size:var(--t-fs-md);color:var(--t-ink-strong);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs-vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* focused activity (a game or quiz): the same row, compact, scrolls away with the page */
+.appbar.focus .gb-stars,.appbar.focus .gb-lock{display:none}
+.appbar.focus{position:relative}
+.appbar.focus .gb-row{min-height:0;padding-block:6px}
+.appbar.focus .gb-av{width:40px;height:40px}
 @media (max-width:760px){
-  .gb-crumbs:not(.open) li.mid{display:none}
-  .gb-crumbs:not(.open) li.ell{display:flex}
+  .appbar:not(.at-home) .gb-stars,.appbar:not(.at-home) .gb-lock{display:none}   /* on phones the dock carries the diamonds; the lock is on the home page and in the menu */
 }
 @media (max-width:560px){
-  .gb-row,.gb-ctx{padding-inline:var(--t-s3)}
-  .gb-brand span,.gb-who,.gb-caret{display:none}
+  .gb-row{padding-inline:var(--t-s3);gap:6px}
+  .gb-brand span,.gb-who,.gb-me > .gb-caret{display:none}
   .gb-me{padding:3px}
-  .gb-back span{display:none}
-  .gb-back{padding:4px 10px}
-  .gb-crumbs ol{flex-wrap:nowrap}
-  .gb-crumbs li.cur{flex:1;min-width:0}
-  .gb-crumbs a,.gb-crumbs [aria-current]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;max-width:100%}
+  .gb-av{width:44px;height:44px}
+  .gb-back{padding:4px 12px 4px 8px;font-size:var(--t-fs-sm)}
+  .gb-pic{width:34px;height:34px;font-size:22px}.gb-pic .hs-art,.gb-pic img{width:34px;height:34px}
+  .gb-pt{font-size:var(--t-fs-sm);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 }
-@media (max-width:360px){.gb-stars b{font-size:var(--t-fs-sm)}.gb-btn{padding:4px 8px}}
+@media (max-width:360px){.gb-stars b{font-size:var(--t-fs-sm)}.gb-btn{padding:4px 8px}.gb-back span{display:none}}
+
+/* ============ the dock: the four places of the site, always at the bottom ============ */
+.dock{position:fixed;z-index:25;inset-inline:0;bottom:0;padding:0 10px calc(8px + env(safe-area-inset-bottom));pointer-events:none;font-family:var(--t-font)}
+.dock[hidden]{display:none}
+.dock ul{pointer-events:auto;list-style:none;margin:0 auto;padding:6px;max-width:520px;display:flex;gap:4px;background:var(--t-surface);border-radius:26px;
+  box-shadow:0 0 0 1.5px var(--t-line),0 14px 30px -12px rgba(110,74,20,.45)}
+.dock li{flex:1;display:flex}
+.dk{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:60px;border-radius:20px;text-decoration:none;color:var(--t-muted);font-weight:800;font-size:15px;-webkit-tap-highlight-color:transparent}
+.dk-em{font-size:28px;line-height:1.1;transition:transform .15s}
+.dk.on{background:var(--t-primary-soft);color:var(--t-primary-ink)}
+.dk.on .dk-em{transform:scale(1.12)}
+.dk:active .dk-em{transform:scale(.9)}
+.dk-n{position:absolute;top:3px;inset-inline-start:calc(50% + 6px);background:#e3f1ff;color:#0b4f9c;border-radius:999px;padding:0 6px;font-size:12px;font-weight:900;line-height:18px;white-space:nowrap}
+.dk:focus-visible{outline:none;box-shadow:var(--t-focus)}
+html.has-dock body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+@media print{.dock{display:none}}
+
+/* ============ the place switcher: jump to another unit, subject or grade ============ */
+.sw-back{position:fixed;inset:0;z-index:60;background:rgba(40,30,15,.45);display:flex;align-items:flex-end;justify-content:center;font-family:var(--t-font);animation:swfade .18s}
+.sw-sheet{width:min(620px,100%);max-height:86dvh;overflow:auto;background:var(--t-page);border-radius:28px 28px 0 0;padding:6px 16px calc(20px + env(safe-area-inset-bottom));animation:swup .22s ease-out;overscroll-behavior:contain}
+@media (min-width:700px){.sw-back{align-items:center}.sw-sheet{border-radius:28px;max-height:80vh}}
+@keyframes swup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes swfade{from{opacity:0}to{opacity:1}}
+.sw-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:10px 0 8px;background:var(--t-page)}
+.sw-top h2{margin:0;font-size:var(--t-fs-lg);color:var(--t-ink-strong)}
+.sw-x{width:48px;height:48px;border-radius:999px;border:none;background:var(--t-surface);box-shadow:var(--t-raise);font-size:18px;font-weight:800;cursor:pointer;color:var(--t-ink)}
+.sw-sheet section{margin:6px 0 16px}
+.sw-sheet h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:var(--t-fs-md);color:var(--t-ink-strong)}
+.sw-sheet h3 .sw-pic{width:32px;height:32px}
+.sw-term{margin:10px 2px 6px;font-size:var(--t-fs-xs);font-weight:800;color:var(--t-muted)}
+.sw-units,.sw-chips{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sw-chips{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.sw-pic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:28px;overflow:hidden;background:var(--t-sand-soft)}
+.sw-pic .hs-art,.sw-pic img{width:100%;height:100%;object-fit:contain}
+.sw-unit,.sw-chip{width:100%;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 10px;border:none;border-radius:18px;background:var(--t-surface);box-shadow:var(--t-raise);font:inherit;text-align:start;color:var(--t-ink-strong);cursor:pointer}
+.sw-chip{min-height:60px}
+.sw-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.sw-unit b,.sw-chip b{font-size:var(--t-fs-sm);font-weight:800;line-height:1.3}
+.sw-unit small{color:var(--t-muted);font-weight:700}
+.sw-unit .hs-meter{height:8px;max-width:220px}
+.sw-unit.cur,.sw-chip.cur{background:var(--t-primary-soft);box-shadow:0 0 0 2.5px var(--t-primary),0 3px 0 2.5px var(--t-primary-sh)}
+.sw-here{flex:none;font-style:normal;font-size:13px;font-weight:800;color:#fff;background:var(--t-primary);border-radius:999px;padding:2px 10px}
+.sw-unit.soon,.sw-chip.soon{opacity:.55;cursor:default;box-shadow:inset 0 0 0 1.5px var(--t-line);background:transparent}
+.sw-unit:focus-visible,.sw-chip:focus-visible,.sw-x:focus-visible{outline:none;box-shadow:var(--t-focus)}
+html.sw-open{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.sw-back,.sw-sheet{animation:none}.dk-em{transition:none}}
 
 /* ============ rewards shop ============ */
 .sh-head{display:flex;align-items:center;gap:14px}.sh-head .p-kid-av{width:64px;height:64px;font-size:34px}
@@ -829,6 +867,42 @@ details.pp-row[open]>summary::after{transform:rotate(-135deg)}
 
 .p-term + .p-term{margin-top:calc(var(--t-s6) * 1.3)}
 .p-term-soon{color:var(--t-muted);background:var(--t-surface);border:2px dashed var(--t-line);border-radius:18px;padding:16px 20px;margin:0}
+
+/* ============ wayfinding overhaul: neighbours strip, unit progress, phone tiles, shorter games page ============ */
+/* neighbours strip (top of a grade or subject page): hop sideways between subjects or grades */
+.p-strip{margin:0 calc(-1 * var(--t-s3)) var(--t-s3);padding:0 var(--t-s3)}
+.p-strip ul{display:flex;gap:8px;list-style:none;margin:0;padding:4px 2px 10px;overflow-x:auto;scrollbar-width:thin}
+.p-strip li{flex:none;display:flex}
+.p-sc{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 14px 4px 6px;border:none;border-radius:999px;background:var(--t-surface);box-shadow:var(--t-raise);font:inherit;font-weight:800;font-size:var(--t-fs-sm);color:var(--t-ink);cursor:pointer;white-space:nowrap}
+.p-sc-pic{width:42px;height:42px;border-radius:999px;overflow:hidden;display:grid;place-items:center;font-size:24px;background:var(--t-sand-soft)}
+.p-sc-pic .hs-art,.p-sc-pic img{width:100%;height:100%;object-fit:contain}
+.p-sc.on{background:var(--t-primary);color:#fff;box-shadow:0 4px 0 var(--t-primary-sh)}
+.p-sc:focus-visible{outline:none;box-shadow:var(--t-focus)}
+/* a unit card's mastery bar */
+.p-um{height:9px;margin-top:6px;max-width:240px}
+/* phones: subjects, units and grades as big picture tiles, two per row (less scrolling, the picture leads) */
+@media (max-width:560px){
+  .p-grid.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--t-s3)}
+  #portal .p-grid.tiles .p-card{flex-direction:column;align-items:stretch;text-align:center;gap:6px;min-height:0;padding:var(--t-s2) var(--t-s2) var(--t-s3)}
+  .p-grid.tiles .p-tile{flex:none;width:100%;height:96px;border-radius:18px}
+  .p-grid.tiles .p-card b{font-size:var(--t-fs-sm);line-height:1.3}
+  .p-grid.tiles .p-card small{font-size:13px}
+  .p-grid.tiles .p-card:not(:has(.p-um)) small{display:none}
+  .p-grid.tiles .p-um{margin-inline:auto;width:85%}
+  #portal .p-grid.tiles .go{display:none}
+  .p-grid.tiles .p-focus{align-self:center}
+  #portal .p-grid.tiles .p-card.soon{flex-direction:row;grid-column:span 2;min-height:56px;text-align:start}
+  .p-grid.tiles .p-card.soon .p-tile{width:44px;height:44px;flex:none}
+}
+/* #games: the grade chips scroll in one row and stay under the header; each unit shows a few games until opened */
+.p-gbar{top:var(--hdr,0px);flex-wrap:nowrap}
+.p-gchips{flex-wrap:nowrap;overflow-x:auto;min-width:0;flex:1;padding:2px 2px 6px;scrollbar-width:thin}
+.p-gchip{flex:none;white-space:nowrap;min-height:48px}
+.p-games.few > :nth-child(n+5){display:none}
+@media (min-width:561px){.p-games.few{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.p-gmore{display:block;margin:var(--t-s3) auto 0;min-height:48px;padding:8px 22px;border:none;border-radius:999px;background:var(--t-primary-soft);color:var(--t-primary-ink);font:inherit;font-weight:800;font-size:var(--t-fs-sm);cursor:pointer}
+.p-gmore:focus-visible{outline:none;box-shadow:var(--t-focus)}
+@media (max-width:560px){.p-gbar{position:sticky;flex-direction:column;align-items:stretch;gap:6px;margin-inline:calc(-1 * var(--t-s3));padding-inline:var(--t-s3)}.p-gluck{align-self:flex-start}}
 
 /* ===== app: atlas (atlas) ===== */
 #app-atlas *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -2077,19 +2151,34 @@ details.pp-row[open]>summary::after{transform:rotate(-135deg)}
 #app-unit button:disabled{color:var(--ink);-webkit-text-fill-color:currentColor;opacity:1}
 #app-unit .choice:disabled{color:#fff}
 #app-unit .wrap{max-width:980px;margin:0 auto;padding:16px}
-#app-unit header{background:var(--t-primary);color:#fff;padding:22px 16px 70px;position:relative;overflow:hidden}
+#app-unit header{background:var(--t-primary);color:#fff;padding:18px 16px 64px;position:relative;overflow:hidden}
 #app-unit header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 16px}
 #app-unit header h1{margin:0;font-size:34px;line-height:1.2}
 #app-unit header p{margin:4px 0 0;opacity:.92}
 #app-unit .stars{background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 16px;font-weight:700;font-size:20px;white-space:nowrap}
 #app-unit .hills{position:absolute;bottom:-2px;left:0;right:0;width:100%;height:60px}
-#app-unit .u-nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin-top:-46px}
-#app-unit .tabs{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:4px 16px 8px;max-width:980px;margin:0 auto}
+#app-unit .u-nav{position:sticky;top:var(--hdr,0px);z-index:5;background:var(--bg);padding:8px 0 6px;margin-top:-46px}
+#app-unit .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;padding:4px 16px 6px;max-width:980px;margin:0 auto}
 #app-unit .tabs li{display:flex}
-#app-unit .tab{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;border:none;background:#fff;color:var(--ink);padding:6px 16px;margin:2px 2px 6px;border-radius:var(--t-r-btn);font-size:17px;font-weight:800;box-shadow:var(--shadow)}
-#app-unit .tab.on{background:var(--t-blue);color:#fff;box-shadow:0 5px 0 var(--t-blue-sh)}
-#app-unit .tab .ck{color:var(--t-green-edge);margin-inline-start:4px}
-#app-unit .tab.on .ck{color:#8ee6ae}
+#app-unit .tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;text-decoration:none;border:none;background:#fff;color:var(--ink);padding:6px 10px;border-radius:18px;font-size:18px;font-weight:800;box-shadow:var(--shadow);line-height:1.2;text-align:center}
+#app-unit .tab-em{font-size:26px;line-height:1}
+#app-unit .tab.on{background:var(--t-primary);color:#fff;box-shadow:0 5px 0 var(--t-primary-sh)}
+#app-unit .tab:focus-visible,#app-unit .u-ls:focus-visible{outline:none;box-shadow:var(--t-focus)}
+#app-unit .u-lessons{max-width:980px;margin:4px auto 0;padding:0 16px}
+#app-unit .u-lessons[hidden]{display:none}
+#app-unit .u-lessons ul{display:flex;gap:8px;list-style:none;margin:0;padding:4px 2px 10px;overflow-x:auto;scrollbar-width:thin}
+#app-unit .u-lessons li{display:flex;flex:none}
+#app-unit .u-ls{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:52px;min-width:64px;padding:4px 12px;border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-weight:800;font-size:18px;box-shadow:var(--shadow);justify-content:center}
+#app-unit .u-ls-em{font-size:22px;line-height:1;display:inline-flex}
+#app-unit .u-ls-em .hs-pic{width:26px;height:26px}
+#app-unit .u-ls-n{font-size:20px}
+#app-unit .u-ls.on{background:var(--t-primary-soft);color:var(--t-primary-ink);box-shadow:0 0 0 2.5px var(--t-primary),0 4px 0 2.5px var(--t-primary-sh)}
+#app-unit .u-ls .ck{position:absolute;top:-6px;inset-inline-end:-4px;width:22px;height:22px;border-radius:999px;background:var(--t-green-edge);color:#fff;font-size:13px;display:grid;place-items:center}
+#app-unit .u-ls-cards{padding-inline:16px}
+@media (max-width:560px){#app-unit .tabs{gap:6px;padding-inline:10px}
+#app-unit .tab{flex-direction:column;gap:2px;min-height:64px;font-size:14px;padding:6px 2px;border-radius:16px}
+#app-unit .tab-em{font-size:26px}
+#app-unit .u-lessons{padding:0 10px}}
 #app-unit section.view{display:none;animation:fade .25s ease}
 #app-unit section.view.on{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -2707,6 +2796,10 @@ details.pp-row[open]>summary::after{transform:rotate(-135deg)}
 #app-unit .mt-table.pv .pv-d td{font-size:1.7em}}
 #app-unit .pv-hint{display:none;font-size:14px;color:var(--t-muted);margin:0}
 @media (max-width:480px){#app-unit .pv-hint{display:block}}
+@media (max-width:560px){#app-unit header{padding:12px 10px 58px}
+#app-unit header h1{font-size:24px}
+#app-unit header p{font-size:15px;line-height:1.5}
+#app-unit .u-cov{width:64px;height:64px;border-radius:18px}}
 </style>
 </head>
 <body>
@@ -18498,11 +18591,22 @@ function header() {
   $('uSub').textContent = S.u.subtitle || '';
 }
 
-/* unit sections: these change the address (they are pages), so they are links with aria-current, not ARIA tabs */
-const SECTIONS = () => [['home', '🗺️ الرحلة'], ...S.u.lessons.map((l, i) => [l.id, `${l.em} الدرس ${ar(i + 1)}`, mastery(l.id) >= .8]),
-  ['cards', '🃏 البطاقات'], ['play', '🎮 الألعاب'], ['test', '🏆 الاختبارات']];
+/* unit sections: these change the address (they are pages), so they are links with aria-current, not ARIA tabs.
+   Four big sections a child can tell apart by picture: the journey, the lessons, the games, the tests.
+   Inside «الدروس» a second row picks the lesson (numbered, ✓ when mastered) or the word cards. */
+const LEARN = () => S.u.lessons.some(l => l.id === S.page) || S.page === 'cards';
+/** where «الدروس» opens: the lesson on screen, otherwise the first lesson not yet mastered */
+const learnTarget = () => { if (S.u.lessons.some(l => l.id === S.page)) return S.page; const l = S.u.lessons.find(x => mastery(x.id) < .8) || S.u.lessons[0]; return l ? l.id : 'cards'; };
+const SECTIONS = () => [['home', '🗺️', 'الرحلة', S.page === 'home'], [learnTarget(), '📖', 'الدروس', LEARN(), 'learn'],
+  ['play', '🎮', 'الألعاب', S.page === 'play'], ['test', '🏆', 'الاختبارات', S.page === 'test']];
 function tabs() {
-  $('uTabs').innerHTML = SECTIONS().map(([id, label, ok]) => `<li><a class="tab ${id === S.page ? 'on' : ''}" href="#unit-${S.id}-${id}" data-p="${id}"${id === S.page ? ' aria-current="page"' : ''}>${label}${ok ? ' <span class="ck" aria-label="متقن">✓</span>' : ''}</a></li>`).join('');
+  $('uTabs').innerHTML = SECTIONS().map(([id, em, label, on, k]) => `<li><a class="tab${on ? ' on' : ''}${k ? ' tab-' + k : ''}" href="#unit-${S.id}-${id}" data-p="${id}"${on ? ' aria-current="page"' : ''}><span class="tab-em" aria-hidden="true">${em}</span><span class="tab-t">${label}</span></a></li>`).join('');
+  let row = $('uLessons');
+  if (!row) { row = document.createElement('nav'); row.id = 'uLessons'; row.className = 'u-lessons'; row.setAttribute('aria-label', 'دروس الوحدة'); ROOT.querySelector('.u-nav').after(row); }
+  row.hidden = !LEARN();
+  row.innerHTML = LEARN() ? `<ul>${S.u.lessons.map((l, i) => { const on = l.id === S.page, ok = mastery(l.id) >= .8;
+      return `<li><a class="u-ls${on ? ' on' : ''}${ok ? ' ok' : ''}" href="#unit-${S.id}-${l.id}" data-p="${l.id}" title="${esc(l.title || '')}"${on ? ' aria-current="page"' : ''} aria-label="الدرس ${ar(i + 1)}${l.title ? ': ' + esc(l.title) : ''}${ok ? ' (متقن)' : ''}"><span class="u-ls-em" aria-hidden="true">${P(l.em)}</span><span class="u-ls-n">${ar(i + 1)}</span>${ok ? '<span class="ck" aria-hidden="true">✓</span>' : ''}</a></li>`; }).join('')}
+      <li><a class="u-ls u-ls-cards${S.page === 'cards' ? ' on' : ''}" href="#unit-${S.id}-cards" data-p="cards"${S.page === 'cards' ? ' aria-current="page"' : ''}><span aria-hidden="true">🃏</span> البطاقات</a></li></ul>` : '';
 }
 ROOT.addEventListener('click', e => {
   const en = e.target.closest('.u-en');                 // English words and sentences (English units): tap to hear them
@@ -20940,6 +21044,10 @@ window.CATALOG = [
   const EN = [
     // brand, navigation, home
     ['مدرسة البيت', 'Home School'], ['مكانك في الموقع', 'Where you are'], ['الرئيسية', 'Home'], ['رجوع', 'Back'],
+    ['أقسام الموقع', 'Site sections'], ['البيت', 'Home'], ['دروسي', 'My lessons'], ['الصفوف', 'Grades'], ['الألعاب', 'Games'], ['هداياي', 'My gifts'], ['استكشف', 'Explore'],
+    ['انتقل إلى وحدة أو مادة أخرى', 'go to another unit or subject'], ['انتقل إلى…', 'Go to…'], ['أنت هنا', 'You are here'], ['الوحدات:', 'Units:'], ['المواد:', 'Subjects:'], ['الوحدات بترتيب الكتاب', 'Units in book order'], ['إغلاق', 'Close'],
+    ['الفصل الدراسي الأول', 'First term'], ['الفصل الدراسي الثاني', 'Second term'],
+    ['كل ألعاب الوحدة', 'All the unit’s games'], ['صفحة الأب', 'Parent page'],
     ['أهلًا بك في مدرسة البيت', 'Welcome to Home School'], ['أهلًا يا', 'Hi'], ['أهلًا! أنا كوكو', 'Hi! I’m Koko'],
     ['من سيتعلّم معي؟ أضف كل طفل ليُحفظ تقدّمه ونجومه وأخطاؤه وحده.', 'Who will learn with me? Add each child so their progress, stars and mistakes are saved separately.'],
     ['المتابعة بدون إضافة', 'Continue without adding'], ['تعلّم متواصل:', 'Learning streak:'], ['هيا نتعلّم شيئًا جديدًا اليوم.', 'Let’s learn something new today.'],
@@ -21154,6 +21262,27 @@ window.CATALOG = [
       return [item.desc, HS.count(c.games, HS.N.game)].filter(Boolean).join(' · ');
     },
     routeOf,
+    /** where a child can jump from a page without going back: the page's neighbours in the catalog.
+        { units: [{route,name,em,art,term,item,cur}] (same subject), subjects: [...] (same grade), grades: [...], grade, subject }
+        Used by the place switcher in the header and the strips on grade and subject pages. */
+    siblings(route) {
+      const p = parse(route), path = catalogPath((o, r) => r === p.base) || [];
+      const pick = k => path.find(x => x.kind === k);
+      let g = pick('grade'); const s = pick('subject'), u = pick('unit');
+      if (g && g.item.app && !g.item.subjects) g = null;   // the extras (games world, dictionary, atlas…) are not grades
+      const item = (o, r) => ({ route: r, name: o.name, em: o.em, art: o.art, term: o.term || 1, item: o, soon: !!o.soon || !r });
+      const grades = CATALOG.filter(y => !y.app || y.app === 'kg').map(y => Object.assign(item(y, y.app ? 'app-' + y.app : 'y-' + y.id), { cur: !!g && g.item === y }));
+      const out = { grades, subjects: [], units: [], grade: g ? g.item : null, subject: s ? s.item : null };
+      if (g) out.subjects = (g.item.subjects || []).map(x => Object.assign(item(x, x.app ? 'app-' + x.app : x.units ? 's-' + g.item.id + '-' + x.id : null), { cur: !!s && s.item === x }));
+      if (s) out.units = (s.item.units || []).filter(x => routeOf(x)).slice().sort((a, b) => (a.term || 1) - (b.term || 1))
+        .map(x => Object.assign(item(x, routeOf(x)), { cur: !!u && u.item === x }));
+      return out;
+    },
+    /** how much of a unit this child has mastered (0..1), from their saved answers */
+    unitMastery(item) {
+      if (!item || !item.unit || !window.UNITS || !UNITS[item.unit] || !HS.srs) return null;
+      return HS.srs.mastery('u:' + item.unit, UNITS[item.unit].questions.map(q => q.id));
+    },
   };
 })();
 
@@ -21188,10 +21317,82 @@ window.CATALOG = [
   const tile = (o, small) => `<span class="p-tile" aria-hidden="true">${HS.art(o.art, { fb: o.em, small, eager: true })}</span>`;
   const card = (o, nav) => o.soon
     ? `<div class="p-card soon">${tile(o, true)}<span class="tx"><b>${o.name}</b></span><span class="tag">قريبًا</span></div>`
-    : `<button type="button" class="p-card${HS.hasArt(o.art) ? ' has-art' : ''}" style="--c:${o.color}" data-nav="${nav}">${tile(o)}<span class="tx"><b>${o.name}</b><small>${HS.nav.desc(o)}</small></span><span class="go">${I.fwd}</span></button>`;
-  /* ---------- the one header of the site (menu pages and apps) ----------
-     global row: brand (home) · sound · stars (shop) · menu with the secondary utilities
-     context row: one Back (to the logical parent from HS.nav) + clickable breadcrumb, or the activity title in a game */
+    : `<button type="button" class="p-card${HS.hasArt(o.art) ? ' has-art' : ''}" style="--c:${o.color}" data-nav="${nav}">${tile(o)}<span class="tx"><b>${o.name}</b>${cardLine(o)}</span><span class="go">${I.fwd}</span></button>`;
+  /* the line under a card: for a unit, its lessons and how much of it this child has mastered (a bar a child can read); otherwise its description */
+  function cardLine(o) {
+    const m = HS.nav.unitMastery(o);
+    if (m == null) return `<small>${HS.nav.desc(o)}</small>`;
+    const p = Math.round(m * 100);
+    return `<small>${HS.count(UNITS[o.unit].lessons.length, HS.N.lesson)}${p ? ` · أتقنت ${ar(p)}٪` : ''}</small><span class="hs-meter p-um ${m < .4 ? 'low' : m < .8 ? 'mid' : ''}" role="img" aria-label="الإتقان ${ar(p)}٪"><i style="width:${Math.max(3, p)}%"></i></span>`;
+  }
+  /* a row of neighbours at the top of a grade or subject page: hop to another grade or subject without going back */
+  function strip(list, label) {
+    const xs = list.filter(x => !x.soon); if (xs.length < 2) return '';
+    return `<nav class="p-strip" aria-label="${label}"><ul>${xs.map(x => `<li><button type="button" class="p-sc${x.cur ? ' on' : ''}" data-nav="${x.route}"${x.cur ? ' aria-current="page"' : ''}><span class="p-sc-pic" aria-hidden="true">${HS.art(x.art, { fb: x.em, small: true })}</span><b>${x.name}</b></button></li>`).join('')}</ul></nav>`;
+  }
+  const skipped = () => { try { return sessionStorage.getItem('hs-skip') === '1'; } catch (e) { return false; } };
+  /* where "My lessons" in the dock goes: the child's own grade, otherwise every grade */
+  const learnRoute = me => me && me.grade ? (me.grade === 'kg' ? 'app-kg' : 'y-' + me.grade) : 'explore';
+  /** which dock tab a page belongs to */
+  function dockTab(route, me) {
+    const p = HS.nav.parse(route), b = p.base;
+    if (b === 'home' || b === 'who' || b === 'colors') return 'home';
+    if (b === 'shop') return 'shop';
+    if (b === 'games' || /^games-/.test(b) || b === 'app-play3d' || b === 'app-runner') return 'games';
+    if (b === 'explore') return 'learn';
+    const pl = HS.nav.place(route);
+    if (pl.grade && (!pl.grade.app || pl.grade.subjects)) return 'learn';   // the extras (dictionary, atlas…) belong to no tab
+    return '';
+  }
+  /* the dock: the four places of the site, always in the same spot at the bottom (hidden in a game, the setup and the parent page) */
+  function dock(route, hide) {
+    let D = document.getElementById('dock');
+    if (!D) { D = document.createElement('nav'); D.id = 'dock'; D.className = 'dock'; D.setAttribute('aria-label', 'أقسام الموقع'); document.body.appendChild(D); }
+    document.documentElement.classList.toggle('has-dock', !hide);
+    if (hide) { D.hidden = true; D.innerHTML = ''; return; }
+    const me = HS.current(), named = !!(me && me.id !== 'guest'), on = dockTab(route, me), lr = learnRoute(named ? me : null);
+    const items = [['home', 'home', '🏠', 'البيت'], ['learn', lr, '📚', named && me.grade ? 'دروسي' : 'الصفوف'], ['games', 'games', '🎮', 'الألعاب']];
+    if (named && shopOn()) items.push(['shop', 'shop', '🎁', 'هداياي', `<span class="dk-n" aria-hidden="true">💎${ar(HS.diamonds())}</span>`]);
+    else if (lr !== 'explore') items.push(['explore', 'explore', '🧭', 'استكشف']);
+    D.hidden = false;
+    D.innerHTML = `<ul>${items.map(([k, r, em, t, x]) => `<li><a href="#${r}" class="dk${on === k || (k === 'explore' && HS.nav.parse(route).base === 'explore') ? ' on' : ''}" data-nav="${r}"${on === k ? ' aria-current="page"' : ''}><span class="dk-em" aria-hidden="true">${em}</span><b>${t}</b>${x || ''}</a></li>`).join('')}</ul>`;
+    HS.trDom && HS.trDom(D);
+  }
+  /* ---------- the place switcher: tap the page title to jump to another unit, subject or grade (between courses) ---------- */
+  function switcherHas(route) { const s = HS.nav.siblings(route); return s.units.length > 1 || s.subjects.filter(x => !x.soon).length > 1 || (s.grade && s.grades.length > 1); }
+  function openSwitcher(route) {
+    closeSwitcher();
+    const s = HS.nav.siblings(route), pic = o => `<span class="sw-pic" aria-hidden="true">${HS.art(o.art, { fb: o.em, small: true })}</span>`;
+    const meterOf = o => { const m = HS.nav.unitMastery(o.item); return m == null ? '' : `<span class="hs-meter ${m < .4 ? 'low' : m < .8 ? 'mid' : ''}" role="img" aria-label="الإتقان ${ar(Math.round(m * 100))}٪"><i style="width:${Math.max(4, Math.round(m * 100))}%"></i></span>`; };
+    const here = '<em class="sw-here">أنت هنا</em>';
+    const unitRow = o => o.soon ? `<li><span class="sw-unit soon">${pic(o)}<span class="sw-tx"><b>${o.name}</b><small>قريبًا</small></span></span></li>`
+      : `<li><button type="button" class="sw-unit${o.cur ? ' cur' : ''}" data-nav="${o.route}"${o.cur ? ' aria-current="page"' : ''}>${pic(o)}<span class="sw-tx"><b>${o.name}</b>${meterOf(o)}</span>${o.cur ? here : ''}</button></li>`;
+    const chip = o => o.soon ? `<li><span class="sw-chip soon">${pic(o)}<b>${o.name}</b></span></li>`
+      : `<li><button type="button" class="sw-chip${o.cur ? ' cur' : ''}" data-nav="${o.route}"${o.cur ? ' aria-current="page"' : ''}>${pic(o)}<b>${o.name}</b></button></li>`;
+    const secs = [];
+    if (s.units.length) {
+      const t2 = s.units.some(u => u.term === 2), byT = t => s.units.filter(u => u.term === t);
+      secs.push(`<section><h3>${pic(s.subject)} الوحدات: ${s.subject.name}</h3>${t2 ? [1, 2].map(t => byT(t).length ? `<p class="sw-term">${t === 1 ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني'}</p><ul class="sw-units">${byT(t).map(unitRow).join('')}</ul>` : '').join('') : `<ul class="sw-units">${s.units.map(unitRow).join('')}</ul>`}</section>`);
+    }
+    if (s.subjects.filter(x => !x.soon).length > 1) secs.push(`<section><h3>المواد: ${s.grade.name}</h3><ul class="sw-chips">${s.subjects.filter(x => !x.soon).map(chip).join('')}</ul></section>`);
+    if (s.grade) secs.push(`<section><h3>الصفوف</h3><ul class="sw-chips sw-grades">${s.grades.map(chip).join('')}</ul></section>`);
+    const el = document.createElement('div'); el.className = 'sw-back'; el.id = 'swSheet';
+    el.innerHTML = `<div class="sw-sheet" role="dialog" aria-modal="true" aria-labelledby="swH"><div class="sw-top"><h2 id="swH">انتقل إلى…</h2><button type="button" class="sw-x" data-swclose aria-label="إغلاق">✕</button></div>${secs.join('')}</div>`;
+    document.body.appendChild(el); document.documentElement.classList.add('sw-open'); HS.trDom && HS.trDom(el);
+    const pb = document.querySelector('.gb-place'); if (pb) pb.setAttribute('aria-expanded', 'true');
+    const cur = el.querySelector('.cur') || el.querySelector('button[data-nav]');
+    requestAnimationFrame(() => { if (cur) { cur.scrollIntoView({ block: 'center' }); cur.focus({ preventScroll: true }); } });
+    HS.fx && HS.fx('tap');
+  }
+  function closeSwitcher(focusBtn) {
+    const el = document.getElementById('swSheet'); if (!el) return;
+    el.remove(); document.documentElement.classList.remove('sw-open');
+    const pb = document.querySelector('.gb-place'); if (pb) { pb.setAttribute('aria-expanded', 'false'); if (focusBtn) pb.focus(); }
+  }
+  /* ---------- the one header of the site (menu pages and apps), one row ----------
+     home: brand · tools.   any other page: big Back (to the logical parent from HS.nav) · the page's name with its picture
+     (tap it to jump to a neighbouring unit, subject or grade) · tools. In a game the name is just a title.
+     The full path stays in the page for screen readers (.gb-crumbs, visually hidden). */
   let menuOpen = false;
   /* --hdr: the header's height, for screens that fill the rest of the window (calc(100dvh - var(--hdr))) */
   const hdr = () => document.documentElement.style.setProperty('--hdr', (BAR.offsetHeight || 0) + 'px');
@@ -21199,18 +21400,22 @@ window.CATALOG = [
   function bar(route) {
     const c = HS.nav.chain(route), cur = c[c.length - 1], par = c.length > 1 ? c[c.length - 2] : null, focus = !!cur.focus;
     const me = HS.current(), named = !!(me && me.id !== 'guest');
-    const crumbs = !focus && c.length > 2 ? `<nav class="gb-crumbs" aria-label="مسار التنقل"><ol>${c.map((n, i) => {
-        const li = i === c.length - 1 ? `<li class="cur"><span aria-current="page">${n.title}</span></li>`
-          : `<li${i > 0 ? ' class="mid"' : ''}><a href="#${n.route}" data-nav="${n.route}">${n.title}</a></li>`;
-        return li + (i === 0 && c.length > 3 ? '<li class="ell"><button type="button" class="gb-ell" aria-label="أظهر المسار كاملًا" aria-expanded="false">…</button></li>' : '');
-      }).join('')}</ol></nav>` : '';
-    const ctx = par ? `<div class="gb-ctx"><button type="button" class="gb-back" data-nav="${par.route}" aria-label="رجوع إلى ${esc(par.title)}">${I.back}<span>رجوع</span></button>
-      ${focus ? `<span class="gb-title">${cur.title}</span>` : crumbs}</div>` : '';
+    const crumbs = !focus && c.length > 2 ? `<nav class="gb-crumbs hs-vh" aria-label="مسار التنقل"><ol>${c.map((n, i) => i === c.length - 1
+        ? `<li class="cur"><span aria-current="page">${n.title}</span></li>` : `<li><a href="#${n.route}" data-nav="${n.route}">${n.title}</a></li>`).join('')}</ol></nav>` : '';
+    // the picture beside the page's name: the unit, subject or grade it belongs to
+    const pl = HS.nav.place(route), pi = pl.unit || pl.subject || pl.grade;
+    const pic = pi ? `<span class="gb-pic" aria-hidden="true">${HS.art(pi.art, { fb: pi.em, small: true, eager: true })}</span>` : '';
+    const sw = !focus && switcherHas(route);
+    const place = !par ? '' : focus ? `<span class="gb-title">${cur.title}</span>`
+      : sw ? `<button type="button" class="gb-place" data-switch aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(cur.title)}: انتقل إلى وحدة أو مادة أخرى">${pic}<span class="gb-pt">${cur.title}</span><span class="gb-caret" aria-hidden="true">▾</span></button>`
+      : `<span class="gb-place static">${pic}<span class="gb-pt">${cur.title}</span></span>`;
+    const back = par ? `<button type="button" class="gb-back" data-nav="${par.route}" aria-label="رجوع إلى ${esc(par.title)}">${I.back}<span>رجوع</span></button>` : '';
     const who = named ? `<span class="gb-av" style="background:${HS.kidColor(me)}">${HS.avatar(me)}</span><span class="gb-who nm">${esc(me.name)}</span>`
       : `<span class="gb-av gb-guest" aria-hidden="true">👤</span><span class="gb-who">ضيف</span>`;
     BAR.className = 'appbar' + (focus ? ' focus' : '') + (par ? '' : ' at-home');
     BAR.innerHTML = `<div class="gb-row">
-      <a class="gb-brand" href="#home" data-nav="home" aria-label="مدرسة البيت: الرئيسية">${HS.art('logo-mark', { eager: true, cls: 'gb-logo', fb: '🏡' })}<span>مدرسة البيت</span></a>
+      ${par ? back : `<a class="gb-brand" href="#home" data-nav="home" aria-label="مدرسة البيت: الرئيسية">${HS.art('logo-mark', { eager: true, cls: 'gb-logo', fb: '🏡' })}<span>مدرسة البيت</span></a>`}
+      ${place}${crumbs}
       <div class="gb-tools">${muteBtn('gb-btn')}
         ${named ? `<button type="button" class="gb-btn gb-stars" data-nav="${shopOn() ? 'shop' : 'home'}" aria-label="${barLabel()}"><span class="gb-dia">💎 <b id="barDia">${ar(HS.diamonds())}</b></span><span class="gb-ys" aria-hidden="true">⭐<i id="barYs">${ar(HS.toNextDiamond())}</i>/${ar(HS.STARS_PER_DIAMOND)}</span></button>` : ''}
         <button type="button" class="gb-btn gb-lock" data-nav="parent" aria-label="صفحة الأب (بالرقم السري)${HS.waitingCount() ? `: ${ar(HS.waitingCount())} هدية تنتظر موافقتك` : ''}">${I.lock}${HS.waitingCount() ? `<span class="gb-badge">${ar(HS.waitingCount())}</span>` : ''}</button>
@@ -21222,9 +21427,12 @@ window.CATALOG = [
             ${named && shopOn() ? '<button type="button" data-nav="shop" data-menu>💎 متجر الهدايا</button>' : ''}
             <button type="button" data-nav="games" data-menu>🎮 كل الألعاب</button>
             <button type="button" data-nav="explore" data-menu>🧭 استكشف كل الصفوف</button>
+            <button type="button" data-nav="parent" data-menu>🔒 صفحة الأب</button>
             <button type="button" data-lang-ui="${HS.lang() === 'en' ? 'ar' : 'en'}" data-menu>🌐 لغة الواجهة: <span lang="${HS.lang() === 'en' ? 'ar' : 'en'}">${HS.lang() === 'en' ? 'العربية' : 'English'}</span></button>
-          </div></div></div></div>${ctx}`;
+          </div></div></div></div>`;
     document.title = HS.tr(par ? cur.title + ' – مدرسة البيت' : 'مدرسة البيت');
+    const b = HS.nav.parse(route).base;
+    dock(route, focus || b === 'setup' || b === 'parent' || (b === 'home' && !HS.profiles().length && !skipped()));
   }
   const closeMenu = focusBtn => { if (!menuOpen) return; menuOpen = false; const m = document.getElementById('gbMenu'), b = document.getElementById('gbMenuBtn');
     if (m) m.hidden = true; if (b) { b.setAttribute('aria-expanded', 'false'); if (focusBtn) b.focus(); } };
@@ -21253,7 +21461,8 @@ window.CATALOG = [
   }
   const barLabel = () => `متجر الهدايا: عندك ${ar(HS.diamonds())} ألماس، و${ar(HS.toNextDiamond())} نجمات من ${ar(HS.STARS_PER_DIAMOND)} للألماسة التالية`;
   HS.on('stars', () => { const b = document.getElementById('barDia'), y = document.getElementById('barYs'), btn = document.querySelector('.gb-stars');
-    if (b) b.textContent = ar(HS.diamonds()); if (y) y.textContent = ar(HS.toNextDiamond()); if (btn) btn.setAttribute('aria-label', barLabel()); });
+    if (b) b.textContent = ar(HS.diamonds()); if (y) y.textContent = ar(HS.toNextDiamond()); if (btn) btn.setAttribute('aria-label', barLabel());
+    const dn = document.querySelector('.dk-n'); if (dn) dn.textContent = '💎' + ar(HS.diamonds()); });
   /* the child's avatar in the top bar smiles for a moment: after a right answer, and longer for a new diamond */
   let happyT = 0;
   function smile(ms) {
@@ -21529,15 +21738,14 @@ window.CATALOG = [
     const foot = `<footer class="p-foot">${HS.sync && HS.sync.family() ? `<p class="p-cloud" id="pCloud">${HS.sync.status() === 'on' ? '☁️ محفوظ أونلاين' : ''}</p>` : ''}
       <p>${HS.sync && HS.sync.family() ? 'التقدّم والألماس محفوظان على هذا الجهاز وأونلاين' : 'التقدّم والألماس يُحفظان على هذا الجهاز'} · صفحة الأب من القفل 🔒 في الأعلى</p></footer>`;
     if (named && me.grade) {
-      P.innerHTML = hero() + kidsRow() + today() + myGrade(me) + `
+      P.innerHTML = hero() + kidsRow() + myGrade(me) + today() + `
         <section class="p-sec" aria-label="صفوف أخرى"><div class="p-grid">
-          <button type="button" class="p-card p-explore p-allgames" data-nav="games"><span class="p-tile" aria-hidden="true">🎮</span><span class="tx"><b>كل الألعاب</b><small>ألعاب كل الوحدات والصفوف في مكان واحد</small></span><span class="go">${I.fwd}</span></button>
           <button type="button" class="p-card p-explore" data-nav="explore"><span class="p-tile" aria-hidden="true">🧭</span><span class="tx"><b>صفوف ومواد أخرى</b><small>كل الصفوف والمواد، وألعاب الروضة</small></span><span class="go">${I.fwd}</span></button></div></section>` + extras(dictCard(me) + atlasCard() + labCard()) + foot;
       return bindPicker(), giftPopup();
     }
     P.innerHTML = hero() + kidsRow() + (named ? `<button type="button" class="p-panel p-pickgrade" id="pPickGrade"><span aria-hidden="true">🎒</span><span><b>في أي صف أنت؟</b><small>اختر صفّك لتظهر لك مواده هنا</small></span><span class="go">${I.fwd}</span></button>` : '') + today() + `
       <section class="p-sec" aria-labelledby="pGr"><h2 id="pGr" class="p-h2">ماذا نتعلّم اليوم؟</h2>
-        <div class="p-grid">${CATALOG.filter(y => !y.app).map(y => card(y, 'y-' + y.id)).join('')}</div></section>` + extras(CATALOG.filter(y => y.app && APPS[y.app]).map(y => card(y, 'app-' + y.app)).join('')) + foot;
+        <div class="p-grid tiles">${CATALOG.filter(y => !y.app).map(y => card(y, 'y-' + y.id)).join('')}</div></section>` + extras(CATALOG.filter(y => y.app && APPS[y.app]).map(y => card(y, 'app-' + y.app)).join('')) + foot;
     const pg = document.getElementById('pPickGrade'); if (pg) pg.onclick = () => setupGo({ step: 'grade', who: 'kid', pid: me.id, grade: me.grade });
     bindPicker(); giftPopup();
   }
@@ -21658,7 +21866,7 @@ window.CATALOG = [
     const f = HS.focusOf(me), subs = y.subjects.slice().sort((a, b) => (f.includes(b.id) ? 1 : 0) - (f.includes(a.id) ? 1 : 0));
     const kgFocus = me.grade === 'kg' && f.length ? `<p class="p-focus-kg">💎 ألعاب التركيز: ${HS.KG_GROUPS.filter(g => f.includes(g.id)).map(g => g.em + ' ' + g.name).join(' · ')}</p>` : '';
     return `<section class="p-sec" aria-labelledby="pMy"><h2 id="pMy" class="p-h2">${tile(y, true)} ${y.name}</h2>${kgFocus}
-      <div class="p-grid">${subs.map(sb => { const c = card(sb, navOf(sb) || `s-${y.id}-${sb.id}`); return f.includes(sb.id) && me.grade !== 'kg' ? c.replace('<span class="tx">', '<span class="p-focus" aria-label="مادة تركيز: تعطي ألماسًا">💎 تركيز</span><span class="tx">') : c; }).join('')}</div></section>`;
+      <div class="p-grid tiles">${subs.map(sb => { const c = card(sb, navOf(sb) || `s-${y.id}-${sb.id}`); return f.includes(sb.id) && me.grade !== 'kg' ? c.replace('<span class="tx">', '<span class="p-focus" aria-label="مادة تركيز: تعطي ألماسًا">💎 تركيز</span><span class="tx">') : c; }).join('')}</div></section>`;
   }
   /** «خطوتك التالية»: the next unit in a focus subject (the one practised last, or the first not mastered) */
   function nextFocus(me) {
@@ -21735,9 +21943,12 @@ window.CATALOG = [
     const stars = n => n == null ? '' : `<span class="p-gstars" aria-label="${ar(n)} من ٣ نجوم">${'★'.repeat(n)}<u>${'★'.repeat(3 - n)}</u></span>`;
     const tileOf = gm => `<button type="button" class="p-game t-${gm.type || 'x'}" data-nav="${gm.route}"><span class="p-game-em" aria-hidden="true">${gm.art && HS.hasArt(gm.art) ? HS.art(gm.art, { small: true, fb: gm.em }) : esc(gm.em)}</span>
       <b>${esc(gm.title)}</b>${gm.sub ? `<small>${esc(gm.sub)}</small>` : ''}${lvDots(gm.lv)}${stars(gm.stars)}</button>`;
+    // each unit shows its first few games; «كل الألعاب» opens the rest in place, so the page stays short enough to scan
+    const FEW = 4;
     const group = g => `<section class="p-gset"><button type="button" class="p-gset-h" data-nav="${g.nav}"><span class="p-gset-t" aria-hidden="true">${g.art && HS.hasArt(g.art) ? HS.art(g.art, { small: true, fb: g.em }) : esc(g.em)}</span>
       <span><b>${esc(g.name)}</b><small>${g.where ? esc(g.where) + ' · ' : ''}${HS.count(g.games.length, ['لعبة', 'لعبتان', 'ألعاب', 'لعبة'])}</small></span></button>
-      <div class="p-games">${g.games.map(tileOf).join('')}</div></section>`;
+      <div class="p-games${g.games.length > FEW ? ' few' : ''}">${g.games.map(tileOf).join('')}</div>
+      ${g.games.length > FEW ? `<button type="button" class="p-gmore" aria-expanded="false">🎮 كل ألعاب الوحدة (${ar(g.games.length)})</button>` : ''}</section>`;
     P.innerHTML = `<div class="p-head"><span class="p-tile" aria-hidden="true">🎮</span><div><h1 class="p-title">كل الألعاب</h1>
         <p class="p-sub">${HS.count(total, ['لعبة', 'لعبتان', 'ألعاب', 'لعبة'])} من كل الصفوف والوحدات في مكان واحد.</p></div></div>
       <div class="p-gbar"><div class="p-gchips" role="group" aria-label="اختر الصف">${sets.map(x => `<button type="button" class="p-gchip${x.key === f ? ' on' : ''}${x.extra ? ' ex' : ''}" data-nav="games-${x.key}" aria-pressed="${x.key === f}">${esc(x.em)} ${esc(x.name)}${mine && x.key === mine.key ? ' <small>صفّي</small>' : ''}</button>`).join('')}
@@ -21745,12 +21956,14 @@ window.CATALOG = [
         <button type="button" class="p-btn p-gluck" id="pLuck">🎲 لعبة مفاجئة</button></div>
       ${shown.map(x => `<section class="p-sec p-gyear${x.extra ? ' p-extra' : ''}" aria-label="${esc(x.name)}">${f === 'all' || x.extra ? `<div class="${x.extra ? 'p-extra-h' : ''}"><h2 class="p-h2">${esc(x.em)} ${esc(x.name)}</h2>${x.extra ? '<p>إضافات للفضول والمتعة، ليست من المنهج المدرسي</p>' : ''}</div>` : ''}
         ${x.groups.map(group).join('')}</section>`).join('')}`;
+    P.querySelectorAll('.p-gmore').forEach(b => b.onclick = () => { const gs = b.previousElementSibling, open = gs.classList.toggle('few') === false;
+      b.setAttribute('aria-expanded', open); b.textContent = open ? '▲ أقل' : `🎮 كل ألعاب الوحدة (${ar(gs.children.length)})`; });
     const pool = shown.flatMap(x => x.groups.flatMap(g => g.games));
     document.getElementById('pLuck').onclick = () => { const g = pool[Math.floor(Math.random() * pool.length)]; if (g) { HS.fx && HS.fx('tap'); location.hash = g.route; } };
   }
   function explore() {
     P.innerHTML = `<div class="p-head"><span class="p-tile" aria-hidden="true">🧭</span><div><h1 class="p-title">استكشف</h1><p class="p-sub">كل الصفوف والمواد والألعاب. ما تتعلّمه هنا يعطيك نجومًا ⭐.</p></div></div>
-      <div class="p-grid">${CATALOG.map(y => card(y, y.app ? 'app-' + y.app : 'y-' + y.id)).join('')}</div>`;
+      <div class="p-grid tiles">${CATALOG.map(y => card(y, y.app ? 'app-' + y.app : 'y-' + y.id)).join('')}</div>`;
   }
 
   /* ---------- parent PIN (required) ----------
@@ -21993,7 +22206,7 @@ window.CATALOG = [
     }
     if (LEGACY[h]) { h = 'unit-g4scieco-' + LEGACY[h]; try { history.replaceState(null, '', '#' + h); } catch (e) {} }
     let m;
-    closeMenu();
+    closeMenu(); closeSwitcher();
     if ((m = h.match(/^app-([a-z0-9]+)(?:-(.+))?$/i)) && APPS[m[1]]) { openApp(m[1], m[2] || ''); return bar(h); }
     if ((m = h.match(/^unit-([a-z0-9]+)(?:-(.+))?$/i)) && APPS.unit && window.UNITS && UNITS[m[1]]) { openApp('unit', m[1] + (m[2] ? '-' + m[2] : '')); return bar(h); }
     closeApp(); confirmKey = '';
@@ -22004,14 +22217,14 @@ window.CATALOG = [
     if (h === 'who') { showScreen('portal'); draw('who'); return who(); }
     if (h === 'colors') { showScreen('portal'); draw('colors'); return colors(); }
     if (h === 'explore') { showScreen('portal'); draw('explore'); explore(); return pageBg('bg-explore'); }
-    if ((m = h.match(/^games(?:-(\w+))?$/))) { showScreen('portal'); draw(h); gamesPage(m[1]); return pageBg('bg-explore'); }
+    if ((m = h.match(/^games(?:-(\w+))?$/))) { showScreen('portal'); draw(h); gamesPage(m[1]); centerOn(); return pageBg('bg-explore'); }
     if (h !== 'shop') buying = '';
     if (h === 'shop') { showScreen('portal'); if (shopOn()) { draw('shop'); shop(); return pageBg('bg-shop'); } draw('home'); return home(); }
     showScreen('portal');
     if ((m = h.match(/^y-(\w+)$/))) {
       const y = CATALOG.find(x => x.id === m[1]); if (!y) { draw('home'); return home(); }
       draw(h);
-      P.innerHTML =         `<div class="p-head">${tile(y)}<div><h1 class="p-title">${y.name}</h1><p class="p-sub">اختر المادة</p></div></div><div class="p-grid">${
+      P.innerHTML = strip(HS.nav.siblings(h).grades, 'الصفوف') + `<div class="p-head">${tile(y)}<div><h1 class="p-title">${y.name}</h1><p class="p-sub">اختر المادة</p></div></div><div class="p-grid tiles">${
           y.subjects.map(s => card(s, navOf(s) || `s-${y.id}-${s.id}`)).join('')}</div>`;
       pageBg('bg-grade-' + y.id);
     } else if ((m = h.match(/^s-(\w+)-(\w+)$/))) {
@@ -22019,19 +22232,25 @@ window.CATALOG = [
       if (!s || !s.units) { draw('home'); return home(); }
       draw(h);
       const termOf = u => u.term || 1, terms = [1, 2];
-      P.innerHTML = `<div class="p-head">${tile(s)}<div><h1 class="p-title">${s.name}</h1><p class="p-sub">الوحدات بترتيب الكتاب</p></div></div>` +
+      P.innerHTML = strip(HS.nav.siblings(h).subjects, 'المواد: ' + y.name) + `<div class="p-head">${tile(s)}<div><h1 class="p-title">${s.name}</h1><p class="p-sub">${y.name} · الوحدات بترتيب الكتاب</p></div></div>` +
         terms.map(t => { const us = s.units.filter(u => termOf(u) === t); return `<section class="p-sec p-term" aria-labelledby="pT${t}"><h2 class="p-h2" id="pT${t}">${t === 1 ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني'}</h2>${
-          us.length ? `<div class="p-grid">${us.map(u => card(u, navOf(u))).join('')}</div>` : `<p class="p-term-soon">لم تُضف وحداته بعد.</p>`}</section>`; }).join('');
+          us.length ? `<div class="p-grid tiles">${us.map(u => card(u, navOf(u))).join('')}</div>` : `<p class="p-term-soon">لم تُضف وحداته بعد.</p>`}</section>`; }).join('');
       pageBg('bg-subj-' + s.id);
     } else { draw('home'); home(); }
+    centerOn();
+  }
+  /** bring the current chip of a sideways row into view (the row starts at the reading edge, the current one may be off-screen) */
+  function centerOn() {
+    requestAnimationFrame(() => P.querySelectorAll('.p-strip .on, .p-gchip.on').forEach(e => { const r = e.parentElement.closest('ul,.p-gchips'); if (!r) return;
+      const a = e.getBoundingClientRect(), b = r.getBoundingClientRect(); r.scrollLeft += (a.left + a.width / 2) - (b.left + b.width / 2); }));
   }
 
   document.addEventListener('click', e => {
     const mb = e.target.closest('#gbMenuBtn');
     if (mb) { menuOpen = !menuOpen; const m = document.getElementById('gbMenu'); m.hidden = !menuOpen; mb.setAttribute('aria-expanded', menuOpen); if (menuOpen) { const f = m.querySelector('button'); if (f) f.focus(); } return; }
     if (menuOpen && !e.target.closest('#gbMenu')) closeMenu();
-    const el = e.target.closest('.gb-ell');
-    if (el) { const nav = el.closest('.gb-crumbs'); nav.classList.add('open'); el.setAttribute('aria-expanded', 'true'); const a = nav.querySelector('li.mid a'); if (a) a.focus(); return; }
+    if (e.target.closest('[data-switch]')) { if (document.getElementById('swSheet')) closeSwitcher(true); else openSwitcher((location.hash || '#home').slice(1)); return; }
+    if (e.target.closest('[data-swclose]') || e.target.classList.contains('sw-back')) { closeSwitcher(true); return; }
     const mu = e.target.closest('[data-mute]');
     if (mu) { HS.setMute(!HS.muted()); if (!HS.muted()) HS.fx('tap'); return; }
     const lg = e.target.closest('[data-lang-ui]');
@@ -22040,7 +22259,12 @@ window.CATALOG = [
     if (b) { e.preventDefault(); if (('#' + b.dataset.nav) === location.hash) route(); else location.hash = b.dataset.nav; }
   });
   window.addEventListener('hashchange', route);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) closeMenu(true); });
+  document.addEventListener('keydown', e => {   // the switcher is a dialog: Tab stays inside it
+    const sh = document.getElementById('swSheet');
+    if (e.key === 'Tab' && sh) { const f = [...sh.querySelectorAll('button')]; if (!f.length) return; const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+  });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.getElementById('swSheet')) closeSwitcher(true); else if (menuOpen) closeMenu(true); });
   HS.on('mute', m => document.querySelectorAll('[data-mute]').forEach(b => { b.setAttribute('aria-pressed', m); b.setAttribute('aria-label', HS.tr(m ? 'تشغيل الصوت' : 'كتم الصوت')); b.innerHTML = m ? I.off : I.on; }));
   HS.trWatch();
   HS.picify(document.getElementById('portal'), ['dict', 'kg', 'sci']); HS.picify(document.getElementById('appbar'), ['dict', 'kg', 'sci']);   // emoji → pictures here too

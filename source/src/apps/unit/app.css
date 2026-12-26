@@ -15,21 +15,37 @@ button:disabled{color:var(--ink);-webkit-text-fill-color:currentColor;opacity:1}
 .wrap{max-width:980px;margin:0 auto;padding:16px}
 
 /* header */
-header{background:var(--t-primary);color:#fff;padding:22px 16px 70px;position:relative;overflow:hidden}
+header{background:var(--t-primary);color:#fff;padding:18px 16px 64px;position:relative;overflow:hidden}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 16px}
 header h1{margin:0;font-size:34px;line-height:1.2}
 header p{margin:4px 0 0;opacity:.92}
 .stars{background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 16px;font-weight:700;font-size:20px;white-space:nowrap}
 .hills{position:absolute;bottom:-2px;left:0;right:0;width:100%;height:60px}
 
-/* tabs */
-.u-nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin-top:-46px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:4px 16px 8px;max-width:980px;margin:0 auto}
+/* sections: four big tabs (journey · lessons · games · tests); the lessons row appears inside «الدروس» */
+.u-nav{position:sticky;top:var(--hdr,0px);z-index:5;background:var(--bg);padding:8px 0 6px;margin-top:-46px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;padding:4px 16px 6px;max-width:980px;margin:0 auto}
 .tabs li{display:flex}
-.tab{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;border:none;background:#fff;color:var(--ink);padding:6px 16px;margin:2px 2px 6px;border-radius:var(--t-r-btn);font-size:17px;font-weight:800;box-shadow:var(--shadow)}
-.tab.on{background:var(--t-blue);color:#fff;box-shadow:0 5px 0 var(--t-blue-sh)}
-.tab .ck{color:var(--t-green-edge);margin-inline-start:4px}
-.tab.on .ck{color:#8ee6ae}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;text-decoration:none;border:none;background:#fff;color:var(--ink);padding:6px 10px;border-radius:18px;font-size:18px;font-weight:800;box-shadow:var(--shadow);line-height:1.2;text-align:center}
+.tab-em{font-size:26px;line-height:1}
+.tab.on{background:var(--t-primary);color:#fff;box-shadow:0 5px 0 var(--t-primary-sh)}
+.tab:focus-visible,.u-ls:focus-visible{outline:none;box-shadow:var(--t-focus)}
+.u-lessons{max-width:980px;margin:4px auto 0;padding:0 16px}
+.u-lessons[hidden]{display:none}
+.u-lessons ul{display:flex;gap:8px;list-style:none;margin:0;padding:4px 2px 10px;overflow-x:auto;scrollbar-width:thin}
+.u-lessons li{display:flex;flex:none}
+.u-ls{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:52px;min-width:64px;padding:4px 12px;border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-weight:800;font-size:18px;box-shadow:var(--shadow);justify-content:center}
+.u-ls-em{font-size:22px;line-height:1;display:inline-flex}.u-ls-em .hs-pic{width:26px;height:26px}
+.u-ls-n{font-size:20px}
+.u-ls.on{background:var(--t-primary-soft);color:var(--t-primary-ink);box-shadow:0 0 0 2.5px var(--t-primary),0 4px 0 2.5px var(--t-primary-sh)}
+.u-ls .ck{position:absolute;top:-6px;inset-inline-end:-4px;width:22px;height:22px;border-radius:999px;background:var(--t-green-edge);color:#fff;font-size:13px;display:grid;place-items:center}
+.u-ls-cards{padding-inline:16px}
+@media (max-width:560px){
+  .tabs{gap:6px;padding-inline:10px}
+  .tab{flex-direction:column;gap:2px;min-height:64px;font-size:14px;padding:6px 2px;border-radius:16px}
+  .tab-em{font-size:26px}
+  .u-lessons{padding:0 10px}
+}
 
 section.view{display:none;animation:fade .25s ease}
 section.view.on{display:block}
@@ -667,3 +683,11 @@ details.parent ul{margin:8px 0 0;padding-inline-start:20px}
 @media (max-width:480px){.mt-table.pv{font-size:.66rem}.mt-table.pv td,.mt-table.pv th{min-width:0;padding:4px 3px}.mt-table.pv .pv-d td{font-size:1.7em}}
 .pv-hint{display:none;font-size:14px;color:var(--t-muted);margin:0}
 @media (max-width:480px){.pv-hint{display:block}}
+
+/* phones: a shorter unit banner, so the sections and the content start higher */
+@media (max-width:560px){
+  header{padding:12px 10px 58px}
+  header h1{font-size:24px}
+  header p{font-size:15px;line-height:1.5}
+  .u-cov{width:64px;height:64px;border-radius:18px}
+}

@@ -56,6 +56,7 @@ with sync_playwright() as p:
     pg.evaluate("HS.addStars(5)");r=pg.evaluate("[HS.diamonds(),HS.toNextDiamond(),HS.yellow()]");print('12 stars ->',r); assert r==[1,2,12]
     print('bar shows:',pg.locator('.gb-stars').inner_text().replace('\n',' '))
     # 5. the lock: no PIN yet -> must set one; then the focus question for محمد
+    pg.evaluate("location.hash='home'");pg.wait_for_timeout(300)   # the lock sits on the home page (and in the menu)
     pg.click('#appbar .gb-lock');pg.wait_for_timeout(300)
     print('set-PIN form:',pg.locator('#pinI2').count()==1)
     pg.fill('#pinI','12');pg.fill('#pinI2','12');pg.click('#pinF button[type=submit]');pg.wait_for_timeout(100);print('short PIN refused:',pg.locator('#pinE').inner_text())

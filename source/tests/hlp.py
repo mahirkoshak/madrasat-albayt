@@ -5,7 +5,9 @@ def sec(pg, p):
     for _ in range(4):
         if pg.locator('#uTabs').is_visible(): break
         back(pg)
-    pg.click(f'#uTabs [data-p={p}]'); pg.wait_for_timeout(150)
+    loc = lambda: pg.locator(f'#uTabs [data-p={p}]:visible, #uLessons [data-p={p}]:visible')
+    if not loc().count(): pg.click('#uTabs .tab-learn'); pg.wait_for_timeout(150)   # lessons and cards sit inside «الدروس»
+    loc().first.click(); pg.wait_for_timeout(150)
 def dhome(pg):
     for _ in range(6):
         if pg.evaluate('location.hash') in ('#app-dict', ''): break

@@ -10,6 +10,10 @@
   const EN = [
     // brand, navigation, home
     ['مدرسة البيت', 'Home School'], ['مكانك في الموقع', 'Where you are'], ['الرئيسية', 'Home'], ['رجوع', 'Back'],
+    ['أقسام الموقع', 'Site sections'], ['البيت', 'Home'], ['دروسي', 'My lessons'], ['الصفوف', 'Grades'], ['الألعاب', 'Games'], ['هداياي', 'My gifts'], ['استكشف', 'Explore'],
+    ['انتقل إلى وحدة أو مادة أخرى', 'go to another unit or subject'], ['انتقل إلى…', 'Go to…'], ['أنت هنا', 'You are here'], ['الوحدات:', 'Units:'], ['المواد:', 'Subjects:'], ['الوحدات بترتيب الكتاب', 'Units in book order'], ['إغلاق', 'Close'],
+    ['الفصل الدراسي الأول', 'First term'], ['الفصل الدراسي الثاني', 'Second term'],
+    ['كل ألعاب الوحدة', 'All the unit’s games'], ['صفحة الأب', 'Parent page'],
     ['أهلًا بك في مدرسة البيت', 'Welcome to Home School'], ['أهلًا يا', 'Hi'], ['أهلًا! أنا كوكو', 'Hi! I’m Koko'],
     ['من سيتعلّم معي؟ أضف كل طفل ليُحفظ تقدّمه ونجومه وأخطاؤه وحده.', 'Who will learn with me? Add each child so their progress, stars and mistakes are saved separately.'],
     ['المتابعة بدون إضافة', 'Continue without adding'], ['تعلّم متواصل:', 'Learning streak:'], ['هيا نتعلّم شيئًا جديدًا اليوم.', 'Let’s learn something new today.'],

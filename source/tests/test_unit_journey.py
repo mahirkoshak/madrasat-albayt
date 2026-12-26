@@ -68,7 +68,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(1200)
     pg.screenshot(path=OUT+'/a11.png',full_page=True)
     # KG
-    pg.click('#appbar [data-nav=home]');pg.evaluate("location.hash='who'");pg.wait_for_timeout(250);pg.click('[data-kid]:has-text("سارة")');pg.click('.p-explore[data-nav="explore"]');pg.click('[data-nav="y-kg"]');pg.click('[data-nav="app-kg"]');pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='home'");pg.evaluate("location.hash='who'");pg.wait_for_timeout(250);pg.click('[data-kid]:has-text("سارة")');pg.click('.p-explore[data-nav="explore"]');pg.click('[data-nav="y-kg"]');pg.click('[data-nav="app-kg"]');pg.wait_for_timeout(300)
     pg.click('#app-kg [data-game=basket]');pg.wait_for_timeout(200);pg.screenshot(path=OUT+'/a12.png',full_page=True)
     back(pg);pg.click('#app-kg [data-game=memory]');pg.wait_for_timeout(200)
     cards=pg.locator('.kmem .mc'); n=cards.count(); print('kg mem cards',n)
@@ -80,7 +80,7 @@ with sync_playwright() as p:
     # answer correctly 5 times on letters to test level up
     back(pg);pg.click('#app-kg [data-game=ani]');kglv(pg,'ani',1)
     pg.evaluate("1")
-    pg.click('#appbar [data-nav=home]');pg.click('#gbMenuBtn');pg.click('#appbar [data-nav=parent]');pg.wait_for_timeout(300);pg.screenshot(path=OUT+'/a14.png',full_page=True)
+    pg.evaluate("location.hash='home'");pg.wait_for_timeout(250);pg.click('#gbMenuBtn');pg.click('#appbar [data-nav=parent]');pg.wait_for_timeout(300);pg.screenshot(path=OUT+'/a14.png',full_page=True)
     print('width',pg.evaluate('document.documentElement.scrollWidth'))
     print('ERRORS',errs or 'none'); assert not errs
     b.close()

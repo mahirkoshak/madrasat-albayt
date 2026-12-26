@@ -104,5 +104,26 @@
       return [item.desc, HS.count(c.games, HS.N.game)].filter(Boolean).join(' · ');
     },
     routeOf,
+    /** where a child can jump from a page without going back: the page's neighbours in the catalog.
+        { units: [{route,name,em,art,term,item,cur}] (same subject), subjects: [...] (same grade), grades: [...], grade, subject }
+        Used by the place switcher in the header and the strips on grade and subject pages. */
+    siblings(route) {
+      const p = parse(route), path = catalogPath((o, r) => r === p.base) || [];
+      const pick = k => path.find(x => x.kind === k);
+      let g = pick('grade'); const s = pick('subject'), u = pick('unit');
+      if (g && g.item.app && !g.item.subjects) g = null;   // the extras (games world, dictionary, atlas…) are not grades
+      const item = (o, r) => ({ route: r, name: o.name, em: o.em, art: o.art, term: o.term || 1, item: o, soon: !!o.soon || !r });
+      const grades = CATALOG.filter(y => !y.app || y.app === 'kg').map(y => Object.assign(item(y, y.app ? 'app-' + y.app : 'y-' + y.id), { cur: !!g && g.item === y }));
+      const out = { grades, subjects: [], units: [], grade: g ? g.item : null, subject: s ? s.item : null };
+      if (g) out.subjects = (g.item.subjects || []).map(x => Object.assign(item(x, x.app ? 'app-' + x.app : x.units ? 's-' + g.item.id + '-' + x.id : null), { cur: !!s && s.item === x }));
+      if (s) out.units = (s.item.units || []).filter(x => routeOf(x)).slice().sort((a, b) => (a.term || 1) - (b.term || 1))
+        .map(x => Object.assign(item(x, routeOf(x)), { cur: !!u && u.item === x }));
+      return out;
+    },
+    /** how much of a unit this child has mastered (0..1), from their saved answers */
+    unitMastery(item) {
+      if (!item || !item.unit || !window.UNITS || !UNITS[item.unit] || !HS.srs) return null;
+      return HS.srs.mastery('u:' + item.unit, UNITS[item.unit].questions.map(q => q.id));
+    },
   };
 })();

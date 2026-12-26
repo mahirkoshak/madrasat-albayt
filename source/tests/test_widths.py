@@ -11,8 +11,9 @@ with sync_playwright() as p:
         for r in R:
             pg.evaluate(f"HS.nav.go('{r}')");pg.wait_for_timeout(350)
             sw=pg.evaluate('document.documentElement.scrollWidth')
-            # elements sticking out of the viewport horizontally
-            out=pg.evaluate("""()=>[...document.querySelectorAll('button,a,input,select,.card,svg')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)&&getComputedStyle(e).visibility!=='hidden'&&e.offsetParent}).slice(0,3).map(e=>e.className.baseVal!==undefined?'svg':(e.tagName+'.'+e.className).slice(0,40))""")
+            # elements sticking out of the viewport horizontally (not counting rows that scroll sideways on purpose, inside the screen)
+            out=pg.evaluate("""()=>[...document.querySelectorAll('button,a,input,select,.card,svg')].filter(e=>{const r=e.getBoundingClientRect();const sc=a=>{for(let x=e.parentElement;x;x=x.parentElement){const o=getComputedStyle(x).overflowX;if((o==='auto'||o==='scroll')&&x!==document.documentElement){const q=x.getBoundingClientRect();return q.left>=-1&&q.right<=innerWidth+1}}return false};
+              return r.width&&(r.right>innerWidth+1||r.left<-1)&&getComputedStyle(e).visibility!=='hidden'&&e.offsetParent&&!sc()}).slice(0,3).map(e=>e.className.baseVal!==undefined?'svg':(e.tagName+'.'+e.className).slice(0,40))""")
             if sw>w or out: bad.append((w,r,sw,out))
             if w in (320,1280) and r in ('unit-g4scieco-l2','home','unit-g3sciearth-play-lab-erosion'): pg.screenshot(path=f'{OUT}/w{w}-{r}.png')
         if errs: bad.append((w,'errors',errs[:2]))
