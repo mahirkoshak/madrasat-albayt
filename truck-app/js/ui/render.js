@@ -89,7 +89,7 @@ export function render() {
     : state.demo && currentView !== 'start' && currentView !== 'dw'
       ? '<div class="in"><span>هذه بيانات تجريبية</span><button data-act="fresh">ابدأ ببياناتك</button></div>'
       : '';
-  $('#hs').innerHTML = state.demo ? 'نموذج تجريبي<span>، الأرقام وهمية</span>' : COMPANY_NAME;
+  $('#hs').textContent = COMPANY_NAME;
   $('#ftb').innerHTML = !can('admin')
     ? ''
     : '<button data-act="view" data-v="users">الصلاحيات</button><button data-act="view" data-v="features">المميزات</button><button data-act="view" data-v="log">النسخ الاحتياطي والسجل</button>' +

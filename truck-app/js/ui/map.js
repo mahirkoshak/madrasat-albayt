@@ -48,10 +48,10 @@ export function truckPosition(t, s) {
 /** The map. The customer's copy says where his truck is, without the office words such as "late". */
 export function fleetMapHtml(L, forCustomer) {
   const C = {
-      late: '#ff7d4d',
-      arrived: '#ff7d4d',
-      transit: '#e3ba74',
-      assigned: '#7fb0e6',
+      late: '#ff6b57',
+      arrived: '#ff6b57',
+      transit: '#6fb0f0',
+      assigned: '#f2c230',
     },
     used = new Set(),
     G = [],
@@ -73,7 +73,7 @@ export function fleetMapHtml(L, forCustomer) {
             stroke="${C[k]}"
             stroke-width="3.500"
             ${s.k === 'assigned' ? ' stroke-dasharray="2 10"' : ''}
-          /><path class="flow" d="${d}" stroke="#fff" stroke-width="3.500" pathLength="100" />`;
+          />`;
       }
     } else used.add(t.city);
     if (!q) {
@@ -92,7 +92,7 @@ export function fleetMapHtml(L, forCustomer) {
   for (const c of new Set([...CITIES, ...used])) {
     const p = cityPosition(c);
     if (p)
-      Dn += `<circle cx="${p[0]}" cy="${p[1]}" r="${used.has(c) ? 5 : 2.6}" fill="${used.has(c) ? '#f6f1e8' : '#8f8472'}"/>`;
+      Dn += `<circle cx="${p[0]}" cy="${p[1]}" r="${used.has(c) ? 5 : 2.6}" fill="${used.has(c) ? '#fff' : '#7d8792'}"/>`;
   }
   return /* HTML */ `<div class="map" id="map">
       <svg
@@ -104,29 +104,29 @@ export function fleetMapHtml(L, forCustomer) {
       >
         <defs>
           <linearGradient id="kg" x1="0" y1="0" x2="1" y2="1">
-            <stop stop-color="#4b4034" />
-            <stop offset="1" stop-color="#2b241d" />
+            <stop stop-color="#444a51" />
+            <stop offset="1" stop-color="#2d3136" />
           </linearGradient>
           <pattern id="kd" width="11" height="11" patternUnits="userSpaceOnUse">
-            <circle cx="5.500" cy="5.500" r="1" fill="#d9ae66" fill-opacity=".2" />
+            <circle cx="5.500" cy="5.500" r="1" fill="#aab3bd" fill-opacity=".2" />
           </pattern>
         </defs>
         <path d="${MAP_SHAPES.land}" stroke="#2f5263" stroke-opacity=".28" stroke-width="22" />
         <path d="${MAP_SHAPES.land}" stroke="#2f5263" stroke-opacity=".35" stroke-width="9" />
-        <path d="${MAP_SHAPES.land}" fill="#1c1916" />
-        <path d="${MAP_SHAPES.ksa}" stroke="#d9ae66" stroke-opacity=".13" stroke-width="13" />
+        <path d="${MAP_SHAPES.land}" fill="#202327" />
+        <path d="${MAP_SHAPES.ksa}" stroke="#aab3bd" stroke-opacity=".13" stroke-width="13" />
         <path
           d="${MAP_SHAPES.ksa}"
           fill="url(#kg)"
-          stroke="#d9ae66"
+          stroke="#aab3bd"
           stroke-opacity=".75"
           stroke-width="1.800"
         />
         <path d="${MAP_SHAPES.ksa}" fill="url(#kd)" />
-        <g stroke="#f6f1e8" stroke-opacity=".09" stroke-width="1.500">
+        <g stroke="#fff" stroke-opacity=".09" stroke-width="1.500">
           ${ROADS.map(([a, b]) => (cityPosition(a) && cityPosition(b) ? `<path d="M${cityPosition(a).join(' ')}L${cityPosition(b).join(' ')}"/>` : '')).join('')}
         </g>
-        ${R}${Dn}${G.map((g) => `<circle class="ring${g.a.some(([, k]) => k === 'late' || k === 'arrived') ? ' hot' : ''}" cx="${g.q[0]}" cy="${g.q[1]}" r="13" stroke="${C[g.a[0][1]] || '#d9ae66'}" stroke-width="3"/>`).join('')}${G.map((g) => /* HTML */ `<circle cx="${g.q[0]}" cy="${g.q[1]}" r="11" fill="#14110e" stroke="#fff" stroke-width="4" />`).join('')}
+        ${R}${Dn}${G.map((g) => `<circle class="ring${g.a.some(([, k]) => k === 'late' || k === 'arrived') ? ' hot' : ''}" cx="${g.q[0]}" cy="${g.q[1]}" r="13" stroke="${C[g.a[0][1]] || '#aab3bd'}" stroke-width="3"/>`).join('')}${G.map((g) => /* HTML */ `<circle cx="${g.q[0]}" cy="${g.q[1]}" r="11" fill="#14110e" stroke="#fff" stroke-width="4" />`).join('')}
       </svg>
       ${[...used]
         .filter(cityPosition)
@@ -135,7 +135,7 @@ export function fleetMapHtml(L, forCustomer) {
             `<span class="c" style="left:${(cityPosition(c)[0] / MAP_SHAPES.W) * 100}%;top:${(cityPosition(c)[1] / MAP_SHAPES.H) * 100}%">${escapeHtml(c)}</span>`,
         )
         .join('')}
-      <svg class="ln" aria-hidden="true" fill="none" stroke="#f9f5ee" stroke-width="2"></svg>${G.map(
+      <svg class="ln" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"></svg>${G.map(
         (g) =>
           `<div class="m" data-x="${g.q[0] / MAP_SHAPES.W}" data-y="${g.q[1] / MAP_SHAPES.H}">${g.a
             .slice(0, 4)

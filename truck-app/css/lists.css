@@ -48,7 +48,7 @@ select {
   flex: none;
   min-height: 40px;
   padding-inline: 14px;
-  border-radius: 20px;
+  border-radius: var(--r);
   font-size: 15px;
 }
 .tabs-row b {
@@ -181,6 +181,11 @@ select {
 .items li {
   border-bottom: 1px solid var(--line);
 }
+/* The next section brings its own line */
+.items li:last-child,
+.bars > :last-child {
+  border-bottom: 0;
+}
 .item {
   display: flex;
   justify-content: space-between;
@@ -234,7 +239,7 @@ select {
 .split {
   height: 10px;
   border-radius: 5px;
-  background: #ffffff33;
+  background: var(--line);
   overflow: hidden;
   margin-block: 14px 10px;
   max-width: 520px;
@@ -242,7 +247,7 @@ select {
 .split i {
   display: block;
   height: 100%;
-  background: #ff7d4d;
+  background: var(--bad);
 }
 
 /* A part of a page that stays closed until it is needed */
@@ -351,9 +356,9 @@ select {
   color: #fff;
 }
 .strip button[aria-pressed='true'] {
-  background: #f6f1e8;
-  border-color: #f6f1e8;
-  color: #1a1714;
+  background: #fff;
+  border-color: #fff;
+  color: #1f2124;
 }
 .shortcuts {
   margin-top: 12px;
@@ -373,38 +378,30 @@ select {
   color: var(--soft);
 }
 
-/* Results of the month */
+/* Results of the month: figures on the page itself, without boxes */
 .kpis {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-block: 18px 10px;
-  border: 1px solid #ffffff2b;
-  border-radius: 14px;
-  overflow: hidden;
-}
-.kpis div {
-  padding: 14px 18px;
-  box-shadow:
-    -1px 0 0 #ffffff1f,
-    0 -1px 0 #ffffff1f;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px clamp(28px, 5vw, 72px);
+  margin-block: 14px 8px;
 }
 .kpis div > span {
-  color: #d8cfc0;
+  color: var(--soft);
   font-size: 14px;
 }
 .kpis strong {
   display: block;
   font:
-    700 clamp(20px, 3vw, 28px)/1.35 SR,
+    700 clamp(22px, 3vw, 32px)/1.35 SR,
     Alexandria,
     Tahoma,
     sans-serif;
 }
 .kpis .g strong {
-  color: #8fdcae;
+  color: var(--good);
 }
 .kpis .x strong {
-  color: #ff9468;
+  color: var(--bad);
 }
 .tr > summary {
   display: block;
@@ -467,10 +464,10 @@ select {
 }
 .filt .f-late strong,
 .filt .f-arrived strong {
-  color: #ff9468;
+  color: #ff8b7c;
 }
 .filt [aria-pressed='true'] strong {
-  color: #1a1714 !important;
+  color: #1f2124 !important;
 }
 .life .lnk {
   font-weight: 500;
@@ -546,7 +543,7 @@ select {
   }
   .shot {
     padding: 12px 3px 4px;
-    border-radius: 12px;
+    border-radius: var(--r);
   }
   .cb {
     padding: 0;

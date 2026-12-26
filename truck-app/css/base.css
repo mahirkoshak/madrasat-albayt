@@ -32,19 +32,24 @@
 }
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fff, #141210);
-  --ink: light-dark(#1a1714, #f3efe8);
-  --soft: light-dark(#625c54, #b5aca0);
-  --line: light-dark(#dedbd6, #37312a);
-  --fill: light-dark(#f4f3f1, #1f1c18);
-  --blue: light-dark(#7a5620, #86602a);
-  --link: light-dark(#7a5620, #e3ba74);
-  --bad: light-dark(#b8380b, #ff9468);
-  --badfill: light-dark(#fdeae1, #3a2018);
-  --good: light-dark(#17683c, #7fd3a2);
-  --road: #3a352f;
-  --dark: #14110e;
-  --brass: #d9ae66;
+  /* White and asphalt. Colour is kept for meaning: red late or losing, yellow waiting, blue moving, green free or good. */
+  --bg: light-dark(#fff, #17191c);
+  --ink: light-dark(#1f2124, #f1f3f5);
+  --soft: light-dark(#5a6068, #a9b0b8);
+  --line: light-dark(#d9dce0, #353a40);
+  --fill: light-dark(#f0f2f4, #22262a);
+  --act: light-dark(#1f2124, #f1f3f5);
+  --on-act: light-dark(#fff, #1f2124);
+  --link: var(--ink);
+  --bad: light-dark(#b8231a, #ff8b7c);
+  --badfill: light-dark(#fbe9e7, #3b201d);
+  --good: light-dark(#1a7040, #7fd3a2);
+  --wait: #e5a900;
+  --move: #2f6db5;
+  --dark: #1b1d20;
+  /* The company's own red: its logo and the pages that customers and drivers see */
+  --brand: #cb2229;
+  --r: 6px;
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -109,16 +114,16 @@ textarea {
 button {
   cursor: pointer;
   min-height: 44px;
-  border-radius: 8px;
+  border-radius: var(--r);
   border: 1px solid var(--line);
   background: var(--bg);
   padding: 6px 16px;
   font-weight: 500;
 }
 button.go {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: #fff;
+  background: var(--act);
+  border-color: var(--act);
+  color: var(--on-act);
   font-weight: 600;
 }
 button.no {
@@ -129,7 +134,7 @@ button:disabled {
   cursor: not-allowed;
 }
 :focus-visible {
-  outline: 3px solid #e08a3c;
+  outline: 3px solid #2f6db5;
   outline-offset: 2px;
 }
 input,
@@ -138,7 +143,7 @@ textarea {
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r);
   background: var(--bg);
   padding: 8px 12px;
 }
@@ -233,9 +238,6 @@ input[readonly] {
 .how td {
   padding-block: 8px;
 }
-.top button:not(.go) {
-  color: var(--ink);
-}
 .obn button:not(.go) {
   flex: none;
   white-space: nowrap;
@@ -261,7 +263,7 @@ input[readonly] {
   min-height: 44px;
   padding: 0 10px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r);
   background: var(--bg);
   color: var(--ink);
   text-decoration: none;
@@ -315,10 +317,10 @@ input[readonly] {
 .cmp i {
   display: block;
   height: 100%;
-  background: var(--blue);
+  background: var(--act);
 }
 .cmp i.x {
-  background: #e0621f;
+  background: var(--bad);
 }
 .cmp .soft {
   grid-column: 2/-1;
@@ -378,7 +380,7 @@ input[readonly] {
 }
 dialog {
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--r);
   padding: 12px;
   background: var(--bg);
   color: var(--ink);
@@ -409,7 +411,7 @@ body.ai .noai {
 .aibox {
   background: var(--fill);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r);
   padding: 14px 16px;
   margin-top: 14px;
 }
@@ -444,7 +446,7 @@ body.ai .noai {
   justify-self: end;
   background: var(--fill);
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--r);
   padding: 10px 16px;
 }
 .bub p {
@@ -481,12 +483,12 @@ body.ai .noai {
 }
 .hask input {
   background: #fff;
-  color: #1a1714;
+  color: #1f2124;
   border-color: #fff;
   flex: 1;
 }
 .hask input::placeholder {
-  color: #6b645b;
+  color: #5a6068;
 }
 .hask button {
   flex: none;

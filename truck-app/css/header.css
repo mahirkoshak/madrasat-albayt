@@ -1,8 +1,7 @@
 /* Header, menus and the toast */
 header {
   background: var(--dark);
-  color: #f6f1e8;
-  border-bottom: 1px solid #ffffff1c;
+  color: #fff;
 }
 header .in {
   display: flex;
@@ -26,7 +25,7 @@ header b {
 header small {
   display: block;
   font-size: 13px;
-  color: #b9ae9d;
+  color: #a9b0b8;
 }
 nav {
   display: flex;
@@ -35,7 +34,7 @@ nav {
 }
 nav a,
 .pv {
-  color: #d8cfc0;
+  color: #c3c8ce;
   text-decoration: none;
   font-weight: 500;
 }
@@ -59,7 +58,7 @@ nav svg {
 }
 nav a[aria-current] {
   color: #fff;
-  border-color: var(--brass);
+  border-color: #fff;
   font-weight: 600;
 }
 nav a:hover,
@@ -74,10 +73,10 @@ nav a:hover,
   min-height: 44px;
 }
 .pv[aria-current] {
-  color: var(--brass);
+  color: #fff;
 }
 #sub {
-  background: #1d1916;
+  background: #24272b;
   color: #fff;
 }
 #sub:empty {
@@ -85,25 +84,26 @@ nav a:hover,
 }
 #sub .in {
   display: flex;
-  gap: 6px;
+  gap: 26px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding-block: 9px;
 }
 #sub a {
   flex: none;
-  color: #d8cfc0;
+  color: #c3c8ce;
   text-decoration: none;
   font-size: 15px;
   display: flex;
   align-items: center;
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 20px;
+  min-height: 46px;
+  border-bottom: 3px solid transparent;
+}
+#sub a:hover {
+  color: #fff;
 }
 #sub a[aria-current] {
-  background: #f6f1e8;
-  color: #1a1714;
+  border-color: #fff;
+  color: #fff;
   font-weight: 600;
 }
 header b,
@@ -174,7 +174,7 @@ header small,
   pointer-events: auto;
   background: #15181d;
   color: #fff;
-  border-radius: 10px;
+  border-radius: var(--r);
   padding: 8px 18px;
   display: flex;
   gap: 14px;

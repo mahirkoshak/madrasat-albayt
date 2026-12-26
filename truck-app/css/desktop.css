@@ -15,15 +15,10 @@
     margin-top: -120px;
   }
 
-  /* Features: nine boxes, three in a row */
+  /* Features: two columns of switches */
   .feats {
     max-width: none;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-  }
-  .feat {
-    min-height: 92px;
-    padding: 16px 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* First steps */
@@ -67,5 +62,21 @@
   /* Four figures in one line, not three and one */
   .fig:has(> :nth-child(4):last-child) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The notice about sample data shares the line of the tabs */
+@media (min-width: 861px) {
+  #sub:not(:empty) + #demo:not(:empty) {
+    margin-top: -46px;
+    background: none;
+    pointer-events: none;
+  }
+  #sub:not(:empty) + #demo .in {
+    justify-content: flex-end;
+    min-height: 46px;
+  }
+  #demo button {
+    pointer-events: auto;
   }
 }

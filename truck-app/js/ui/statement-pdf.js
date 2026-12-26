@@ -8,10 +8,10 @@ const PAGE = [1240, 1754],
   EDGE = 84,
   ROW = 54,
   FAMILY = '"IBM Plex Sans Arabic", Tahoma, sans-serif',
-  INK = '#1d1914',
-  SOFT = '#6d6457',
-  LINE = '#ddd5c8',
-  RED = '#b71f2b';
+  INK = '#1f2124',
+  SOFT = '#5a6068',
+  LINE = '#d9dce0',
+  RED = '#b8231a';
 
 /** Columns from the right: [title, right edge, width]. */
 const RIGHT = PAGE[0] - EDGE,
@@ -70,7 +70,7 @@ function newPage() {
 }
 
 function tableHead(ctx, y) {
-  ctx.fillStyle = '#f4efe7';
+  ctx.fillStyle = '#f0f2f4';
   ctx.fillRect(EDGE, y, PAGE[0] - 2 * EDGE, ROW);
   for (const [title, x] of COLUMNS)
     write(ctx, title, x - 12, y + ROW / 2, { size: 23, bold: true, color: SOFT });

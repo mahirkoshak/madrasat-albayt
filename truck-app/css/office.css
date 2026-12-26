@@ -6,12 +6,12 @@
   margin-top: 12px;
 }
 .quota {
-  border: 1px solid var(--line);
-  border-radius: 14px;
   padding: 14px 16px;
+  border-radius: var(--r);
+  background: var(--fill);
 }
 .quota.hot {
-  border-color: var(--bad);
+  background: var(--badfill);
 }
 .quota .big {
   margin-block: 4px 8px;
@@ -85,20 +85,11 @@ table.reg {
   border-color: #ffffff3a;
 }
 .hero .sides button[aria-pressed='true'] {
-  color: #1a1714;
-  background: #f4efe6;
+  color: #1f2124;
+  background: #fff;
 }
 
 .scroll {
   max-width: 100%;
   overflow-x: auto;
-}
-.top .tabs-row button {
-  color: #fff;
-  background: #ffffff14;
-  border-color: #ffffff3a;
-}
-.top .tabs-row button[aria-pressed='true'] {
-  color: #1a1714;
-  background: #f4efe6;
 }
