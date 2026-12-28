@@ -132,6 +132,9 @@ export const hoursText = (h) => {
         : formatInt(h) + (h < 11 ? ' ساعات' : ' ساعة');
 };
 
+/** How long something has lasted: hours at first, days after two days. */
+export const lastedText = (h) => (h < 48 ? hoursText(h) : daysText(Math.floor(h / 24)));
+
 /** Timestamp → YYYY-MM-DD in local time. */
 export const isoDate = (t) => {
   const y = new Date(t);

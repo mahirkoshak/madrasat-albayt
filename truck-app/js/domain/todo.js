@@ -4,7 +4,7 @@
  */
 import { fromName, toName } from './trip-places.js';
 import { DAY_MS, ISSUE_KINDS, VEHICLE_DOCS } from '../config/constants.js';
-import { daysText, formatDate, hoursText, moneyText, tripCountText } from '../lib/format.js';
+import { daysText, formatDate, lastedText, moneyText, tripCountText } from '../lib/format.js';
 import { state } from '../state/store.js';
 import { contactFor } from './clients.js';
 import { estimateCost } from './costing.js';
@@ -97,7 +97,7 @@ function tripTodos(r) {
     });
   if (r.status === 'arrived')
     put(3, `${name} لم تُسلَّم بعد`, {
-      note: `وصلت ${currentStop(r).city} منذ ${hoursText((Date.now() - arrivalTime(r)) / 36e5)}`,
+      note: `وصلت ${currentStop(r).city} منذ ${lastedText((Date.now() - arrivalTime(r)) / 36e5)}`,
       contact: driverContact(r),
     });
   if (isLate(r))
