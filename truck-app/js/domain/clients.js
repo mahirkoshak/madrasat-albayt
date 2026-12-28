@@ -94,10 +94,12 @@ export function clientRecord(name) {
   return c;
 }
 
-/** Save contact details. A new name is written on the customer's trips too. */
+/** Save contact details. A new name is written wherever the old one stood: trips, places of delivery and quotas. */
 export function saveClient(name, fields) {
   const c = clientRecord(name);
   Object.assign(c, fields);
-  if (c.name !== name) for (const r of state.trips) if (r.customer === name) r.customer = c.name;
+  if (c.name !== name)
+    for (const x of [...state.trips, ...state.sites, ...state.quotas])
+      if (x.customer === name) x.customer = c.name;
   return c;
 }

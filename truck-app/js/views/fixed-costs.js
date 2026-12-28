@@ -2,6 +2,7 @@
  * Purchase price, insurance and fees.
  */
 import { fixedMonthlyCost, isTrailer } from '../domain/fleet.js';
+import { MONEY } from '../lib/dom.js';
 import { escapeHtml, money } from '../lib/format.js';
 import { state } from '../state/store.js';
 
@@ -49,7 +50,7 @@ export function renderFixedCosts() {
                               id="f-${t.id}-${k}"
                               data-fix="${t.id}"
                               data-k="${k}"
-                              inputmode="decimal"
+                              ${k === 'years' ? 'inputmode="decimal"' : MONEY}
                               value="${t[k]}"
                               aria-label="${label}، ${escapeHtml(t.name)}"
                             />

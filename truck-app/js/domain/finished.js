@@ -9,6 +9,7 @@ import { activeTrip, arrivedAtStop, currentStop, damagedStops, isDelivered, wait
 import { recordArrival, recordDelivered, recordLoaded, releaseTruck } from './workflow.js';
 import { RUNNING_STATUSES } from '../config/constants.js';
 import { state } from '../state/store.js';
+import { newId } from '../lib/id.js';
 
 const proof = (r, at, name, more) => ({
   photos: [],
@@ -34,10 +35,10 @@ function addDetails(r, x) {
   }
   if (Object.keys(x.papers || {}).length) r.papers = { ...r.papers, ...x.papers };
   delete r.hold;
-  if (x.paid) (r.pays ??= []).push({ id: 'p' + Date.now(), amount: x.paid, at: x.end, note: '' });
-  x.spending.forEach((e, i) =>
+  if (x.paid) (r.pays ??= []).push({ id: newId('p'), amount: x.paid, at: x.end, note: '' });
+  x.spending.forEach((e) =>
     state.exps.push({
-      id: `e${Date.now()}${i}`,
+      id: newId('e'),
       truck: r.truck,
       trip: r.id,
       driver: '',

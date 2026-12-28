@@ -2,7 +2,7 @@
  * Blocks that show a trip.
  */
 import { fromName, toName } from '../domain/trip-places.js';
-import { DAY_MS, TRIP_STATUS } from '../config/constants.js';
+import { DAY_MS, TRIP_STATUS, UNKNOWN_CARGO, UNKNOWN_CUSTOMER } from '../config/constants.js';
 import { driverCity, findDriver, truckOfDriver } from '../domain/drivers.js';
 import {
   findTrailer,
@@ -30,6 +30,7 @@ import {
   tripTotal,
   vatLabel,
 } from '../domain/trips.js';
+import { MONEY } from '../lib/dom.js';
 import { pictureHtml } from '../lib/pictures.js';
 import {
   daysText,
@@ -42,7 +43,6 @@ import {
 } from '../lib/format.js';
 import { state } from '../state/store.js';
 import { isOn } from '../domain/features.js';
-import { UNKNOWN_CARGO, UNKNOWN_CUSTOMER } from '../config/constants.js';
 
 /** "How was it calculated" table. */
 export const breakdownHtml = (t, L, res) =>
@@ -161,9 +161,6 @@ export const proofHtml = (p, office) =>
     ? `<p class="soft">${escapeHtml(p.name)}</p>`
     : `<div class="ph">${p.photos.map((x) => pictureHtml(x, 'صورة البضاعة')).join('')}${p.sig ? pictureHtml(p.sig, 'التوقيع', 's') : ''}</div><p>${p.name ? escapeHtml(p.name) + '، ' : ''}${formatDateTime(p.at)}${p.otp ? '، رمز الجوال صحيح' : ''}${findDriver(p.by) ? '، السواق ' + escapeHtml(findDriver(p.by).name) : ''}${office ? recordedBy(p.via) : ''}</p>${p.via === 'office' && !p.photos.length && isOn('drivers') ? '<p class="soft">بلا صور ولا توقيع.</p>' : ''}${p.note ? `<p${p.bad ? ' class="bad"' : ''}>${p.bad ? 'نقص أو تلف' : 'الملاحظة'}: ${escapeHtml(p.note)}</p>` : ''}`;
 
-/** Part that must be changed first. */
-export const failingPartText = (w) => (w.length && isOn('care') ? '، تحتاج قبلها ' + w[0].n : '');
-
 /** Problems with the chosen truck, trailer and driver. */
 export const assignmentWarnings = (r, t, m, d) => {
   if (!m) return '';
@@ -205,11 +202,11 @@ export function paymentHtml(r) {
 
 /** Record a payment. */
 export const paymentForm = (r) =>
-  /* HTML */ `<form class="payf" data-v="${r.id}" style="margin-top:12px">
+  /* HTML */ `<form class="payf" data-v="${r.id}">
     <label
       >تسجيل دفعة<input
         name="a"
-        inputmode="decimal"
+        ${MONEY}
         value="${amountOwed(r) || tripBalance(r)}"
         aria-label="مبلغ الدفعة" /></label
     ><button>حفظ</button>

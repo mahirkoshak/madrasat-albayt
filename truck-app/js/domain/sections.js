@@ -16,7 +16,7 @@ export const sideOfTrip = (r) =>
   isFuelRun(r) || r.need === TANK_TYPE || isTank(findTrailer(r.trailer)) ? 'fuel' : 'goods';
 
 /** A truck belongs to the side of its trailer, else of its trip. Without both it can do either: ''. */
-export function sideOfTruck(t) {
+function sideOfTruck(t) {
   const r = activeTrip(t.id),
     m = findTrailer(t.trailer);
   return m ? (isTank(m) ? 'fuel' : 'goods') : r ? sideOfTrip(r) : '';

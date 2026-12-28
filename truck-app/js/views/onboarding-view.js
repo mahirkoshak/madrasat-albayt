@@ -1,8 +1,8 @@
 /**
  * First run: four steps from nothing to a ledger.
  */
-import { DEFAULT_LIVERY, PAINT_COLORS, TRAILER_KINDS } from '../config/vehicles.js';
-import { optionsHtml } from '../lib/dom.js';
+import { DEFAULT_LIVERY, TRAILER_KINDS } from '../config/vehicles.js';
+import { MONEY, optionsHtml } from '../lib/dom.js';
 import { escapeHtml } from '../lib/format.js';
 import { state } from '../state/store.js';
 import { cityOptions } from '../ui/fields.js';
@@ -13,7 +13,7 @@ import {
   onboardingSteps,
   onboardingTrailers,
 } from '../ui/onboarding.js';
-import { makeOptions, truckPicture } from '../ui/vehicle.js';
+import { makeOptions, paintButtonsHtml, truckPicture } from '../ui/vehicle.js';
 import { plateFieldHtml } from '../ui/plate.js';
 import { isOn } from '../domain/features.js';
 import { featureSwitchesHtml } from '../ui/features.js';
@@ -101,7 +101,7 @@ export function renderOnboarding() {
                 /></label>
               </div>
               <div class="sw lt" role="group" aria-label="لون ${escapeHtml(t.name)}">
-                ${PAINT_COLORS.map((c, k) => /* HTML */ `<button type="button" data-act="obc" data-v="${i}:${c}" style="background:${c}" aria-label="${['أبيض', 'أحمر', 'أزرق', 'برتقالي', 'رمادي غامق', 'أصفر'][k]}" aria-pressed="${t.paint === c}"></button>`).join('')}
+                ${paintButtonsHtml('obc', i + ':', t.paint)}
               </div>
             </div>`,
         ).join('')}
@@ -208,7 +208,7 @@ ${escapeHtml(o.D)}</textarea>
                           </select></label
                         >`
                       : ''
-                  }<label>العميل<input data-ob="R:${i}:c" value="${escapeHtml(q.c)}" autocomplete="off"></label><label>سعر الرحلة دون ضريبة (إن كنت تعرفه)<input data-ob="R:${i}:p" inputmode="decimal" value="${escapeHtml(q.p)}"></label>`
+                  }<label>العميل<input data-ob="R:${i}:c" value="${escapeHtml(q.c)}" autocomplete="off"></label><label>سعر الرحلة دون ضريبة (إن كنت تعرفه)<input data-ob="R:${i}:p" ${MONEY} value="${escapeHtml(q.p)}"></label>`
                 : /* HTML */ `<label
                     >في أي مدينة؟<select data-city data-ob="R:${i}:city">
                       ${cityOptions(q.city)}

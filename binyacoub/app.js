@@ -19,7 +19,10 @@
       id: 'reefer',
       tab: ['مواد مبردة', 'Chilled goods'],
       name: ['مقطورة ثلاجة', 'Refrigerated trailer'],
-      desc: ['صندوق معزول بوحدة تبريد يحافظ على الحرارة طوال الطريق.', 'An insulated box with a cooling unit that holds its temperature all the way.'],
+      desc: [
+        'صندوق معزول بوحدة تبريد يحافظ على الحرارة طوال الطريق.',
+        'An insulated box with a cooling unit that holds its temperature all the way.',
+      ],
       suits: ['الأغذية والمنتجات الحساسة للحرارة', 'Food and other temperature-sensitive products'],
       need: ['الوزن ودرجة الحرارة المطلوبة', 'Weight and the temperature you need'],
       quote: ['اطلب سعر ثلاجة', 'Quote a reefer'],
@@ -28,7 +31,10 @@
       id: 'tank',
       tab: ['مواد بترولية', 'Petroleum'],
       name: ['تانك', 'Tanker'],
-      desc: ['صهريج مخصص للسوائل البترولية، بعناية في التحميل والتفريغ.', 'A dedicated tank for petroleum liquids, loaded and unloaded with care.'],
+      desc: [
+        'صهريج مخصص للسوائل البترولية، بعناية في التحميل والتفريغ.',
+        'A dedicated tank for petroleum liquids, loaded and unloaded with care.',
+      ],
       suits: ['محطات البنزين والمصانع ومواقع المشاريع', 'Fuel stations, factories and project sites'],
       need: ['نوع المادة والكمية باللتر', 'Product and quantity in litres'],
       quote: ['اطلب سعر تانك', 'Quote a tanker'],
@@ -53,10 +59,29 @@
     },
   ];
   const CITIES = [
-    ['الرياض', 'Riyadh'], ['جدة', 'Jeddah'], ['مكة المكرمة', 'Makkah'], ['المدينة المنورة', 'Madinah'], ['الدمام', 'Dammam'],
-    ['الجبيل', 'Jubail'], ['الأحساء', 'Al Ahsa'], ['الطائف', 'Taif'], ['ينبع', 'Yanbu'], ['بريدة', 'Buraydah'], ['حائل', 'Hail'],
-    ['تبوك', 'Tabuk'], ['أبها', 'Abha'], ['جازان', 'Jazan'], ['نجران', 'Najran'], ['عرعر', 'Arar'], ['حفر الباطن', 'Hafar Al Batin'],
-    ['دبي', 'Dubai'], ['أبوظبي', 'Abu Dhabi'], ['الكويت', 'Kuwait City'], ['الدوحة', 'Doha'], ['المنامة', 'Manama'], ['مسقط', 'Muscat'],
+    ['الرياض', 'Riyadh'],
+    ['جدة', 'Jeddah'],
+    ['مكة المكرمة', 'Makkah'],
+    ['المدينة المنورة', 'Madinah'],
+    ['الدمام', 'Dammam'],
+    ['الجبيل', 'Jubail'],
+    ['الأحساء', 'Al Ahsa'],
+    ['الطائف', 'Taif'],
+    ['ينبع', 'Yanbu'],
+    ['بريدة', 'Buraydah'],
+    ['حائل', 'Hail'],
+    ['تبوك', 'Tabuk'],
+    ['أبها', 'Abha'],
+    ['جازان', 'Jazan'],
+    ['نجران', 'Najran'],
+    ['عرعر', 'Arar'],
+    ['حفر الباطن', 'Hafar Al Batin'],
+    ['دبي', 'Dubai'],
+    ['أبوظبي', 'Abu Dhabi'],
+    ['الكويت', 'Kuwait City'],
+    ['الدوحة', 'Doha'],
+    ['المنامة', 'Manama'],
+    ['مسقط', 'Muscat'],
   ];
 
   let lang = 0; // 0 Arabic, 1 English
@@ -122,9 +147,32 @@
     const often = form.elements.often.selectedOptions[0].textContent;
     const c = CARGO[now];
     const lines = lang
-      ? ['Hello, I would like a quote.', ['Cargo', `${c.tab[1]} (${c.name[1]})`], ['From', v('from')], ['To', v('to')], [c.need[1], v('size')], ['Loading date', v('date')], ['How often', often], ['Name', v('name')], ['Notes', v('note')]]
-      : ['السلام عليكم، أرغب في عرض سعر.', ['الحمولة', `${c.tab[0]} (${c.name[0]})`], ['من', v('from')], ['إلى', v('to')], [c.need[0], v('size')], ['تاريخ التحميل', v('date')], ['التكرار', often], ['الاسم', v('name')], ['ملاحظات', v('note')]];
-    return lines.filter((l) => typeof l === 'string' || l[1]).map((l) => (typeof l === 'string' ? l : l.join(': '))).join('\n');
+      ? [
+          'Hello, I would like a quote.',
+          ['Cargo', `${c.tab[1]} (${c.name[1]})`],
+          ['From', v('from')],
+          ['To', v('to')],
+          [c.need[1], v('size')],
+          ['Loading date', v('date')],
+          ['How often', often],
+          ['Name', v('name')],
+          ['Notes', v('note')],
+        ]
+      : [
+          'السلام عليكم، أرغب في عرض سعر.',
+          ['الحمولة', `${c.tab[0]} (${c.name[0]})`],
+          ['من', v('from')],
+          ['إلى', v('to')],
+          [c.need[0], v('size')],
+          ['تاريخ التحميل', v('date')],
+          ['التكرار', often],
+          ['الاسم', v('name')],
+          ['ملاحظات', v('note')],
+        ];
+    return lines
+      .filter((l) => typeof l === 'string' || l[1])
+      .map((l) => (typeof l === 'string' ? l : l.join(': ')))
+      .join('\n');
   }
   function link() {
     send.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message())}`;
@@ -153,7 +201,12 @@
   const ATTR = { enAlt: 'alt', enLabel: 'aria-label' };
   const texts = $$('[data-en]').map((el) => [el, el.textContent, el.dataset.en]);
   const attrs = Object.entries(ATTR).flatMap(([key, name]) =>
-    $$(`[data-${key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}]`).map((el) => [el, name, el.getAttribute(name), el.dataset[key]]),
+    $$(`[data-${key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}]`).map((el) => [
+      el,
+      name,
+      el.getAttribute(name),
+      el.dataset[key],
+    ]),
   );
   function speak(l) {
     lang = l;
@@ -174,6 +227,10 @@
     try {
       localStorage.setItem('by-lang', lang);
     } catch {}
+    // A copied link opens in the language it was read in
+    const url = new URL(location.href);
+    url.searchParams.set('lang', lang ? 'en' : 'ar');
+    history.replaceState(null, '', url);
   });
   let start = new URLSearchParams(location.search).get('lang');
   if (!start)
@@ -191,8 +248,17 @@
   };
   burger.addEventListener('click', () => menu(!nav.classList.contains('open')));
   nav.addEventListener('click', (e) => e.target.closest('a') && menu(false));
-  addEventListener('keydown', (e) => e.key === 'Escape' && menu(false));
+  addEventListener('click', (e) => e.target.closest('#nav, #burger') || menu(false));
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !nav.classList.contains('open')) return;
+    menu(false);
+    burger.focus();
+  });
   $$('[data-open]').forEach((b) => b.addEventListener('click', () => $('#' + b.dataset.open).showModal()));
   const today = new Date();
-  $('#f-date').min = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+  $('#f-date').min = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, '0'),
+    String(today.getDate()).padStart(2, '0'),
+  ].join('-');
 })();

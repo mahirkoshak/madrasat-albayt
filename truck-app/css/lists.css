@@ -3,7 +3,7 @@
 /* One arrow for every select, clear of the edge */
 select {
   appearance: none;
-  background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%238a8073%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 9l6 6 6-6%22/%3E%3C/svg%3E');
+  background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23868d96%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 9l6 6 6-6%22/%3E%3C/svg%3E');
   background-repeat: no-repeat;
   background-position: left 12px center;
   background-size: 16px;
@@ -34,7 +34,6 @@ select {
 #x-amount {
   font-weight: 600;
 }
-
 /* Filters in one line that scrolls */
 .tabs-row {
   display: flex;
@@ -71,19 +70,6 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-}
-
-/* What needs the owner */
-.duo {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-}
-.duo > div {
-  overflow: clip;
-  overflow-clip-margin: 6px;
-}
-.stick {
-  position: sticky;
-  top: 18px;
 }
 .next {
   list-style: none;
@@ -144,9 +130,6 @@ select {
   padding-inline: 12px;
   font-size: 15px;
 }
-.rest-of > summary {
-  padding-block: 14px;
-}
 .calm {
   display: flex;
   align-items: center;
@@ -155,7 +138,6 @@ select {
   color: var(--good);
   font-weight: 600;
 }
-
 /* Search inside a list */
 .find-in {
   position: relative;
@@ -171,7 +153,6 @@ select {
 .find-in input {
   padding-inline-start: 42px;
 }
-
 /* A line that opens something: name at the start, amount at the end */
 .items {
   list-style: none;
@@ -233,9 +214,6 @@ select {
 .debt details[open] {
   flex: 1 1 220px;
 }
-.payf {
-  margin-top: 4px !important;
-}
 .split {
   height: 10px;
   border-radius: 5px;
@@ -249,33 +227,6 @@ select {
   height: 100%;
   background: var(--bad);
 }
-
-/* A part of a page that stays closed until it is needed */
-.slim > summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  list-style: none;
-}
-.slim > summary::-webkit-details-marker {
-  display: none;
-}
-.slim > summary::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.2s;
-}
-.slim[open] > summary::before {
-  transform: translateY(2px) rotate(-135deg);
-}
-.sec > .slim + .slim {
-  margin-top: 6px;
-}
 .folds {
   margin-top: 18px;
   border-top: 1px solid var(--line);
@@ -285,31 +236,20 @@ select {
 }
 .folds > details > summary {
   display: flex;
-  align-items: center;
-  gap: 10px;
   min-height: 54px;
-  padding: 0;
   color: var(--ink);
   font-weight: 600;
   font-size: 16px;
-  list-style: none;
 }
-.folds summary::-webkit-details-marker {
-  display: none;
+.folds > details > summary::before,
+.tr > summary::before {
+  content: none;
 }
 .folds > details > summary::after {
-  content: '';
-  flex: none;
   width: 9px;
   height: 9px;
   margin-inline: auto 4px;
-  border: solid var(--soft);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-  transition: transform 0.2s;
-}
-.folds > details[open] > summary::after {
-  transform: rotate(-135deg);
+  border-color: var(--soft);
 }
 .folds summary .soft {
   font-weight: 400;
@@ -339,7 +279,6 @@ select {
 .savebar {
   margin-top: 20px;
 }
-
 /* Shortcuts on a dark page head */
 .strip {
   display: flex;
@@ -377,7 +316,6 @@ select {
   padding-inline: 0 10px;
   color: var(--soft);
 }
-
 /* Results of the month: figures on the page itself, without boxes */
 .kpis {
   display: flex;
@@ -404,16 +342,22 @@ select {
   color: var(--bad);
 }
 .tr > summary {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 14px;
   color: inherit;
+  font-size: inherit;
   font-weight: 400;
-  list-style: none;
-  cursor: pointer;
 }
-.tr > summary::-webkit-details-marker {
-  display: none;
+.tr > summary::after {
+  grid-area: 1 / 2;
+  border-color: var(--soft);
+}
+.tr > summary > * {
+  grid-column: 1 / -1;
 }
 .tr > summary > .row {
+  grid-area: 1 / 1;
   flex-wrap: nowrap;
 }
 .sums {
@@ -433,62 +377,12 @@ select {
   border-radius: 3px;
   margin-inline-end: 8px;
 }
-
-/* Trucks */
-.card {
-  cursor: pointer;
-}
-.card h3 a {
-  color: inherit;
-  text-decoration: none;
-}
-.cb .tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  flex: none;
-}
-.cb .hd {
-  align-items: center;
-  /* A long state goes under the plate instead of covering it. */
-  flex-wrap: wrap;
-}
-.cb .where {
-  font-size: 15px;
-}
-.card .end {
-  padding: 0 16px 16px;
-}
-.filt .zero {
-  opacity: 0.55;
-}
-.filt .f-late strong,
-.filt .f-arrived strong {
-  color: #ff8b7c;
-}
-.filt [aria-pressed='true'] strong {
-  color: #1f2124 !important;
-}
 .life .lnk {
   font-weight: 500;
   text-align: start;
 }
 .fixed input {
   min-width: 90px;
-}
-
-@media (min-width: 701px) {
-  .cards {
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  }
-}
-@media (max-width: 960px) {
-  .duo {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .stick {
-    position: static;
-  }
 }
 @media (max-width: 860px) {
   html {
@@ -498,84 +392,6 @@ select {
 @media (max-width: 700px) {
   .sec {
     padding-block: 22px;
-  }
-  .cap .acts {
-    display: none;
-  }
-  .cap {
-    padding-bottom: 20px;
-  }
-  .filt {
-    margin-top: 14px;
-  }
-  .filt button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    line-height: 1.25;
-  }
-  .filt strong {
-    font-size: 22px;
-  }
-  .kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .kpis div {
-    padding: 10px 14px;
-  }
-  .cards {
-    display: block;
-    margin-top: 6px;
-  }
-  .card {
-    display: grid;
-    grid-template-columns: 104px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0 12px;
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    border-radius: 0;
-    padding-block: 12px;
-  }
-  .card[hidden] {
-    display: none;
-  }
-  .shot {
-    padding: 12px 3px 4px;
-    border-radius: var(--r);
-  }
-  .cb {
-    padding: 0;
-    gap: 5px;
-  }
-  .cb .hd {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 3px 9px;
-  }
-  .cb h3 {
-    font-size: 17px;
-  }
-  .cb .tag {
-    padding: 1px 8px;
-    font-size: 13px;
-  }
-  .cb .way {
-    font-size: 14px;
-  }
-  .cb p {
-    font-size: 13px;
-    line-height: 1.45;
-  }
-  .card .end {
-    padding: 0;
-  }
-  .card .end > button {
-    display: none;
-  }
-  .card .end .ct {
-    flex-direction: column;
   }
   .next li {
     flex-wrap: wrap;
@@ -664,12 +480,20 @@ select {
     font-size: 18px;
   }
   .tr .mini {
-    width: 92px;
+    width: 74px;
+  }
+  .tr > summary {
+    column-gap: 8px;
   }
   .fixed td {
     align-items: center;
   }
   .fixed input {
     min-height: 40px;
+  }
+}
+@media (max-width: 350px) {
+  .tr .mini {
+    display: none;
   }
 }

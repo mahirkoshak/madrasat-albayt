@@ -6,7 +6,7 @@ import { PLACEHOLDER_CUSTOMERS } from '../domain/clients.js';
 import { isOn } from '../domain/features.js';
 import { findSite, knownDistance, lastRun, runDays, siteDistance, sitesOf } from '../domain/fuel.js';
 import { googleMapsUrl } from '../domain/routes.js';
-import { $, fieldHtml, optionsHtml } from '../lib/dom.js';
+import { $, fieldHtml, moneyField, optionsHtml } from '../lib/dom.js';
 import { escapeHtml, moneyExact, parseNumber } from '../lib/format.js';
 import { keepPaper } from '../lib/papers.js';
 import { setCurrentView, state } from '../state/store.js';
@@ -59,8 +59,7 @@ const orderHtml = (preset) =>
       >ساعة التعبئة<input type="time" id="f-hour" value="${preset.loadHour || ''}"
     /></label>
     <label class="file"
-      ><span id="f-papern">ملف الطلب (PDF أو صورة)</span
-      ><input type="file" id="f-paper" accept="image/*,application/pdf"
+      ><span id="f-papern">ملف الطلب</span><input type="file" id="f-paper" accept="image/*,application/pdf"
     /></label>
   </div>`;
 
@@ -123,7 +122,7 @@ export function openFuelForm(preset = {}) {
         </div>
         <p class="soft" id="f-kmn" style="margin-top:8px"></p>
         <div class="grid pair" id="f-pay" style="margin-top:14px;align-items:start">
-          ${fieldHtml('f-rate', 'السعر دون ضريبة', preset.rate || '', `inputmode="decimal" ${preset.rate ? 'data-hand="1"' : ''}`)}<label
+          ${moneyField('f-rate', 'السعر دون ضريبة', preset.rate || '', preset.rate ? 'data-hand="1"' : '')}<label
             >طريقة حساب السعر<select id="f-unit">
               ${optionsHtml(
                 [

@@ -4,7 +4,7 @@
 import { DRIVER_LANGUAGES } from '../config/constants.js';
 import { findDriver } from '../domain/drivers.js';
 import { activeTrip } from '../domain/trips.js';
-import { optionsHtml } from '../lib/dom.js';
+import { MONEY, optionsHtml } from '../lib/dom.js';
 import { escapeHtml } from '../lib/format.js';
 import { state } from '../state/store.js';
 import { wizardDocument, wizardField } from '../ui/driver.js';
@@ -45,7 +45,7 @@ export function renderDriverWizard() {
             wizardDocument('haz', 'لمن يقود تانك البنزين.') +
             wizardDocument('med')
           : /* HTML */ `<div class="grid">
-                ${wizardField('salary', 'الراتب الشهري', 'inputmode="decimal"')}${wizardField('start', 'تاريخ بدء العمل', 'type="date"')}${wizardField('end', 'تاريخ انتهاء العقد', 'type="date"')}
+                ${wizardField('salary', 'الراتب الشهري', MONEY)}${wizardField('start', 'تاريخ بدء العمل', 'type="date"')}${wizardField('end', 'تاريخ انتهاء العقد', 'type="date"')}
               </div>
               <label style="margin-top:14px"
                 >ملاحظات<textarea id="dw-note" data-dw="note" rows="3">${escapeHtml(d.note)}</textarea>

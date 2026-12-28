@@ -1,9 +1,10 @@
 /**
  * What a trip costs and what to charge.
  */
+import { KM_PER_DAY } from '../config/constants.js';
 import { findTrailer, findTruck, pairName } from '../domain/fleet.js';
 import { googleMapsUrl, roadBetween } from '../domain/routes.js';
-import { fieldHtml, optionsHtml } from '../lib/dom.js';
+import { fieldHtml, MONEY, optionsHtml } from '../lib/dom.js';
 import { escapeHtml, moneyText } from '../lib/format.js';
 import { state } from '../state/store.js';
 import { calculatorResultHtml } from '../ui/calculator.js';
@@ -30,7 +31,11 @@ const SOURCE_TEXT = {
   near: 'المسافة تقريبية، راجعها.',
 };
 
-const number = ([k, label]) => fieldHtml('c-' + k, label, state.calc[k], 'inputmode="decimal"');
+/** Those that are amounts of riyals. */
+const AMOUNTS = ['diesel', 'fees', 'allow', 'price'];
+
+const number = ([k, label]) =>
+  fieldHtml('c-' + k, label, state.calc[k], AMOUNTS.includes(k) ? MONEY : 'inputmode="decimal"');
 
 export function renderPriceCalculator() {
   const c = state.calc,
@@ -63,7 +68,7 @@ export function renderPriceCalculator() {
           ${
             unknown ? /* HTML */ `<p class="bad" style="margin-top:12px">المسافة غير معروفة، اكتبها.</p>` : ''
           }
-          <details class="slim" data-more="calc" ${state.more?.calc || unknown ? 'open' : ''}>
+          <details data-more="calc" ${state.more?.calc || unknown ? 'open' : ''}>
             <summary>المسافة والديزل والمصاريف</summary>
             <div class="grid pair" style="margin-top:6px">${DETAILS.map(number).join('')}</div>
             <p class="soft" style="margin-top:12px">
@@ -75,9 +80,9 @@ export function renderPriceCalculator() {
                 rel="noopener"
                 href="${escapeHtml(googleMapsUrl([c.from, c.to]))}"
                 >قارنها بخرائط قوقل</a
-              >، وقد يكون طريق الشاحنات أطول. حُسبت الأيام على 700 كم في اليوم مع يوم للتحميل والتنزيل. سعر لتر
-              الديزل ${moneyText(1.79)} داخل المملكة لعام 2026، ويُراجَع مع بداية كل سنة. الأسعار دون ضريبة.
-              الراتب هنا متوسط رواتب السواقين، لأن السواق يُحدَّد عند الرحلة.
+              >، وقد يكون طريق الشاحنات أطول. حُسبت الأيام على ${KM_PER_DAY} كم في اليوم مع يوم للتحميل
+              والتنزيل. سعر لتر الديزل ${moneyText(1.79)} داخل المملكة لعام 2026، ويُراجَع مع بداية كل سنة.
+              الأسعار دون ضريبة. الراتب هنا متوسط رواتب السواقين، لأن السواق يُحدَّد عند الرحلة.
             </p>
           </details>
         </form>

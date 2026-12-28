@@ -5,6 +5,7 @@ import { KM_PER_DAY } from '../config/constants.js';
 import { INSIDE_CITY_KM, LOADING_PLANTS, RUN_HANDLING_DAYS, TANK_TYPE } from '../config/fuel.js';
 import { distanceKm } from './routes.js';
 import { formatInt } from '../lib/format.js';
+import { newId } from '../lib/id.js';
 import { state } from '../state/store.js';
 
 /** Papers of a run: key → label. Kept in `papers` as {key: {pic, pdf}}. */
@@ -32,7 +33,7 @@ export const findSite = (id) => state.sites.find((s) => s.id === id);
 export function addSite({ kind, name, city, customer = '' }) {
   const same = state.sites.find((s) => s.kind === kind && s.name === name && s.customer === customer);
   if (same) return same;
-  const site = { id: 's' + Date.now(), kind, name, city, customer };
+  const site = { id: newId('s'), kind, name, city, customer };
   state.sites.push(site);
   return site;
 }

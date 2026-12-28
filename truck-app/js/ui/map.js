@@ -15,7 +15,7 @@ const EDGE = { west: 33.6, east: 60.2, south: 15.2, north: 32.9 },
   mercator = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
 
 /** Map position of a city, undefined if we do not know where it is or it is outside the drawing. */
-export const cityPosition = (c) => {
+const cityPosition = (c) => {
   if (Object.hasOwn(MAP_SHAPES.xy, c)) return MAP_SHAPES.xy[c];
   const at = cityCoordinates(c);
   if (!at) return;
@@ -29,7 +29,7 @@ export const cityPosition = (c) => {
 export const mapStateOf = (s) => (s.r && isLate(s.r) ? 'late' : s.k);
 
 /** Where a truck is drawn: a recorded stop, or an estimate between two stops. */
-export function truckPosition(t, s) {
+function truckPosition(t, s) {
   const r = s.r;
   if (!r || s.k === 'assigned') return cityPosition(t.city) || (r && cityPosition(r.from));
   const p = drawnWay(r.from, r.to).map(cityPosition).filter(Boolean);

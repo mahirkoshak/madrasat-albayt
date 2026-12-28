@@ -20,7 +20,7 @@ const isDriver = (x) => x.id[0] === 'd';
 const daysLeft = (t) => Math.ceil((t - Date.now()) / DAY_MS);
 
 /** State of the papers that need something: [{ key, label, state: missing | renewed | ended | soon, days }]. */
-export function paperNeeds(x, also = []) {
+function paperNeeds(x, also = []) {
   const keys = isDriver(x)
     ? [
         ...new Set([

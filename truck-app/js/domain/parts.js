@@ -4,7 +4,7 @@
 import { DAY_MS } from '../config/constants.js';
 import { HEAD_PARTS, PART_DEFS, TRAILER_PARTS } from '../config/vehicles.js';
 import { monthStats } from './fleet.js';
-import { daysText, formatInt } from '../lib/format.js';
+import { countText, daysText, formatInt } from '../lib/format.js';
 
 /** Remaining life of one part and how urgent it is. */
 export function partStatus(t, k) {
@@ -129,7 +129,7 @@ export const healthText = (P) => {
   if (P.some((x) => x.q) && !P.some((x) => x.c === 'x')) return 'أكمل حالة القطع';
   const bad = P.filter((x) => x.c === 'x').length;
   return bad
-    ? `${bad === 1 ? 'قطعة واحدة تحتاج إلى' : bad === 2 ? 'قطعتان تحتاجان إلى' : bad + ' قطع تحتاج إلى'} تغيير قريب`
+    ? `${countText(bad, 'قطعة واحدة تحتاج إلى', 'قطعتان تحتاجان إلى', 'قطع تحتاج إلى', 'قطعة تحتاج إلى')} تغيير قريب`
     : P.some((x) => x.c)
       ? 'لا شيء عاجل'
       : 'كل القطع بحالة جيدة';

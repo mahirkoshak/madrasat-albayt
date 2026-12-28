@@ -2,20 +2,33 @@
  * Customers: the list, and the file of one customer.
  */
 import { CONTACT_ROLES } from '../config/constants.js';
-import { TRAILER_KINDS } from '../config/vehicles.js';
 import { clientProblems, clientStatement } from '../domain/client-account.js';
 import { clientNames, clientStats, contactFor, findClient } from '../domain/clients.js';
 import { isOn } from '../domain/features.js';
 import { statementMessage } from '../domain/messages.js';
-import { fieldHtml, optionsHtml } from '../lib/dom.js';
-import { daysText, escapeHtml, formatDate, formatInt, money, moneyExact } from '../lib/format.js';
+import { fieldHtml, moneyField, optionsHtml } from '../lib/dom.js';
+import {
+  daysText,
+  escapeHtml,
+  formatDate,
+  formatInt,
+  money,
+  moneyExact,
+  tripCountText,
+} from '../lib/format.js';
 import { contactButtonsHtml, normalizePhone } from '../lib/phone.js';
 import { state } from '../state/store.js';
-import { cityField } from '../ui/fields.js';
+import { cityField, paymentTermOptions, trailerTypeOptions } from '../ui/fields.js';
 import { tripLineHtml } from '../ui/trip.js';
 
 const contactHtml = (c, big) =>
   contactButtonsHtml(c.phone, c.person || c.name, `السلام عليكم ${c.person || ''}، `, big, c.fake);
+
+/** How many trips he has, by their state. */
+const tripsText = (s) =>
+  [s.trips && `المنتهية: ${tripCountText(s.trips)}`, s.open && `المفتوحة: ${tripCountText(s.open)}`]
+    .filter(Boolean)
+    .join('، و') || 'لا رحلات بعد';
 
 export function renderClients() {
   const L = clientNames()
@@ -40,10 +53,7 @@ export function renderClients() {
                       >${escapeHtml(c.name)}</a
                     >
                   </h2>
-                  <p class="soft">
-                    ${formatInt(s.trips)} رحلات منتهية${s.open ? `، و${formatInt(s.open)} مفتوحة` : ''}، دخلها
-                    ${money(s.income)}
-                  </p>
+                  <p class="soft">${tripsText(s)}، والدخل ${money(s.income)}</p>
                   ${s.owed ? `<p class="${s.late ? 'bad' : ''}">عليه ${money(s.owed)}${s.late ? `، منها ${money(s.late)} متأخرة` : ''}</p>` : ''}
                 </div>
                 ${contactHtml(c) || '<span class="soft">لا يوجد جوال</span>'}
@@ -60,17 +70,7 @@ const clientFormHtml = (c, isNew) =>
   /* HTML */ `<div class="grid" style="margin-top:12px;align-items:end">
       ${fieldHtml('cl-name', 'اسم العميل أو الشركة', c.name || '', 'autocomplete="off" maxlength="80"')}${fieldHtml('cl-person', 'الشخص المسؤول', c.person || '', 'autocomplete="off" maxlength="60"')}${fieldHtml('cl-phone', 'الجوال', c.phone || '', 'inputmode="tel" dir="ltr" autocomplete="off"')}${fieldHtml('cl-tax', 'الرقم الضريبي (للفاتورة)', c.tax || '', 'inputmode="numeric" dir="ltr" autocomplete="off" maxlength="15"')}<label
         >مهلة الدفع المعتادة<select id="cl-term">
-          ${optionsHtml(
-            [
-              ['0', 'عند التسليم'],
-              ['15', '15 يومًا'],
-              ['30', '30 يومًا'],
-              ['45', '45 يومًا'],
-              ['60', '60 يومًا'],
-              ['90', '90 يومًا'],
-            ],
-            String(c.term ?? 30),
-          )}
+          ${paymentTermOptions(c.term ?? 30)}
         </select></label
       >${fieldHtml('cl-note', 'ملاحظة', c.note || '', 'autocomplete="off" maxlength="200"')}
     </div>
@@ -219,9 +219,9 @@ function pricesHtml(c) {
       <div class="grid pair" style="margin-top:8px;align-items:end">
         ${cityField('cp-from', 'من', '')}${cityField('cp-to', 'إلى', '')}<label
           >المقطورة<select id="cp-need">
-            ${optionsHtml([['', 'أي نوع'], ...Object.keys(TRAILER_KINDS).map((k) => [k, k])], '')}
+            ${trailerTypeOptions('', 'أي نوع')}
           </select></label
-        >${fieldHtml('cp-price', 'السعر', '', 'inputmode="decimal"')}
+        >${moneyField('cp-price', 'السعر', '')}
       </div>
       <button style="margin-top:12px" data-act="addprice" data-v="${escapeHtml(c.name)}">حفظ السعر</button>
     </details>

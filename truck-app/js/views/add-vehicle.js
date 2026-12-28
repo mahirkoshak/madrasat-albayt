@@ -1,13 +1,12 @@
 /**
  * Form for a new truck or trailer.
  */
-import { PAINT_COLORS, TRAILER_KINDS } from '../config/vehicles.js';
 import { availableTrailers, trailerLabel } from '../domain/fleet.js';
-import { fieldHtml, optionsHtml } from '../lib/dom.js';
+import { fieldHtml, MONEY, optionsHtml } from '../lib/dom.js';
 import { state } from '../state/store.js';
-import { cityField } from '../ui/fields.js';
+import { cityField, trailerTypeOptions } from '../ui/fields.js';
 import { plateFieldHtml } from '../ui/plate.js';
-import { makeOptions, showroomControls, zoomResetButton } from '../ui/vehicle.js';
+import { makeOptions, paintButtonsHtml, showroomControls, zoomResetButton } from '../ui/vehicle.js';
 
 export function renderAddVehicle() {
   const n = state.nt,
@@ -28,10 +27,7 @@ export function renderAddVehicle() {
             M
               ? /* HTML */ `<label
                   >نوع المقطورة<select id="n-type" style="min-width:170px">
-                    ${optionsHtml(
-                      Object.keys(TRAILER_KINDS).map((k) => [k, k]),
-                      n.type,
-                    )}
+                    ${trailerTypeOptions(n.type)}
                   </select></label
                 >`
               : /* HTML */ `<label
@@ -45,7 +41,7 @@ export function renderAddVehicle() {
                   >`
           }
           <div class="sw" role="group" aria-label="${M ? 'لون المقطورة' : 'لون الرأس'}">
-            ${PAINT_COLORS.map((c, i) => /* HTML */ `<button type="button" data-act="paint" data-v="${c}" style="background:${c}" aria-label="${['أبيض', 'أحمر', 'أزرق', 'برتقالي', 'رمادي غامق', 'أصفر'][i]}" aria-pressed="${n.paint === c}"></button>`).join('')}
+            ${paintButtonsHtml('paint', '', n.paint)}
           </div>
         </div>
       </div>
@@ -67,7 +63,7 @@ export function renderAddVehicle() {
           <h2 style="margin-top:26px">تكلفتها الثابتة</h2>
 
           <div class="grid" style="margin-top:12px">
-            ${f('buy', 'سعر الشراء')}${f('resale', 'سعر البيع المتوقع')}${f('years', 'سنوات الاستخدام')}${M ? '' : f('ins', 'التأمين السنوي')}${f('permits', 'الرسوم السنوية')}
+            ${f('buy', 'سعر الشراء', MONEY)}${f('resale', 'سعر البيع المتوقع', MONEY)}${f('years', 'سنوات الاستخدام')}${M ? '' : f('ins', 'التأمين السنوي', MONEY)}${f('permits', 'الرسوم السنوية', MONEY)}
           </div>
           <h2 style="margin-top:26px">انتهاء الوثائق</h2>
           <div class="grid" style="margin-top:12px">

@@ -14,7 +14,7 @@ import { state } from '../state/store.js';
 const DAYS_BACK = 90;
 
 /** Heavy trucks may carry goods for 20 years from their making (Transport General Authority). */
-export const HEAD_AGE_LIMIT = 20;
+const HEAD_AGE_LIMIT = 20;
 
 export const PURCHASE_KINDS = { head: 'رأس', trailer: 'مقطورة', both: 'رأس مع مقطورة' };
 

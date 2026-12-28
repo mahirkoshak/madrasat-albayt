@@ -1,6 +1,7 @@
 /**
  * Entry point: loads the saved ledger, connects the showroom and draws the first page.
  */
+import './events/errors.js';
 import './events/digits.js';
 import './events/cities.js';
 import './events/field-helpers.js';
@@ -18,10 +19,11 @@ import { pictureStore } from './lib/pictures.js';
 import { connectShowroom } from './showroom/connect.js';
 import { migrate } from './state/migrate.js';
 import { createDemo, createEmpty } from './state/seed.js';
-import { loadLedger } from './state/storage.js';
+import { loadLedger, setAside } from './state/storage.js';
 import { takeTestPhone, withTestPhone } from './state/test-phone.js';
 import { currentView, saveState, setCurrentView, setState, state } from './state/store.js';
 import { setUpInstall } from './ui/install.js';
+import { showRecovery } from './ui/recovery.js';
 import { render } from './ui/render.js';
 import { views } from './views/index.js';
 
@@ -49,7 +51,7 @@ function openLedger(previous) {
   const testing = takeTestPhone(),
     saved = previous?.S || loadLedger();
   if (saved?.trucks && (saved.trucks.length || !testing)) {
-    return withTestPhone(migrate(saved));
+    return withTestPhone(migrate(saved, setAside));
   }
   return testing || ownPage || location.hash === '#demo' ? withTestPhone(createDemo()) : createEmpty();
 }
@@ -58,13 +60,17 @@ function openLedger(previous) {
 function openingView(previous) {
   if (ownPage) return ownPage;
   const fromAddress = location.hash.slice(1);
-  const view = [fromAddress, previous?.view].find((name) => views[name]) || 'fleet';
-  return view === 'add' && !state.nt ? 'truck' : view;
+  return [fromAddress, previous?.view].find((name) => views[name]) || 'fleet';
 }
 
 function start(previous) {
   document.body.classList.toggle('solo', !!ownPage);
-  setState(openLedger(previous));
+  try {
+    setState(openLedger(previous));
+  } catch (error) {
+    console.error(error);
+    return showRecovery();
+  }
   if (state.demo) saveState();
   connectShowroom();
   if (ownPage) {

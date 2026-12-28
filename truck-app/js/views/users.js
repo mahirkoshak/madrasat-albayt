@@ -56,11 +56,7 @@ const userHtml = (u) => {
     ${
       owner
         ? ''
-        : /* HTML */ `<details
-            class="slim"
-            data-more="perm-${u.id}"
-            ${state.more?.['perm-' + u.id] ? 'open' : ''}
-          >
+        : /* HTML */ `<details data-more="perm-${u.id}" ${state.more?.['perm-' + u.id] ? 'open' : ''}>
             <summary>تحديد صلاحياته بالتفصيل</summary>
             <div class="grid pair" style="margin-top:10px;align-items:end">
               <label

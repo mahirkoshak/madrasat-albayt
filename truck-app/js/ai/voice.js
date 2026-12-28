@@ -9,7 +9,7 @@ import { toast } from '../ui/toast.js';
 export let isListening = 0;
 
 /** Unsubscribe functions. */
-export let stopListeners = [];
+let stopListeners = [];
 
 /** Start or stop listening. */
 export function toggleDictation() {

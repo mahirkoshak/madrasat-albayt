@@ -19,6 +19,12 @@ export const optionsHtml = (a, v) =>
 export const fieldHtml = (id, l, v, x = '') =>
   `<label>${l}<input id="${id}" value="${escapeHtml(v)}" ${x}></label>`;
 
+/** What every field that holds riyals has: the number pad, and the riyal sign that css/base.css draws in it. */
+export const MONEY = 'inputmode="decimal" autocomplete="off" data-money';
+
+/** A labelled field for an amount. */
+export const moneyField = (id, l, v, x = '') => fieldHtml(id, l, v, `${MONEY} ${x}`);
+
 /** Image file → JPEG blob for the AI. */
 export const imageToBlob = (f, M = 1500) =>
   new Promise((y, n) => {

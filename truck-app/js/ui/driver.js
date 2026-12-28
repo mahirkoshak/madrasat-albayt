@@ -78,7 +78,7 @@ export const wizardDocument = (k, why) => {
 };
 
 /** Result of compareTrip as text. */
-export const comparisonText = (c) =>
+const comparisonText = (c) =>
   !c
     ? '<span class="soft">لا رحلة لغيره على هذا الطريق</span>'
     : Math.abs(c.p) < 4
@@ -86,7 +86,7 @@ export const comparisonText = (c) =>
       : `<span class="${c.p > 10 ? 'bad' : c.p < -3 ? 'good' : ''}">${c.v > 0 ? 'أكثر' : 'أقل'} من غيره بـ ${money(Math.abs(c.v))}</span>`;
 
 /** Period list. */
-export const periodField = () =>
+const periodField = () =>
   `<label>الفترة<select id="dp">${optionsHtml(
     [
       ['all', 'كل الفترات'],

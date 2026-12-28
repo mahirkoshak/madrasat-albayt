@@ -8,7 +8,7 @@ import { cityCoordinates, isForeign, leavesKingdom } from './cities.js';
 import { KM_PER_DAY } from '../config/constants.js';
 
 /** Shortest chain of road links, for drawing only. */
-export function findWay(a, b) {
+function findWay(a, b) {
   if (a === b)
     return {
       d: 0,

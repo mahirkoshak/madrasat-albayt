@@ -38,7 +38,7 @@ function debtHtml(r) {
     </button>
     <div class="row">
       <button data-act="payfull" data-v="${r.id}">وصل المبلغ</button>
-      <details class="slim">
+      <details>
         <summary>وصل جزء منه</summary>
         ${paymentForm(r)}
       </details>

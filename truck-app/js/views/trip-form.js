@@ -2,18 +2,24 @@
  * Short form of a trip that is already agreed (by phone or WhatsApp): no quote, no link and no approval.
  */
 import { UNKNOWN_CARGO } from '../config/constants.js';
-import { TRAILER_KINDS } from '../config/vehicles.js';
 import { agreedPrice, clientTrips, PLACEHOLDER_CUSTOMERS } from '../domain/clients.js';
 import { isOn } from '../domain/features.js';
 import { isFuelRun } from '../domain/fuel.js';
 import { findTrailer, findTruck } from '../domain/fleet.js';
 import { distanceKm, vatRateFor } from '../domain/routes.js';
-import { $, fieldHtml, optionsHtml } from '../lib/dom.js';
+import { $, fieldHtml, moneyField } from '../lib/dom.js';
 import { escapeHtml, formatInt, money, moneyExact, parseNumber } from '../lib/format.js';
 import { iconSvg } from '../lib/phone.js';
 import { setCurrentView } from '../state/store.js';
 import { agreedPriceHtml, fillAgreedPrice, keepTypedPrice } from '../ui/agreed-price.js';
-import { askPhone, cityField, historyField, phoneField } from '../ui/fields.js';
+import {
+  askPhone,
+  cityField,
+  historyField,
+  paymentTermOptions,
+  phoneField,
+  trailerTypeOptions,
+} from '../ui/fields.js';
 import { doneSectionHtml, kindSwitchHtml, sendFieldsHtml, updateSendFields } from '../ui/send-fields.js';
 
 const value = (k) => $('#f-' + k)?.value.trim() || '';
@@ -48,7 +54,7 @@ export function openTripForm(preset = {}) {
         </div>
         <div class="grid" style="margin-top:14px;align-items:start">
           <label id="f-kml" hidden>المسافة بالكيلومترات<input id="f-km" inputmode="decimal" /></label>
-          ${hasCustomer() ? fieldHtml('f-price', 'السعر دون ضريبة', preset.price || '', 'inputmode="decimal" required') : ''}
+          ${hasCustomer() ? moneyField('f-price', 'السعر دون ضريبة', preset.price || '', 'required') : ''}
           ${fieldHtml('f-cargo', 'البضاعة (اختياري)', preset.cargo === UNKNOWN_CARGO ? '' : preset.cargo || '', 'maxlength="80" autocomplete="off"')}
         </div>
         ${moreHtml(preset)}
@@ -67,7 +73,6 @@ export function openTripForm(preset = {}) {
   scrollTo(0, 0);
 }
 
-const TERMS = [0, 15, 30, 45, 60, 90];
 const stopsText = (L) => L.map((x) => x.city).join('، ');
 
 /** What the repeated trip has and this short form has no field for: extra stops, waiting terms, and its own distance. */
@@ -86,18 +91,11 @@ function moreHtml(p) {
     <div class="grid pair" style="margin-top:8px;align-items:start">
       ${fieldHtml('f-weight', 'الوزن بالطن', p.weight || '', 'inputmode="decimal"')}<label
         >نوع المقطورة المطلوب<select id="f-need">
-          ${optionsHtml([['', 'أي نوع'], ...Object.keys(TRAILER_KINDS).map((k) => [k, k])], p.need || '')}
+          ${trailerTypeOptions(p.need, 'أي نوع')}
         </select></label
-      >${hasCustomer() ? fieldHtml('f-dep', 'المقدم (من الإجمالي)', p.dep || '', 'inputmode="decimal"') : ''}<label
-        data-f="due"
+      >${hasCustomer() ? moneyField('f-dep', 'المقدم (من الإجمالي)', p.dep || '') : ''}<label data-f="due"
         >يُدفع الباقي<select id="f-term">
-          ${optionsHtml(
-            [
-              ['', 'كالمعتاد مع العميل'],
-              ...TERMS.map((n) => [String(n), n ? `بعد ${n} يومًا` : 'عند التسليم']),
-            ],
-            p.term === undefined ? '' : String(p.term),
-          )}
+          ${paymentTermOptions(p.term, 'كالمعتاد مع العميل')}
         </select></label
       >${fieldHtml('f-memo', 'ملاحظة', p.memo || '', 'maxlength="200" autocomplete="off"')}
     </div>

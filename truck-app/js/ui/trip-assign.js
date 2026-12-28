@@ -45,7 +45,7 @@ const driversFor = (t, job, m, chosen = '') =>
 const bestDriver = (checks) => checks.find((c) => !c.closed)?.x;
 
 /** Warnings and buttons for the chosen truck, trailer and driver. */
-export function assignFooterHtml(r, t, m, d) {
+function assignFooterHtml(r, t, m, d) {
   const choice = { truck: t.id, trailer: m?.id, driver: d?.id },
     job = jobOf(r),
     problem = startProblem(choice, r.id),
@@ -154,8 +154,9 @@ export const assignChoice = () => ({
 /** Fill the lists again after a change, and ask about a problem of what was just picked. */
 export function updateAssignForm(r, changed) {
   const job = jobOf(r),
-    [T, M, D] = ['#a-truck', '#a-trailer', '#a-driver'].map((s) => $(s)),
-    trucks = checkTrucks(job),
+    [T, M, D] = ['#a-truck', '#a-trailer', '#a-driver'].map((s) => $(s));
+  if (!T) return; // the page was left while a question about it was open
+  const trucks = checkTrucks(job),
     t = findTruck(T.value),
     trailers = checkTrailers(t, job),
     m = changed === 'a-truck' ? bestOf(trailers) : findTrailer(M.value) || bestOf(trailers),

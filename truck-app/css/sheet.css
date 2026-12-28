@@ -180,6 +180,26 @@ nav .plus {
   opacity: 0;
   visibility: hidden;
 }
+/* Offered when the program has not opened after a while: a weak line, or a file that did not arrive */
+#boot a {
+  padding: 10px 16px;
+  color: #fff;
+  visibility: hidden;
+  animation: late 0s 12s forwards;
+}
+#app:not(:empty) ~ #boot a {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #app:empty ~ #boot a {
+    visibility: visible;
+  }
+}
+@keyframes late {
+  to {
+    visibility: visible;
+  }
+}
 @keyframes road {
   from {
     right: -40%;
@@ -357,7 +377,7 @@ select[data-city] {
 .cities [aria-pressed='true'] {
   background: var(--act);
   border-color: var(--act);
-  color: #fff;
+  color: var(--on-act);
 }
 .add-city {
   margin-top: 18px;

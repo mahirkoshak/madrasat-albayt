@@ -4,8 +4,8 @@
 import { RUNNING_STATUSES } from '../config/constants.js';
 import { damagedStops, isLate } from '../domain/trips.js';
 import { openIssues } from '../domain/workflow.js';
+import { searchKey } from '../lib/arabic.js';
 import { state } from '../state/store.js';
-import { searchKey } from './quick-sheet.js';
 import { tripLineHtml } from './trip.js';
 import { isOn } from '../domain/features.js';
 import { tripOnSide } from '../domain/sections.js';

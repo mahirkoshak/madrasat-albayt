@@ -30,7 +30,7 @@ import {
   tripTruckName,
   waitingFee,
 } from '../domain/trips.js';
-import { fieldHtml, optionsHtml } from '../lib/dom.js';
+import { fieldHtml, MONEY, moneyField, optionsHtml } from '../lib/dom.js';
 import {
   daysText,
   escapeHtml,
@@ -275,7 +275,7 @@ export function renderTripDetail(r) {
       <details>
         <summary>أو أرسلها مع شاحنة خارجية</summary>
         <div class="grid" style="margin-top:8px">
-          ${fieldHtml('e-name', 'اسم الناقل', '')}${fieldHtml('e-driver', 'اسم السواق', '')}${fieldHtml('e-phone', 'جواله', '', 'inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"')}${fieldHtml('e-cost', 'أجرته', '', 'inputmode="decimal"')}
+          ${fieldHtml('e-name', 'اسم الناقل', '')}${fieldHtml('e-driver', 'اسم السواق', '')}${fieldHtml('e-phone', 'جواله', '', 'inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"')}${moneyField('e-cost', 'أجرته', '')}
         </div>
         <button style="margin-top:12px" data-act="ext" data-v="${r.id}">إرسالها معه</button>
       </details>`,
@@ -313,7 +313,7 @@ export function renderTripDetail(r) {
                     id="t-ded"
                     data-tr="${r.id}"
                     data-k="ded"
-                    inputmode="decimal"
+                    ${MONEY}
                     value="${r.ded || ''}"
                 /></label>
               </div>`

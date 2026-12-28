@@ -5,6 +5,7 @@ import { actions } from './index.js';
 import { DEFAULT_LIVERY } from '../config/vehicles.js';
 import { newPurchase, PURCHASE_KINDS, purchaseValues, studyPurchase } from '../domain/purchase.js';
 import { formatInt } from '../lib/format.js';
+import { newId } from '../lib/id.js';
 import { commit, saveState, state } from '../state/store.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
@@ -30,7 +31,7 @@ export const purchaseActions = {
       what = p.kind === 'head' ? PURCHASE_KINDS.head : p.kind === 'both' ? `رأس مع ${p.type}` : p.type;
     p.name = `${what} بـ ${formatInt(cost)} ريال${p.pay === 'inst' ? '، أقساط' : ''}`;
     // The averages of today are kept with it, so that a saved study does not change with later trips
-    p.id ||= 'b' + Date.now();
+    p.id ||= newId('b');
     const values = purchaseValues(p);
     for (const k of Object.keys(values)) p[k] = p[k] ?? values[k];
     commit('حُفظ العرض للمقارنة', () => {

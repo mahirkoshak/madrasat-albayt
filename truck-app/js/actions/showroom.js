@@ -3,7 +3,8 @@
  */
 import { $ } from '../lib/dom.js';
 import { saveState, state } from '../state/store.js';
-import { render, stopEngine, updateEngineButton } from '../ui/render.js';
+import { render } from '../ui/render.js';
+import { stopEngine, updateEngineButton } from '../ui/stage.js';
 import { toast } from '../ui/toast.js';
 
 export const showroomActions = {

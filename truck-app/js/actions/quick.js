@@ -6,12 +6,14 @@ import { actions } from './index.js';
 import { amountOwed, findTrip, isDelivered, tripBalance } from '../domain/trips.js';
 import { $ } from '../lib/dom.js';
 import { moneyText } from '../lib/format.js';
+import { newId } from '../lib/id.js';
 import { commit, saveState, state } from '../state/store.js';
 import { newExpenseDraft } from '../ui/expense-draft.js';
 import { ask } from '../ui/confirm.js';
 import { addCity, pickCity } from '../ui/city-picker.js';
 import { closeSheet, openPaymentSheet, openQuickSheet } from '../ui/quick-sheet.js';
-import { draftOf, navigate, render } from '../ui/render.js';
+import { draftOf } from '../ui/drafts.js';
+import { navigate, render } from '../ui/render.js';
 import { keepTypedPrice } from '../ui/agreed-price.js';
 import { toast } from '../ui/toast.js';
 import { updateTripForm } from '../views/trip-form.js';
@@ -61,7 +63,7 @@ export const quickActions = {
       return toast('المبلغ أكبر من الباقي، الباقي ' + moneyText(tripBalance(r)));
     commit(`وصل ${moneyText(amount)} من ${r.customer}`, () =>
       (r.pays ??= []).push({
-        id: 'p' + Date.now(),
+        id: newId('p'),
         amount,
         at: Date.now(),
         note: isDelivered(r) ? '' : 'مقدم',

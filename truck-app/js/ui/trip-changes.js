@@ -12,8 +12,7 @@ import { findTrailer, findTruck, trailerLabel } from '../domain/fleet.js';
 import { arrivedAtStop, currentStop, lastReport, paidAmount } from '../domain/trips.js';
 import { cancelProblem, openIssues } from '../domain/workflow.js';
 import { fieldHtml, optionsHtml } from '../lib/dom.js';
-import { escapeHtml, formatDateTime, moneyExact } from '../lib/format.js';
-import { state } from '../state/store.js';
+import { escapeHtml, formatDateTime, localDateTime, moneyExact } from '../lib/format.js';
 import { cityField } from './fields.js';
 import { recordedBy } from './trip.js';
 import { isOn } from '../domain/features.js';
@@ -52,15 +51,12 @@ export function lastReportHtml(r) {
     : '';
 }
 
-/** Date and time for a datetime-local field, in the clock of this device. */
-const localTime = (t) => new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
-
 /** The office records the next step itself, without photos: the driver called, or he has no link. */
 export function officeRecordHtml(r) {
   const c = currentStop(r),
     loading = c.k === 'p',
     at = arrivedAtStop(r, c),
-    time = `<label>متى؟<input type="datetime-local" id="o-at" value="${localTime(Date.now())}" max="${localTime(Date.now())}" /></label>`;
+    time = `<label>متى؟<input type="datetime-local" id="o-at" value="${localDateTime(Date.now())}" max="${localDateTime(Date.now())}" /></label>`;
   return /* HTML */ `<details class="chg" ${isOn('drivers') ? '' : 'open'}>
     <summary>${isOn('drivers') ? 'أبلغك السواق بالجوال؟ سجّلها أنت' : 'سجّل ما حدث'}</summary>
     <div class="grid" style="margin-top:8px;align-items:end">
@@ -185,6 +181,3 @@ export function refundHtml(r) {
         <button style="margin-top:8px" data-act="refund" data-v="${r.id}">تسجيل إعادة المبلغ</button>`
     : '';
 }
-
-/** Open problems of all trips, as [trip, problem]. */
-export const allOpenIssues = () => state.trips.flatMap((r) => openIssues(r).map((x) => [r, x]));

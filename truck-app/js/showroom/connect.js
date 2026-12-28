@@ -7,7 +7,7 @@ import { findTrailer, findTruck } from '../domain/fleet.js';
 import { partsOf } from '../domain/parts.js';
 import { $ } from '../lib/dom.js';
 import { currentView, saveState, state } from '../state/store.js';
-import { updateEngineButton } from '../ui/render.js';
+import { updateEngineButton } from '../ui/stage.js';
 
 const hornButton = (event) => event.target.closest?.('#horn');
 

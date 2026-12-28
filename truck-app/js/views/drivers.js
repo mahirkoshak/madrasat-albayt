@@ -13,7 +13,7 @@ import {
 } from '../domain/drivers.js';
 import { expectedLitres, vehicleState } from '../domain/fleet.js';
 import { inLast30Days, isDelivered } from '../domain/trips.js';
-import { daysText, escapeHtml, formatInt } from '../lib/format.js';
+import { daysText, escapeHtml, formatInt, tripCountText } from '../lib/format.js';
 import { normalizePhone } from '../lib/phone.js';
 import { state } from '../state/store.js';
 import { driverComparisonHtml } from '../ui/driver.js';
@@ -67,7 +67,7 @@ export function renderDrivers() {
               </div>
               <div>
                 <span class="soft">آخر 30 يومًا</span><br /><b
-                  >${n ? `${n === 1 ? 'رحلة واحدة' : n === 2 ? 'رحلتان' : n + (n > 10 ? ' رحلة' : ' رحلات')}، ${formatInt(km)} كم` : 'لم يقد أي رحلة'}</b
+                  >${n ? `${tripCountText(n)}، ${formatInt(km)} كم` : 'لم يقد أي رحلة'}</b
                 >${tr > 1 ? `<p class="soft">على ${tr === 2 ? 'شاحنتين' : tr + ' شاحنات'}</p>` : ''}
               </div>
               <div data-f="profit">
@@ -86,7 +86,7 @@ export function renderDrivers() {
             </div>`,
         ).join('') || '<p class="sec">لا يوجد سواقين. أضف أول سواق.</p>'
       }
-      <details class="slim" data-f="profit" data-more="dcmp" ${state.more?.dcmp ? 'open' : ''}>
+      <details data-f="profit" data-more="dcmp" ${state.more?.dcmp ? 'open' : ''}>
         <summary>مقارنة الصرف بين السواقين</summary>
         <p class="soft">استهلاك الديزل مقارنةً بالمعتاد لكل شاحنة.</p>
         ${state.more?.dcmp ? driverComparisonHtml() : ''}

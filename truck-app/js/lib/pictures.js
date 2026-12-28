@@ -2,6 +2,7 @@
  * Pictures of documents, cargo and invoices. Kept in IndexedDB because they are larger than localStorage allows;
  * the ledger stores only their keys. Drawn samples and signatures stay in the ledger as small data URLs.
  */
+import { DAY_MS } from '../config/constants.js';
 import { state } from '../state/store.js';
 import { escapeHtml } from './format.js';
 
@@ -31,7 +32,9 @@ export const pictureStore = (() => {
     clean: () =>
       run('readonly', (s) => s.getAllKeys()).then((K) => {
         const all = JSON.stringify(state),
-          X = K.filter((k) => !all.includes(k));
+          // a picture of today may belong to a form that is still open in another tab
+          isOld = (k) => Date.now() - k.slice(3, 16) > DAY_MS,
+          X = K.filter((k) => !all.includes(k) && isOld(k));
         return (
           X.length &&
           run('readwrite', (s) => {

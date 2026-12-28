@@ -1,7 +1,7 @@
 /**
  * Makes stored data safe and brings older versions up to date. Never remove a step: people may still have that version saved.
  */
-import { DAY_MS, DEFAULT_WORK_DAYS, EXPENSE_KINDS, TRIP_STATUS } from '../config/constants.js';
+import { CONTACT_ROLES, DAY_MS, DEFAULT_WORK_DAYS, EXPENSE_KINDS, TRIP_STATUS } from '../config/constants.js';
 import {
   DEFAULT_LIVERY,
   DEMO_FLEET,
@@ -19,9 +19,9 @@ import { vatRateFor } from '../domain/routes.js';
 import { parseNumber } from '../lib/format.js';
 import { PERMISSIONS, ROLES } from '../config/access.js';
 import { PAID_BY } from '../domain/custody.js';
-import { CONTACT_ROLES } from '../config/constants.js';
 import { SITE_KINDS, TANK_TYPE } from '../config/fuel.js';
 import { startingSites } from '../domain/fuel.js';
+import { complete, dropBroken } from './shape.js';
 import { addDemoFuel, addDemoOffice, DEFAULT_CALC, DEMO_DEALS, demoClients } from './seed.js';
 
 /** Earlier versions stored other words for the same things. Stored word → word used now. */
@@ -82,9 +82,10 @@ function cleanOffice(s) {
   }
 }
 
-/** Upgrade any stored ledger to the current shape. */
-export function migrate(s) {
+/** Upgrade any stored ledger to the current shape. onDamage() is called when something in it could not be used. */
+export function migrate(s, onDamage) {
   sanitize(s);
+  if (dropBroken(s)) onDamage?.();
   renameTank(s);
   if (s.fs !== 2) {
     s.fs = 2;
@@ -561,11 +562,12 @@ export function migrate(s) {
     s.demoPlates = 1;
     s.trucks.forEach((t, i) => (t.plate ??= { l: 'ابح', n: String(1201 + i * 7) }));
   }
+  complete(s);
   return s;
 }
 
 /** Keys that hold identifiers. */
-export const ID_KEYS = new Set([
+const ID_KEYS = new Set([
   'id',
   'truck',
   'trailer',
@@ -599,7 +601,7 @@ export const ID_KEYS = new Set([
 ]);
 
 /** Keys that hold numbers. */
-export const NUMBER_KEYS = new Set([
+const NUMBER_KEYS = new Set([
   'weight',
   'price',
   'rate',
@@ -683,7 +685,7 @@ export function sanitize(o, d = 0) {
     }
     if (typeof v === 'string') {
       if (ID_KEYS.has(k) && /[<>"'`&]/.test(v)) o[k] = v.replace(/[<>"'`&]/g, '').slice(0, 80);
-      else if (NUMBER_KEYS.has(k) && v !== '' && d < 5 && !/^[\d.]+$/.test(v)) o[k] = parseNumber(v);
+      else if (NUMBER_KEYS.has(k) && v !== '' && d < 5 && !/^\d*\.?\d*$/.test(v)) o[k] = parseNumber(v);
       else if (/^(photo|sig)$/.test(k) && v && !isPicture(v)) o[k] = '';
       else if (k === 'status' && !TRIP_STATUS[v]) o[k] = 'draft';
       else if (k === 'lang' && !/^(ar|en|ur|hi)$/.test(v)) o[k] = 'ar';

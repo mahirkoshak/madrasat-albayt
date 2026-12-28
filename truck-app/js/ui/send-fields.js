@@ -14,13 +14,13 @@ import { doneFieldsHtml, readDoneFields, updateDoneFields } from './done-fields.
 import { busyItem, checkItem, checksHtml, readyOptionsHtml } from './readiness.js';
 import { forgetAccepted, settle } from './settle.js';
 
-export const LATER = 'later';
+const LATER = 'later';
 
 /** Name of this form for ui/settle.js. */
 export const FORM = 'new';
 
 /** Statuses that are already past: what happened is recorded as it was, without checks. */
-export const isPast = (now) => now === 'done';
+const isPast = (now) => now === 'done';
 
 /** The trip in the form, as the checks need it. `day` is set for a later trip. */
 function jobFrom({ from, to, km = 0, days, fuel }, day) {
@@ -97,6 +97,7 @@ export function updateSendFields(changed, trip) {
   const T = $('#f-truck'),
     D = $('#f-driver'),
     N = $('#f-now');
+  if (!T) return; // the form was left while a question about it was open
   if (changed === 'f-truck') {
     T.dataset.hand = 1;
     if (D) delete D.dataset.hand;

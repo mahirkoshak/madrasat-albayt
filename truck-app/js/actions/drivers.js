@@ -2,19 +2,31 @@
  * Actions: Driver files and wizard. Each key is the data-act of a button.
  */
 import { askManager } from '../ui/requests.js';
+import { custodyOf } from '../domain/custody.js';
 import { findDriver, truckOfDriver } from '../domain/drivers.js';
+import { isOn } from '../domain/features.js';
 import { activeTrip } from '../domain/trips.js';
 import { $, fieldHtml } from '../lib/dom.js';
-import { parseNumber } from '../lib/format.js';
+import { moneyText, parseNumber } from '../lib/format.js';
 import { normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
 import { pictureStore } from '../lib/pictures.js';
 import { commit, currentView, saveState, setCurrentView, state } from '../state/store.js';
 import { rememberTestPhone, withTestPhone } from '../state/test-phone.js';
 import { openDriverWizard, rejectInvalidWizard } from '../ui/driver-wizard.js';
 import { openPicture } from '../ui/picture-dialog.js';
+import { notePlace } from '../ui/history.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
 import { ask } from '../ui/confirm.js';
+
+/** Money that is still between him and the company, before he leaves. */
+function custodyNote(id) {
+  const { balance } = custodyOf(id);
+  if (!isOn('cash') || !balance) return '';
+  return balance > 0
+    ? ` معه عهدة ${moneyText(balance)} لم يُعدها.`
+    : ` له ${moneyText(-balance)} صرفها من جيبه.`;
+}
 
 export const driversActions = {
   dmore(v) {
@@ -37,10 +49,12 @@ export const driversActions = {
     saveState();
     navigate('costs');
   },
+  /** Tabs of the driver's file, and of his own screen. */
   dtab(v) {
     state.dtab = v;
     saveState();
     render();
+    if (currentView === 'driver') scrollTo(0, 0);
   },
   dfile(v) {
     [state.df, state.dtab = 'trips'] = v.split(':');
@@ -55,6 +69,7 @@ export const driversActions = {
     if (+v > state.dw.step && rejectInvalidWizard()) return;
     state.dw.step = +v;
     saveState();
+    notePlace();
     render();
     scrollTo(0, 0);
   },
@@ -64,7 +79,6 @@ export const driversActions = {
       state.dw = null;
       state.df = id;
       setCurrentView(id ? 'dfile' : 'drivers');
-      history.replaceState(null, '', '#' + currentView);
     });
   },
   dwok() {
@@ -110,7 +124,6 @@ export const driversActions = {
       state.dtab = 'doc';
       state.dw = null;
       setCurrentView('dfile');
-      history.replaceState(null, '', '#dfile');
     });
     scrollTo(0, 0);
   },
@@ -160,7 +173,7 @@ export const driversActions = {
     ask(
       {
         title: `إزالة ${d.name} من القائمة؟`,
-        note: 'تبقى رحلاته السابقة محفوظة.',
+        note: `تبقى رحلاته السابقة محفوظة.${custodyNote(v)}`,
         yes: 'نعم، أزله',
         danger: true,
       },
@@ -170,7 +183,6 @@ export const driversActions = {
           if (h) h.driver = '';
           d.gone = true;
           setCurrentView('drivers');
-          history.replaceState(null, '', '#drivers');
         }),
     );
   },

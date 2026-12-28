@@ -20,7 +20,7 @@ import {
   tripFixedShare,
   tripTotal,
 } from '../domain/trips.js';
-import { escapeHtml, formatInt, money, tripCountText } from '../lib/format.js';
+import { countText, escapeHtml, formatInt, money, tripCountText } from '../lib/format.js';
 import { state } from '../state/store.js';
 import { truckThumb } from '../ui/vehicle.js';
 import { isOn } from '../domain/features.js';
@@ -106,7 +106,7 @@ function missingHtml() {
 }
 
 const losingText = (n, all) =>
-  `${n === 1 ? 'شاحنة واحدة تخسر' : n === 2 ? 'شاحنتان تخسران' : n + ' شاحنات تخسر'} من أصل ${all}`;
+  `${countText(n, 'شاحنة واحدة تخسر', 'شاحنتان تخسران', 'شاحنات تخسر', 'شاحنة تخسر')} من أصل ${all}`;
 
 export function renderProfit() {
   const stats = (L) => L.map((t) => ({ t, ...monthStats(t) })).sort((a, b) => a.net - b.net),
@@ -160,12 +160,12 @@ export function renderProfit() {
         ${R.length > shown ? `<button class="wide" data-act="more" data-v="pmore">عرض المزيد (${R.length - shown})</button>` : ''}
       </section>
       <section class="sec">
-        <details class="slim" data-more="ptrl" ${state.more?.ptrl ? 'open' : ''}>
+        <details data-more="ptrl" ${state.more?.ptrl ? 'open' : ''}>
           <summary>المقطورات: دخل رحلاتها مقابل تكلفتها</summary>
           <p class="soft">دخل الشاحنات نفسه، فلا تجمع القسمين.</p>
           <div class="bars">${TM.map((m) => vehicleHtml(m, scale)).join('')}</div>
         </details>
-        <details class="slim" data-more="phow" ${state.more?.phow ? 'open' : ''}>
+        <details data-more="phow" ${state.more?.phow ? 'open' : ''}>
           <summary>كيف نحسب الربح؟</summary>
           <p>
             السعر − المصاريف − الراتب والتكلفة الثابتة لأيام الرحلة. وفي الشهر تُحسب التكلفة الثابتة كاملة ولو

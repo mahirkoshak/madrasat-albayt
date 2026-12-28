@@ -96,7 +96,7 @@ export function renderTruck() {
               ${on ? 'إلغاء التجربة' : 'عرض أثرها على القطع'}
             </button>
           </div>
-          ${on ? /* HTML */ `<p style="margin-top:12px"><b>${escapeHtml(c.from)} ← ${escapeHtml(c.to)}: ${formatInt(km)} كم</b>، ديزل ${formatInt(tripLitres(t))} لترًا بـ ${money(tripLitres(t) * c.diesel)}، وكفرات بـ ${money((wearCostPerKm(t, TYRE_PARTS) + wearCostPerKm(m, TYRE_PARTS)) * km)}. <a class="t" href="#price" data-act="toprice">الحساب الكامل</a></p>` : ''}
+          ${on ? /* HTML */ `<p style="margin-top:12px"><b>${escapeHtml(c.from)} ← ${escapeHtml(c.to)}: ${formatInt(km)} كم</b>، ديزل ${formatInt(tripLitres(t))} لترًا بـ ${money(tripLitres(t) * c.diesel)}، وكفرات بـ ${money((wearCostPerKm(t, TYRE_PARTS) + wearCostPerKm(m, TYRE_PARTS)) * km)}. <a class="t" href="#price">الحساب الكامل</a></p>` : ''}
         </div>
       </section>
       <section class="sec">

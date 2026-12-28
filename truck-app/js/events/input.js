@@ -6,6 +6,7 @@ import { findVehicle, fixedMonthlyCost } from '../domain/fleet.js';
 import { newPurchase } from '../domain/purchase.js';
 import { findTrip } from '../domain/trips.js';
 import { $, clearFieldError, customOption } from '../lib/dom.js';
+import { searchKey } from '../lib/arabic.js';
 import { money, parseNumber } from '../lib/format.js';
 import { saveState, state } from '../state/store.js';
 import { calculatorResultHtml } from '../ui/calculator.js';
@@ -13,8 +14,8 @@ import { keepTypedPrice } from '../ui/agreed-price.js';
 import { setWizardValue } from '../ui/driver-wizard.js';
 import { setOnboardingValue } from '../ui/onboarding.js';
 import { tripImpactHtml } from '../ui/parts.js';
-import { searchKey, updateSearch } from '../ui/quick-sheet.js';
-import { draftOf } from '../ui/render.js';
+import { updateSearch } from '../ui/quick-sheet.js';
+import { draftOf } from '../ui/drafts.js';
 import { tripListHtml } from '../ui/trip-list.js';
 import { updateFuelForm } from '../views/fuel-form.js';
 import { updateTripForm } from '../views/trip-form.js';
@@ -96,12 +97,10 @@ document.addEventListener('input', (e) => {
     draftOf(t.dataset.d)[t.dataset.k] = t.value;
     saveState();
   } else if (i.startsWith('x-') && t.type !== 'file' && t.tagName === 'INPUT') {
-    {
-      const D = draftOf('exp');
-      D[i.slice(2)] = t.value;
-      saveState();
-      $('#x-warn').innerHTML = expenseWarningsHtml(D);
-    }
+    const D = draftOf('exp');
+    D[i.slice(2)] = t.value;
+    saveState();
+    $('#x-warn').innerHTML = expenseWarningsHtml(D);
   } else if (t.dataset.fix) {
     const k = findVehicle(t.dataset.fix);
     k[t.dataset.k] = parseNumber(t.value);

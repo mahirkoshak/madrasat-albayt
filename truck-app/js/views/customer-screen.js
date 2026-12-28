@@ -4,7 +4,6 @@
 import { COMPANY_NAME } from '../config/constants.js';
 import { amountText, isFuelRun } from '../domain/fuel.js';
 import { fromName, toName } from '../domain/trip-places.js';
-import { TRAILER_KINDS } from '../config/vehicles.js';
 import { clientNames, clientTrips } from '../domain/clients.js';
 import { findTruck } from '../domain/fleet.js';
 import {
@@ -21,7 +20,7 @@ import { fieldHtml, optionsHtml } from '../lib/dom.js';
 import { escapeHtml, formatDate, formatInt, isoDate, money, moneyExact } from '../lib/format.js';
 import { contactButtonsHtml } from '../lib/phone.js';
 import { state } from '../state/store.js';
-import { cityField } from '../ui/fields.js';
+import { cityField, trailerTypeOptions } from '../ui/fields.js';
 import { fleetMapHtml } from '../ui/map.js';
 import { officeBarHtml } from '../ui/phone-frame.js';
 import { proofHtml, stopsHtml, tripStepsHtml } from '../ui/trip.js';
@@ -104,7 +103,7 @@ function trackingHtml(r) {
       tripStops(r).length > 2 && !r.drop
         ? stopsHtml(r)
         : r.drop
-          ? `<div class="box"><h3>استلمها ${escapeHtml(r.drop.name)}</h3>${proofHtml(r.drop)}</div>`
+          ? `<div class="box"><h3>${r.drop.name ? `استلمها ${escapeHtml(r.drop.name)}` : 'تم التسليم'}</h3>${proofHtml(r.drop)}</div>`
           : r.pickup
             ? `<div class="box"><h3>تم التحميل</h3>${proofHtml(r.pickup)}</div>`
             : '';
@@ -162,7 +161,7 @@ const requestFormHtml = (name) =>
     <h2 style="margin-top:14px">طلب نقل جديد</h2>
     ${cityField('r-from', 'من', '')}${cityField('r-to', 'إلى', '')}${fieldHtml('r-cargo', 'البضاعة', '', 'autocomplete="off" maxlength="80"')}${fieldHtml('r-weight', 'الوزن بالطن', '', 'inputmode="decimal" autocomplete="off"')}<label
       >نوع الشاحنة<select id="r-need">
-        ${optionsHtml([['', 'لا أعرف'], ...Object.keys(TRAILER_KINDS).map((k) => [k, k])], '')}
+        ${trailerTypeOptions('', 'لا أعرف')}
       </select></label
     >${fieldHtml('r-date', 'موعد التحميل (اختياري)', '', `type="date" min="${isoDate(Date.now())}"`)}${fieldHtml('r-note', 'ملاحظة (اختياري)', '', 'autocomplete="off" maxlength="200"')}
     <button class="go" data-act="sendreq" data-v="${escapeHtml(name)}">إرسال الطلب</button>`;

@@ -74,3 +74,7 @@ body.no-fleet #app [data-p='fleet'] {
 .feat[aria-checked='true'] .knob::after {
   inset-inline-start: 23px;
 }
+.feats > :not(.feat) {
+  align-self: center;
+  justify-self: start;
+}

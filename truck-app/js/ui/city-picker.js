@@ -3,11 +3,12 @@
  */
 import { CITY_ORDER } from '../config/roads.js';
 import { allCities, cleanCityName, countryOf, isForeign } from '../domain/cities.js';
+import { searchKey } from '../lib/arabic.js';
 import { $ } from '../lib/dom.js';
 import { escapeHtml } from '../lib/format.js';
 import { saveState, state } from '../state/store.js';
 import { cityLabel, cityUse } from './fields.js';
-import { closeSheet, searchKey, sheetHead, showSheet } from './quick-sheet.js';
+import { closeSheet, sheetHead, showSheet } from './quick-sheet.js';
 
 const USED_LIMIT = 8;
 

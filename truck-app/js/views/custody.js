@@ -1,11 +1,11 @@
 /**
  * Custody of the drivers: what each one holds, what he spent from it, and what to transfer to him.
  */
-import { activeDrivers, findDriver } from '../domain/drivers.js';
+import { activeDrivers } from '../domain/drivers.js';
 import { findVehicle } from '../domain/fleet.js';
 import { custodyOf, hasCustody } from '../domain/custody.js';
-import { optionsHtml } from '../lib/dom.js';
-import { escapeHtml, formatDate, money, moneyExact } from '../lib/format.js';
+import { MONEY, optionsHtml } from '../lib/dom.js';
+import { escapeHtml, formatDate, invoiceCountText, money, moneyExact } from '../lib/format.js';
 import { state } from '../state/store.js';
 
 const MOVES = 12;
@@ -30,7 +30,7 @@ const driverHtml = ({ d, c }) =>
       <div>
         <h2>${escapeHtml(d.name)}</h2>
         <p class="${c.balance < 0 ? 'bad' : 'soft'}">
-          ${c.balance < 0 ? `صرف من جيبه ${money(-c.balance)}` : `معه ${money(c.balance)}`}${c.waiting.length ? `، و${c.waiting.length === 1 ? 'فاتورة' : c.waiting.length + ' فواتير'} تنتظر الاعتماد` : ''}
+          ${c.balance < 0 ? `صرف من جيبه ${money(-c.balance)}` : `معه ${money(c.balance)}`}${c.waiting.length ? `، وتنتظر الاعتماد ${invoiceCountText(c.waiting.length)}` : ''}
         </p>
       </div>
       ${
@@ -41,7 +41,7 @@ const driverHtml = ({ d, c }) =>
           : ''
       }
     </div>
-    <details class="slim">
+    <details>
       <summary>الحركات</summary>
       <ul class="items">
         ${c.moves.slice(0, MOVES).map(moveHtml).join('')}
@@ -92,12 +92,9 @@ export function renderCustody() {
                 '1',
               )}
             </select></label
-          ><label>المبلغ<input id="g-amount" inputmode="decimal" autocomplete="off" /></label
+          ><label>المبلغ<input id="g-amount" ${MONEY} /></label
           ><button class="go" data-act="givecash">حفظ</button>
         </div>
       </section>
     </div>`;
 }
-
-/** Name of a driver, for messages. */
-export const driverName = (id) => findDriver(id)?.name || '';

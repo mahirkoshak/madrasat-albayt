@@ -55,6 +55,8 @@ export const DEMO_MAKES = {
 
 /** Colours that have a ready-made picture. */
 export const PAINT_COLORS = ['#f2f3f5', '#b71f2b', '#1d4fa3', '#e0621f', '#2b2f36', '#e3b02b'];
+/** Their names, in the same order. */
+export const PAINT_NAMES = ['أبيض', 'أحمر', 'أزرق', 'برتقالي', 'رمادي غامق', 'أصفر'];
 
 /** Trailer type (stored value) → picture key. */
 export const TRAILER_KINDS = {

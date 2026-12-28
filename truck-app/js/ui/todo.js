@@ -46,7 +46,7 @@ export function todoHtml() {
     </ul>
     ${
       L.length > SHOWN
-        ? /* HTML */ `<details class="rest-of" ${state.more?.todo ? 'open' : ''} data-more="todo">
+        ? /* HTML */ `<details ${state.more?.todo ? 'open' : ''} data-more="todo">
             <summary>عرض ${L.length - SHOWN} أخرى</summary>
             <ul class="next">
               ${L.slice(SHOWN).map(entryHtml).join('')}

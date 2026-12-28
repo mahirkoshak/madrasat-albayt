@@ -11,8 +11,9 @@ export const AI_ENABLED = false;
 /** Milliseconds in a day. */
 export const DAY_MS = 864e5;
 
-/** Written on a trip whose customer or goods nobody typed. */
 export const COMPANY_NAME = 'بن يعقوب للنقليات';
+
+/** Written on a trip whose customer or goods nobody typed. */
 export const UNKNOWN_CUSTOMER = 'عميل غير مسجّل';
 export const UNKNOWN_CARGO = 'غير مسجّلة';
 
@@ -104,6 +105,9 @@ export const TRIP_STATUS_ORDER = [
 /** A truck is busy with trips in these states. */
 export const RUNNING_STATUSES = ['assigned', 'transit', 'arrived'];
 
+/** Days after the delivery in which a customer pays; 0 is on delivery. */
+export const PAYMENT_TERMS = [0, 15, 30, 45, 60, 90];
+
 /** How the customer accepted when the office records it. */
 export const APPROVAL_CHANNELS = ['واتساب', 'اتصال هاتفي', 'بريد إلكتروني', 'حضوريًا'];
 
@@ -129,13 +133,6 @@ export const TRUCK_STATE_LABEL = {
   empty: 'فاضية',
   shop: 'في الورشة',
   hold: 'معبّأة وواقفة',
-};
-
-/** Price basis → label. */
-export const PRICE_UNIT_LABEL = {
-  trip: 'للرحلة كاملة',
-  ton: 'للطن',
-  day: 'لليوم',
 };
 
 /** Documents of a truck or trailer. */

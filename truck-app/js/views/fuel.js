@@ -39,7 +39,7 @@ const quotaHtml = (q) => {
 };
 
 const quotaFormHtml = () =>
-  /* HTML */ `<details class="slim" ${state.quotas.length ? '' : 'open'}>
+  /* HTML */ `<details ${state.quotas.length ? '' : 'open'}>
     <summary>${state.quotas.length ? 'إضافة كوتا أو تعديلها' : 'حدّد كوتا أرامكو الشهرية'}</summary>
     <div class="grid pair" style="margin-top:8px;align-items:end">
       <label

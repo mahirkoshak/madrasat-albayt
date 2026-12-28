@@ -1,6 +1,7 @@
 /**
  * The question before a step that matters: money, approvals, sending, deleting. One tap must never do it.
  */
+import { MONEY } from '../lib/dom.js';
 import { escapeHtml, parseNumber } from '../lib/format.js';
 
 /** The answer works only after this time, so that a double tap cannot answer for the user. */
@@ -19,9 +20,7 @@ export function ask({ title, note = '', yes, no = 'رجوع', danger = false, am
     <h2 id="sure-title">${escapeHtml(title)}</h2>
     ${note ? `<p>${escapeHtml(note)}</p>` : ''}
     ${
-      amount === undefined
-        ? ''
-        : `<label>المبلغ:<input id="sure-amount" inputmode="decimal" autocomplete="off" value="${amount}" /></label>`
+      amount === undefined ? '' : `<label>المبلغ<input id="sure-amount" ${MONEY} value="${amount}" /></label>`
     }
     <div class="row">
       <button value="yes" class="${danger ? 'danger' : 'go'}" disabled>${escapeHtml(yes)}</button

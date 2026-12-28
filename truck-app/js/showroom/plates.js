@@ -4,7 +4,7 @@
 import { arabicDigits, isPlate, latinLetters, letterFit } from '../domain/plates.js';
 
 /** The standard plate is 335 x 155 mm. The drawing has 3 dots for each of them. */
-export const PLATE_SIZE = { width: 0.335, height: 0.155 };
+const PLATE_SIZE = { width: 0.335, height: 0.155 };
 const WIDTH = 1005,
   HEIGHT = 465,
   EDGE = 14,

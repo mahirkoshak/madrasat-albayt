@@ -13,7 +13,8 @@ import { ownPage } from '../lib/own-page.js';
 import { SAMPLE_PHOTO } from '../state/seed.js';
 import { commit, saveState, state } from '../state/store.js';
 import { ask } from '../ui/confirm.js';
-import { draftOf, missingProof, render } from '../ui/render.js';
+import { draftOf, missingProof } from '../ui/drafts.js';
+import { render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
 
 /** Who presses on the driver screen: the driver on his own link, or the office that opened it. */

@@ -3,6 +3,7 @@
  */
 import { isoDate } from '../lib/format.js';
 import { pictureStore } from '../lib/pictures.js';
+import { saveFile } from '../lib/share.js';
 import { migrate } from '../state/migrate.js';
 import { commit, setState, state } from '../state/store.js';
 import { navigate } from '../ui/render.js';
@@ -18,14 +19,8 @@ export const backupActions = {
   async backup() {
     const pictures = {};
     for (const key of pictureKeys()) pictures[key] = await pictureStore.get(key).catch(() => '');
-    const file = new Blob([JSON.stringify({ format: FORMAT, at: Date.now(), ledger: state, pictures })], {
-        type: 'application/json',
-      }),
-      link = document.createElement('a');
-    link.href = URL.createObjectURL(file);
-    link.download = `truck-ledger-${isoDate(Date.now())}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    const content = JSON.stringify({ format: FORMAT, at: Date.now(), ledger: state, pictures });
+    saveFile(new File([content], `truck-ledger-${isoDate(Date.now())}.json`, { type: 'application/json' }));
     toast('حُفظت النسخة في ملفات التنزيل');
   },
 };
@@ -38,21 +33,29 @@ export async function restoreBackup(file) {
   } catch {
     return toast('تعذّرت قراءة الملف');
   }
-  const ledger = data?.format === FORMAT ? data.ledger : null;
-  if (!ledger || !['trucks', 'trailers', 'drivers', 'trips', 'exps'].every((k) => Array.isArray(ledger[k])))
-    return toast('هذا الملف ليس نسخة من دفتر الشاحنات');
+  const isLedger =
+    data?.format === FORMAT &&
+    ['trucks', 'trailers', 'drivers', 'trips', 'exps'].every((k) => Array.isArray(data.ledger?.[k]));
+  if (!isLedger) return toast('هذا الملف ليس نسخة من دفتر الشاحنات');
+  let ledger;
+  try {
+    ledger = migrate(data.ledger); // checked and repaired before anything is replaced
+  } catch (error) {
+    console.error(error);
+    return toast('تعذّرت قراءة هذه النسخة');
+  }
   for (const [key, picture] of Object.entries(data.pictures || {}))
     if (/^pic\w+$/.test(key) && /^data:(image\/|application\/pdf)/.test(picture))
       await pictureStore.put(key, picture).catch(() => {});
   ask(
     {
       title: 'استعادة هذه النسخة؟',
-      note: `فيها ${ledger.trucks.length} شاحنات و${ledger.trips.length} رحلة، وتحل محل البيانات الحالية.`,
+      note: `فيها: الشاحنات ${ledger.trucks.length}، والرحلات ${ledger.trips.length}. وتحل محل البيانات الحالية.`,
       yes: 'نعم، استعدها',
       danger: true,
     },
     () => {
-      commit('استُعيدت النسخة الاحتياطية', () => setState(migrate(ledger)));
+      commit('استُعيدت النسخة الاحتياطية', () => setState(ledger));
       navigate('fleet');
     },
   );

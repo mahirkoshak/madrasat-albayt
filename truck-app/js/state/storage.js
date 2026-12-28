@@ -4,19 +4,31 @@
  */
 import { STORAGE_KEY } from '../config/constants.js';
 
+function readRaw() {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null; // storage is blocked
+  }
+}
+
+/** Keep a copy of the saved ledger as it is, before a repaired one takes its place. */
+export function setAside() {
+  try {
+    localStorage.setItem(`${STORAGE_KEY}-unreadable`, readRaw() || '');
+  } catch {
+    // no room for a second copy
+  }
+}
+
 /** Read the saved ledger, or undefined when there is none. Unreadable data is set aside, never overwritten. */
 export function loadLedger() {
-  let raw;
-  try {
-    raw = localStorage.getItem(STORAGE_KEY);
-  } catch {
-    return undefined;
-  }
+  const raw = readRaw();
   if (!raw) return undefined;
   try {
     return JSON.parse(raw);
   } catch {
-    localStorage.setItem(`${STORAGE_KEY}-unreadable`, raw);
+    setAside();
     return undefined;
   }
 }

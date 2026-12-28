@@ -1,0 +1,469 @@
+/* Home: the picture, the filters, the map and the trucks */
+.hero {
+  background: var(--dark);
+  color: #fff;
+  position: relative;
+  --hero-height: clamp(250px, 39vw, 620px);
+}
+.hero picture img {
+  display: block;
+  width: 100%;
+  height: var(--hero-height);
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+/* The room covers the hero exactly like the picture does, and the trucks keep their places in it. */
+.scene {
+  position: relative;
+  height: var(--hero-height);
+  overflow: hidden;
+}
+.room {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: max(100%, calc(var(--hero-height) * 2.4));
+  aspect-ratio: 2.4;
+  transform: translate(-50%, -40%);
+  background: url(../img/hero/room.webp) center / 100% 100%;
+}
+.room img,
+.room button {
+  position: absolute;
+}
+.room button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
+  background: none;
+}
+@media (max-width: 720px) {
+  .room {
+    background-image: url(../img/hero/room-s.webp);
+  }
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: var(--hero-height);
+  background: linear-gradient(#1b1d2000 58%, #1b1d20 99%);
+  pointer-events: none;
+}
+.cap {
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(-120px, -8vw, -34px);
+  padding-bottom: 30px;
+}
+.cap > .row {
+  justify-content: space-between;
+  align-items: end;
+  gap: 14px 24px;
+}
+.cap h1 {
+  font-size: clamp(28px, 4.6vw, 50px);
+}
+.cap p {
+  color: #dfe3e7;
+  font-size: 17px;
+}
+.cap p a {
+  color: #fff;
+}
+.cap .acts button {
+  background: #1b1d20b0;
+  border-color: #ffffff66;
+  color: #fff;
+}
+.cap .acts button.go {
+  background: #fff;
+  border-color: #fff;
+  color: #1f2124;
+}
+.filt {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-top: 22px;
+  border: 1px solid #ffffff2b;
+  border-radius: var(--r);
+  overflow: hidden;
+  background: #24272be6;
+}
+.filt button {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: #c3c8ce;
+  text-align: start;
+  padding: 13px 16px;
+  font-size: 15px;
+  line-height: 1.4;
+  box-shadow:
+    -1px 0 0 #ffffff1f,
+    0 -1px 0 #ffffff1f;
+}
+.filt strong {
+  display: block;
+  font:
+    700 30px/1.25 SR,
+    Alexandria,
+    Tahoma,
+    sans-serif;
+  color: #fff;
+}
+.filt button[aria-pressed='true'] {
+  background: #fff;
+  color: #3b4046;
+}
+.filt button[aria-pressed='true'] strong {
+  color: #1f2124;
+}
+.filt button:focus-visible {
+  outline-offset: -4px;
+}
+@media (max-width: 760px) {
+  .filt {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .filt button {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .filt strong {
+    font-size: 25px;
+  }
+  .cap .acts {
+    width: 100%;
+  }
+  .cap .acts button {
+    flex: 1 1 40%;
+    padding-inline: 8px;
+  }
+  .cap .acts button.go {
+    flex-basis: 100%;
+  }
+}
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 28px;
+  align-items: start;
+}
+.map {
+  position: relative;
+  aspect-ratio: 1000/733;
+  border-radius: var(--r);
+  overflow: hidden;
+  background: radial-gradient(120% 100% at 50% 40%, #12181c, #0b0d0f);
+  margin-top: 14px;
+}
+.map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.map .c {
+  position: absolute;
+  color: #a9b0b8;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translate(-50%, 7px);
+}
+.map .m {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  border-radius: var(--r);
+  background: #fff;
+  color: #1f2124;
+  box-shadow: 0 4px 14px #0009;
+  overflow: hidden;
+}
+.map .m button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  min-height: 30px;
+  padding: 2px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 150px;
+  color: inherit;
+}
+.map .m button + button {
+  border-top: 1px solid #0002;
+}
+.map .m button:hover {
+  background: #e6e8eb;
+}
+.map .m span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 560px) {
+  .map .m button {
+    font-size: 13px;
+    min-height: 28px;
+    padding: 1px 8px;
+    gap: 5px;
+  }
+  .map .c {
+    font-size: 12px;
+  }
+}
+.st {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--s);
+}
+.lg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 14px;
+  color: var(--soft);
+  margin-top: 10px;
+}
+.lg span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.s-transit {
+  --s: var(--move);
+}
+.s-late,
+.s-arrived {
+  --s: #d0321f;
+}
+.s-assigned {
+  --s: var(--wait);
+}
+.s-empty {
+  --s: #2f9a5f;
+}
+.s-shop {
+  --s: #868d96;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 22px;
+  margin-top: 16px;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+.shot {
+  position: relative;
+  display: block;
+  background: var(--track);
+  padding: 26px 8px 0;
+  border-radius: 0;
+}
+.shot:focus-visible {
+  outline-offset: -4px;
+}
+.shot .tag {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  background: #fff;
+  color: #1f2124;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.card.s-shop .pic {
+  filter: grayscale(0.75) brightness(0.8);
+}
+.cb {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.cb .hd {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  /* A long state goes under the plate instead of covering it. */
+  flex-wrap: wrap;
+}
+.cb h3 {
+  font-size: 19px;
+}
+.cb button {
+  margin-top: auto;
+}
+.way {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  font-weight: 600;
+  font-size: 15px;
+}
+.way div {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.way i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: 2px;
+  background: var(--s);
+}
+.way u {
+  position: absolute;
+  top: -5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--s);
+  border: 3px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--s);
+}
+.duo > div {
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+.stick {
+  position: sticky;
+  top: 18px;
+}
+.card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.cb .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+}
+.cb .where {
+  font-size: 15px;
+}
+.card .end {
+  padding: 0 16px 16px;
+}
+.filt .zero {
+  opacity: 0.55;
+}
+.filt .f-late strong,
+.filt .f-arrived strong {
+  color: #ff8b7c;
+}
+.filt [aria-pressed='true'] strong {
+  color: #1f2124 !important;
+}
+@media (min-width: 701px) {
+  .cards {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+}
+@media (max-width: 960px) {
+  .duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stick {
+    position: static;
+  }
+}
+@media (max-width: 700px) {
+  .cap .acts {
+    display: none;
+  }
+  .cap {
+    padding-bottom: 20px;
+  }
+  .filt {
+    margin-top: 14px;
+  }
+  .filt button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    line-height: 1.25;
+  }
+  .filt strong {
+    font-size: 22px;
+  }
+  .cards {
+    display: block;
+    margin-top: 6px;
+  }
+  .card {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    padding-block: 12px;
+  }
+  .card[hidden] {
+    display: none;
+  }
+  .shot {
+    padding: 12px 3px 4px;
+    border-radius: var(--r);
+  }
+  .cb {
+    padding: 0;
+    gap: 5px;
+  }
+  .cb .hd {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 3px 9px;
+  }
+  .cb h3 {
+    font-size: 17px;
+  }
+  .cb .tag {
+    padding: 1px 8px;
+    font-size: 13px;
+  }
+  .cb .way {
+    font-size: 14px;
+  }
+  .cb p {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .card .end {
+    padding: 0;
+  }
+  .card .end > button {
+    display: none;
+  }
+  .card .end .ct {
+    flex-direction: column;
+  }
+}

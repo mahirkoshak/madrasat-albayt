@@ -19,6 +19,7 @@ import { $ } from '../lib/dom.js';
 import { acceptedOf, settle } from '../ui/settle.js';
 import { checkChoice, jobOf, startProblem } from '../domain/readiness.js';
 import { moneyText, parseNumber } from '../lib/format.js';
+import { newId } from '../lib/id.js';
 import { commit, state } from '../state/store.js';
 import { ask } from '../ui/confirm.js';
 import { assignChoice } from '../ui/trip-assign.js';
@@ -143,7 +144,7 @@ export const workflowActions = {
     ask({ title: `أعدت ${moneyText(paidAmount(r))} إلى ${r.customer}؟`, yes: 'نعم، أُعيد المبلغ' }, () =>
       commit('سُجّلت إعادة المبلغ إلى العميل', () =>
         r.pays.push({
-          id: 'p' + Date.now(),
+          id: newId('p'),
           amount: -paidAmount(r),
           at: Date.now(),
           note: 'أُعيد إلى العميل',

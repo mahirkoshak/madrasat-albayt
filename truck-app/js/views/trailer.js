@@ -7,7 +7,7 @@ import { findTrailer, fixedMonthlyCost, headOfTrailer, monthStats, plateOf } fro
 import { healthText, partsOf } from '../domain/parts.js';
 import { activeTrip } from '../domain/trips.js';
 import { optionsHtml } from '../lib/dom.js';
-import { escapeHtml, formatInt, money } from '../lib/format.js';
+import { escapeHtml, formatInt, money, tripCountText } from '../lib/format.js';
 import { state } from '../state/store.js';
 import { cityOptions } from '../ui/fields.js';
 import { partListHtml, partPanelHtml, wearFormHtml } from '../ui/parts.js';
@@ -88,7 +88,7 @@ export function renderTrailer() {
             }
           </dd>
           <dt>آخر 30 يومًا</dt>
-          <dd>${M.trips ? `${M.days} أيام عمل، ${formatInt(M.km)} كم` : 'لم تعمل'}</dd>
+          <dd>${M.trips ? `${tripCountText(M.trips)}، ${formatInt(M.km)} كم` : 'لم تعمل'}</dd>
           <dt data-f="profit">دخل رحلاتها</dt>
           <dd data-f="profit">${money(M.rev)}</dd>
           <dt data-f="profit">الصافي</dt>

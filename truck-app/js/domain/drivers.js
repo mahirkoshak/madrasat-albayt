@@ -64,17 +64,6 @@ export const driverLabel = (d, t) => {
   return `${d.name}، ${h && h === t ? 'عليها الآن' : 'في ' + driverCity(d)}`;
 };
 
-/** Best free driver for a truck. */
-export const suggestDriver = (t) => {
-  const L = availableDrivers(t);
-  return (
-    L.find((d) => d.id === t?.driver) ||
-    L.find((d) => !truckOfDriver(d) && d.city === t?.city) ||
-    L.find((d) => !truckOfDriver(d)) ||
-    L[0]
-  );
-};
-
 /** Contact buttons with a message about the trip. */
 export const driverContactHtml = (d, r, big) =>
   d
@@ -92,7 +81,7 @@ export const docDaysLeft = (d, k) =>
   d.docs?.[k]?.exp ? Math.ceil((d.docs[k].exp - Date.now()) / DAY_MS) : null;
 
 /** Expiry as a sentence. */
-export const docExpiryText = (n, l) =>
+const docExpiryText = (n, l) =>
   n < 0 ? `انتهت صلاحية ${l}` : n === 0 ? `تنتهي صلاحية ${l} اليوم` : `بقي ${daysText(n)} على انتهاء ${l}`;
 
 /** Documents that expire soon. */
@@ -118,7 +107,7 @@ export const driverTrips = (d) =>
   state.trips.filter((r) => r.driver === d.id && !r.ext && !['rejected', 'canceled'].includes(r.status));
 
 /** Expenses of his trips and those booked on him. */
-export const driverExpenses = (d) => [
+const driverExpenses = (d) => [
   ...state.trips.filter((r) => r.driver === d.id).flatMap((r) => expensesOf(r.id)),
   ...state.exps.filter((e) => !e.trip && e.driver === d.id),
 ];

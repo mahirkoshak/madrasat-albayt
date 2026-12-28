@@ -14,7 +14,7 @@ export const SAMPLE_PHOTO = svgDataUrl(
 );
 
 /** Placeholder signature. */
-export const SAMPLE_SIGNATURE = svgDataUrl(
+const SAMPLE_SIGNATURE = svgDataUrl(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60"><path d="M12 40c14-34 22-30 20-6s14 8 20-8 10 22 22 8 12-22 22-4 16 4 24-6 16 8 28 2" fill="none" stroke="#12337a" stroke-width="2.5"/></svg>',
 );
 
@@ -212,7 +212,7 @@ export const createEmpty = () =>
   });
 
 /** Raw demo records, in the oldest format, then migrated. */
-export function demoData() {
+function demoData() {
   const now = Date.now(),
     a = (d) => now - d * DAY_MS,
     T = [

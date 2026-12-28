@@ -21,7 +21,7 @@ export const escapeHtml = (v) =>
 export const formatInt = (v) => Math.round(v).toLocaleString('en-US');
 
 /** U+20C1; drawn by the embedded SR font. */
-export const RIYAL_SIGN = '\u20C1';
+const RIYAL_SIGN = '\u20C1';
 
 /** Up to two decimals, only when needed. */
 export const formatDecimal = (v) => {
@@ -38,8 +38,7 @@ export const formatDecimal = (v) => {
 export const moneyText = (v) => `\u2066${RIYAL_SIGN}\u00A0${formatDecimal(v)}\u2069`;
 
 /** Money as HTML from a ready-made text. */
-export const moneyHtml = (v, t) =>
-  `<span class="num" dir="ltr">${v < 0 ? '−' : ''}${RIYAL_SIGN}&nbsp;${t}</span>`;
+const moneyHtml = (v, t) => `<span class="num" dir="ltr">${v < 0 ? '−' : ''}${RIYAL_SIGN}&nbsp;${t}</span>`;
 
 /** Money as HTML, rounded to the riyal. */
 export const money = (v) => moneyHtml(v, formatInt(Math.abs(v)));
@@ -84,16 +83,20 @@ export const formatDate = (t) =>
 export const daysText = (n) =>
   n <= 0 ? 'اليوم' : n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n <= 10 ? n + ' أيام' : n + ' يومًا';
 
-const count = (n, one, two, few, many) =>
-  n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+/** A number with its noun in correct Arabic grammar: one, two, 3 to 10, and more. */
+export const countText = (n, one, two, few, many) =>
+  n === 1 ? one : n === 2 ? two : n > 2 && n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+
+/** Number of invoices. */
+export const invoiceCountText = (n) => countText(n, 'فاتورة واحدة', 'فاتورتان', 'فواتير', 'فاتورة');
 
 /** Months as years and months in words. */
 export const monthsText = (n) => {
   const years = Math.floor(n / 12),
     months = n % 12;
   return [
-    years && count(years, 'سنة', 'سنتين', 'سنوات', 'سنة'),
-    months && count(months, years ? 'شهر' : 'شهر واحد', 'شهرين', 'أشهر', 'شهرًا'),
+    years && countText(years, 'سنة', 'سنتين', 'سنوات', 'سنة'),
+    months && countText(months, years ? 'شهر' : 'شهر واحد', 'شهرين', 'أشهر', 'شهرًا'),
   ]
     .filter(Boolean)
     .join(' و');
@@ -135,6 +138,10 @@ export const isoDate = (t) => {
   return `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
 };
 
+/** Date and time as a datetime-local field holds them, in the clock of this device. */
+export const localDateTime = (t) =>
+  new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+
 /** The Hijri date that matches a Gregorian one. */
 export const hijriText = (v) => {
   const d = new Date(v + 'T12:00');
@@ -152,8 +159,7 @@ export const hijriText = (v) => {
 export const isoDateOrEmpty = (t) => (t ? isoDate(t) : '');
 
 /** Number of trips in correct Arabic grammar. */
-export const tripCountText = (n) =>
-  n === 1 ? 'رحلة واحدة' : n === 2 ? 'رحلتان' : n + (n > 10 ? ' رحلة' : ' رحلات');
+export const tripCountText = (n) => countText(n, 'رحلة واحدة', 'رحلتان', 'رحلات', 'رحلة');
 
 /** Untrusted text (AI or invoice) → short plain text without control characters or tags. */
 export const cleanText = (v, n = 60) =>

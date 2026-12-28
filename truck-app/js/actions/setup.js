@@ -10,6 +10,7 @@ import { withTestPhone } from '../state/test-phone.js';
 import { commit, saveState, setState, state } from '../state/store.js';
 import { hideInstallOffer, install } from '../ui/install.js';
 import { FEATURES_STEP, finishOnboarding, syncOnboardingRows } from '../ui/onboarding.js';
+import { notePlace } from '../ui/history.js';
 import { navigate, render } from '../ui/render.js';
 import { ask } from '../ui/confirm.js';
 import { hasOwnData, toast } from '../ui/toast.js';
@@ -72,6 +73,7 @@ export const setupActions = {
     state.ob.step = +v;
     if (state.ob.step === 4) syncOnboardingRows();
     saveState();
+    notePlace();
     render();
     scrollTo(0, 0);
   },

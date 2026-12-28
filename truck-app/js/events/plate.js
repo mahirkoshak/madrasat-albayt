@@ -9,10 +9,10 @@ import { toast } from '../ui/toast.js';
 
 const fieldOf = (target) => target.closest?.('[data-plate]');
 
-/** The record behind a field. */
+/** The record behind a field. None when the page of the field is already gone. */
 function ownerOf(field) {
   const [kind, i] = field.dataset.plate.split(':');
-  return kind === 'new' ? state.nt : kind === 'ob' ? state.ob.T[+i] : findVehicle(kind);
+  return kind === 'new' ? state.nt : kind === 'ob' ? state.ob?.T[+i] : findVehicle(kind);
 }
 
 const isVehicle = (field) => !/^(new|ob:)/.test(field.dataset.plate);
@@ -22,7 +22,7 @@ let typedPlate = null;
 
 function type(e, done) {
   const field = fieldOf(e.target);
-  if (!field) return;
+  if (!field || !ownerOf(field)) return;
   // A phone keyboard that is still composing a word must keep its text; the other row follows anyway
   const plate = syncPlateField(field, e.target, done || (!e.isComposing && !isDeleting(e)));
   if (isVehicle(field)) typedPlate = plate;
@@ -42,7 +42,7 @@ document.addEventListener('compositionend', (e) => type(e, true));
 
 document.addEventListener('focusout', (e) => {
   const field = fieldOf(e.target);
-  if (!field) return;
+  if (!field || !ownerOf(field)) return;
   type(e, true);
   if (!isVehicle(field) || field.contains(e.relatedTarget)) return;
   const vehicle = ownerOf(field),

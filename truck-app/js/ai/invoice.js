@@ -19,7 +19,8 @@ import {
   parseNumber,
 } from '../lib/format.js';
 import { currentView, saveState, state } from '../state/store.js';
-import { draftOf, render } from '../ui/render.js';
+import { draftOf } from '../ui/drafts.js';
+import { render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
 
 /** Picture → validated form values. */

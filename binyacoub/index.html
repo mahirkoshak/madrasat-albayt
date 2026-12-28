@@ -5,7 +5,7 @@
 <title>بن يعقوب للنقليات</title>
 <meta name="claude:search" content="Company website for Bin Yacoub Transport, a Saudi road haulage company founded in 1976, in Arabic and English. It shows its partners, lets visitors pick a cargo to see the right truck, shows a coverage map of Saudi Arabia and the Gulf, and builds a quote request that opens in WhatsApp. Large photographic truck pictures in red, white and asphalt grey.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="نقل بري بالشاحنات الثقيلة بين مناطق المملكة ودول الخليج منذ 1976: حاويات، مواد مبردة، مواد بترولية، مواد بناء، معدات وسيارات.">
+<meta name="description" content="نقل بري بالشاحنات الثقيلة بين مناطق المملكة ودول الخليج منذ 1976: حاويات، مواد مبردة، مواد بترولية، مواد بناء، وسيارات.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#5f83a3">
 <meta property="og:title" content="بن يعقوب للنقليات | خمسون عامًا على الطريق">
@@ -73,10 +73,9 @@
     <h2 data-en="What are you moving?">ما الذي تريد نقله؟</h2>
     <div class="cargo" id="cargo" role="tablist" aria-label="نوع الحمولة" data-en-label="Type of cargo"></div>
   </div>
-  <div class="stage" id="panel" role="tabpanel" aria-live="polite">
-    <img id="truck" src="img/s-flat.webp" width="1600" height="711" alt="">
-  </div>
-  <div class="wrap spec">
+  <div id="panel" role="tabpanel">
+  <div class="stage"><img id="truck" src="img/s-flat.webp" width="1600" height="711" alt=""></div>
+  <div class="wrap spec" aria-live="polite">
     <h3 id="tname"></h3>
     <p id="tdesc"></p>
     <dl>
@@ -84,6 +83,7 @@
       <div><dt data-en="Tell us">نحتاج منك</dt><dd id="tneed"></dd></div>
     </dl>
     <a class="btn" id="tquote" href="#quote"></a>
+  </div>
   </div>
 </section>
 
@@ -165,8 +165,8 @@
   <div class="wrap">
     <div class="brand"><img src="img/logo.svg" width="64" height="64" alt=""><svg viewBox="8 8 1808 444" aria-hidden="true"><use href="#word"/></svg></div>
     <div><h2 data-en="Call or message">اتصل أو راسلنا</h2>
-      <a href="tel:+966500111117" dir="ltr">+966 50 011 1117</a>
-      <a href="tel:+966558831538" dir="ltr">+966 55 883 1538</a>
+      <a href="tel:+966500111117" dir="ltr">+966 500 111 117</a>
+      <a href="tel:+966558831538" dir="ltr">+966 558 831 538</a>
       <a href="https://wa.me/966558831538" target="_blank" rel="noopener" data-en="WhatsApp">واتساب</a></div>
     <div><h2 data-en="On this page">في هذه الصفحة</h2>
       <a href="#fleet" data-en="Fleet">الأسطول</a><a href="#coverage" data-en="Coverage">التغطية</a><a href="#about" data-en="About us">من نحن</a><a href="#faq" data-en="Questions">الأسئلة</a></div>

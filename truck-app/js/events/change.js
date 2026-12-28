@@ -5,7 +5,7 @@ import { DEFAULT_WORK_DAYS } from '../config/constants.js';
 import { actions } from '../actions/index.js';
 import { restoreBackup } from '../actions/backup.js';
 import { readInvoice } from '../ai/invoice.js';
-import { DEFAULT_LIVERY, HEAD_MAKES } from '../config/vehicles.js';
+import { DEFAULT_LIVERY, HEAD_MAKES, TRAILER_KINDS } from '../config/vehicles.js';
 import { assignDriver, findDriver } from '../domain/drivers.js';
 import {
   coupleTrailer,
@@ -26,7 +26,8 @@ import { commit, saveState, state } from '../state/store.js';
 import { setWizardValue } from '../ui/driver-wizard.js';
 import { setOnboardingValue } from '../ui/onboarding.js';
 import { likelyTrip } from '../ui/expense-draft.js';
-import { draftOf, render } from '../ui/render.js';
+import { draftOf } from '../ui/drafts.js';
+import { render } from '../ui/render.js';
 import { paymentHtml } from '../ui/trip.js';
 import { updateAssignForm } from '../ui/trip-assign.js';
 import { addDonePaper, addDonePictures } from '../ui/done-fields.js';
@@ -205,7 +206,7 @@ document.addEventListener('change', (e) => {
     render();
   } else if (i === 'n-type') {
     const n = state.nt,
-      auto = /^(سطحة|لوبد|تانك بنزين|ثلاجة|قلاب|ناقلة سيارات) \d+$/.test(n.name);
+      auto = Object.keys(TRAILER_KINDS).some((k) => new RegExp(`^${k} \\d+$`).test(n.name));
     n.type = t.value;
     n.paint = DEFAULT_LIVERY[t.value];
     if (auto) n.name = t.value + ' ' + (state.trailers.filter((m) => m.type === t.value).length + 1);

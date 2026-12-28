@@ -11,19 +11,20 @@ import { filledAt, monthStart, quotaName } from '../domain/quota.js';
 import { fromName, toName } from '../domain/trip-places.js';
 import { findTrip } from '../domain/trips.js';
 import { $ } from '../lib/dom.js';
-import { isoDate, moneyText, parseNumber } from '../lib/format.js';
+import { isoDate, localDateTime, moneyText, parseNumber } from '../lib/format.js';
 import { openPdf } from '../lib/papers.js';
 import { shareTable } from '../lib/table-file.js';
+import { newId } from '../lib/id.js';
 import { commit, saveState, setCurrentView, state } from '../state/store.js';
 import { ask } from '../ui/confirm.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
 import { filledRuns } from '../views/fuel.js';
 import { openFuelForm } from '../views/fuel-form.js';
+import { enterForm } from './trips.js';
 
-/** Date and time of this device, as Excel reads them. */
-const stamp = (t) =>
-  t ? new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 16).replace('T', ' ') : '';
+/** Date and time as Excel reads them. */
+const stamp = (t) => (t ? localDateTime(t).replace('T', ' ') : '');
 
 const headPlate = (t) => (t?.plate ? plateText(t.plate) : '');
 
@@ -41,7 +42,7 @@ export const officeActions = {
     commit('حُفظت الكوتا', () => {
       const q = state.quotas.find((x) => x.customer === customer);
       if (q) q.n = n;
-      else state.quotas.push({ id: 'k' + Date.now(), n, customer });
+      else state.quotas.push({ id: newId('k'), n, customer });
     });
   },
   delquota(v) {
@@ -51,8 +52,7 @@ export const officeActions = {
     );
   },
   fueldone() {
-    state.sel = '';
-    navigate('trips');
+    enterForm();
     openFuelForm({ now: 'done' });
   },
   openpdf(v) {
@@ -135,7 +135,7 @@ export const officeActions = {
     ask(
       {
         title: `حوّلت ${moneyText(due)} إلى ${name}؟`,
-        note: `بدل ${approved.length === 1 ? 'فاتورة معتمدة' : approved.length + ' فواتير معتمدة'}.`,
+        note: `الفواتير المعتمدة: ${approved.length}.`,
         yes: 'نعم، حوّلتها',
       },
       () => commit(`حُوّل ${moneyText(due)} إلى ${name}`, () => returnSpent(v)),
@@ -187,7 +187,7 @@ export const officeActions = {
     const name = $('#w-name').value.trim(),
       role = $('#w-role').value;
     if (!name) return toast('اكتب الاسم');
-    commit(`أُضيف ${name}، ${ROLES[role][0]}`, () => state.users.push({ id: 'w' + Date.now(), name, role }));
+    commit(`أُضيف ${name}، ${ROLES[role][0]}`, () => state.users.push({ id: newId('w'), name, role }));
   },
   deluser(v) {
     const u = findUser(v);

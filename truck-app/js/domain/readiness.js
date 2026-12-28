@@ -57,7 +57,7 @@ function checkPapers(papers, job, result) {
 const isBusy = (id, job) => activeTrips(id).some((r) => r.id !== job.id);
 
 /** { busy, issues: [{ kind, key, text }], stop: their texts, unknown: labels, soon: labels, valid: labels } of a truck head or a trailer. */
-export function checkVehicle(x, job) {
+function checkVehicle(x, job) {
   const result = { x, busy: isBusy(x.id, job), issues: [], stop: [], unknown: [], soon: [], valid: [] };
   if (x.shop) addIssue(result, 'shop', '', 'في الورشة');
   if (!isOn('care')) return result;

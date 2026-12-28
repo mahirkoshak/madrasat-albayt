@@ -5,19 +5,15 @@ import { isOn } from '../domain/features.js';
 import { findTrip } from '../domain/trips.js';
 import { DRIVER_TEXT } from '../i18n/driver-text.js';
 import { parseNumber } from '../lib/format.js';
+import { newId } from '../lib/id.js';
 import { commit, saveState, state } from '../state/store.js';
-import { draftOf, render } from '../ui/render.js';
+import { draftOf } from '../ui/drafts.js';
+import { render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
 
 const text = () => DRIVER_TEXT[state.lang];
 
 export const roadActions = {
-  dtab(v) {
-    state.dtab = v;
-    saveState();
-    render();
-    scrollTo(0, 0);
-  },
   rkind(v) {
     const [key, kind] = v.split(':');
     draftOf(key).kind = kind;
@@ -39,7 +35,7 @@ export const roadActions = {
     commit(text().expSent, () => {
       const kind = D.kind || 'ديزل';
       state.exps.push({
-        id: 'e' + Date.now(),
+        id: newId('e'),
         truck: r.truck,
         trip: r.id,
         driver: '',
@@ -63,7 +59,7 @@ export const roadActions = {
     if (!D.kind) return toast(text().needKind);
     commit(text().issueSent, () => {
       (r.issues ??= []).push({
-        id: 'i' + Date.now(),
+        id: newId('i'),
         kind: D.kind,
         note: D.note.trim(),
         photo: D.photos[0] || '',

@@ -60,7 +60,7 @@ export function returnLoadSaving(r, last) {
 }
 
 /** Take the empty return out of the earlier trip, because this trip loads on the way back. */
-export function linkReturnLoad(r, last) {
+function linkReturnLoad(r, last) {
   const s = returnLoadSaving(r, last),
     removed = last.empty - s.leg;
   r.returnOf = last.id;

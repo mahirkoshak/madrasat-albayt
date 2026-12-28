@@ -20,6 +20,7 @@ import { commit, currentView, saveState, setCurrentView, state } from '../state/
 import { ask } from '../ui/confirm.js';
 import { openCityPicker } from '../ui/city-picker.js';
 import { stopField } from '../ui/fields.js';
+import { notePlace } from '../ui/history.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
 import { openQuoteForm, presetFromTrip, resetRouteFields, updateTotals } from '../views/quote-form.js';
@@ -29,13 +30,13 @@ import { findSite, isFuelRun } from '../domain/fuel.js';
 import { openFuelForm } from '../views/fuel-form.js';
 import { openTripForm } from '../views/trip-form.js';
 
-/** Move to the trips section, for a form that opens over it. */
-function enterTrips() {
-  if (currentView === 'trips') return;
-  state.sel = '';
+/** Move to the trips section, for a form that opens over it. Leaving the form goes back to the page before. */
+export function enterForm() {
+  const moved = currentView !== 'trips';
+  if (moved) state.sel = '';
   setCurrentView('trips');
-  history.pushState(null, '', '#trips');
-  render();
+  notePlace('form');
+  if (moved) render(); // its menu
 }
 
 /** Copying the message or opening WhatsApp is the only sign we have that a quote was sent. */
@@ -49,22 +50,22 @@ const newTripForm = (preset) => (isOn('quotes') ? openQuoteForm(null, preset) : 
 
 export const tripsActions = {
   newq() {
-    enterTrips();
+    enterForm();
     newTripForm();
   },
   /** A trip that is already agreed, by phone or WhatsApp: no quote and no link. */
   direct(v) {
-    enterTrips();
+    enterForm();
     openTripForm(v ? { customer: v } : {});
   },
   /** A trip that ended already: all its details at once. */
   donetrip() {
-    enterTrips();
+    enterForm();
     openTripForm({ now: 'done' });
   },
   /** A fuel run, from a loading plant to our stations or to a customer. */
   fuel() {
-    enterTrips();
+    enterForm();
     openFuelForm();
   },
   delsite(v) {
@@ -89,12 +90,9 @@ export const tripsActions = {
   repeat(v) {
     const r = findTrip(v),
       preset = presetFromTrip(r);
-    enterTrips();
+    enterForm();
     if (isFuelRun(r)) return openFuelForm(r);
     r.direct ? openTripForm(preset) : newTripForm(preset);
-  },
-  cancelq() {
-    render();
   },
   ascust(v) {
     state.cust = v;
@@ -131,7 +129,7 @@ export const tripsActions = {
     );
   },
   editq(v) {
-    enterTrips();
+    enterForm();
     openQuoteForm(findTrip(v));
   },
   join(v) {
@@ -284,7 +282,7 @@ export const tripsActions = {
   },
   toq(v) {
     const c = state.calc;
-    enterTrips();
+    enterForm();
     openQuoteForm(null, {
       unit: 'trip',
       rate: +v,

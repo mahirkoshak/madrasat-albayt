@@ -32,12 +32,12 @@ document.addEventListener(
 );
 
 document.addEventListener('click', (e) => {
-  const menu = e.target.closest('#nav a,#sub a');
-  if (menu) {
+  const page = e.target.closest('a[href^="#"]:not([data-act])');
+  if (page && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
     // Opens the section from its start, also when one of its trips is open now
     e.preventDefault();
     state.part = '';
-    return actions.view(menu.hash.slice(1));
+    return actions.view(page.hash.slice(1));
   }
   const T = e.target.closest('a[data-tel]');
   if (T)
@@ -54,7 +54,7 @@ document.addEventListener('click', (e) => {
   if (b) {
     if (b.closest('#sheet') && !SHEET_ACTIONS.includes(b.dataset.act)) closeSheet();
     if (!ownPage && !canDo(b.dataset.act)) return toast('ليست من صلاحياتك');
-    actions[b.dataset.act](b.dataset.v);
+    actions[b.dataset.act]?.(b.dataset.v);
   } else if (e.target.matches('.ph img')) openPicture(e.target.src, e.target.alt);
   else if (e.target.id === 'sheet') closeSheet(); // outside the sheet
 });

@@ -1,12 +1,14 @@
 /**
  * City, customer and cargo lists.
  */
+import { PAYMENT_TERMS } from '../config/constants.js';
 import { CITY_ORDER } from '../config/roads.js';
+import { TRAILER_KINDS } from '../config/vehicles.js';
 import { countryOf, isForeign } from '../domain/cities.js';
 import { findClient } from '../domain/clients.js';
 import { $, fieldHtml, optionsHtml } from '../lib/dom.js';
 import { normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
-import { countValues, escapeHtml } from '../lib/format.js';
+import { countValues, daysText, escapeHtml } from '../lib/format.js';
 import { state } from '../state/store.js';
 
 /** How often each city is on a trip: Map of name → count. */
@@ -75,6 +77,25 @@ export const historyField = (id, l, k, v, skip, nw) => {
       >`
     : fieldHtml(id, l, '', 'required autocomplete="off"');
 };
+
+/** Types of trailers. `blank` is the text of "any", or nothing when a type must be chosen. */
+export const trailerTypeOptions = (value, blank) =>
+  optionsHtml(
+    [...(blank ? [['', blank]] : []), ...Object.keys(TRAILER_KINDS).map((k) => [k, k])],
+    value || '',
+  );
+
+/** When the rest is paid. A number of days that is not in the list stays as it was agreed. */
+export const paymentTermOptions = (value, blank) =>
+  optionsHtml(
+    [
+      ...(blank ? [['', blank]] : []),
+      ...[...new Set([...PAYMENT_TERMS, ...(value ? [+value] : [])])]
+        .sort((a, b) => a - b)
+        .map((n) => [String(n), n ? `بعد ${daysText(n)}` : 'عند التسليم']),
+    ],
+    value === undefined ? '' : String(value),
+  );
 
 /** Empty or loaded return. */
 export const returnField = () =>

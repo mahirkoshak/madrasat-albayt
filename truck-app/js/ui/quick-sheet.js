@@ -17,8 +17,6 @@ import { state } from '../state/store.js';
 import { isOn, isViewOn } from '../domain/features.js';
 import { canDo } from '../domain/access.js';
 
-export { searchKey };
-
 const RESULT_LIMIT = 9;
 
 /** The jobs done most often: [icon, label, action, argument]. */

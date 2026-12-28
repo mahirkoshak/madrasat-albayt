@@ -54,7 +54,7 @@ const vehicleHtml = ({ t, docs, parts, noDates }) => {
         .join('')}${docs.map((x) => docHtml(t, x)).join('')}
     </dl>
     ${requestButtonHtml(t)}
-    <details class="slim" ${edit ? 'open' : ''}>
+    <details ${edit ? 'open' : ''}>
       <summary>تجديد التواريخ</summary>
       <div class="grid">
         ${docs
@@ -103,7 +103,7 @@ export function renderMaintenance() {
       <div class="life">${needs.map(vehicleHtml).join('')}</div>
       ${
         fine.length
-          ? /* HTML */ `<details class="slim" data-more="care" ${openFine ? 'open' : ''}>
+          ? /* HTML */ `<details data-more="care" ${openFine ? 'open' : ''}>
               <summary>بحالة جيدة: ${fine.length}</summary>
               <div class="life">${fine.map(vehicleHtml).join('')}</div>
             </details>`

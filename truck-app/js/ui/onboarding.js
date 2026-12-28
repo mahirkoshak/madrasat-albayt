@@ -6,7 +6,7 @@ import { selectCalcTruck } from '../domain/fleet.js';
 import { createParts } from '../domain/parts.js';
 import { distanceKm, vatRateFor } from '../domain/routes.js';
 import { $ } from '../lib/dom.js';
-import { parseNumber } from '../lib/format.js';
+import { countText, parseNumber } from '../lib/format.js';
 import { saveState, state } from '../state/store.js';
 import { cleanPlate } from '../domain/plates.js';
 import { KM_PER_DAY } from '../config/constants.js';
@@ -29,9 +29,7 @@ export const onboardingDrivers = () => [
 
 /** Number of drivers as text. */
 export const driverCountText = (n) =>
-  n
-    ? `${n === 1 ? 'سواق واحد' : n === 2 ? 'سواقين' : n + (n < 11 ? ' سواقين' : ' سواق')}`
-    : 'يمكنك إضافتهم لاحقًا.';
+  n ? countText(n, 'سواق واحد', 'سواقين', 'سواقين', 'سواق') : 'يمكنك إضافتهم لاحقًا.';
 
 /** Trailers chosen in the wizard. */
 export const onboardingTrailers = () =>

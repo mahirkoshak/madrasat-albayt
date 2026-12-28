@@ -18,7 +18,7 @@ export function renderDriverFile() {
   if (!d || d.gone) return views.drivers();
   const r = activeTrip(d.id),
     A = driverAlerts(d),
-    tab = state.dtab || 'trips',
+    tab = ['exp', 'doc'].includes(state.dtab) ? state.dtab : 'trips',
     sec = (t, n, b) =>
       /* HTML */ `<section class="sec">
         <div class="row" style="justify-content:space-between">
@@ -103,7 +103,7 @@ export function renderDriverFile() {
      <dt>انتهاء العقد</dt>
      <dd>${o(d.end && isoDate(d.end))}</dd>
      <dt>لغته</dt>
-     <dd>${DRIVER_LANGUAGES.find((x) => x[0] === (d.lang || 'ar'))[1]}</dd>
+     <dd>${(DRIVER_LANGUAGES.find((x) => x[0] === d.lang) || DRIVER_LANGUAGES[0])[1]}</dd>
      ${d.note ? `<dt>ملاحظات</dt><dd>${escapeHtml(d.note)}</dd>` : ''}
    </dl>`,
  )}

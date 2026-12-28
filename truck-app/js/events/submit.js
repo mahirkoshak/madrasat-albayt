@@ -15,12 +15,14 @@ import { cleanPlate, plateProblem } from '../domain/plates.js';
 import { addQuote, driveTime, findTrip, priceQuantity } from '../domain/trips.js';
 import { $ } from '../lib/dom.js';
 import { formatDecimal, isoDate, moneyText, parseDay, parseNumber } from '../lib/format.js';
+import { newId } from '../lib/id.js';
 import { commit, state } from '../state/store.js';
 import { ask } from '../ui/confirm.js';
 import { can } from '../domain/access.js';
 import { WORKSHOP_KINDS } from '../domain/workshops.js';
 import { newExpenseDraft } from '../ui/expense-draft.js';
-import { draftOf, navigate } from '../ui/render.js';
+import { draftOf } from '../ui/drafts.js';
+import { navigate } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
 
 document.addEventListener('submit', (e) => {
@@ -54,7 +56,7 @@ document.addEventListener('submit', (e) => {
       `${can('approve') ? 'حُفظت المصاريف' : 'حُفظت، وتنتظر الاعتماد'}: ${D.kind} ${formatDecimal(parseNumber(D.amount))} ريال`,
       () => {
         state.exps.push({
-          id: 'e' + Date.now(),
+          id: newId('e'),
           truck: D.truck,
           trip: D.trip,
           driver: D.trip ? '' : D.driver || '',

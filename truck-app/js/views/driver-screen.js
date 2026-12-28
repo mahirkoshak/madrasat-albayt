@@ -20,12 +20,12 @@ import {
 } from '../domain/trips.js';
 import { bookingsOf, openIssues } from '../domain/workflow.js';
 import { DRIVER_TEXT } from '../i18n/driver-text.js';
-import { fieldHtml, optionsHtml } from '../lib/dom.js';
+import { fieldHtml, moneyField, optionsHtml } from '../lib/dom.js';
 import { formatInt, escapeHtml, formatDate, money, moneyExact } from '../lib/format.js';
 import { contactButtonsHtml } from '../lib/phone.js';
 import { pictureHtml } from '../lib/pictures.js';
 import { state } from '../state/store.js';
-import { draftOf } from '../ui/render.js';
+import { draftOf } from '../ui/drafts.js';
 import { officeBarHtml } from '../ui/phone-frame.js';
 
 const isRunning = (r) => RUNNING_STATUSES.includes(r.status);
@@ -178,7 +178,7 @@ function expenseTab(r, A) {
   return /* HTML */ `<h2>${A.expTitle}</h2>
     ${isOn('cash') && hasCustody(r.driver) ? `<p>${A.custody}: <b>${money(custodyOf(r.driver).balance)}</b></p>` : ''}
     <p class="soft">${escapeHtml(fromName(r))} ← ${escapeHtml(toName(r))}</p>
-    ${choicesHtml('road', A.exps, kind)}${fieldHtml('d-amount', A.amount, D.amount || '', 'data-d="road" data-k="amount" inputmode="decimal" autocomplete="off"')}${kind === 'ديزل' ? fieldHtml('d-liters', A.liters, D.liters || '', 'data-d="road" data-k="liters" inputmode="decimal" autocomplete="off"') : ''}${photoFieldHtml('road', D, A.invoice, A)}${fieldHtml('d-note', A.note, D.note, 'data-d="road" data-k="note" maxlength="160" autocomplete="off"')}
+    ${choicesHtml('road', A.exps, kind)}${moneyField('d-amount', A.amount, D.amount || '', 'data-d="road" data-k="amount"')}${kind === 'ديزل' ? fieldHtml('d-liters', A.liters, D.liters || '', 'data-d="road" data-k="liters" inputmode="decimal" autocomplete="off"') : ''}${photoFieldHtml('road', D, A.invoice, A)}${fieldHtml('d-note', A.note, D.note, 'data-d="road" data-k="note" maxlength="160" autocomplete="off"')}
     <button class="go" data-act="roadexp" data-v="${r.id}">${A.sendExp}</button>
     <h3 style="margin-top:24px">${A.mine}</h3>
     ${

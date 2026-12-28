@@ -37,8 +37,8 @@ export const plateOf = (x) => (isTrailer(x) ? headOfTrailer(x)?.plate : x?.plate
 /** Where a trailer is. */
 export const trailerCity = (m) => headOfTrailer(m)?.city || m.city;
 
-/** "Truck with trailer". */
-export const pairName = (t, m) => t.name + (m ? ' مع ' + m.name : '');
+/** "Truck with trailer", as far as they are known. */
+export const pairName = (t, m) => [t?.name, m?.name].filter(Boolean).join(' مع ');
 
 /** Couple a trailer to a head. The head goes to the trailer; the old trailer stays where it is. */
 export function coupleTrailer(m, t) {
@@ -73,15 +73,6 @@ export const trailerLabel = (m, t) => {
   const h = headOfTrailer(m);
   return `${m.name}، ${h === t && t ? 'مقترنة بها' : h ? 'مع ' + h.name + ' في ' + h.city : 'متوقفة في ' + m.city}`;
 };
-
-/** Best trailer for a needed type. */
-export function suggestTrailer(t, need) {
-  const L = availableTrailers(t).filter((m) => !m.shop),
-    own = L.find((m) => m.id === t?.trailer);
-  if (own && (!need || own.type === need)) return own;
-  const F = L.filter((m) => m.type === need);
-  return F.find((m) => !headOfTrailer(m)) || F[0] || own || L.find((m) => !headOfTrailer(m)) || L[0];
-}
 
 /** Truck head by id. */
 export const findTruck = (id) => state.trucks.find((t) => t.id === id);

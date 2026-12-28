@@ -1,12 +1,11 @@
 /**
  * New quote form. Distance, days and VAT fill themselves; what the user types stays until the route changes.
  */
-import { TRAILER_KINDS } from '../config/vehicles.js';
 import { estimateCost } from '../domain/costing.js';
 import { distanceKm, googleMapsUrl, roadBetween, vatRateFor } from '../domain/routes.js';
 import { agreedPrice, clientTrips, PLACEHOLDER_CUSTOMERS } from '../domain/clients.js';
 import { priceQuantity } from '../domain/trips.js';
-import { $, clearFieldError, fieldHtml, optionsHtml } from '../lib/dom.js';
+import { $, clearFieldError, fieldHtml, MONEY, moneyField, optionsHtml } from '../lib/dom.js';
 import {
   daysText,
   escapeHtml,
@@ -21,11 +20,20 @@ import {
 import { iconSvg } from '../lib/phone.js';
 import { setCurrentView, state } from '../state/store.js';
 import { agreedPriceHtml, fillAgreedPrice } from '../ui/agreed-price.js';
-import { askPhone, phoneField, chipField, cityField, historyField, stopField } from '../ui/fields.js';
+import {
+  askPhone,
+  chipField,
+  cityField,
+  historyField,
+  paymentTermOptions,
+  phoneField,
+  stopField,
+  trailerTypeOptions,
+} from '../ui/fields.js';
 import { KM_PER_DAY } from '../config/constants.js';
 
 /** Stops chosen in the form. */
-export const quoteStops = () => {
+const quoteStops = () => {
   const g = (k) =>
       [...document.querySelectorAll('#pts-' + k + ' select')]
         .map((x) => x.value)
@@ -98,7 +106,7 @@ export function updateRouteFields(src) {
 }
 
 /** Expected cost and profit, for the owner. */
-export function updateEstimate() {
+function updateEstimate() {
   const v = (k) => parseNumber($('#q-' + k).value),
     e = $('#q-est');
   if (!v('km') || !state.trucks.length) {
@@ -300,8 +308,7 @@ export function openQuoteForm(trip, preset) {
           ${historyField('q-cargo', 'البضاعة', 'cargo', nv(x.cargo, 'بضاعة عامة'), ['بضاعة عامة', 'غير مسجّلة'], 'بضاعة جديدة')}${F(['weight', 'الوزن بالطن'])}
         </div>
         <label style="margin-top:14px"
-          ><span id="q-ratel"></span
-          ><input id="q-rate" inputmode="decimal" required value="${escapeHtml(x.rate)}"
+          ><span id="q-ratel"></span><input id="q-rate" ${MONEY} required value="${escapeHtml(x.rate)}"
         /></label>
         <div class="chips" id="q-before"></div>
         <p id="q-sum" style="margin-top:10px" aria-live="polite"></p>
@@ -330,7 +337,7 @@ export function openQuoteForm(trip, preset) {
             /* HTML */ `<div class="grid" style="align-items:start">
                 ${fieldHtml('q-date', 'موعد التحميل (اختياري)', x.loadDate ? isoDate(x.loadDate) : '', 'type="date"')}<label
                   >نوع المقطورة المطلوب<select id="q-need">
-                    ${optionsHtml([['', 'أي نوع'], ...Object.keys(TRAILER_KINDS).map((k) => [k, k])], x.need || '')}
+                    ${trailerTypeOptions(x.need, 'أي نوع')}
                   </select></label
                 >${fieldHtml('q-note', 'ملاحظة على الطلب (اختياري)', x.memo || '', 'maxlength="200" autocomplete="off"')}
               </div>
@@ -366,19 +373,9 @@ export function openQuoteForm(trip, preset) {
                       String(source?.vat ?? 15),
                     )}
                   </select></label
-                >${fieldHtml('q-vatv', 'قيمة الضريبة', '', 'readonly tabindex="-1"')}${fieldHtml('q-total', 'الإجمالي شامل الضريبة', '', 'readonly tabindex="-1"')}${F(['dep', 'المقدم (من الإجمالي)', 'inputmode="decimal" placeholder="0"'])}<label
+                >${moneyField('q-vatv', 'قيمة الضريبة', '', 'readonly tabindex="-1"')}${moneyField('q-total', 'الإجمالي شامل الضريبة', '', 'readonly tabindex="-1"')}${F(['dep', 'المقدم (من الإجمالي)', MONEY + ' placeholder="0"'])}<label
                   >يُدفع الباقي<select id="q-term">
-                    ${optionsHtml(
-                      [
-                        ['0', 'عند التسليم'],
-                        ['15', 'بعد 15 يومًا'],
-                        ['30', 'بعد 30 يومًا'],
-                        ['45', 'بعد 45 يومًا'],
-                        ['60', 'بعد 60 يومًا'],
-                        ['90', 'بعد 90 يومًا'],
-                      ],
-                      String(x.term),
-                    )}
+                    ${paymentTermOptions(x.term)}
                   </select></label
                 >
               </div>
@@ -389,7 +386,7 @@ export function openQuoteForm(trip, preset) {
             'wait',
             'التوقف عند التحميل والتنزيل',
             /* HTML */ `<div class="grid" style="align-items:start">
-              ${chipField('free', 'المهلة المجانية بالساعات', [2, 4, 6, 12, 24, 48], x.free)}${F(['late', 'غرامة كل ساعة بعدها', 'inputmode="decimal"'])}
+              ${chipField('free', 'المهلة المجانية بالساعات', [2, 4, 6, 12, 24, 48], x.free)}${F(['late', 'غرامة كل ساعة بعدها', MONEY])}
             </div>`,
           )}
         </div>

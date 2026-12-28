@@ -1,9 +1,16 @@
 /**
  * Actions: Customer files and the customer's own page. Each key is the data-act of a button.
  */
-import { COMPANY_NAME } from '../config/constants.js';
+import { COMPANY_NAME, KM_PER_DAY } from '../config/constants.js';
 import { clientStatement } from '../domain/client-account.js';
-import { clientRecord, clientStats, findClient, saveClient, setAgreedPrice } from '../domain/clients.js';
+import {
+  clientRecord,
+  clientStats,
+  findClient,
+  PLACEHOLDER_CUSTOMERS,
+  saveClient,
+  setAgreedPrice,
+} from '../domain/clients.js';
 import { statementMessage } from '../domain/messages.js';
 import { distanceKm, vatRateFor } from '../domain/routes.js';
 import { addQuote } from '../domain/trips.js';
@@ -11,14 +18,15 @@ import { $, copyText, setFieldValue } from '../lib/dom.js';
 import { isoDate, parseNumber } from '../lib/format.js';
 import { shareFile } from '../lib/share.js';
 import { formatPhone, normalizePhone, PHONE_HELP, tidyPhone } from '../lib/phone.js';
+import { newId } from '../lib/id.js';
 import { commit, saveState, state } from '../state/store.js';
+import { goUp } from '../ui/history.js';
 import { navigate, render } from '../ui/render.js';
 import { ask } from '../ui/confirm.js';
 import { toast } from '../ui/toast.js';
 import { DEFAULT_PERIOD, STATEMENT_PERIODS } from '../views/clients.js';
 import { updateAgreedPrice, updateLastTrip } from '../views/quote-form.js';
 import { tripsActions } from './trips.js';
-import { KM_PER_DAY } from '../config/constants.js';
 
 const value = (id) => $('#' + id).value.trim();
 
@@ -65,7 +73,7 @@ export const clientsActions = {
     if (!from || !to || from === to) return toast('اختر من أين وإلى أين');
     if (!price) return toast('اكتب السعر أولًا');
     commit(`حُفظ السعر: ${from} إلى ${to}`, () =>
-      setAgreedPrice(v, { id: 'pr' + Date.now(), from, to, need, price }),
+      setAgreedPrice(v, { id: newId('pr'), from, to, need, price }),
     );
   },
   delprice(v) {
@@ -82,7 +90,7 @@ export const clientsActions = {
     if (!normalizePhone(phone)) return toast(PHONE_HELP);
     commit('أُضيف ' + name, () =>
       (clientRecord(v).contacts ??= []).push({
-        id: 'cc' + Date.now(),
+        id: newId('cc'),
         name,
         role: $('#cc-role').value,
         phone,
@@ -116,6 +124,7 @@ export const clientsActions = {
     const name = value('cl-name'),
       phone = tidyPhone(value('cl-phone'));
     if (!name) return toast('اكتب اسم العميل أولًا');
+    if (PLACEHOLDER_CUSTOMERS.includes(name)) return toast('هذا الاسم محجوز للبرنامج، اكتب اسمًا آخر');
     if (name !== v && (state.clients || []).some((c) => c.name === name))
       return toast('يوجد عميل آخر بهذا الاسم');
     if (!normalizePhone(phone)) return toast(phone ? PHONE_HELP : 'اكتب جوال العميل');
@@ -150,19 +159,19 @@ export const clientsActions = {
   ctrip(v) {
     state.cust = v;
     saveState();
-    render();
-    scrollTo(0, 0);
+    navigate('customer');
   },
   cback() {
+    if (goUp('customer', { cust: '', creq: '' })) return;
     state.cust = '';
     state.creq = 0;
     saveState();
-    render();
+    navigate('customer');
   },
   creq() {
     state.creq = 1;
     saveState();
-    render();
+    navigate('customer');
   },
   sendreq(v) {
     const from = $('#r-from').value,

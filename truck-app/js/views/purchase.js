@@ -1,7 +1,6 @@
 /**
  * Before buying a truck or trailer: its price, what it can earn and when the money comes back.
  */
-import { TRAILER_KINDS } from '../config/vehicles.js';
 import {
   fleetPace,
   newPurchase,
@@ -10,9 +9,10 @@ import {
   purchaseWarnings,
   studyPurchase,
 } from '../domain/purchase.js';
-import { $, fieldHtml, optionsHtml } from '../lib/dom.js';
+import { $, fieldHtml, MONEY } from '../lib/dom.js';
 import { escapeHtml, formatInt, formatMonth, money, monthsText } from '../lib/format.js';
 import { state } from '../state/store.js';
+import { trailerTypeOptions } from '../ui/fields.js';
 
 /** What to check before paying. */
 const CHECKLIST = [
@@ -22,6 +22,12 @@ const CHECKLIST = [
   'تأكد أن ارتفاع صحن الرأس يناسب المقطورة، وأن حمولتها تناسب بضاعتك.',
   'اسأل عن سعر التأمين وتوفر قطع الغيار قبل الاتفاق.',
   'اسأل محاسبك هل تسترد ضريبة القيمة المضافة. إن كنت تستردها فاكتب السعر دونها.',
+];
+
+/** Fields that hold riyals. The others are counts, kilometres and years. */
+const AMOUNTS = [
+  ...['price', 'price2', 'rate', 'down', 'inst', 'last', 'diesel', 'wear', 'fees'],
+  ...['salary', 'ins', 'permits', 'reserve', 'setup', 'resale'],
 ];
 
 const current = () => state.buy || newPurchase();
@@ -70,7 +76,7 @@ function chartHtml({ total, net, months, v }) {
 }
 
 /** Everything that changes while typing. */
-export function purchaseResultHtml() {
+function purchaseResultHtml() {
   const p = current(),
     s = studyPurchase(p);
   if (!s) return `<div class="verdict"><span>اكتب السعر</span></div>`;
@@ -99,7 +105,9 @@ export function purchaseResultHtml() {
       </div>
       <div>
         <span class="soft">العائد في السنة</span
-        ><strong class="num ${s.profit < 0 ? 'bad' : ''}">${formatInt(s.yearly * 100)}%</strong>
+        ><strong class="num ${s.profit < 0 ? 'bad' : ''}"
+          >${Math.abs(s.yearly) < 10 ? formatInt(s.yearly * 100) + '%' : '—'}</strong
+        >
       </div>
     </div>
     <p class="soft">الربح الحقيقي هو ما يدخل لك بعد خصم نقص قيمتها كل شهر.</p>
@@ -132,7 +140,7 @@ export function purchaseResultHtml() {
         )
         .join('')}
     </div>
-    <details class="slim">
+    <details>
       <summary>كيف حُسب الشهر؟</summary>
       ${[
         [`${formatInt(v.trips * 10) / 10} رحلات بـ ${money(v.rate)}`, s.income, 1],
@@ -196,12 +204,12 @@ export function renderPurchase() {
   const p = current(),
     defaults = purchaseDefaults(p),
     pace = fleetPace(p.kind === 'head' ? '' : p.type),
-    f = (k, label, extra = '') =>
+    f = (k, label) =>
       fieldHtml(
         'by-' + k,
         label,
         p[k] ?? defaults[k] ?? '',
-        `inputmode="decimal" autocomplete="off" ${extra}`,
+        AMOUNTS.includes(k) ? MONEY : 'inputmode="decimal" autocomplete="off"',
       ),
     both = p.kind === 'both',
     trailerOnly = p.kind === 'trailer';
@@ -219,10 +227,7 @@ export function renderPurchase() {
             ${
               p.kind === 'head'
                 ? ''
-                : `<label>نوع المقطورة<select id="by-type">${optionsHtml(
-                    Object.keys(TRAILER_KINDS).map((k) => [k, k]),
-                    p.type,
-                  )}</select></label>`
+                : `<label>نوع المقطورة<select id="by-type">${trailerTypeOptions(p.type)}</select></label>`
             }${f('price', both ? 'سعر الرأس' : 'السعر')}${both ? f('price2', 'سعر المقطورة') : ''}
           </div>
           <h3>العمل المتوقع</h3>
@@ -250,7 +255,7 @@ export function renderPurchase() {
               ? `<div class="grid pair" style="margin-top:14px">${f('down', 'الدفعة الأولى')}${f('inst', 'القسط الشهري')}${f('months', 'عدد الأشهر')}${f('last', 'الدفعة الأخيرة')}</div>`
               : ''
           }
-          <details class="slim" data-more="buy" ${state.more?.buy ? 'open' : ''}>
+          <details data-more="buy" ${state.more?.buy ? 'open' : ''}>
             <summary>المسافات والمصاريف وسنوات الاستخدام</summary>
             <p class="soft">من متوسطات شاحناتك.</p>
             <div class="grid pair" style="margin-top:10px">
@@ -264,7 +269,7 @@ export function renderPurchase() {
     </section>
     ${savedHtml()}
     <section class="sec">
-      <details class="slim">
+      <details>
         <summary>ما الذي تفحصه قبل الدفع؟</summary>
         <ul class="checks">
           ${CHECKLIST.map((x) => `<li>${x}</li>`).join('')}

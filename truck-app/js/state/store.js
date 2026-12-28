@@ -43,12 +43,20 @@ export let lastCommitMessage = '';
 /**
  * Run a change: commit(message, fn). The message is shown, logged and can be undone.
  * fn may replace the whole state (demo data, erase); the change log survives that.
+ * When fn fails halfway, everything it did is taken back.
  */
 export function commit(message, fn) {
-  const log = state.log;
-  undoSnapshot = JSON.stringify(state);
+  const log = state.log,
+    before = JSON.stringify(state);
+  try {
+    fn();
+  } catch (error) {
+    state = JSON.parse(before);
+    render();
+    throw error; // events/errors.js tells the user
+  }
+  undoSnapshot = before;
   lastCommitMessage = message;
-  fn();
   if (log) state.log = log;
   addLogEntry(message);
   saveState();

@@ -6,12 +6,12 @@ import { expenseWarningsHtml } from '../ai/invoice.js';
 import { EXPENSE_KINDS } from '../config/constants.js';
 import { activeDrivers, findDriver } from '../domain/drivers.js';
 import { findVehicle } from '../domain/fleet.js';
-import { fieldHtml, optionsHtml } from '../lib/dom.js';
+import { fieldHtml, moneyField, optionsHtml } from '../lib/dom.js';
 import { escapeHtml, formatDate, formatInt, isoDate, money, moneyExact } from '../lib/format.js';
 import { iconSvg } from '../lib/phone.js';
 import { pictureHtml } from '../lib/pictures.js';
 import { state } from '../state/store.js';
-import { draftOf } from '../ui/render.js';
+import { draftOf } from '../ui/drafts.js';
 
 import { can } from '../domain/access.js';
 import { PAID_BY } from '../domain/custody.js';
@@ -98,7 +98,7 @@ function formHtml() {
       ${EXPENSE_KINDS.map((k) => `<button type="button" data-act="xkind" data-v="${k}" aria-pressed="${k === D.kind}">${k}</button>`).join('')}
     </div>
     <div class="grid pair" style="margin-top:14px">
-      ${fieldHtml('x-amount', 'المبلغ', D.amount, 'inputmode="decimal" autocomplete="off"')}${D.kind === 'ديزل' ? fieldHtml('x-liters', 'عدد اللترات', D.liters, 'inputmode="decimal" autocomplete="off"') : ''}<label
+      ${moneyField('x-amount', 'المبلغ', D.amount)}${D.kind === 'ديزل' ? fieldHtml('x-liters', 'عدد اللترات', D.liters, 'inputmode="decimal" autocomplete="off"') : ''}<label
         >الشاحنة أو المقطورة<select id="x-truck">
           ${optionsHtml(
             [...state.trucks, ...state.trailers].map((t) => [t.id, t.name]),
@@ -117,7 +117,7 @@ function formHtml() {
       }${isOn('cash') ? payHtml(D) : ''}
     </div>
     <div id="x-warn" aria-live="polite">${expenseWarningsHtml(D)}</div>
-    <details class="slim" ${more ? 'open' : ''}>
+    <details ${more ? 'open' : ''}>
       <summary>التاريخ ورقم الفاتورة وملاحظة</summary>
       <div class="grid pair" style="margin-top:8px">
         ${fieldHtml('x-date', 'التاريخ', D.date || isoDate(Date.now()), `type="date" max="${isoDate(Date.now())}"`)}${fieldHtml('x-no', 'رقم الفاتورة', D.no || '', 'autocomplete="off"')}${

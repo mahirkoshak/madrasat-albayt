@@ -55,12 +55,12 @@ import { state } from '../state/store.js';
 import { mapStateOf } from '../ui/map.js';
 
 /** Timestamp within from_date and to_date. */
-export const inDateRange = (t, a) =>
+const inDateRange = (t, a) =>
   (!parseDay(a.from_date) || t >= parseDay(a.from_date) - DAY_MS / 2) &&
   (!parseDay(a.to_date) || t <= parseDay(a.to_date) + DAY_MS / 2);
 
 /** Schema of a date range. */
-export const DATE_RANGE_SCHEMA = {
+const DATE_RANGE_SCHEMA = {
   from_date: {
     type: 'string',
     description: 'YYYY-MM-DD',
@@ -72,12 +72,12 @@ export const DATE_RANGE_SCHEMA = {
 };
 
 /** Schema of a text. */
-export const STRING_SCHEMA = {
+const STRING_SCHEMA = {
   type: 'string',
 };
 
 /** Build one tool. */
-export const defineTool = (name, description, properties, execute, label) => ({
+const defineTool = (name, description, properties, execute, label) => ({
   name,
   description,
   label,

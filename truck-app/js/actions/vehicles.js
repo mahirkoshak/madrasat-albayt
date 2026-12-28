@@ -18,7 +18,8 @@ import { awaitsDate, forgetRenewal, paperLabel, paperOwner, renewPaper } from '.
 import { completeRenewal } from '../ui/settle.js';
 import { $ } from '../lib/dom.js';
 import { commit, currentView, saveState, state } from '../state/store.js';
-import { navigate, render, scrollToShowroom } from '../ui/render.js';
+import { navigate, render } from '../ui/render.js';
+import { scrollToShowroom } from '../ui/stage.js';
 import { toast } from '../ui/toast.js';
 import { ask } from '../ui/confirm.js';
 

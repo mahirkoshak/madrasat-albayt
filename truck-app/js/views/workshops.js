@@ -3,7 +3,7 @@
  */
 import { findVehicle } from '../domain/fleet.js';
 import { highPrice, jobPrices, workshopTotals } from '../domain/workshops.js';
-import { escapeHtml, formatDate, money } from '../lib/format.js';
+import { escapeHtml, formatDate, invoiceCountText, money } from '../lib/format.js';
 import { pictureHtml } from '../lib/pictures.js';
 import { state } from '../state/store.js';
 
@@ -27,7 +27,7 @@ const workshopHtml = (g) =>
       <div class="row">
         <div style="margin-inline-end:auto">
           <h3>${escapeHtml(g.name || 'بلا اسم ورشة')}</h3>
-          <span class="soft">${g.list.length === 1 ? 'فاتورة واحدة' : `${g.list.length} فواتير`}</span
+          <span class="soft">${invoiceCountText(g.list.length)}</span
           >${g.high ? `<span class="bad">، ${g.high} أعلى من المعتاد</span>` : ''}
         </div>
         <span class="net">${money(g.total)}</span>

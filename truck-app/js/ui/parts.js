@@ -13,13 +13,13 @@ import {
   tyrePosition,
   tyreRemaining,
 } from '../domain/parts.js';
-import { fieldHtml, optionsHtml } from '../lib/dom.js';
+import { fieldHtml, MONEY, optionsHtml } from '../lib/dom.js';
 import { escapeHtml, formatInt, money } from '../lib/format.js';
 import { currentView, state } from '../state/store.js';
 import { isOn } from '../domain/features.js';
 
 /** Numbered tyres seen from above, front of the truck at the top. */
-export function tyreGridHtml(x) {
+function tyreGridHtml(x) {
   const n = x.k === 'steer' ? 2 : 4,
     life = x.o.parts[x.k].life,
     sel = state.ty?.startsWith(x.o.id + x.k + ':') ? +state.ty.split(':')[1] : -1,
@@ -91,7 +91,7 @@ export function tyreGridHtml(x) {
 }
 
 /** One part with its settings. */
-export function partDetailHtml(x, use, mode) {
+function partDetailHtml(x, use, mode) {
   const t = x.o;
   const after = x.rem - use,
     w = (v) => Math.max(0, Math.min(100, (v / x.life) * 100)),
@@ -120,7 +120,7 @@ export function partDetailHtml(x, use, mode) {
     <p class="soft">
       ${x.q ? 'لا تنبيه عنها حتى تسجّلها.' : use > 0 ? `${after < 0 ? `<b class="bad">${bad ? 'ينتهي أثناء الرحلة، غيّره قبل الانطلاق' : 'بعد الرحلة: ' + remainingText(x, after)}</b>` : 'يبقى بعد الرحلة ' + remainingText(x, after)}${mode ? `، ونصيبها منه ${money((x.cost * use) / x.life)}` : ''}` : x.time || !mk ? `العمر الكامل ${x.time ? Math.round(x.life / 30) + ' شهر' : formatInt(x.life) + ' كم'}` : x.rem > 0 ? `يكفي بمعدل السير الحالي ${timeUntilText(x)}` : 'انتهى عمره، غيّره الآن'}
     </p>
-    ${mode || !x.ty ? '' : tyreGridHtml(x)}${mode ? '' : /* HTML */ `<details${state.part === x.k ? ' open' : ''}><summary>${x.ty ? 'العمر والتكلفة' : 'تعديل'}</summary><div class="grid" style="margin-top:6px">${x.time || x.ty ? '' : fieldHtml(`p-${x.k}-last`, M ? 'كيلومترات المقطورة عند آخر تغيير' : 'قراءة العداد عند آخر تغيير', t.parts[x.k].last, `data-p="${x.k}" data-k="last" inputmode="numeric"`)}${fieldHtml(`p-${x.k}-life`, x.time ? 'العمر بالشهور' : 'العمر بالكيلومترات', t.parts[x.k].life, `data-p="${x.k}" data-k="life" inputmode="numeric"`)}${fieldHtml(`p-${x.k}-cost`, 'تكلفة التغيير', t.parts[x.k].cost, `data-p="${x.k}" data-k="cost" inputmode="numeric"`)}</div><button style="margin-top:10px" data-act="fixed" data-v="${x.k}">${x.ty ? 'تم تغييرها كلها اليوم' : 'تم التغيير اليوم'}</button></details>`}
+    ${mode || !x.ty ? '' : tyreGridHtml(x)}${mode ? '' : /* HTML */ `<details${state.part === x.k ? ' open' : ''}><summary>${x.ty ? 'العمر والتكلفة' : 'تعديل'}</summary><div class="grid" style="margin-top:6px">${x.time || x.ty ? '' : fieldHtml(`p-${x.k}-last`, M ? 'كيلومترات المقطورة عند آخر تغيير' : 'قراءة العداد عند آخر تغيير', t.parts[x.k].last, `data-p="${x.k}" data-k="last" inputmode="numeric"`)}${fieldHtml(`p-${x.k}-life`, x.time ? 'العمر بالشهور' : 'العمر بالكيلومترات', t.parts[x.k].life, `data-p="${x.k}" data-k="life" inputmode="numeric"`)}${fieldHtml(`p-${x.k}-cost`, 'تكلفة التغيير', t.parts[x.k].cost, `data-p="${x.k}" data-k="cost" ${MONEY}`)}</div><button style="margin-top:10px" data-act="fixed" data-v="${x.k}">${x.ty ? 'تم تغييرها كلها اليوم' : 'تم التغيير اليوم'}</button></details>`}
   </div>`;
 }
 
@@ -145,7 +145,7 @@ export function wearFormHtml(o) {
 }
 
 /** One line of the priority list. */
-export const partListItem = (x, use, big) => {
+const partListItem = (x, use, big) => {
   const a = x.rem - use,
     w = (v) => Math.max(0, Math.min(100, (v / x.life) * 100)),
     fail = use > 0 && a < 0 && x.rem >= 0,

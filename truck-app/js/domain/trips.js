@@ -5,7 +5,7 @@ import { DAY_MS, KM_PER_DAY, RUNNING_STATUSES, TRIP_STATUS_ORDER } from '../conf
 import { fromName, toName } from './trip-places.js';
 import { findDriver } from './drivers.js';
 import { findTrailer, findTruck, fixedMonthlyCost } from './fleet.js';
-import { formatInt } from '../lib/format.js';
+import { daysText, formatInt } from '../lib/format.js';
 import { state } from '../state/store.js';
 
 /** Trip by id. */
@@ -97,7 +97,7 @@ export const rateText = (r) =>
         : 'الرحلة كاملة';
 
 /** Payment term as text. */
-export const paymentTermText = (r) => (r.term ? `آجل ${formatInt(r.term)} يومًا بعد التسليم` : 'عند التسليم');
+export const paymentTermText = (r) => (r.term ? `آجل ${daysText(r.term)} بعد التسليم` : 'عند التسليم');
 
 /** Truck or outside carrier of a trip. */
 export const tripTruckName = (r) => findTruck(r.truck)?.name || r.ext?.name || '';
@@ -224,7 +224,7 @@ export const expectedEnd = (r) => r.eta || (r.startAt || r.loadDate || Date.now(
 // ---- What we know about a running trip, and what we only estimate
 
 /** What was reported about a trip, oldest first: { text, at, by }. `by` is 'driver', 'office' or unknown. */
-export function tripReports(r) {
+function tripReports(r) {
   const L = [{ text: r.ext ? 'أُسندت إلى الناقل' : 'أُسندت إلى السواق', at: r.assignedAt, by: 'office' }];
   for (const x of tripStops(r)) {
     const loading = x.t === 'تحميل';

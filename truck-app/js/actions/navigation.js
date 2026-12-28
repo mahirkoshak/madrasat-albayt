@@ -1,11 +1,11 @@
 /**
  * Actions: Moving between pages, filters and undo. Each key is the data-act of a button.
  */
+import { actions } from './index.js';
 import { selectCalcTruck } from '../domain/fleet.js';
 import { $ } from '../lib/dom.js';
 import {
   addLogEntry,
-  currentView,
   lastCommitMessage,
   saveState,
   setState,
@@ -13,6 +13,7 @@ import {
   state,
   undoSnapshot,
 } from '../state/store.js';
+import { goUp, leaveForm } from '../ui/history.js';
 import { navigate, render } from '../ui/render.js';
 import { toast } from '../ui/toast.js';
 
@@ -34,11 +35,10 @@ export const navigationActions = {
     saveState();
     navigate(v);
   },
+  /** From a form to the page it was opened from, and from a trip to the list. */
   back() {
-    state.sel = '';
-    saveState();
-    render();
-    scrollTo(0, 0);
+    if (leaveForm() || goUp('trips', { sel: '' })) return;
+    actions.view('trips');
   },
   undo() {
     if (undoSnapshot) {
@@ -49,7 +49,6 @@ export const navigationActions = {
       addLogEntry('تراجع عن: ' + (lastCommitMessage || 'آخر تغيير'));
       saveState();
       render();
-      if (currentView !== location.hash.slice(1)) history.replaceState(null, '', '#' + currentView);
       toast('تم التراجع');
     }
   },
@@ -66,5 +65,4 @@ export const navigationActions = {
     saveState();
     navigate('trailer');
   },
-  toprice() {},
 };

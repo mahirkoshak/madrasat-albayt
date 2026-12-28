@@ -4,6 +4,7 @@
  * An expense with `cash` = driver id was paid from it. `paidBack` = id of the transfer that returned it.
  */
 import { state } from '../state/store.js';
+import { newId } from '../lib/id.js';
 
 /** Who paid an expense: key → label. */
 export const PAID_BY = { '': 'الشركة', cash: 'السواق من عهدته', own: 'من محطاتنا' };
@@ -30,7 +31,7 @@ export const hasCustody = (driverId) =>
   state.advances.some((a) => a.driver === driverId) || state.exps.some((e) => e.cash === driverId);
 
 const addAdvance = (driver, amount, note) => {
-  const id = 'v' + Date.now();
+  const id = newId('v');
   state.advances.push({ id, driver, amount, at: Date.now(), note });
   return id;
 };

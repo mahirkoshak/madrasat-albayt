@@ -26,7 +26,7 @@ export const SAMPLE_QUESTIONS = [
 ];
 
 /** Answer as safe HTML, with trip numbers as links. */
-export const answerHtml = (x) =>
+const answerHtml = (x) =>
   escapeHtml(x)
     .replace(/\*\*|^#+\s*/gm, '')
     .replace(/R-\d{1,8}/g, (i) =>
@@ -41,7 +41,7 @@ export const messageHtml = (m, i) =>
   `<div class="bub ${m.me ? 'me' : ''}"><div id="bt${i}">${m.me ? escapeHtml(m.t) : m.e ? `<span class="bad">${escapeHtml(m.e)}</span>` : m.t ? answerHtml(m.t) : '<span class="busy">أراجع دفترك…</span>'}</div>${m.src?.length ? `<p class="soft">من: ${escapeHtml(m.src.join('، '))}</p>` : ''}</div>`;
 
 /** Redraw the conversation. */
-export function updateConversation() {
+function updateConversation() {
   const b = $('#talk');
   if (!b) return;
   b.innerHTML = conversation.map(messageHtml).join('');

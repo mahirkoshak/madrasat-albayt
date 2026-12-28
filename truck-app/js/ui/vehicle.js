@@ -1,7 +1,7 @@
 /**
  * Pictures and controls of the showroom.
  */
-import { HEAD_MAKES, PAINT_COLORS, TRAILER_KINDS } from '../config/vehicles.js';
+import { HEAD_MAKES, PAINT_COLORS, PAINT_NAMES, TRAILER_KINDS } from '../config/vehicles.js';
 import { optionsHtml } from '../lib/dom.js';
 import { escapeHtml } from '../lib/format.js';
 
@@ -17,6 +17,20 @@ export const paintIndex = (c) => Math.max(0, PAINT_COLORS.indexOf(c));
 
 /** Start of the picture names of a make. Those of the MAN, the first one, have none. */
 export const makePrefix = (t) => (t?.make && t.make !== 'man' && HEAD_MAKES[t.make] ? `${t.make}-` : '');
+
+/** One button for every colour. The value of the action is `before` and the colour. */
+export const paintButtonsHtml = (action, before, chosen) =>
+  PAINT_COLORS.map(
+    (c, i) =>
+      /* HTML */ `<button
+        type="button"
+        data-act="${action}"
+        data-v="${before}${c}"
+        style="background:${c}"
+        aria-label="${PAINT_NAMES[i]}"
+        aria-pressed="${chosen === c}"
+      ></button>`,
+  ).join('');
 
 /** Options of the make of a head. */
 export const makeOptions = (make) => optionsHtml(Object.entries(HEAD_MAKES), make || 'man');

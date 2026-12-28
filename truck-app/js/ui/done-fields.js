@@ -5,8 +5,8 @@
 import { TANK_TYPE } from '../config/fuel.js';
 import { activeDrivers } from '../domain/drivers.js';
 import { isOn } from '../domain/features.js';
-import { $, fieldHtml, optionsHtml, shrinkImage } from '../lib/dom.js';
-import { parseNumber } from '../lib/format.js';
+import { $, fieldHtml, moneyField, optionsHtml, shrinkImage } from '../lib/dom.js';
+import { localDateTime, parseNumber } from '../lib/format.js';
 import { keepPaper } from '../lib/papers.js';
 import { keepPicture } from '../lib/pictures.js';
 import { state } from '../state/store.js';
@@ -22,7 +22,6 @@ let pictures = [];
 /** Papers of a fuel run chosen in the open form: { slip, receipt }. */
 let papers = {};
 
-const localTime = (t) => new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
 const typed = (k) => $('#dn-' + k)?.value.trim() || '';
 const timeOf = (k) => +new Date(typed(k)) || 0;
 const loadedBefore = (end, km) => end - Math.max(1, Math.round((km || 0) / KM_PER_HOUR)) * HOUR;
@@ -31,10 +30,10 @@ const timeField = (k, label, value = 0) =>
   fieldHtml(
     'dn-' + k,
     label,
-    value ? localTime(value) : '',
-    `type="datetime-local" max="${localTime(Date.now())}"`,
+    value ? localDateTime(value) : '',
+    `type="datetime-local" max="${localDateTime(Date.now())}"`,
   );
-const amountField = (k, label) => fieldHtml('dn-' + k, label, '', 'inputmode="decimal"');
+const amountField = (k, label) => moneyField('dn-' + k, label, '');
 
 /** Who really went: the receipt decides, not the plan. */
 const whoHtml = ({ truck, trailer, driver }) => {
@@ -105,7 +104,7 @@ export function doneFieldsHtml({
     <details data-f="profit">
       <summary>مصاريف الرحلة</summary>
       <div class="grid pair" style="margin-top:8px;align-items:end">
-        ${amountField('diesel', 'ديزل')}${amountField('liters', 'لترات الديزل')}${amountField('fees', 'رسوم وجمارك')}${amountField('driver', 'مصاريف سواق')}${amountField('other', 'أخرى')}
+        ${amountField('diesel', 'ديزل')}${fieldHtml('dn-liters', 'لترات الديزل', '', 'inputmode="decimal" autocomplete="off"')}${amountField('fees', 'رسوم وجمارك')}${amountField('driver', 'مصاريف سواق')}${amountField('other', 'أخرى')}
       </div>
     </details>
     <div data-f="due" id="dn-paidl" ${own ? 'hidden' : ''} style="margin-top:12px">
@@ -123,7 +122,7 @@ export function doneFieldsHtml({
 export function updateDoneFields({ km, liters, own }) {
   if (!$('#dn-load')) return;
   if (!$('#dn-load').dataset.hand)
-    $('#dn-load').value = localTime(loadedBefore(timeOf('end') || Date.now(), km));
+    $('#dn-load').value = localDateTime(loadedBefore(timeOf('end') || Date.now(), km));
   $('#dn-gotl').hidden = !liters;
   $('#dn-paidl').hidden = !!own;
 }
