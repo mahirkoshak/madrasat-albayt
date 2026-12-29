@@ -23,10 +23,9 @@ button:disabled{opacity:.42;cursor:default;background:#0d0713}
 #take{justify-content:flex-end;gap:2px;padding-bottom:1.6%}#tt{font-size:clamp(17px,calc(var(--u)*8.5),30px);min-height:1.35em;text-shadow:2px 2px 0 #050207}#take small{color:#a58391;font-size:clamp(12px,calc(var(--u)*4.4),16px)}
 #tale{justify-content:flex-end;align-items:flex-end;padding:0 16px 14px}#skip{min-width:0;background:#0a030899}
 #ask p{max-width:36ch;text-wrap:balance}#ask small,.hs{color:#c9a58f;font-size:16px}.hs:empty{display:none}#outc{position:fixed;inset:0;width:100%;height:100%;z-index:9;background:#000;touch-action:none}
-#menu #moth{position:absolute;right:3.5%;top:45%;width:clamp(58px,calc(var(--u)*32),112px);height:clamp(58px,calc(var(--u)*32),112px);padding:0;border:0;background:center/100% 100% no-repeat;box-shadow:none;image-rendering:pixelated;border-radius:50%}#menu #moth:hover,#menu #moth:focus-visible{filter:brightness(1.25)}
-.tall #menu #moth{position:fixed;top:68%;left:50%;right:auto;transform:translateX(-50%);width:128px;height:128px}
+#menu #moth{position:absolute;padding:0;min-width:0;min-height:0;border:0;background:none;box-shadow:none;cursor:default;outline:none}
 #room{align-items:flex-end;padding:0 7% 0 0}#lock{width:min(46%,340px)}#code{font-size:clamp(28px,calc(var(--u)*15),52px);line-height:1.1;background:#0a0308d9;border:3px solid #050207;box-shadow:inset 0 0 0 2px #860d1c;margin-bottom:10px;white-space:pre}
-#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;justify-items:center}#keys button{min-width:0;min-height:0;padding:0;width:clamp(46px,calc(var(--u)*27),92px);height:clamp(46px,calc(var(--u)*27),92px);border-radius:50%;font-size:clamp(22px,calc(var(--u)*11),38px);background:#523651;box-shadow:inset 0 0 0 4px #33203e,inset 0 6px 0 4px #7a566c}#keys button:hover,#keys button:focus-visible{background:#860d1c}
+#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;justify-items:center}#keys button{min-width:0;min-height:0;padding:0;width:clamp(46px,calc(var(--u)*27),92px);height:clamp(46px,calc(var(--u)*27),92px);border-radius:50%;font-size:clamp(22px,calc(var(--u)*11),38px);background:#523651;box-shadow:inset 0 0 0 4px #33203e,inset 0 6px 0 4px #7a566c}#keys button:active,#keys button:focus-visible{background:#860d1c}#keys button{touch-action:none}
 .corner{position:absolute;left:12px;top:10px;min-width:0;background:#0a030899}
 #den{flex-direction:row;gap:0;padding:0;align-items:stretch}#den>button:not(.corner){flex:1;min-width:0;background:none;border:0;box-shadow:none;display:flex;align-items:flex-end;justify-content:center;padding:0 4px 2%}#den span{background:#860d1c;border:3px solid #050207;box-shadow:inset 0 3px 0 #f0603f;padding:6px 14px;font-size:clamp(15px,calc(var(--u)*7),26px)}#den>button:hover span,#den>button:focus-visible span{background:#c5262a}
 .tall #room{padding-right:4%}.tall #lock{width:46%}.tall #keys button{width:44px;height:44px}@media(max-height:430px){#keys{gap:4px}#keys button{width:52px;height:52px}#code{margin-bottom:5px}}
@@ -54,7 +53,7 @@ button:disabled{opacity:.42;cursor:default;background:#0d0713}
 <main id="stage"><canvas id="c" width="384" height="216" aria-label="MOTHSKIN game screen"></canvas>
 <section class="ui" id="boot"><button id="wake">Press the button</button><p id="bt" aria-live="polite"></p></section><section class="ui" id="tale" hidden><button id="skip">Skip</button></section>
 <section class="ui" id="take" hidden><p id="tt" aria-live="polite"></p><small>Only pretend. Your real pictures are safe.</small></section><input type="file" id="file" accept="image/*" hidden>
-<section class="ui" id="menu" hidden><button id="moth" aria-label="The moth button"></button><button id="play">Play</button><div><button id="chap">Chapters</button><button id="tl">Story</button><button id="bk">Pattern Book</button><button id="wd">Wardrobe</button><button id="opt">Options</button></div></section>
+<section class="ui" id="menu" hidden><button id="moth" tabindex="-1" aria-label="O"></button><button id="play">Play</button><div><button id="chap">Chapters</button><button id="tl">Story</button><button id="bk">Pattern Book</button><button id="wd">Wardrobe</button><button id="opt">Options</button></div></section>
 <section class="ui dim" id="chapters" hidden><h2>Chapters</h2><div class="scroll"><div id="clist" class="grid"></div></div><button class="back">Back</button></section>
 <section class="ui" id="room" hidden><div id="lock"><p id="code">· · · ·</p><div id="keys"></div></div><button id="leave" class="corner">Leave</button></section>
 <section class="ui" id="den" hidden><button id="d1"><span>Chapters</span></button><button id="d2"><span>Pattern Book</span></button><button id="d3"><span>Wardrobe</span></button><button id="leave2" class="corner">Leave</button></section>
@@ -1359,10 +1358,13 @@ function* roomArt(){const mk=(w,h,f)=>{const P=new Pix(w,h);f(P);return P.outlin
 function room(){RM={t:0,in:'',st:'lock',bad:0,n:0};G.st='room';G.t=0;G.rot=0;T=null;G.splat=[];if(roomOpen){den();return}MU.set('dread');SFX.creak();code();$('#lock').style.visibility='';show('room')}
 function den(){roomOpen=1;G.vip=1;RM={t:0,st:'den',in:''};G.st='room';MU.set('home');$('#say').className='';show('den')}
 const code=()=>{const c=RM.in.padEnd(4,'·');$('#code').textContent=[...c].join(' ')};
-function digit(d){const r=RM;if(!r||r.st!='lock'||r.lockT>0)return;audioOn();if(d=='x'){r.in='';SFX.step();code();return}if(d=='b'){r.in=r.in.slice(0,-1);SFX.step();code();return}if(r.in.length>=4)return;r.in+=d;SFX.snip(0,.18);tone(180+d*34,.12,{type:'square',v:.05});code();
-  if(r.in.length==4){r.lockT=24}}
+// The last four numbers pressed are what counts, so a slip of the finger or typing straight after a wrong try can never spoil the right code
+function digit(d){const r=RM;if(!r||r.st!='lock'||r.ok)return;
+  if(d=='x'){r.in=r.h='';r.lockT=0}else if(d=='b'){r.in=r.in.slice(0,-1);r.h=(r.h||'').slice(0,-1);r.lockT=0}
+  else{r.h=((r.h||'')+d).slice(-4);if(r.in.length>=4){r.in='';r.lockT=0}r.in+=d;if(r.h=='7834'){r.in=r.h;r.ok=1;r.lockT=16}else if(r.in.length==4)r.lockT=34}
+  code();try{audioOn();if(d=='x'||d=='b')SFX.step();else{SFX.snip(0,.18);tone(180+d*34,.12,{type:'square',v:.05})}}catch(e){}}
 function roomTick(){const r=RM;if(!r)return;r.t++;if(r.boo&&--r.boo==0){say('Try again.',2);$('#lock').style.visibility=''}
-  if(r.lockT>0&&--r.lockT==0){if(r.in=='7834'){r.st='open';r.t=0;MU.set('');show('none');$('#say').className=''}else{r.n++;r.in='';code();SFX.thud(.7);if(r.n%3==0){r.boo=54;$('#lock').style.visibility='hidden';SFX.scream(.9,.9);shake(14);splash(16);$('#say').className=''}else{shake(6);say(['“That is not my size.”','“Wrong stitch.”'][r.n%3-1],2)}}}
+  if(r.lockT>0&&--r.lockT==0){if(r.ok){r.st='open';r.t=0;MU.set('');show('none');$('#say').className=''}else{r.n++;r.in='';code();SFX.thud(.7);if(r.n%3==0){r.boo=54;$('#lock').style.visibility='hidden';SFX.scream(.9,.9);shake(14);splash(16);$('#say').className=''}else{shake(6);say(['“That is not my size.”','“Wrong stitch.”'][r.n%3-1],2)}}}
   if(r.st=='open'){if([10,24,38,52].includes(r.t)){SFX.rip();shake(4)}if(r.t==66){SFX.creak();SFX.cp()}if(r.t>124)den()}
   if(r.st=='den'&&r.t%260==120)SFX.glim()}
 function roomDraw(){const r=RM;if(!r)return;const t=r.t,fy=H-26,wall=(d)=>{const w=Math.max(W,480);g.drawImage(A.wall,0,0,480,230,Math.round((W-w)/2),-10,w,230);g.globalAlpha=d;box('#0a0308',0,0,W,H);g.globalAlpha=1;for(let x=0;x<W;x++){box('#5a2e22',x,fy,1,2);box(x%34<1?'#0e0709':'#210f12',x,fy+2,1,30)}};
@@ -1381,6 +1383,8 @@ function roomDraw(){const r=RM;if(!r)return;const t=r.t,fy=H-26,wall=(d)=>{const
   g.drawImage(A.book,Math.round(c[1]-48*u),Math.round(fy-90*u),Math.round(96*u),Math.round(92*u));
   {const x=Math.round(c[2]-59*u),y=Math.round(fy-129*u);g.drawImage(A.robe,x,y,Math.round(118*u),Math.round(132*u));A.coats.forEach((q,i)=>g.drawImage(q,Math.round(c[2]+(-46+i*30-7+Math.sin(t*.03+i))*u),y+Math.round(20*u),Math.round(44*u),Math.round(84*u)))}
   g.drawImage(A.moth.idle[(t>>5)%2?3:0][0],Math.round((c[0]+c[1])/2)-18,fy-37);vig()}
+// the way in is the O of MOTH in the title. Nothing shows it: the spot is only laid over the letter
+function placeO(){const e=$('#moth'),r=cv.getBoundingClientRect(),m=$('#stage').getBoundingClientRect(),k=r.width/W,q=lk(),x=Math.round(W/2-165*q);e.style.left=r.left-m.left+(x+55*q)*k+'px';e.style.top=r.top-m.top+(14+4*q)*k+'px';e.style.width=48*q*k+'px';e.style.height=68*q*k+'px'}
 
 // ===== after Play: it helps itself. All pretend: it only uses the picture the player chose, or our made-up home screen =====
 let TK=null,TN=7; // seven apps the first time, three after that
@@ -1527,7 +1531,7 @@ function turning(t){ // Pell, from the inside out
 // ===== page glue =====
 const show=id=>{for(const e of document.querySelectorAll('.ui'))e.hidden=e.id!=id;$('#pad').hidden=id!='hud';$('#pause').hidden=id!='hud'};
 function size(){const w=innerWidth,hh=innerHeight,tall=hh>w*1.05,ah=tall?Math.min(hh*.62,w*.9):hh;W=clamp(Math.round(H*w/ah/2)*2,232,480);cv.width=dk.width=W;cv.height=dk.height=H;const k=Math.min(w/W,ah/H);cv.style.width=W*k+'px';cv.style.height=H*k+'px';const s=$('#stage');s.style.height=(tall?ah:hh)+'px';document.body.classList.toggle('tall',tall);document.documentElement.style.setProperty('--u',H*k/216+'px');if(LV)cam.x=clamp(cam.x,0,Math.max(0,LV.w-W))}
-function toMenu(){G.vip=0;RM=null;G.st='menu';G.t=0;G.rot=0;T=null;MU.set('menu');$('#say').className='';show('menu');$('#play').textContent=G.save.ch||G.save.d?'Continue':'Play'}
+function toMenu(){G.vip=0;RM=null;G.st='menu';G.t=0;G.rot=0;T=null;MU.set('menu');$('#say').className='';show('menu');placeO();$('#play').textContent=G.save.ch||G.save.d?'Continue':'Play'}
 const press=(k,v)=>{if(v&&!K[k]&&(k=='j'||k=='d'))ed[k]=1;K[k]=v?1:0};
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',KeyW:'j',Space:'j',KeyZ:'j',ArrowDown:'d',KeyS:'d',ShiftLeft:'d',KeyX:'d'};
 addEventListener('keydown',e=>{audioOn();if((e.code=='Escape'||e.code=='KeyP')&&G.st!='out'){if(G.st=='play'||G.st=='pause')pause();return}const k=KM[e.code];if(G.st=='boot'&&BT&&BT.on&&BT.t>20)BT.skip=1;if(G.st=='out'&&e.code=='Escape'){outEnd();return}if(G.st=='room'&&/^\d$/.test(e.key)){digit(e.key);return}if(G.st=='room'&&e.code=='Backspace'){digit('b');return}if(k&&!['menu','over','pause','boot','out','room'].includes(G.st)){press(k,1);e.preventDefault()}});
@@ -1551,7 +1555,7 @@ const go=()=>start(ORDER[Math.min(G.save.ch,ORDER.length-1)]),told=()=>OPT.story
 on('#play',()=>take(told));on('#skip',()=>storyEnd());
 on('#tl',()=>story());on('#wake',()=>wake());
 $('#file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)pickHome(f)});for(const b of document.querySelectorAll('.pick'))b.addEventListener('click',()=>{audioOn();$('#file').click()});on('#nohome',()=>{dropHome();homeLab()});const chapters=()=>{const l=$('#clist');l.innerHTML='';ORDER.forEach((id,i)=>{const c=LEVELS[id],b=document.createElement('button');b.textContent=G.vip||i<=G.save.ch?`${i+1}. ${c.name}`:`${i+1}. Locked`;b.disabled=!G.vip&&i>G.save.ch;b.onclick=()=>{audioOn();start(id)};l.append(b)});show('chapters')};on('#chap',chapters);on('#d1',chapters);on('#d2',book);on('#d3',wardrobe);on('#moth',room);on('#leave',toMenu);on('#leave2',toMenu);
-for(const k of['1','2','3','4','5','6','7','8','9','x','0','b']){const b=document.createElement('button');b.textContent=k=='x'?'✕':k=='b'?'◀':k;b.setAttribute('aria-label',k=='x'?'Clear':k=='b'?'Delete':k);b.addEventListener('click',()=>digit(k));$('#keys').append(b)}
+for(const k of['1','2','3','4','5','6','7','8','9','x','0','b']){const b=document.createElement('button');b.textContent=k=='x'?'✕':k=='b'?'◀':k;b.setAttribute('aria-label',k=='x'?'Clear':k=='b'?'Delete':k);b.addEventListener('pointerdown',e=>{e.preventDefault();digit(k)});b.addEventListener('click',e=>{if(!e.detail)digit(k)});$('#keys').append(b)}
 on('#bk',book);on('#wd',wardrobe);
 $('#stage').addEventListener('pointerdown',e=>{if(e.target.id=='skip')return;if(G.st=='dead'||G.st=='gallery'||G.st=='story'||G.st=='take')ed.j=1;if(G.st=='boot'&&BT&&BT.on&&BT.t>20)BT.skip=1});
 on('#opt',()=>{lab();homeLab();show('options')});for(const b of document.querySelectorAll('.back'))b.addEventListener('click',()=>G.vip?den():toMenu());
@@ -1560,8 +1564,8 @@ on('#snd',()=>{OPT.mute^=1;if(OUT)OUT.gain.value=OPT.mute?0:.8;persist();lab()})
 on('#wipe',()=>{const w=$('#wipe');if(w.textContent=='Erase my save')w.textContent='Tap again to erase';else{G.save={v:4,bk:[],ch:0,d:0,gl:[],sk:{},end:0,seen:[],book:[],last:'',wing:0,st:{}};persist();dress();w.textContent='Erased'}});
 on('#pause',pause);on('#res',pause);on('#again',()=>{G.st='play';show('hud');reset(false)});on('#quit',toMenu);on('#fin',toMenu);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();if(G.st=='play')pause();AC?.suspend()}else AC?.resume()});
-addEventListener('resize',size);
+addEventListener('resize',()=>{size();placeO()});
 let last=0,acc=0;function loop(t){requestAnimationFrame(loop);acc+=Math.min(60,t-last);last=t;gamepad();let n=0;while(acc>=16.6&&n++<3){acc-=16.667;if(G.st!='pause'&&!G.manual)tick()}if(!G.manual)draw()}
-size();bootArt();loadHome();G.st='boot';show('boot');requestAnimationFrame(loop);const art=makeArt();(function next(){const t=performance.now();let d;do{d=art.next().done}while(!d&&performance.now()-t<14);if(d){theme(0);{const m=mkc(124,124),q=m.getContext('2d');q.drawImage(BT.b,0,0);q.drawImage(BT.m[0],62-(BT.m[0].width>>1),62-Math.round(BT.m[0].height*.53));$('#moth').style.backgroundImage=`url(${m.toDataURL()})`}G.art=1}else setTimeout(next,0)})();
+size();bootArt();loadHome();G.st='boot';show('boot');requestAnimationFrame(loop);const art=makeArt();(function next(){const t=performance.now();let d;do{d=art.next().done}while(!d&&performance.now()-t<14);if(d){theme(0);G.art=1}else setTimeout(next,0)})();
 
 </script></body></html>
